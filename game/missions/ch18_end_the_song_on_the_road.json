@@ -1,0 +1,5426 @@
+{
+ "schema_version": "1.0",
+ "id": "ch18_end_the_song_on_the_road",
+ "kind": "story",
+ "title": {
+  "key": "m.e11s.title",
+  "en": "The Song on the Road",
+  "hi": "राह का गीत"
+ },
+ "summary": {
+  "key": "m.e11s.summary",
+  "en": "Bhanu drives from halt to halt and sings of Karna: only what he saw. Some men want one song in this land, the song of the winners.",
+  "hi": "भानु पड़ाव-पड़ाव जाकर कर्ण को गाता है: बस वही, जो उसने देखा। कुछ लोग चाहते हैं, इस देश में एक ही गीत हो, विजेताओं का।"
+ },
+ "chapter": 18,
+ "kingdom": "kuru",
+ "tags": [
+  "bhanu",
+  "vrishaketu",
+  "song",
+  "chariot",
+  "chase",
+  "ending",
+  "finale"
+ ],
+ "giver": {
+  "npc": "npc_x_vrishaketu",
+  "office": "wanderer",
+  "location": "loc_sr_start",
+  "blip": {
+   "icon": "story",
+   "letter": "S",
+   "color": "gold"
+  }
+ },
+ "availability": {
+  "requires": [
+   {
+    "type": "flag",
+    "flag": "door.song",
+    "equals": true
+   }
+  ],
+  "hours": {
+   "from": 6,
+   "to": 19
+  },
+  "repeatable": false,
+  "max_kings_men": 0
+ },
+ "trigger": {
+  "type": "enter_blip",
+  "location": "loc_sr_start",
+  "radius_m": 5,
+  "ask_to_start": true
+ },
+ "player": {
+  "start_as": "p_bhanu",
+  "outfit": "own",
+  "loadout": [
+   "item_drivers_goad"
+  ],
+  "keep_loadout_after": true
+ },
+ "kings_men": {
+  "allowed": false
+ },
+ "retry": {
+  "from": "checkpoint",
+  "skip_after_fails": 2,
+  "on_death": "fail_mission"
+ },
+ "fail_tips": {
+  "strings_gone": {
+   "key": "m.e11s.tip.strings_gone",
+   "en": "When a hand comes, steer into his car. He falls back.",
+   "hi": "हाथ बढ़े तो रथ उसी की ओर मोड़िए। वह पीछे हटेगा।"
+  },
+  "died": {
+   "key": "m.e11s.tip.died",
+   "en": "Stand with your back to the tree. Block, then strike once.",
+   "hi": "पेड़ से पीठ लगाइए। रोकिए, फिर एक वार कीजिए।"
+  }
+ },
+ "replay": {
+  "allowed": false,
+  "reason": "Its choices belong to the end of the story."
+ },
+ "start_stage": "the_free_place",
+ "est_minutes": 16,
+ "big": {
+  "id": "song_on_the_road",
+  "act": 1,
+  "of": 3,
+  "title": {
+   "key": "m.e11s.title",
+   "en": "The Song on the Road",
+   "hi": "राह का गीत"
+  },
+  "hook": {
+   "key": "m.e11s.hook",
+   "en": "Every verse is something you did.",
+   "hi": "हर पद में आपका ही किया हुआ है।"
+  },
+  "acts": [
+   {
+    "stage": "the_flame",
+    "title": {
+     "key": "m.e11s.act2",
+     "en": "The Dark Road",
+     "hi": "अँधेरी राह"
+    }
+   },
+   {
+    "stage": "the_steps",
+    "title": {
+     "key": "m.e11s.act3",
+     "en": "Without the Lute",
+     "hi": "वीणा के बिना"
+    }
+   }
+  ]
+ },
+ "global_fail": [
+  {
+   "id": "died",
+   "when": {
+    "type": "player_dead"
+   },
+   "reason": {
+    "key": "m.e11s.f.died",
+    "en": "The song ended on the road.",
+    "hi": "गीत रास्ते में ही थम गया।"
+   }
+  }
+ ],
+ "medals": [
+  {
+   "id": "strings",
+   "text": {
+    "key": "m.e11s.medal.strings",
+    "en": "Bring the lute through the chase with all its strings",
+    "hi": "पीछा करने वालों से वीणा के तीनों तार बचाइए"
+   },
+   "check": {
+    "type": "flag",
+    "flag": "rsong.strings",
+    "equals": 3
+   }
+  },
+  {
+   "id": "flame",
+   "text": {
+    "key": "m.e11s.medal.flame",
+    "en": "Never let the wind blow out the flame",
+    "hi": "हवा से ज्योति कभी न बुझने दीजिए"
+   },
+   "check": {
+    "type": "not",
+    "of": [
+     {
+      "type": "flag",
+      "flag": "rsong.wind",
+      "equals": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "verse",
+   "text": {
+    "key": "m.e11s.medal.verse",
+    "en": "Sing the first verse without a slip",
+    "hi": "पहला पद बिना चूक गाइए"
+   },
+   "check": {
+    "type": "not",
+    "of": [
+     {
+      "type": "counter_at_least",
+      "counter": "song_slips",
+      "value": 1
+     }
+    ]
+   }
+  }
+ ],
+ "rewards": {
+  "xp": 1500,
+  "skill_xp": {
+   "vak": 50,
+   "ratha": 20
+  },
+  "standing": {
+   "kuru": 1
+  }
+ },
+ "outcomes": [
+  {
+   "id": "sung",
+   "actions": [
+    {
+     "do": "set_flag",
+     "flag": "ch18_end_the_song_on_the_road.done",
+     "value": true
+    },
+    {
+     "do": "set_flag",
+     "flag": "ending.bhanu",
+     "value": "song"
+    }
+   ]
+  }
+ ],
+ "cleanup": {
+  "despawn_mission_entities": true,
+  "keep": []
+ },
+ "sources": [
+  {
+   "kind": "fact",
+   "note": "Karna worshipped the sun in the Ganga and gave then whatever a brahmin asked (Vana 293 to 294, 299; Udyoga 142). He was brought up by the suta Adhiratha and his wife Radha and called Radheya. He asked Krishna not to tell his birth to Yudhishthira (Udyoga 139)."
+  },
+  {
+   "kind": "fact",
+   "note": "Vrishaketu, the son of Karna who lived and rode with the horse, is known from later tellings (the Jaimini Ashvamedha), not from the critical text."
+  },
+  {
+   "kind": "design",
+   "note": "Bhanu, his song, the halts, the neighbour, the man from the court, the riders and their leader, and the brother Suvrata are ours."
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "c_road",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_vrishaketu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11s.road.1",
+      "en": "Bhanu! May I ride beside you?",
+      "hi": "भानु! मैं आपके पास खड़ा होकर चलूँ?"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.road.2",
+      "en": "Behind me, young lord. Not beside me.",
+      "hi": "मेरे पीछे, युवा स्वामी। मेरे पास नहीं।"
+     }
+    },
+    {
+     "speaker": "npc_x_vrishaketu",
+     "mood": "neutral",
+     "text": {
+      "key": "d.e11s.road.3",
+      "en": "Who stands beside you?",
+      "hi": "आपके पास कौन खड़ा है?"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.road.4",
+      "en": "Nobody. That is why the place is free.",
+      "hi": "कोई नहीं। इसीलिए जगह ख़ाली है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_road_1",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_vrishaketu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.road_1.1",
+      "en": "What do you sing about my father?",
+      "hi": "आप मेरे पिता के बारे में क्या गाते हैं?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_road_2",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.road_2.1",
+      "en": "What I saw. Nothing else.",
+      "hi": "जो मैंने देखा। और कुछ नहीं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_halt",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_relay_elder",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11s.halt.1",
+      "en": "Karna's driver! Sit down and sing!",
+      "hi": "कर्ण का सारथी! बैठिए और गाइए!"
+     }
+    },
+    {
+     "speaker": "npc_x_relay_elder",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11s.halt.2",
+      "en": "But sing what you saw. Of kings' songs we have enough.",
+      "hi": "पर जो देखा, वही गाइए। राजाओं के गीत बहुत हैं।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.halt.3",
+      "en": "One verse at every halt. The first is about a driver.",
+      "hi": "हर पड़ाव पर एक पद। पहला एक सारथी का है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_far",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_panchala_driver",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.far.1",
+      "en": "Anga! Is that you? I knew the voice.",
+      "hi": "अंग वाले! तुम हो? आवाज़ पहचान ली।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.far.2",
+      "en": "The driver from Panchala. You live!",
+      "hi": "पांचाल का सारथी। तुम जीवित हो!"
+     }
+    },
+    {
+     "speaker": "npc_x_panchala_driver",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11s.far.3",
+      "en": "My legs did not come home. I cannot hear you from here.",
+      "hi": "टाँगें घर नहीं लौटीं। यहाँ से सुनाई नहीं देता।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11s.far.4",
+      "en": "Then I lift you. Again.",
+      "hi": "तो मैं उठाता हूँ। फिर से।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_lifted",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_panchala_driver",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11s.lifted.1",
+      "en": "You were quicker the first time.",
+      "hi": "पहली बार तुम तेज़ थे।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11s.lifted.2",
+      "en": "The first time they were shooting.",
+      "hi": "पहली बार बाण चल रहे थे।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_lifted_pair",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_panchala_driver",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.lifted_pair.1",
+      "en": "And you brought my horses home too. They died old, in grass.",
+      "hi": "और तुम मेरे घोड़े भी लाए थे। वे बूढ़े होकर घास में मरे।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11s.lifted_pair.2",
+      "en": "All the way they looked back for you.",
+      "hi": "रास्ते भर वे तुम्हें मुड़-मुड़कर देखते रहे।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_left",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_panchala_son",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11s.left.1",
+      "en": "My father was a driver of Panchala. He lay on the field from noon to night.",
+      "hi": "मेरे पिता पांचाल के सारथी थे। दोपहर से रात तक मैदान में पड़े रहे।"
+     }
+    },
+    {
+     "speaker": "npc_x_panchala_son",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11s.left.2",
+      "en": "A driver of Karna cut his horses free and drove on. Was it you?",
+      "hi": "कर्ण के एक सारथी ने घोड़े खोले और चला गया। क्या वे आप थे?"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.left.3",
+      "en": "It was me.",
+      "hi": "मैं ही था।"
+     }
+    },
+    {
+     "speaker": "npc_x_panchala_son",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.left.4",
+      "en": "One of those horses came home. This is her daughter. She is thirsty.",
+      "hi": "उनमें से एक घोड़ी घर लौटी। यह उसकी बेटी है। यह प्यासी है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_left_after",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.left_after.1",
+      "en": "Your father. Did he live?",
+      "hi": "तुम्हारे पिता। वे बचे?"
+     }
+    },
+    {
+     "speaker": "npc_x_panchala_son",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.left_after.2",
+      "en": "Nine years. He never cursed you. Sing it as it was.",
+      "hi": "नौ साल। उन्होंने कभी कोसा नहीं। जैसा हुआ, वैसा गाइए।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_spoil",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_panchala_son",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11s.spoil.1",
+      "en": "Two horses, worth ten cows. My father's. You took them, and left him to the spears.",
+      "hi": "दो घोड़े, दस गायों के मोल के। मेरे पिता के। आपने घोड़े लिए, उन्हें भालों पर छोड़ दिया।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.spoil.2",
+      "en": "I did. I sold them for six nishka.",
+      "hi": "हाँ। छह निष्क में बेच दिए।"
+     }
+    },
+    {
+     "speaker": "npc_x_panchala_son",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11s.spoil.3",
+      "en": "And that is not in your song.",
+      "hi": "और यह आपके गीत में नहीं है।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.spoil.4",
+      "en": "Tonight it is. And take my horses.",
+      "hi": "आज है। और मेरे घोड़े ले लो।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_spoil_after",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_panchala_son",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.spoil_after.1",
+      "en": "Keep them. Nobody else ever said it aloud.",
+      "hi": "रखिए। इसे ऊँची आवाज़ में किसी ने नहीं कहा।"
+     }
+    },
+    {
+     "speaker": "npc_x_panchala_son",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.spoil_after.2",
+      "en": "My sister will want to hear that verse.",
+      "hi": "मेरी बहन यह पद सुनना चाहेगी।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_boast_won",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_relay_youth",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11s.boast_won.1",
+      "en": "And the great race? They say you beat five drivers.",
+      "hi": "और वह बड़ी दौड़? कहते हैं, आपने पाँच सारथियों को हराया।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.boast_won.2",
+      "en": "That is the second verse. It does not go on a stone. It needs wheels.",
+      "hi": "यह दूसरा पद है। पत्थर पर बैठकर नहीं होता। पहिये चाहिए।"
+     }
+    },
+    {
+     "speaker": "npc_x_relay_youth",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11s.boast_won.3",
+      "en": "I have wheels. To the three trees, old man!",
+      "hi": "पहिये मेरे पास हैं। तीन पेड़ों तक, दादा!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_boast_lost",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_relay_youth",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11s.boast_lost.1",
+      "en": "And the great race? They say you lost it.",
+      "hi": "और वह बड़ी दौड़? कहते हैं, आप हार गए थे।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11s.boast_lost.2",
+      "en": "That is the second verse. Losing needs wheels too.",
+      "hi": "यह दूसरा पद है। हारने को भी पहिये चाहिए।"
+     }
+    },
+    {
+     "speaker": "npc_x_relay_youth",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11s.boast_lost.3",
+      "en": "I have wheels. To the three trees, old man!",
+      "hi": "पहिये मेरे पास हैं। तीन पेड़ों तक, दादा!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_strap",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11s.strap.1",
+      "en": "Stop. Your strap is cut. Half through.",
+      "hi": "रुको। तुम्हारा पट्टा कटा है। आधा।"
+     }
+    },
+    {
+     "speaker": "npc_x_relay_youth",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11s.strap.2",
+      "en": "Who does a thing like that?",
+      "hi": "ऐसा कौन करता है?"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.strap.3",
+      "en": "I did. Once. The night before the race.",
+      "hi": "मैंने किया था। एक बार। दौड़ से पहली रात।"
+     }
+    },
+    {
+     "speaker": "npc_x_relay_youth",
+     "mood": "neutral",
+     "text": {
+      "key": "d.e11s.strap.4",
+      "en": "... And that is in the song?",
+      "hi": "... और यह गीत में है?"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.strap.5",
+      "en": "It is now. Hold it while I tie.",
+      "hi": "अब है। पकड़ो, मैं बाँधता हूँ।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_v_fair",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11s.v_fair.1",
+      "en": "\"Three times round, and no knife in the night ...\"",
+      "hi": "\"तीन बार चक्कर, और रात में कोई चाकू नहीं ...\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_v_warned",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11s.v_warned.1",
+      "en": "\"He said to the groom: sleep by the wheel ...\"",
+      "hi": "\"सईस से कहा: पहिये के पास सोना ...\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_v_cut",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.v_cut.1",
+      "en": "\"A small cut in the dark, and a friend in the dust ...\"",
+      "hi": "\"अँधेरे में छोटा सा घाव, और मित्र धूल में ...\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_v_first",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11s.v_first.1",
+      "en": "\"... and I came in first. And Karna said: a driver like you.\"",
+      "hi": "\"... मैं पहला आया। और कर्ण ने कहा: ऐसा ही सारथी चाहिए।\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_v_last",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11s.v_last.1",
+      "en": "\"... and I did not win. And still Karna said: a driver like you.\"",
+      "hi": "\"... मैं जीता नहीं। फिर भी कर्ण ने कहा: ऐसा ही सारथी चाहिए।\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_duel_won",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_relay_youth",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11s.duel_won.1",
+      "en": "You sang! And you still won!",
+      "hi": "आप गा रहे थे! फिर भी जीत गए!"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11s.duel_won.2",
+      "en": "The horses wanted to hear the end.",
+      "hi": "घोड़े अंत सुनना चाहते थे।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_duel_lost",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_relay_youth",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11s.duel_lost.1",
+      "en": "First! But I heard every word.",
+      "hi": "मैं पहले! पर हर शब्द सुना।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11s.duel_lost.2",
+      "en": "Then I won.",
+      "hi": "तो मैं जीता।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_lane",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_radhas_neighbour",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.lane.1",
+      "en": "Bhanu. Nobody has lit Radha's lamp since she died.",
+      "hi": "भानु। राधा के मरने के बाद उसका दीया किसी ने नहीं जलाया।"
+     }
+    },
+    {
+     "speaker": "npc_x_radhas_neighbour",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.lane.2",
+      "en": "Take the flame from my stove. Mind the wind.",
+      "hi": "मेरे चूल्हे से आग ले जा। हवा का ध्यान रखना।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.lane.3",
+      "en": "At her door I sing for her. Not for him.",
+      "hi": "उसके द्वार पर मैं उसके लिए गाता हूँ। उनके लिए नहीं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_out_told",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_radhas_neighbour",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.out_told.1",
+      "en": "It is out. So it goes with a secret, too. Ask at the next door. Everybody has a light.",
+      "hi": "बुझ गया। भेद के साथ भी यही होता है। अगले द्वार पर माँग। आग सबके पास है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_door_kept",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_radhas_neighbour",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.door_kept.1",
+      "en": "They say there was a secret about him. You drove him. What was it?",
+      "hi": "कहते हैं, उनका कोई भेद था। तू रथ चलाता था। क्या था?"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.door_kept.2",
+      "en": "I gave my word. Look, how still it burns.",
+      "hi": "मैंने वचन दिया है। देख, कैसा शांत जलता है।"
+     }
+    },
+    {
+     "speaker": "npc_x_radhas_neighbour",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.door_kept.3",
+      "en": "... Good. Then sing what all may know.",
+      "hi": "... अच्छा। तो वह गा, जो सब जान सकें।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_door_told",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_radhas_neighbour",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.door_told.1",
+      "en": "You told the king whose son he was. Radha would have cried.",
+      "hi": "तूने राजा को बताया, वे किसके बेटे थे। राधा रो पड़ती।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.door_told.2",
+      "en": "I broke a promise. The king had a right to weep for a brother.",
+      "hi": "मैंने वचन तोड़ा। राजा को भाई के लिए रोने का हक़ था।"
+     }
+    },
+    {
+     "speaker": "npc_x_radhas_neighbour",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.door_told.3",
+      "en": "Both, then. Sing both mothers.",
+      "hi": "तो दोनों। दोनों माँओं को गा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_third_kept",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.third_kept.1",
+      "en": "\"Ask who his mother was. I say: Radha. She called him in when it was dark.\"",
+      "hi": "\"पूछो, माँ कौन थी। मैं कहूँगा: राधा। अँधेरा होते ही वही घर बुलाती थी।\""
+     }
+    },
+    {
+     "speaker": "npc_x_radhas_neighbour",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.third_kept.2",
+      "en": "She did. I heard it every evening.",
+      "hi": "हाँ। मैं रोज़ शाम सुनती थी।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_third_told",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.third_told.1",
+      "en": "\"One mother gave him to the river. One took him out, and called him in when it was dark.\"",
+      "hi": "\"एक माँ ने नदी को दिया। एक ने निकाला, और अँधेरा होते ही घर बुलाया।\""
+     }
+    },
+    {
+     "speaker": "npc_x_radhas_neighbour",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.third_told.2",
+      "en": "She did. I heard it every evening.",
+      "hi": "हाँ। मैं रोज़ शाम सुनती थी।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_offer",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_court_man",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11s.offer.1",
+      "en": "Singer. The court gives you a house, gold, and a seat in the hall.",
+      "hi": "गायक। राजसभा आपको घर, सोना और सभा में आसन देती है।"
+     }
+    },
+    {
+     "speaker": "npc_x_court_man",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11s.offer.2",
+      "en": "You sing one song there: how the winners won. And this one you forget.",
+      "hi": "वहाँ एक ही गीत होगा: विजेता कैसे जीते। और यह वाला भूल जाइए।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_answer",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_court_man",
+     "mood": "neutral",
+     "text": {
+      "key": "d.e11s.answer.1",
+      "en": "Well? It is a good seat.",
+      "hi": "तो? अच्छा आसन है।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "place",
+     "text": {
+      "key": "d.e11s.answer.choice.place",
+      "en": "I have a place. On my chariot.",
+      "hi": "मेरी जगह है। मेरे रथ पर।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "rsong.answer",
+       "value": "place"
+      }
+     ],
+     "then": "c_answer_end"
+    },
+    {
+     "id": "him",
+     "text": {
+      "key": "d.e11s.answer.choice.him",
+      "en": "Is there a seat for him too?",
+      "hi": "उनके लिए भी आसन है?"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "rsong.answer",
+       "value": "him"
+      }
+     ],
+     "then": "c_answer_him"
+    },
+    {
+     "id": "two",
+     "text": {
+      "key": "d.e11s.answer.choice.two",
+      "en": "I sing of the winners too. After him.",
+      "hi": "विजेताओं को भी गाऊँगा। उनके बाद।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "rsong.answer",
+       "value": "two"
+      }
+     ],
+     "then": "c_answer_end"
+    }
+   ]
+  },
+  {
+   "id": "c_answer_him",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_court_man",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11s.answer_him.1",
+      "en": "For a driver's son? No.",
+      "hi": "सूतपुत्र के लिए? नहीं।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.answer_him.2",
+      "en": "Then there is none for me.",
+      "hi": "तो मेरे लिए भी नहीं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_answer_end",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_court_man",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11s.answer_end.1",
+      "en": "A pity. The roads are dark at night, singer.",
+      "hi": "खेद है। रात को रास्ते अँधेरे होते हैं, गायक।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_hunt",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_song_breaker",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11s.hunt.1",
+      "en": "Stop, singer! Give us the lute!",
+      "hi": "रुक, गायक! वीणा दे!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_hunt_2",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11s.hunt_2.1",
+      "en": "It is an old lute! It is not worth three chariots!",
+      "hi": "पुरानी वीणा है! तीन रथों के लायक़ नहीं!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_hunt_3",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_song_breaker",
+     "mood": "urgent",
+     "text": {
+      "key": "d.e11s.hunt_3.1",
+      "en": "The tree! Drive him to the tree!",
+      "hi": "पेड़! इसे पेड़ तक हाँको!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_block",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_song_breaker",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11s.block.1",
+      "en": "End of the road. One song for this land is enough.",
+      "hi": "रास्ता ख़त्म। इस देश को एक ही गीत काफ़ी है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_break",
+   "kind": "cutscene",
+   "lines": [
+    {
+     "speaker": "npc_x_song_captain",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11s.break.1",
+      "en": "Enough. Hold the old man. Do not hurt him.",
+      "hi": "बस। बूढ़े को पकड़ो। चोट मत देना।"
+     }
+    },
+    {
+     "speaker": "npc_x_song_captain",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11s.break.2",
+      "en": "My brother died by Karna's arrows. And you make the children sing of him.",
+      "hi": "मेरा भाई कर्ण के बाणों से मरा। और तू बच्चों से उन्हें गवाता है।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.break.3",
+      "en": "Then tell me his name. I have no verse for him yet.",
+      "hi": "तो उसका नाम बताओ। उसके लिए अभी मेरे पास पद नहीं है।"
+     }
+    },
+    {
+     "speaker": "npc_x_song_captain",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11s.break.4",
+      "en": "*takes the lute* No more verses.",
+      "hi": "*वीणा लेता है* अब कोई पद नहीं।"
+     }
+    },
+    {
+     "speaker": "narrator",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.break.5",
+      "en": "He broke it over the wheel. It made one sound, a good one.",
+      "hi": "उसने उसे पहिये पर तोड़ दिया। एक सुर निकला, अच्छा सुर।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_sword",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_vrishaketu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11s.sword.1",
+      "en": "Bhanu! Say one word, and I fight them all!",
+      "hi": "भानु! एक शब्द कहिए, मैं सबसे लड़ूँगा!"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.sword.2",
+      "en": "Put it away. It was a lute, not your father.",
+      "hi": "रख दीजिए। वीणा थी, आपके पिता नहीं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_captain",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_song_captain",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.captain.1",
+      "en": "... Why do you look at me like that, old man?",
+      "hi": "... ऐसे क्यों देख रहे हो, बूढ़े बाबा?"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "come",
+     "text": {
+      "key": "d.e11s.captain.choice.come",
+      "en": "Come to the river at dawn. The last verse is there.",
+      "hi": "भोर में नदी पर आओ। आख़िरी पद वहीं है।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "rsong.captain",
+       "value": "come"
+      }
+     ],
+     "then": "c_captain_come"
+    },
+    {
+     "id": "name",
+     "text": {
+      "key": "d.e11s.captain.choice.name",
+      "en": "Your brother's name. I still need it.",
+      "hi": "तुम्हारे भाई का नाम। मुझे अब भी चाहिए।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "rsong.captain",
+       "value": "name"
+      }
+     ],
+     "then": "c_captain_name"
+    },
+    {
+     "id": "go",
+     "text": {
+      "key": "d.e11s.captain.choice.go",
+      "en": "Go home. It is late for both of us.",
+      "hi": "घर जाओ। हम दोनों के लिए देर हो गई है।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "rsong.captain",
+       "value": "go"
+      }
+     ],
+     "then": "c_captain_go"
+    }
+   ]
+  },
+  {
+   "id": "c_captain_come",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_song_captain",
+     "mood": "neutral",
+     "text": {
+      "key": "d.e11s.captain_come.1",
+      "en": "I have broken it. What will you play?",
+      "hi": "मैंने तो तोड़ दी। बजाओगे क्या?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_captain_name",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_song_captain",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.captain_name.1",
+      "en": "... Suvrata. He was seventeen.",
+      "hi": "... सुव्रत। वह सत्रह का था।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.captain_name.2",
+      "en": "Suvrata. I will not forget it.",
+      "hi": "सुव्रत। मैं नहीं भूलूँगा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_captain_go",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_song_captain",
+     "mood": "neutral",
+     "text": {
+      "key": "d.e11s.captain_go.1",
+      "en": "... Yes. Late.",
+      "hi": "... हाँ। देर।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_river",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_river_girl",
+     "mood": "neutral",
+     "text": {
+      "key": "d.e11s.river.1",
+      "en": "Grandfather, where is your lute?",
+      "hi": "दादा, आपकी वीणा कहाँ है?"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.river.2",
+      "en": "It is broken.",
+      "hi": "टूट गई।"
+     }
+    },
+    {
+     "speaker": "npc_x_river_girl",
+     "mood": "neutral",
+     "text": {
+      "key": "d.e11s.river.3",
+      "en": "Then what do you sing with?",
+      "hi": "तो गाएँगे किससे?"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11s.river.4",
+      "en": "What do you wash with?",
+      "hi": "तुम धोती किससे हो?"
+     }
+    },
+    {
+     "speaker": "npc_x_river_washer",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11s.river.5",
+      "en": "With our hands, old man.",
+      "hi": "हाथों से, बाबा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_v4_sang",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.v4_sang.1",
+      "en": "\"They cut the gold from his skin. I sang loud, so that nobody looked ...\"",
+      "hi": "\"देह से सोना काटा गया। मैं ज़ोर से गाता रहा, कि कोई न देखे ...\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_v4_cloth",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.v4_cloth.1",
+      "en": "\"They cut the gold from his skin. I held up a cloth, and my arms shook ...\"",
+      "hi": "\"देह से सोना काटा गया। मैंने कपड़ा ताना, और बाँहें काँपीं ...\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_v4_shout",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.v4_shout.1",
+      "en": "\"They cut the gold from his skin. I cried out: no! And he smiled ...\"",
+      "hi": "\"देह से सोना काटा गया। मैं चिल्लाया: नहीं! और वे मुस्कुराए ...\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_v4_b",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_river_washer",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.v4_b.1",
+      "en": "He stood here every morning. To the knee. My mother saw him.",
+      "hi": "वे रोज़ सुबह यहाँ खड़े होते थे। घुटनों तक। मेरी माँ ने देखा था।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.v4_b.2",
+      "en": "\"... and whoever came then and asked, went home with full hands.\"",
+      "hi": "\"... और तब जो भी आकर माँगता, भरे हाथ घर जाता।\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_v5_name",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.v5_name.1",
+      "en": "\"And Suvrata, who was seventeen, stood on the other side.\"",
+      "hi": "\"और सुव्रत, जो सत्रह का था, दूसरी ओर खड़ा था।\""
+     }
+    },
+    {
+     "speaker": "npc_x_song_captain",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.v5_name.2",
+      "en": "... You kept it.",
+      "hi": "... तुमने याद रखा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_v5_come",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_song_captain",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11s.v5_come.1",
+      "en": "I came. I do not know why.",
+      "hi": "मैं आ गया। पता नहीं क्यों।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.v5_come.2",
+      "en": "Stand here. The water is not cold.",
+      "hi": "यहाँ खड़े हो। पानी ठंडा नहीं है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_begin",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_river_girl",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.begin.1",
+      "en": "\"Nobody asks a river where it rises ...\"",
+      "hi": "\"नदी से कोई नहीं पूछता, कहाँ से निकली ...\""
+     }
+    },
+    {
+     "speaker": "npc_x_river_washer",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.begin.2",
+      "en": "\"... only if it gives water.\"",
+      "hi": "\"... बस यह कि पानी देती है या नहीं।\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_last",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_vrishaketu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.last.1",
+      "en": "Why do you not sing?",
+      "hi": "आप क्यों नहीं गा रहे?"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.last.2",
+      "en": "I am listening.",
+      "hi": "सुन रहा हूँ।"
+     }
+    },
+    {
+     "speaker": "npc_x_vrishaketu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.last.3",
+      "en": "May I stand beside you now?",
+      "hi": "अब मैं आपके पास खड़ा हो जाऊँ?"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11s.last.4",
+      "en": "On this side, yes. That side is taken.",
+      "hi": "इस ओर, हाँ। उस ओर कोई है।"
+     }
+    }
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "id": "the_free_place",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "despawn",
+     "id": "elder"
+    },
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "hurt"
+    },
+    {
+     "do": "despawn",
+     "id": "son"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "neigh"
+    },
+    {
+     "do": "despawn",
+     "id": "court"
+    },
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "washer"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.answer",
+     "value": "none"
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.captain",
+     "value": "none"
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.strings",
+     "value": 3
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.place",
+     "value": 0
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.race",
+     "value": "fair"
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.armour",
+     "value": "shout"
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.wind",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.lost",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.tuned",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.bumped",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.first",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.race",
+     "value": "warned",
+     "if": {
+      "type": "flag",
+      "flag": "ch02_race.warned_groom",
+      "equals": true
+     }
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.race",
+     "value": "cut",
+     "if": {
+      "type": "flag",
+      "flag": "ch02_race.sabotaged_ashu",
+      "equals": true
+     }
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.first",
+     "value": true,
+     "if": {
+      "type": "flag",
+      "flag": "ch02_race_for_anga.place",
+      "equals": 1
+     }
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.armour",
+     "value": "sang",
+     "if": {
+      "type": "flag",
+      "flag": "ch11.b_sang",
+      "equals": true
+     }
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.armour",
+     "value": "cloth",
+     "if": {
+      "type": "flag",
+      "flag": "ch11.b_cloth",
+      "equals": true
+     }
+    },
+    {
+     "do": "set_time",
+     "hour": 16.4
+    },
+    {
+     "do": "set_weather",
+     "value": "clear"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_car",
+     "model": "chariot_two_horse_light",
+     "location": "loc_sr_car_0"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vrish",
+     "npc": "npc_x_vrishaketu",
+     "model": "young_warrior_anga",
+     "location": "loc_sr_v0"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_boy",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_boy",
+      "en": "Karna's last son wants to come with you",
+      "hi": "कर्ण का आख़िरी बेटा साथ चलना चाहता है"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_road",
+      "start_at": "loc_sr_me_0",
+      "start_near_m": 14
+     }
+    },
+    {
+     "id": "to_halt",
+     "type": "drive_chariot",
+     "hud": {
+      "key": "m.e11s.o.to_halt",
+      "en": "Drive to the drivers' halt and sing",
+      "hi": "सारथियों के पड़ाव तक चलिए और गाइए"
+     },
+     "target": "obj_car",
+     "location": "loc_sr_halt",
+     "radius_m": 11,
+     "params": {
+      "after": "hear_boy",
+      "passenger": "vrish",
+      "route": [
+       "loc_sr_road_1"
+      ],
+      "talk": [
+       [
+        25,
+        "c_road_1"
+       ],
+       [
+        60,
+        "c_road_2"
+       ]
+      ]
+     }
+    }
+   ],
+   "next": "the_halt"
+  },
+  {
+   "id": "the_halt",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "despawn",
+     "id": "elder"
+    },
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "hurt"
+    },
+    {
+     "do": "despawn",
+     "id": "son"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "neigh"
+    },
+    {
+     "do": "despawn",
+     "id": "court"
+    },
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "washer"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_time",
+     "hour": 17.4
+    },
+    {
+     "do": "spawn_npc",
+     "id": "elder",
+     "npc": "npc_x_relay_elder",
+     "model": "suta_old",
+     "location": "loc_sr_elder"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vrish",
+     "npc": "npc_x_vrishaketu",
+     "model": "young_warrior_anga",
+     "location": "loc_sr_vrish"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "youth",
+     "npc": "npc_x_relay_youth",
+     "model": "suta",
+     "location": "loc_sr_youth"
+    },
+    {
+     "do": "perform",
+     "id": "elder",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "set_weather",
+     "value": "clear_evening"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_halt",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_halt",
+      "en": "The drivers know who you are",
+      "hi": "सारथी जानते हैं, आप कौन हैं"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_halt",
+      "start_at": "loc_sr_me",
+      "start_near_m": 5,
+      "afoot": true,
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      },
+      "joy": 0.4
+     }
+    },
+    {
+     "id": "tune",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11s.o.tune",
+      "en": "Tune the three strings",
+      "hi": "तीनों तार मिलाइए"
+     },
+     "location": "loc_sr_me",
+     "radius_m": 5,
+     "time_limit_s": 9,
+     "params": {
+      "after": "hear_halt",
+      "hands": "steady",
+      "hands_flag": "rsong.tuned",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    }
+   ],
+   "next": [
+    {
+     "if": {
+      "type": "flag",
+      "flag": "ch15.kf_driver",
+      "equals": "carried"
+     },
+     "goto": "verse_driver"
+    },
+    {
+     "if": {
+      "type": "flag",
+      "flag": "ch15.kf_driver",
+      "equals": "spoil"
+     },
+     "goto": "verse_spoil"
+    },
+    {
+     "goto": "verse_left"
+    }
+   ]
+  },
+  {
+   "id": "verse_driver",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "despawn",
+     "id": "elder"
+    },
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "hurt"
+    },
+    {
+     "do": "despawn",
+     "id": "son"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "neigh"
+    },
+    {
+     "do": "despawn",
+     "id": "court"
+    },
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "washer"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_time",
+     "hour": 18.0
+    },
+    {
+     "do": "spawn_npc",
+     "id": "elder",
+     "npc": "npc_x_relay_elder",
+     "model": "suta_old",
+     "location": "loc_sr_elder"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vrish",
+     "npc": "npc_x_vrishaketu",
+     "model": "young_warrior_anga",
+     "location": "loc_sr_vrish"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "youth",
+     "npc": "npc_x_relay_youth",
+     "model": "suta",
+     "location": "loc_sr_youth"
+    },
+    {
+     "do": "perform",
+     "id": "elder",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hurt",
+     "npc": "npc_x_panchala_driver",
+     "model": "suta_lying",
+     "location": "loc_sr_far"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_far",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_far",
+      "en": "Somebody calls from the edge of the dark",
+      "hi": "अँधेरे के किनारे से कोई पुकारता है"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_far",
+      "start_at": "loc_sr_me",
+      "start_near_m": 9,
+      "afoot": true,
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    },
+    {
+     "id": "lift",
+     "type": "deliver",
+     "hud": {
+      "key": "m.e11s.o.lift",
+      "en": "Carry the old driver to the fire. Again",
+      "hi": "बूढ़े सारथी को आग तक उठा लाइए। फिर से"
+     },
+     "target": "hurt",
+     "location": "loc_sr_by_fire",
+     "radius_m": 3.5,
+     "count": 1,
+     "params": {
+      "after": "hear_far",
+      "carry": true,
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    },
+    {
+     "id": "hear_lift",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_lift",
+      "en": "He can hear you now",
+      "hi": "अब वह सुन सकता है"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "ch15.kf_horses_spared",
+        "equals": true
+       }
+      ]
+     },
+     "params": {
+      "after": "lift",
+      "conversation": "c_lifted",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    },
+    {
+     "id": "hear_lift_2",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_lift_2",
+      "en": "He can hear you now",
+      "hi": "अब वह सुन सकता है"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "flag",
+      "flag": "ch15.kf_horses_spared",
+      "equals": true
+     },
+     "params": {
+      "after": "lift",
+      "conversation": "c_lifted_pair",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    },
+    {
+     "id": "sing_carried",
+     "type": "recite",
+     "hud": {
+      "key": "m.e11s.o.sing_carried",
+      "en": "Sing the first verse, as it was",
+      "hi": "पहला पद गाइए, जैसा हुआ था"
+     },
+     "minigame": "recite_message",
+     "params": {
+      "after": "lift",
+      "message_text": {
+       "key": "m.e11s.verse.sing_carried",
+       "en": "The arrows fell, and a driver lifted a driver.",
+       "hi": "बाण गिरते रहे, सारथी ने सारथी को उठाया।"
+      },
+      "mistakes_counter": "song_slips",
+      "show_words_s": 5,
+      "practice": true,
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    }
+   ],
+   "next": "the_boast"
+  },
+  {
+   "id": "verse_left",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "despawn",
+     "id": "elder"
+    },
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "hurt"
+    },
+    {
+     "do": "despawn",
+     "id": "son"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "neigh"
+    },
+    {
+     "do": "despawn",
+     "id": "court"
+    },
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "washer"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_time",
+     "hour": 18.0
+    },
+    {
+     "do": "spawn_npc",
+     "id": "elder",
+     "npc": "npc_x_relay_elder",
+     "model": "suta_old",
+     "location": "loc_sr_elder"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vrish",
+     "npc": "npc_x_vrishaketu",
+     "model": "young_warrior_anga",
+     "location": "loc_sr_vrish"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "youth",
+     "npc": "npc_x_relay_youth",
+     "model": "suta",
+     "location": "loc_sr_youth"
+    },
+    {
+     "do": "perform",
+     "id": "elder",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "son",
+     "npc": "npc_x_panchala_son",
+     "model": "suta",
+     "location": "loc_sr_son"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "mare",
+     "npc": "npc_horse_chariot",
+     "model": "horse_riding_bay",
+     "location": "loc_sr_mare"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_son",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_son",
+      "en": "A driver from Panchala looks at you",
+      "hi": "पांचाल का एक सारथी आपको देख रहा है"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_left",
+      "start_at": "loc_sr_me",
+      "start_near_m": 9,
+      "afoot": true,
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    },
+    {
+     "id": "water_mare",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11s.o.water_mare",
+      "en": "Give the mare water. She remembers nothing",
+      "hi": "घोड़ी को पानी दीजिए। उसे कुछ याद नहीं"
+     },
+     "location": "loc_sr_mare_by",
+     "radius_m": 2.8,
+     "params": {
+      "after": "hear_son",
+      "seconds": 5,
+      "activity": "water_horses",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    },
+    {
+     "id": "hear_son_2",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_son_2",
+      "en": "Ask him about his father",
+      "hi": "उसके पिता के बारे में पूछिए"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_left_after",
+      "after": "water_mare",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    },
+    {
+     "id": "sing_left",
+     "type": "recite",
+     "hud": {
+      "key": "m.e11s.o.sing_left",
+      "en": "Sing the first verse, as it was",
+      "hi": "पहला पद गाइए, जैसा हुआ था"
+     },
+     "minigame": "recite_message",
+     "params": {
+      "after": "hear_son_2",
+      "message_text": {
+       "key": "m.e11s.verse.sing_left",
+       "en": "He cut the horses free, and did not look back.",
+       "hi": "घोड़े खोल दिए, और पीछे नहीं देखा।"
+      },
+      "mistakes_counter": "song_slips",
+      "show_words_s": 5,
+      "practice": true,
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    }
+   ],
+   "next": "the_boast"
+  },
+  {
+   "id": "verse_spoil",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "despawn",
+     "id": "elder"
+    },
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "hurt"
+    },
+    {
+     "do": "despawn",
+     "id": "son"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "neigh"
+    },
+    {
+     "do": "despawn",
+     "id": "court"
+    },
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "washer"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_time",
+     "hour": 18.0
+    },
+    {
+     "do": "spawn_npc",
+     "id": "elder",
+     "npc": "npc_x_relay_elder",
+     "model": "suta_old",
+     "location": "loc_sr_elder"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vrish",
+     "npc": "npc_x_vrishaketu",
+     "model": "young_warrior_anga",
+     "location": "loc_sr_vrish"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "youth",
+     "npc": "npc_x_relay_youth",
+     "model": "suta",
+     "location": "loc_sr_youth"
+    },
+    {
+     "do": "perform",
+     "id": "elder",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "son",
+     "npc": "npc_x_panchala_son",
+     "model": "suta",
+     "location": "loc_sr_son"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "mare",
+     "npc": "npc_horse_chariot",
+     "model": "horse_riding_bay",
+     "location": "loc_sr_mare"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_debt",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_debt",
+      "en": "A driver from Panchala looks at you",
+      "hi": "पांचाल का एक सारथी आपको देख रहा है"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_spoil",
+      "start_at": "loc_sr_me",
+      "start_near_m": 9,
+      "afoot": true,
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    },
+    {
+     "id": "give_horse",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11s.o.give_horse",
+      "en": "Untie your horse for him",
+      "hi": "उसके लिए अपना घोड़ा खोलिए"
+     },
+     "location": "loc_sr_mare_by",
+     "radius_m": 2.8,
+     "params": {
+      "after": "hear_debt",
+      "seconds": 4,
+      "activity": "lift_bar",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    },
+    {
+     "id": "sing_spoil",
+     "type": "recite",
+     "hud": {
+      "key": "m.e11s.o.sing_spoil",
+      "en": "Sing the verse you never sang",
+      "hi": "वह पद गाइए, जो कभी नहीं गाया"
+     },
+     "minigame": "recite_message",
+     "params": {
+      "after": "give_horse",
+      "message_text": {
+       "key": "m.e11s.verse.sing_spoil",
+       "en": "Two horses for six nishka. I took them, and was ashamed.",
+       "hi": "दो घोड़े, छह निष्क। मैंने लिए, और लज्जित हुआ।"
+      },
+      "mistakes_counter": "song_slips",
+      "show_words_s": 5,
+      "practice": true,
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    },
+    {
+     "id": "hear_debt_2",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_debt_2",
+      "en": "He does not take the horse",
+      "hi": "वह घोड़ा नहीं लेता"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_spoil_after",
+      "after": "sing_spoil",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    }
+   ],
+   "next": "the_boast"
+  },
+  {
+   "id": "the_boast",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "despawn",
+     "id": "elder"
+    },
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "hurt"
+    },
+    {
+     "do": "despawn",
+     "id": "son"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "neigh"
+    },
+    {
+     "do": "despawn",
+     "id": "court"
+    },
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "washer"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_time",
+     "hour": 18.2
+    },
+    {
+     "do": "spawn_npc",
+     "id": "elder",
+     "npc": "npc_x_relay_elder",
+     "model": "suta_old",
+     "location": "loc_sr_elder"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vrish",
+     "npc": "npc_x_vrishaketu",
+     "model": "young_warrior_anga",
+     "location": "loc_sr_vrish"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "youth",
+     "npc": "npc_x_relay_youth",
+     "model": "suta",
+     "location": "loc_sr_youth"
+    },
+    {
+     "do": "perform",
+     "id": "elder",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_boast",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_boast",
+      "en": "A young driver has a question",
+      "hi": "एक युवा सारथी कुछ पूछता है"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "flag",
+      "flag": "rsong.first",
+      "equals": true
+     },
+     "params": {
+      "conversation": "c_boast_won",
+      "start_at": "loc_sr_me",
+      "start_near_m": 9,
+      "afoot": true,
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    },
+    {
+     "id": "hear_boast_2",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_boast_2",
+      "en": "A young driver has a question",
+      "hi": "एक युवा सारथी कुछ पूछता है"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "rsong.first",
+        "equals": true
+       }
+      ]
+     },
+     "params": {
+      "conversation": "c_boast_lost",
+      "start_at": "loc_sr_me",
+      "start_near_m": 9,
+      "afoot": true,
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    },
+    {
+     "id": "to_car",
+     "type": "go_to",
+     "hud": {
+      "key": "m.e11s.o.to_car",
+      "en": "Go to your chariot. This verse needs wheels",
+      "hi": "अपने रथ पर जाइए। इस पद को पहिये चाहिए"
+     },
+     "location": "loc_sr_duel_me",
+     "radius_m": 3.5,
+     "params": {
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_log_1",
+         5,
+         1.7,
+         1
+        ],
+        [
+         "loc_sr_log_2",
+         5,
+         1.9,
+         1
+        ],
+        [
+         "loc_sr_stand",
+         7,
+         2.4
+        ]
+       ],
+       "n": [
+        10,
+        20
+       ],
+       "face": "loc_sr_fire"
+      }
+     }
+    }
+   ],
+   "next": [
+    {
+     "if": {
+      "type": "flag",
+      "flag": "rsong.race",
+      "equals": "cut"
+     },
+     "goto": "mend_strap"
+    },
+    {
+     "goto": "the_duel"
+    }
+   ]
+  },
+  {
+   "id": "mend_strap",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_time",
+     "hour": 18.3
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_car",
+     "model": "chariot_two_horse_light",
+     "location": "loc_sr_duel_0"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "youth",
+     "npc": "npc_x_relay_youth",
+     "model": "suta",
+     "location": "loc_sr_duel_youth"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_strap",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_strap",
+      "en": "Look at his harness first",
+      "hi": "पहले उसका साज़ देखिए"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_strap",
+      "start_at": "loc_sr_duel_me",
+      "start_near_m": 8,
+      "afoot": true
+     }
+    },
+    {
+     "id": "tie_strap",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11s.o.tie_strap",
+      "en": "Tie the boy's strap. Well, this time",
+      "hi": "लड़के का पट्टा बाँधिए। इस बार अच्छे से"
+     },
+     "location": "loc_sr_duel_youth",
+     "radius_m": 4,
+     "time_limit_s": 9,
+     "params": {
+      "after": "hear_strap",
+      "hands": "steady",
+      "watch": "youth"
+     }
+    }
+   ],
+   "next": "the_duel"
+  },
+  {
+   "id": "the_duel",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_time",
+     "hour": 18.4
+    },
+    {
+     "do": "set_weather",
+     "value": "red_dusk"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_car",
+     "model": "chariot_two_horse_light",
+     "location": "loc_sr_duel_0"
+    },
+    {
+     "do": "set_music",
+     "value": "chase"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "duel",
+     "type": "race",
+     "hud": {
+      "key": "m.e11s.o.duel",
+      "en": "Sing and drive! To the three trees",
+      "hi": "गाइए और दौड़ाइए! तीन पेड़ों तक"
+     },
+     "target": "obj_car",
+     "location": "loc_sr_duel_3",
+     "radius_m": 14,
+     "params": {
+      "start_at": "loc_sr_duel_me",
+      "start_near_m": 14,
+      "place_flag": "rsong.place",
+      "field": {
+       "way": [
+        "loc_sr_duel_0",
+        "loc_sr_duel_1",
+        "loc_sr_duel_2",
+        "loc_sr_duel_3"
+       ],
+       "round_m": 40,
+       "half_w": 6,
+       "cars": [
+        {
+         "id": "boy",
+         "top": 11.2,
+         "bend": 9.3,
+         "habit": "",
+         "off": 5,
+         "cloth": 3099246
+        }
+       ],
+       "last": true,
+       "badge": true,
+       "talk": [
+        [
+         40,
+         "c_v_fair",
+         "rsong.race",
+         "fair"
+        ],
+        [
+         40,
+         "c_v_warned",
+         "rsong.race",
+         "warned"
+        ],
+        [
+         40,
+         "c_v_cut",
+         "rsong.race",
+         "cut"
+        ],
+        [
+         170,
+         "c_v_first",
+         "rsong.first",
+         true
+        ],
+        [
+         170,
+         "c_v_last",
+         "rsong.first",
+         false
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "next": "duel_over"
+  },
+  {
+   "id": "duel_over",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "elder"
+    },
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "set_time",
+     "hour": 18.5
+    },
+    {
+     "do": "spawn_npc",
+     "id": "youth",
+     "npc": "npc_x_relay_youth",
+     "model": "suta",
+     "location": "loc_sr_end_youth"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_won",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_won",
+      "en": "The boy jumps down",
+      "hi": "लड़का उतर आता है"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "flag",
+      "flag": "rsong.place",
+      "equals": 1
+     },
+     "params": {
+      "conversation": "c_duel_won",
+      "start_at": "loc_sr_end_me",
+      "start_near_m": 16,
+      "afoot": true
+     }
+    },
+    {
+     "id": "hear_lost",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_lost",
+      "en": "The boy jumps down",
+      "hi": "लड़का उतर आता है"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "rsong.place",
+        "equals": 1
+       }
+      ]
+     },
+     "params": {
+      "conversation": "c_duel_lost",
+      "start_at": "loc_sr_end_me",
+      "start_near_m": 16,
+      "afoot": true
+     }
+    },
+    {
+     "id": "wipe",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11s.o.wipe",
+      "en": "Rub your horses dry",
+      "hi": "घोड़ों को पोंछिए"
+     },
+     "location": "loc_sr_end_me",
+     "radius_m": 5,
+     "params": {
+      "seconds": 3,
+      "activity": "brush_horse"
+     }
+    }
+   ],
+   "next": "the_flame"
+  },
+  {
+   "id": "the_flame",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "despawn",
+     "id": "elder"
+    },
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "hurt"
+    },
+    {
+     "do": "despawn",
+     "id": "son"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "neigh"
+    },
+    {
+     "do": "despawn",
+     "id": "court"
+    },
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "washer"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_time",
+     "hour": 19.2
+    },
+    {
+     "do": "set_weather",
+     "value": "clear_evening"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "neigh",
+     "npc": "npc_x_radhas_neighbour",
+     "model": "village_woman_old",
+     "location": "loc_sr_neigh"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.wind",
+     "value": false
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_lane",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_lane",
+      "en": "The drivers' lane. An old neighbour waits",
+      "hi": "सूतों की गली। एक बूढ़ी पड़ोसन राह देखती है"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_lane",
+      "start_at": "loc_sr_lane_me",
+      "start_near_m": 10,
+      "afoot": true
+     }
+    },
+    {
+     "id": "carry_kept",
+     "type": "go_to",
+     "hud": {
+      "key": "m.e11s.o.carry_kept",
+      "en": "Carry the flame to Radha's door",
+      "hi": "ज्योति राधा के द्वार तक ले जाइए"
+     },
+     "location": "loc_sr_door",
+     "radius_m": 2.6,
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "ch16.sw_secret",
+        "equals": "told"
+       }
+      ]
+     },
+     "params": {
+      "after": "hear_lane",
+      "flame": {
+       "lamps": [
+        "loc_sr_stove",
+        "loc_sr_lamp_1",
+        "loc_sr_lamp_2",
+        "loc_sr_lamp_3"
+       ],
+       "out_flag": "rsong.wind"
+      }
+     }
+    },
+    {
+     "id": "carry_told",
+     "type": "go_to",
+     "hud": {
+      "key": "m.e11s.o.carry_told",
+      "en": "Carry the flame to Radha's door",
+      "hi": "ज्योति राधा के द्वार तक ले जाइए"
+     },
+     "location": "loc_sr_door",
+     "radius_m": 2.6,
+     "if": {
+      "type": "flag",
+      "flag": "ch16.sw_secret",
+      "equals": "told"
+     },
+     "params": {
+      "after": "hear_lane",
+      "flame": {
+       "lamps": [
+        "loc_sr_stove",
+        "loc_sr_lamp_1",
+        "loc_sr_lamp_2",
+        "loc_sr_lamp_3"
+       ],
+       "out_flag": "rsong.wind",
+       "dies_at": 34,
+       "conversation": "c_out_told"
+      }
+     }
+    },
+    {
+     "id": "light",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11s.o.light",
+      "en": "Light her lamp",
+      "hi": "उसका दीया जलाइए"
+     },
+     "location": "loc_sr_door",
+     "radius_m": 3,
+     "params": {
+      "seconds": 3,
+      "activity": "light_lamps"
+     }
+    }
+   ],
+   "next": "the_door"
+  },
+  {
+   "id": "the_door",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "neigh"
+    },
+    {
+     "do": "set_time",
+     "hour": 19.6
+    },
+    {
+     "do": "spawn_npc",
+     "id": "neigh",
+     "npc": "npc_x_radhas_neighbour",
+     "model": "village_woman_old",
+     "location": "loc_sr_door_neigh"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_kept",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_kept",
+      "en": "She asks about the secret",
+      "hi": "वह भेद के बारे में पूछती है"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "ch16.sw_secret",
+        "equals": "told"
+       }
+      ]
+     },
+     "params": {
+      "conversation": "c_door_kept",
+      "start_at": "loc_sr_door",
+      "start_near_m": 8
+     }
+    },
+    {
+     "id": "hear_told",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_told",
+      "en": "She knows what you told",
+      "hi": "वह जानती है, आपने क्या बताया"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "flag",
+      "flag": "ch16.sw_secret",
+      "equals": "told"
+     },
+     "params": {
+      "conversation": "c_door_told",
+      "start_at": "loc_sr_door",
+      "start_near_m": 8
+     }
+    },
+    {
+     "id": "soft",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11s.o.soft",
+      "en": "Beat the time softly. People sleep",
+      "hi": "धीरे ताल दीजिए। लोग सो रहे हैं"
+     },
+     "location": "loc_sr_door",
+     "radius_m": 4,
+     "time_limit_s": 8,
+     "params": {
+      "hands": "beat",
+      "lute": true
+     }
+    },
+    {
+     "id": "sing_kept",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.sing_kept",
+      "en": "The third verse, for Radha",
+      "hi": "तीसरा पद, राधा के लिए"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "ch16.sw_secret",
+        "equals": "told"
+       }
+      ]
+     },
+     "params": {
+      "after": "soft",
+      "conversation": "c_third_kept"
+     }
+    },
+    {
+     "id": "sing_told",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.sing_told",
+      "en": "The third verse, for two mothers",
+      "hi": "तीसरा पद, दो माँओं के लिए"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "flag",
+      "flag": "ch16.sw_secret",
+      "equals": "told"
+     },
+     "params": {
+      "after": "soft",
+      "conversation": "c_third_told"
+     }
+    }
+   ],
+   "next": "the_offer"
+  },
+  {
+   "id": "the_offer",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "court"
+    },
+    {
+     "do": "set_time",
+     "hour": 20.2
+    },
+    {
+     "do": "spawn_npc",
+     "id": "court",
+     "npc": "npc_x_court_man",
+     "model": "chamberlain_old",
+     "location": "loc_sr_court"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_offer",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_offer",
+      "en": "A man from the court has listened",
+      "hi": "राजसभा का एक आदमी सुन रहा था"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_offer",
+      "start_at": "loc_sr_door",
+      "start_near_m": 12
+     }
+    },
+    {
+     "id": "refuse",
+     "type": "choose",
+     "hud": {
+      "key": "m.e11s.o.refuse",
+      "en": "Answer the court",
+      "hi": "राजसभा को उत्तर दीजिए"
+     },
+     "params": {
+      "after": "hear_offer",
+      "conversation": "c_answer"
+     }
+    }
+   ],
+   "next": "the_hunt"
+  },
+  {
+   "id": "the_hunt",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "despawn",
+     "id": "elder"
+    },
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "hurt"
+    },
+    {
+     "do": "despawn",
+     "id": "son"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "neigh"
+    },
+    {
+     "do": "despawn",
+     "id": "court"
+    },
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "washer"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.lost",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "rsong.strings",
+     "value": 3
+    },
+    {
+     "do": "set_time",
+     "hour": 22.4
+    },
+    {
+     "do": "set_weather",
+     "value": "clear_night"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_car",
+     "model": "chariot_two_horse_light",
+     "location": "loc_sr_h_0"
+    },
+    {
+     "do": "set_music",
+     "value": "chase",
+     "sting": "swell"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "flee",
+     "type": "race",
+     "hud": {
+      "key": "m.e11s.o.flee",
+      "en": "Save the lute! Push them off before they grab",
+      "hi": "वीणा बचाइए! पकड़ने से पहले उन्हें धकेलिए"
+     },
+     "target": "obj_car",
+     "location": "loc_sr_h_6",
+     "radius_m": 16,
+     "params": {
+      "start_at": "loc_sr_h_me",
+      "start_near_m": 14,
+      "field": {
+       "mode": "hunt",
+       "way": [
+        "loc_sr_h_0",
+        "loc_sr_h_1",
+        "loc_sr_h_2",
+        "loc_sr_h_3",
+        "loc_sr_h_4",
+        "loc_sr_h_5",
+        "loc_sr_h_6"
+       ],
+       "round_m": 50,
+       "half_w": 7,
+       "strings": 3,
+       "strings_flag": "rsong.strings",
+       "lost_flag": "rsong.lost",
+       "hold_s": 1.2,
+       "rules": {
+        "grace": 4,
+        "hold": 1.9,
+        "rest": 5
+       },
+       "cars": [
+        {
+         "id": "man_a",
+         "cloth": 3811914
+        },
+        {
+         "id": "man_b",
+         "cloth": 3811914
+        },
+        {
+         "id": "man_c",
+         "cloth": 3811914
+        }
+       ],
+       "talk": [
+        [
+         30,
+         "c_hunt"
+        ],
+        [
+         170,
+         "c_hunt_2"
+        ],
+        [
+         480,
+         "c_hunt_3"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "fail": [
+    {
+     "id": "strings_gone",
+     "when": {
+      "type": "flag",
+      "flag": "rsong.lost",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.e11s.f.strings_gone",
+      "en": "They tore the last string off the lute.",
+      "hi": "उन्होंने वीणा का आख़िरी तार तोड़ लिया।"
+     }
+    }
+   ],
+   "next": "the_block"
+  },
+  {
+   "id": "the_block",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "set_time",
+     "hour": 22.6
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_car",
+     "model": "chariot_two_horse_light",
+     "location": "loc_sr_b_car"
+    },
+    {
+     "do": "set_music",
+     "value": "combat"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_block",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_block",
+      "en": "A tree lies across the road",
+      "hi": "रास्ते पर पेड़ गिरा है"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_block",
+      "start_at": "loc_sr_b_me",
+      "start_near_m": 9,
+      "afoot": true
+     }
+    },
+    {
+     "id": "stand",
+     "type": "defeat",
+     "hud": {
+      "key": "m.e11s.o.stand",
+      "en": "Keep them off the lute (4)",
+      "hi": "उन्हें वीणा से दूर रखिए (4)"
+     },
+     "target": "obj_song_breaker",
+     "location": "loc_sr_b_me",
+     "count": 4,
+     "params": {
+      "after": "hear_block",
+      "non_lethal": true,
+      "groups": [
+       {
+        "count": 2,
+        "from": "loc_sr_b_1"
+       },
+       {
+        "count": 2,
+        "from": "loc_sr_b_2"
+       }
+      ],
+      "every_s": 9
+     }
+    }
+   ],
+   "next": "the_lute"
+  },
+  {
+   "id": "the_lute",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "set_time",
+     "hour": 22.8
+    },
+    {
+     "do": "spawn_npc",
+     "id": "captain",
+     "npc": "npc_x_song_captain",
+     "model": "guard_captain",
+     "location": "loc_sr_b_cap"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "man_a",
+     "npc": "npc_x_song_breaker",
+     "model": "guard_night_torch",
+     "location": "loc_sr_b_a"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "man_b",
+     "npc": "npc_x_song_breaker",
+     "model": "guard_night_torch",
+     "location": "loc_sr_b_b"
+    },
+    {
+     "do": "set_music",
+     "value": "silence"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_lute_piece",
+     "model": "lute_gourd_broken",
+     "location": "loc_sr_p_1"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_lute_piece",
+     "model": "lute_neck_broken",
+     "location": "loc_sr_p_2"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_lute_piece",
+     "model": "lute_strings_torn",
+     "location": "loc_sr_p_3"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_break",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_break",
+      "en": "Ten more men with torches",
+      "hi": "मशालें लिए दस और आदमी"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_break",
+      "start_at": "loc_sr_b_me",
+      "start_near_m": 10
+     }
+    },
+    {
+     "id": "pieces",
+     "type": "collect",
+     "hud": {
+      "key": "m.e11s.o.pieces",
+      "en": "Gather what is left of the lute (3)",
+      "hi": "वीणा के टुकड़े समेटिए (3)"
+     },
+     "target": "obj_lute_piece",
+     "location": "loc_sr_p_1",
+     "count": 3,
+     "params": {
+      "after": "hear_break"
+     }
+    }
+   ],
+   "next": "the_captain"
+  },
+  {
+   "id": "the_captain",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_lute_piece"
+    },
+    {
+     "do": "set_time",
+     "hour": 23.0
+    },
+    {
+     "do": "spawn_npc",
+     "id": "captain",
+     "npc": "npc_x_song_captain",
+     "model": "guard_captain",
+     "location": "loc_sr_b_cap"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "man_a",
+     "npc": "npc_x_song_breaker",
+     "model": "guard_night_torch",
+     "location": "loc_sr_b_a"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vrish",
+     "npc": "npc_x_vrishaketu",
+     "model": "young_warrior_anga",
+     "location": "loc_sr_b_vrish"
+    },
+    {
+     "do": "perform",
+     "id": "vrish",
+     "act": "hold_weapon",
+     "loop": true
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_sword",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_sword",
+      "en": "Vrishaketu comes with his sword drawn",
+      "hi": "वृषकेतु तलवार खींचे आता है"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_sword",
+      "start_at": "loc_sr_b_me",
+      "start_near_m": 10
+     }
+    },
+    {
+     "id": "to_leader",
+     "type": "choose",
+     "hud": {
+      "key": "m.e11s.o.to_leader",
+      "en": "The leader has not left. Speak to him",
+      "hi": "नायक अब भी खड़ा है। उससे बोलिए"
+     },
+     "params": {
+      "after": "hear_sword",
+      "conversation": "c_captain",
+      "great_choice": true
+     }
+    }
+   ],
+   "next": "the_steps"
+  },
+  {
+   "id": "the_steps",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "despawn",
+     "id": "elder"
+    },
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "hurt"
+    },
+    {
+     "do": "despawn",
+     "id": "son"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "neigh"
+    },
+    {
+     "do": "despawn",
+     "id": "court"
+    },
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "washer"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_time",
+     "hour": 4.9
+    },
+    {
+     "do": "set_weather",
+     "value": "mist_pre_dawn"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "girl",
+     "npc": "npc_x_river_girl",
+     "model": "village_girl",
+     "location": "loc_sr_girl"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "washer",
+     "npc": "npc_x_river_washer",
+     "model": "village_woman_old",
+     "location": "loc_sr_washer"
+    },
+    {
+     "do": "set_music",
+     "value": "silence"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "lay",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11s.o.lay",
+      "en": "Lay the broken lute on the free place",
+      "hi": "टूटी वीणा ख़ाली जगह पर रखिए"
+     },
+     "location": "loc_sr_stone",
+     "radius_m": 3,
+     "params": {
+      "start_at": "loc_sr_bank",
+      "start_near_m": 12,
+      "seconds": 3,
+      "activity": "arrange",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "counter": "river_people",
+       "each": 3,
+       "from": 4
+      }
+     }
+    },
+    {
+     "id": "hear_river",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_river",
+      "en": "The water girls are here early",
+      "hi": "पनिहारिनें सवेरे ही आ गईं"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_river",
+      "after": "lay",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "counter": "river_people",
+       "each": 3,
+       "from": 4
+      }
+     }
+    }
+   ],
+   "next": "the_hands"
+  },
+  {
+   "id": "the_hands",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "despawn",
+     "id": "elder"
+    },
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "hurt"
+    },
+    {
+     "do": "despawn",
+     "id": "son"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "neigh"
+    },
+    {
+     "do": "despawn",
+     "id": "court"
+    },
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "washer"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_time",
+     "hour": 5.2
+    },
+    {
+     "do": "set_weather",
+     "value": "mist_pre_dawn"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "girl",
+     "npc": "npc_x_river_girl",
+     "model": "village_girl",
+     "location": "loc_sr_girl"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "washer",
+     "npc": "npc_x_river_washer",
+     "model": "village_woman_old",
+     "location": "loc_sr_washer"
+    },
+    {
+     "do": "set_music",
+     "value": "silence"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "clap_1",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11s.o.clap_1",
+      "en": "Beat the time with your hands",
+      "hi": "हाथों से ताल दीजिए"
+     },
+     "location": "loc_sr_stone",
+     "radius_m": 5,
+     "time_limit_s": 11,
+     "params": {
+      "start_at": "loc_sr_bank",
+      "start_near_m": 12,
+      "hands": "beat",
+      "hands_good_counter": "river_people",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "counter": "river_people",
+       "each": 3,
+       "from": 4
+      }
+     }
+    },
+    {
+     "id": "fourth_sang",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.fourth_sang",
+      "en": "The verse of this place",
+      "hi": "इस जगह का पद"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "flag",
+      "flag": "rsong.armour",
+      "equals": "sang"
+     },
+     "params": {
+      "after": "clap_1",
+      "conversation": "c_v4_sang",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "counter": "river_people",
+       "each": 3,
+       "from": 4
+      }
+     }
+    },
+    {
+     "id": "fourth_cloth",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.fourth_cloth",
+      "en": "The verse of this place",
+      "hi": "इस जगह का पद"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "flag",
+      "flag": "rsong.armour",
+      "equals": "cloth"
+     },
+     "params": {
+      "after": "clap_1",
+      "conversation": "c_v4_cloth",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "counter": "river_people",
+       "each": 3,
+       "from": 4
+      }
+     }
+    },
+    {
+     "id": "fourth_shout",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.fourth_shout",
+      "en": "The verse of this place",
+      "hi": "इस जगह का पद"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "flag",
+      "flag": "rsong.armour",
+      "equals": "shout"
+     },
+     "params": {
+      "after": "clap_1",
+      "conversation": "c_v4_shout",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "counter": "river_people",
+       "each": 3,
+       "from": 4
+      }
+     }
+    },
+    {
+     "id": "clap_2",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11s.o.clap_2",
+      "en": "They beat with you. Do not stop",
+      "hi": "वे साथ ताल दे रहे हैं। रुकिए मत"
+     },
+     "location": "loc_sr_stone",
+     "radius_m": 5,
+     "time_limit_s": 13,
+     "params": {
+      "after": "clap_1",
+      "hands": "beat",
+      "hands_good_counter": "river_people",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "counter": "river_people",
+       "each": 3,
+       "from": 4
+      }
+     }
+    },
+    {
+     "id": "hear_old",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_old",
+      "en": "An old washerwoman speaks",
+      "hi": "एक बूढ़ी धोबिन बोलती है"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_v4_b",
+      "after": "clap_2",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "counter": "river_people",
+       "each": 3,
+       "from": 4
+      }
+     }
+    }
+   ],
+   "next": "the_water"
+  },
+  {
+   "id": "the_water",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "despawn",
+     "id": "elder"
+    },
+    {
+     "do": "despawn",
+     "id": "youth"
+    },
+    {
+     "do": "despawn",
+     "id": "hurt"
+    },
+    {
+     "do": "despawn",
+     "id": "son"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "neigh"
+    },
+    {
+     "do": "despawn",
+     "id": "court"
+    },
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "man_a"
+    },
+    {
+     "do": "despawn",
+     "id": "man_b"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "washer"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_time",
+     "hour": 5.6
+    },
+    {
+     "do": "set_weather",
+     "value": "clear"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "girl",
+     "npc": "npc_x_river_girl",
+     "model": "village_girl",
+     "location": "loc_sr_girl"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "washer",
+     "npc": "npc_x_river_washer",
+     "model": "village_woman_old",
+     "location": "loc_sr_washer"
+    },
+    {
+     "do": "set_music",
+     "value": "silence"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "captain",
+     "npc": "npc_x_song_captain",
+     "model": "guard_captain",
+     "location": "loc_sr_cap",
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "rsong.captain",
+        "equals": "go"
+       }
+      ]
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vrish",
+     "npc": "npc_x_vrishaketu",
+     "model": "young_warrior_anga",
+     "location": "loc_sr_r_vrish"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "wade",
+     "type": "go_to",
+     "hud": {
+      "key": "m.e11s.o.wade",
+      "en": "Walk into the river, as he did",
+      "hi": "नदी में उतरिए, जैसे वे उतरते थे"
+     },
+     "location": "loc_sr_wade",
+     "radius_m": 2.5,
+     "params": {
+      "start_at": "loc_sr_bank",
+      "start_near_m": 14,
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "each": 0,
+       "from": 20
+      }
+     }
+    },
+    {
+     "id": "fifth_name",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.fifth_name",
+      "en": "The leader stands in the water",
+      "hi": "नायक पानी में खड़ा है"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "flag",
+      "flag": "rsong.captain",
+      "equals": "name"
+     },
+     "params": {
+      "after": "wade",
+      "conversation": "c_v5_name",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "each": 0,
+       "from": 20
+      }
+     }
+    },
+    {
+     "id": "fifth_come",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.fifth_come",
+      "en": "The leader stands in the water",
+      "hi": "नायक पानी में खड़ा है"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "flag",
+      "flag": "rsong.captain",
+      "equals": "come"
+     },
+     "params": {
+      "after": "wade",
+      "conversation": "c_v5_come",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "each": 0,
+       "from": 20
+      }
+     }
+    },
+    {
+     "id": "breath",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11s.o.breath",
+      "en": "Stand still. The sun comes",
+      "hi": "शांत खड़े रहिए। सूरज निकलता है"
+     },
+     "location": "loc_sr_wade",
+     "radius_m": 4,
+     "time_limit_s": 5,
+     "params": {
+      "after": "wade",
+      "hands": "hush",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "each": 0,
+       "from": 20
+      }
+     }
+    }
+   ],
+   "next": "the_song"
+  },
+  {
+   "id": "the_song",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "captain"
+    },
+    {
+     "do": "despawn",
+     "id": "vrish"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "washer"
+    },
+    {
+     "do": "set_time",
+     "hour": 6.0
+    },
+    {
+     "do": "set_weather",
+     "value": "clear"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "girl",
+     "npc": "npc_x_river_girl",
+     "model": "village_girl",
+     "location": "loc_sr_w_girl"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "washer",
+     "npc": "npc_x_river_washer",
+     "model": "village_woman_old",
+     "location": "loc_sr_w_washer"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "captain",
+     "npc": "npc_x_song_captain",
+     "model": "guard_captain",
+     "location": "loc_sr_cap",
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "rsong.captain",
+        "equals": "go"
+       }
+      ]
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vrish",
+     "npc": "npc_x_vrishaketu",
+     "model": "young_warrior_anga",
+     "location": "loc_sr_r_vrish"
+    },
+    {
+     "do": "set_music",
+     "value": "silence"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_begin",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_begin",
+      "en": "Somebody else begins the song",
+      "hi": "गीत कोई और शुरू करता है"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_begin",
+      "start_at": "loc_sr_wade",
+      "start_near_m": 6,
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "each": 0,
+       "from": 20
+      },
+      "joy": 0.2
+     }
+    },
+    {
+     "id": "listen",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11s.o.listen",
+      "en": "Listen. Only listen",
+      "hi": "सुनिए। बस सुनिए"
+     },
+     "location": "loc_sr_wade",
+     "radius_m": 5,
+     "time_limit_s": 5,
+     "params": {
+      "after": "hear_begin",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "each": 0,
+       "from": 20
+      }
+     }
+    },
+    {
+     "id": "hear_last",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11s.o.hear_last",
+      "en": "Vrishaketu comes to you",
+      "hi": "वृषकेतु पास आता है"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_last",
+      "after": "listen",
+      "crowd": {
+       "where": [
+        [
+         "loc_sr_w_1",
+         7,
+         2.6
+        ],
+        [
+         "loc_sr_w_2",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_3",
+         9,
+         3.2
+        ],
+        [
+         "loc_sr_w_4",
+         8,
+         3
+        ]
+       ],
+       "n": [
+        10,
+        10
+       ],
+       "face": "loc_sr_bank",
+       "fixed": true,
+       "each": 0,
+       "from": 20
+      }
+     }
+    }
+   ],
+   "next": "pass"
+  }
+ ]
+}

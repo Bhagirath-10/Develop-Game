@@ -205,7 +205,7 @@
             "hi": "अँधेरे में रुको, जब तक वह सो न जाए।"
           },
           "params": {
-            "seconds": 20,
+            "seconds": 10, "hands": "hush", "hands_need": 2,
             "stay_hidden": true
           }
         }
@@ -367,15 +367,6 @@
           }
         },
         {
-          "speaker": "p_sainik",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch04_prep_digging_tools.c_tools.2",
-            "en": "Iron. That will be missed.",
-            "hi": "लोहा। उसकी कमी खलेगी।"
-          }
-        },
-        {
           "speaker": "npc_khanaka",
           "mood": "amused",
           "text": {
@@ -391,24 +382,6 @@
             "key": "d.ch04_prep_digging_tools.c_tools.4",
             "en": "Three spades, two baskets. And the watchman there drinks.",
             "hi": "तीन फावड़े, दो टोकरियाँ। और वहाँ का चौकीदार पीता है।"
-          }
-        },
-        {
-          "speaker": "p_sainik",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch04_prep_digging_tools.c_tools.5",
-            "en": "Then I will bring something to drink.",
-            "hi": "तो मैं पीने को कुछ ले आऊँगा।"
-          }
-        },
-        {
-          "speaker": "npc_khanaka",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch04_prep_digging_tools.c_tools.6",
-            "en": "Bring nothing that can be traced to you.",
-            "hi": "ऐसा कुछ मत लाना जिससे तुम्हारा पता चले।"
           }
         }
       ]

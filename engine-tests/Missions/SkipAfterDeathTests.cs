@@ -128,7 +128,7 @@ namespace Rathayuga.Tests.Missions
             var o = new JObject
             {
                 ["type"] = type, ["npc"] = "npc_x_pratikamin", ["entity"] = "npc_x_pratikamin", ["meters"] = 1,
-                ["counter"] = "n", ["value"] = 1, ["timer"] = "ford", ["flag"] = "f",
+                ["counter"] = "n", ["value"] = 1, ["timer"] = "easy_drive", ["flag"] = "f",
             };
             if (type == "any") o["of"] = new JArray(When("npc_dead"));
             return o;

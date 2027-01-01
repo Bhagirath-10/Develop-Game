@@ -137,7 +137,7 @@ export function addGroundDetail(mat, opts = {}) {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nuniform vec2 uOrigin;\nvarying vec2 vGAbs;\nvarying float vGH;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{ vec4 gw = modelMatrix * vec4(transformed, 1.0); vGAbs = vec2(gw.x, -gw.z) + uOrigin; vGH = gw.y; }');
-    let fs = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE);
+    let fs = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (opts.grass ? 'varying vec4 vGrass;\n' : '') + NOISE);
     // the painted place: damp darker, worn paths paler with less colour, the packed clay of the ring red-brown and
     // smooth; the grass layer gives way to the paths and the ring
     const paint = `diffuseColor.rgb *= 1.0 - 0.34 * pt.g;
@@ -201,8 +201,8 @@ export function addGroundDetail(mat, opts = {}) {
         nC = mix(nC, vec4(0.5), bank * (0.5 + 0.5 * smoothstep(5.0, 17.0, far)));
         // (at the foot of walls and in corners, where nobody treads, some weeds come up)
         float weed = smoothstep(0.35, 0.7, wr.b) * smoothstep(0.5, 0.62, nS.a * 0.5 + nC.r * 0.5);
-        float grassy = max(smoothstep(0.43, 0.62, gp) * (1.0 - bare) * (1.0 - bank), weed * 0.8);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(0.82, 0.96, 0.5), vec3(1.1, 1.03, 0.62), n3), grassy * 0.75);
+        float grassy = max(smoothstep(0.43, 0.62, gp${opts.grass ? ' + (vGrass.a - 0.5) * 0.42' : ''}) * (1.0 - bare) * (1.0 - bank), weed * 0.8);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${opts.grass ? 'vGrass.rgb * 2.0 * mix(vec3(0.86, 0.96, 0.9), vec3(1.14, 1.04, 1.1), n3)' : 'mix(vec3(0.82, 0.96, 0.5), vec3(1.1, 1.03, 0.62), n3)'}, grassy * ${opts.grass ? '0.85' : '0.75'});
         float clods = nC.b * 0.55 + nC.g * 0.45, crumb = nC.r * 0.6 + nC.a * 0.4;
         diffuseColor.rgb *= mix(vec3(1.0), vec3(mix(0.78, 1.14, clods) * mix(0.85, 1.11, crumb)), 1.0 - 0.6 * max(max(wr.r, wr.g * 0.5), bank));
         float pebble = smoothstep(mix(0.84, 0.66, bank), mix(0.9, 0.7, bank), nC.b) * (1.0 - grassy) * (1.0 - pt.b) * (1.0 - wr.r);

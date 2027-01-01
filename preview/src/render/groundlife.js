@@ -386,7 +386,7 @@ export class GroundLife {
     const c = world.land && world.land.terrain.chunks.get(Math.floor(km.x) + ',' + Math.floor(km.y)), D = c && c.data; if (!D || !D.col) return;
     // (the mean of the ground 30 m round him where grass can stand, not the road he walks on: the feet of every tuft in the wood were as pale as the road)
     const n = D.segs, r = Math.max(1, Math.round(0.03 * n)), i0 = Math.round((km.x - c.x) * n), j0 = Math.round((km.y - c.y) * n); let w = 0, a = 0, b = 0, d = 0;
-    for (let j = Math.max(0, j0 - r); j <= Math.min(n, j0 + r); j++) for (let i = Math.max(0, i0 - r); i <= Math.min(n, i0 + r); i++) { const k = j * (n + 1) + i, q = Math.max(0, 1 - D.aux[k * 4 + 2] / 90); w += q; a += D.col[k * 3] * q; b += D.col[k * 3 + 1] * q; d += D.col[k * 3 + 2] * q; }
+    for (let j = Math.max(0, j0 - r); j <= Math.min(n, j0 + r); j++) for (let i = Math.max(0, i0 - r); i <= Math.min(n, i0 + r); i++) { const k = j * (n + 1) + i, q = Math.max(0, 1 - D.aux[k * 4 + 2] / 90); w += q; const T = D.grass, t = k * 4, v = T ? T[t + 3] / 300 : 0, m = (o) => D.col[k * 3 + o] * (T ? 1 - v + v * T[t + o] / 127.5 : 1) * q; a += m(0); b += m(1); d += m(2); }          // (with the region's grass on it: on red earth every tuft had an orange foot)
     if (w > 0.5) C.setRGB(a / w * 0.85, b / w * 0.85, d / w * 0.85);
   }
   place(world, centre) {
@@ -489,7 +489,7 @@ export class GroundLife {
   }
   updatePuffs(dt) {
     // nothing in the air (most of the time): no work and no upload
-    if (!this.puffs.some((pf) => pf.age < 1)) { if (this.puffsIdle) return; this.puffsIdle = true; } else this.puffsIdle = false;
+    if (!this.puffs.some((pf) => pf.age < 1)) { if (this.puffsIdle) { this.puffPts.visible = false; return; } this.puffsIdle = true; } else { this.puffsIdle = false; this.puffPts.visible = true; }
     const pa = this.puffPts.geometry.attributes.position, la = this.puffPts.geometry.attributes.life;
     this.puffs.forEach((pf, i) => {
       if (pf.age < 1) { pf.age = Math.min(1, pf.age + dt / pf.life); pf.p.addScaledVector(pf.v, dt); pf.v.multiplyScalar(1 - dt * 1.2); }
