@@ -1,0 +1,138 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "sa",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_song_on_the_road:0:door.song=true,ch15.kf_driver=carried,ch02_race_for_anga.place=1,ch16.sw_secret=kept,ch11.b_sang=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "sb",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_song_on_the_road:1:door.song=true,ch15.kf_driver=left,ch02_race.sabotaged_ashu=true,ch16.sw_secret=told,ch11.b_cloth=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "sc",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_song_on_the_road:2:door.song=true,ch15.kf_driver=spoil,ch02_race.warned_groom=true,ch11.b_shouted=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DIFF": "maharathi"
+   }
+  },
+  {
+   "name": "ra",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_two_old_fools:0:door.race=true,ch02_race.sabotaged_ashu=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "rb",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_two_old_fools:1:door.race=true,ch02_race_for_anga.place=1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1",
+    "WAY": "b"
+   }
+  },
+  {
+   "name": "rc",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_two_old_fools:2:door.race=true,ch02_race.warned_groom=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DIFF": "maharathi"
+   }
+  },
+  {
+   "name": "tra",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_two_old_fools",
+    "THUMB_NAME": "tra",
+    "THUMB_TO": "strap_fair",
+    "THUMB_MAX": "700"
+   }
+  },
+  {
+   "name": "trb",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_two_old_fools",
+    "THUMB_NAME": "trb",
+    "THUMB_FROM": "start_line:loc_tf_line",
+    "THUMB_MAX": "900"
+   }
+  },
+  {
+   "name": "tsa",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_song_on_the_road",
+    "THUMB_NAME": "tsa",
+    "THUMB_TO": "duel_over",
+    "THUMB_MAX": "700"
+   }
+  },
+  {
+   "name": "tsb",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_song_on_the_road",
+    "THUMB_NAME": "tsb",
+    "THUMB_FROM": "the_hunt:loc_sr_door",
+    "THUMB_TO": "the_pieces",
+    "THUMB_MAX": "600",
+    "THUMB_FIGHT": "1"
+   }
+  },
+  {
+   "name": "tsc",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_song_on_the_road",
+    "THUMB_NAME": "tsc",
+    "THUMB_FROM": "the_steps:loc_sr_bank",
+    "THUMB_MAX": "700"
+   }
+  },
+  {
+   "name": "bal",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_FIGHTS": "ch18_end_the_song_on_the_road/the_block",
+    "BALANCE_TRIES": "3"
+   }
+  }
+ ]
+}

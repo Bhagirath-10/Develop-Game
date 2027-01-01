@@ -21,6 +21,7 @@ import { folkBody, folkReady, cutCloths, tuck } from './city_cloth.js';
 import { RQ } from '../render/quality.js';
 import { burns } from '../render/burning.js';
 import { skinWith } from '../render/people_look.js';
+import { held, upright } from './sweep.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const nameOf = (o) => (o.userData && o.userData.name) || o.name || '';
@@ -101,11 +102,12 @@ export function runDress(r, look, { up, lo, hd, woman, beard, grey }, rgb) {
   else if (/^(uttariya|shawl)/i.test(mn)) { d = woman && hd ? hd : up; k = woman || look.shawl ? 1 : 0; }
   else if (/^veil/i.test(mn)) { d = hd; k = hd ? 1 : 0; }
   else if (/^(choli|blouse)/i.test(mn)) d = up; else if (/^sash/i.test(mn)) d = woman ? lo : up; else if (/^(dhoti|skirt|sari|lungi)/i.test(mn)) d = lo;
-  else if (/^human\.body/i.test(mn)) { rgb[0] = c[0] * look.skin; rgb[1] = c[1] * look.skin; rgb[2] = c[2] * look.skin; return 1; }
+  else if (mn === 'hair_face') { d = grey ? GREY : c; k = r.name === 'moustache' && (woman || beard === 'none' || look.cls === 'child') ? 0 : 1; }          // (drawn brows and moustache: city_cloth.js)
+  else if (/^human\.body/i.test(mn) || mn === 'mouth') { rgb[0] = c[0] * look.skin; rgb[1] = c[1] * look.skin; rgb[2] = c[2] * look.skin; return 1; }
   else if (HAIR.test(mn)) { d = grey ? GREY : c; k = beard === 'dark' || beard === 'grey' || woman ? 1 : 2; if (woman && hd && /cards/i.test(mn)) k = 0; }        // (a woman's braid lies under her veil)
   const q = d || c, s = r.shade || 1, t = d && r.tint; for (let e = 0; e < 3; e++) rgb[e] = q[e] * s * (t ? t[e] : 1); return k;        // (shade: the folds of a skirt)
 }
-const GREY = [0.2, 0.2, 0.21], GREYER = 10;          // (the simple body's grey; and how much lighter that makes the black hair's picture: at 3.6 an old man's hair was still black)
+const GREY = [0.27, 0.262, 0.25], GREYER = 10;          // (the simple body's grey; and how much lighter that makes the black hair's picture: at 3.6 an old man's hair was still black)
 // what a look wears, in the wardrobe's words
 // a woman under a veil wears a blouse of its cloth, a little darker: her arm moves and the wide veil hangs still, and where
 // the sleeve came through it stood in ragged patches of another colour (doc 20, row 31)
@@ -121,7 +123,12 @@ export function dyeFar(rig, dye) {
   const far = rig.far && rig.far.mesh, runs = farRuns(rig); if (!far || !runs) return false;
   const s = far.geometry, n = s.attributes.position.count, g = new THREE.BufferGeometry(), keep = [], of = new Uint8Array(n); const col = new THREE.BufferAttribute(new Uint8Array(n * 3), 3, true);
   for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) g.setAttribute(k, s.attributes[k]);
-  runs.forEach((r, i) => { const d = dye(r.mat, r.name); keep[i] = d !== false; if (r.mat === 'far_eyes') { const w = s.attributes.color; for (let v = r.v0; v < r.v1; v++) for (let c = 0; c < 3; c++) col.array[v * 3 + c] = Math.min(255, Math.round(w.getComponent(v, c) * 255)); } else paintRun(col, r, d || r.c); of.fill(i, r.v0, r.v1); }); g.setAttribute('color', col);
+  // (the head keeps its picture, render/face_picture.js: its corners stand in the colour that picture is told from; the clothes are plain in their dye)
+  const u = s.attributes.uv, uv = u && runs.some((r) => r.head) ? new THREE.BufferAttribute(new Float32Array(n * 2), 2) : null; if (uv) g.setAttribute('uv', uv);
+  runs.forEach((r, i) => {
+    const d = dye(r.mat, r.name); keep[i] = d !== false; of.fill(i, r.v0, r.v1); if (!r.head) { paintRun(col, r, d || r.c); return; } paintRun(col, r, d ? r.head.map((h, k) => (d[k] / Math.max(0.004, r.c[k])) * h) : r.head);
+    for (let v = r.v0; v < r.v1; v++) { if (uv && (u.getX(v) || u.getY(v))) uv.setXY(v, u.getX(v), u.getY(v)); else { const c = r.sight ? r.sight.slice((v - r.v0) * 3, (v - r.v0) * 3 + 3) : d || r.c; for (let k = 0; k < 3; k++) col.array[v * 3 + k] = Math.min(255, Math.round(c[k] * 255)); } }
+  }); g.setAttribute('color', col);
   const ix = s.index.array, out = []; for (let t = 0; t < ix.length; t += 3) if (keep[of[ix[t]]]) out.push(ix[t], ix[t + 1], ix[t + 2]);
   g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1)); g.boundingSphere = s.boundingSphere; g.boundingBox = s.boundingBox; far.geometry = g; return true;
 }
@@ -353,11 +360,11 @@ export class Load {
     if (d.on === 'head') { if (seatAt(n.rig, _s)) n.obj.worldToLocal(_p.copy(_s)); else _p.y += 0.17; if (n.ward && n.ward.veil && n.ward.veil.parent) _p.y += 0.012; m.position.copy(_p); return; }
     if (d.on === 'shoulder') { _p.y += 0.055; _p.x += 0.035; m.position.copy(_p); return; }
     m.position.copy(_p); if (!d.orient) return;
-    const [u, f] = d.orient; _U.set(-u[0], u[1], u[2]).normalize(); _F.set(-f[0], f[1], f[2]); _F.addScaledVector(_U, -_F.dot(_U)).normalize().negate(); _x.crossVectors(_U, _F).normalize();
+    const [u, f] = n.broomK && d.act === 'sweep' ? upright(d.orient, n.broomK) : d.orient; _U.set(-u[0], u[1], u[2]).normalize(); _F.set(-f[0], f[1], f[2]); _F.addScaledVector(_U, -_F.dot(_U)).normalize().negate(); _x.crossVectors(_U, _F).normalize();
     _M.makeBasis(_x, _U, _F); m.quaternion.setFromRotationMatrix(_M);
   }
   flicker(t) { if (this.id === 'lamp' && this.mesh) { const k = 0.85 + 0.15 * Math.sin(t * 11) + 0.1 * Math.sin(t * 23.7); this.mesh.children[0].scale.set(1, k, 1); this.mesh.children[1].scale.setScalar(0.8 + 0.12 * k); } }
 }
 // the pose of an act of acting_acts.js at its time t
-export function actPose(rig, obj, act, t) { const d = ACTS[act]; if (d && d.pose) applyPose(rig, obj, d.pose.keys ? track(d.pose.keys, (t / d.pose.period) % 1) : d.pose); }
+export function actPose(rig, obj, act, t, up = 0) { const d = ACTS[act]; if (d && d.pose) applyPose(rig, obj, held(d.pose.keys ? track(d.pose.keys, (t / d.pose.period) % 1) : d.pose, up)); }
 void [_q, _pq, _oq, _a, _b, _R, _s];

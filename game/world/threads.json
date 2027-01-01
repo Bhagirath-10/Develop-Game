@@ -1,0 +1,619 @@
+{
+  "ch01_ekalavya": {
+    "c_after": {"stay": {"mercy": 2, "home": 2, "nila": 1}, "go": {}}
+  },
+  "ch01_iron_for_the_smith": {
+    "c_offer": {"refuse": {"word": 2, "gold": -1}, "accept": {"word": -2, "gold": 2}, "shame": {"word": 2, "gold": -1}}
+  },
+  "ch01_raising_the_arena": {
+    "c_pin": {"vidura": {"word": 2}, "drona": {"word": 1}, "kept": {"word": -1}}
+  },
+  "ch01_school_of_arms": {
+    "c_retainer": {"refuse": {"word": 2, "gold": -1}, "sell": {"word": -2, "gold": 2}}
+  },
+  "ch01_teacher_in_the_river": {
+    "c_rumour": {"truth": {"word": 2, "gold": -1}, "lie": {"word": -3, "gold": 2}}
+  },
+  "ch02_crowd_guard": {
+    "c_comer_1": {"let_in": {}, "stop": {}},
+    "c_comer_2": {"let_in": {}, "stop": {}},
+    "c_comer_3": {"let_in": {}, "stop": {}},
+    "c_stranger": {"step_aside": {}, "ask_name": {}}
+  },
+  "ch02_karnas_challenge": {
+    "c_answer": {"sing": {}, "silent": {}, "curse": {"banner": 1}}
+  },
+  "ch02_prep_a_seat_at_the_table": {
+    "c_two": {"cloak_bolt": {}, "cloak_lamp": {}, "bolt_lamp": {}}
+  },
+  "ch02_race_for_anga": {
+    "c_revenge": {"leave_it": {"mercy": 2, "ashu": 1}, "cut_strap": {"mercy": -3, "ashu": -3}, "warn_groom": {"mercy": 2, "ashu": 2}}
+  },
+  "ch02_sons_of_the_reins": {
+    "c_after_race": {"own_fault": {"word": 1, "ashu": 1}, "blame_ashu": {"ashu": -1}}
+  },
+  "ch02_the_dice_hall": {
+    "c_hand": {"expose": {"word": 2}, "palm_nut": {"word": -3}, "buy_back": {"gold": -1, "kshema": 1}, "pledge": {"kshema": 1}},
+    "c_truth": {"truth": {"word": 2}, "lie": {"word": -2}, "silent": {}},
+    "c_watchman": {"truth": {"word": 1}, "nuts": {"word": -1}}
+  },
+  "ch03_karnas_charge": {
+    "c_blame": {"truth": {"word": 2, "ashu": 1}, "silent": {}, "blame_ashu": {"word": -2, "ashu": -1}}
+  },
+  "ch03_march_of_the_levy": {
+    "c_prisoner": {"spare": {"mercy": 2}, "release": {"mercy": 2}, "kill": {"mercy": -3}}
+  },
+  "ch03_the_new_border": {
+    "c_ferrymen": {"pay": {"home": 1}, "persuade": {"home": 2}, "threaten": {"home": -2}}
+  },
+  "ch03_the_second_assault": {
+    "c_loot": {"stop": {"mercy": 2, "gold": -1}, "help": {"mercy": 2, "gold": -1, "kshema": 1}, "share": {"mercy": -2, "gold": 2}, "take_all": {"mercy": -3, "gold": 2, "kshema": -1}}
+  },
+  "ch03_wheels_for_the_levy": {
+    "c_karna": {"duty": {"banner": 1}, "grudge": {"word": 1}, "glory": {"banner": 1}}
+  },
+  "ch03_word_to_hastinapura": {
+    "c_trade": {"keep_word": {"word": 2, "gold": -1}, "sell_word": {"word": -3, "gold": 2}}
+  },
+  "ch04_ashes_of_varanavata": {
+    "c_kanaka": {"wail": {}, "accuse": {}, "lead_away": {}},
+    "c_report": {"name_bhanu": {"three": -2}, "keep_bhanu": {"word": 1, "three": 2}, "no_one": {}},
+    "c_blame": {"alive": {"mercy": 1}, "drunk": {}},
+    "c_the_six": {"tried": {"word": 1}, "asleep": {"mercy": 1}}
+  },
+  "ch04_deed_the_tunnel": {
+    "c_riddle": {"earth": {"word": 1}, "water": {}, "king": {}}
+  },
+  "ch04_deed_tunnel_scout": {
+    "c_choose_way": {"under_earth": {}, "by_river": {}}
+  },
+  "ch04_escort_to_varanavata": {
+    "c_purochana": {"accept": {"word": -2, "gold": 2}, "double": {"gold": 1}, "refuse": {"word": 1, "gold": -1}}
+  },
+  "ch04_horses_for_varanavata": {
+    "c_groom": {"master": {}, "steward": {"mercy": 1}},
+    "c_pair": {"steady": {}, "fast": {}}
+  },
+  "ch04_prep_digging_tools": {
+    "c_watchman": {"drink": {}, "wait": {}, "knock_out": {"mercy": -1, "home": -1}}
+  },
+  "ch04_prep_hide_the_boat": {
+    "c_fisher": {"trust": {"home": 1}, "pay": {}, "threaten": {"home": -2}}
+  },
+  "ch04_purochanas_mule_car": {
+    "c_vasanti": {"tell": {"word": 2, "three": 2}, "silent": {"word": -1, "three": -1}}
+  },
+  "ch04_the_buyers_of_lac": {
+    "c_seller": {"comb": {}, "pay": {"gold": -1, "home": 1}, "mend": {"home": 2}},
+    "c_vidura": {"truth": {"word": 1}, "no_one": {"word": -1}}
+  },
+  "ch04_the_cart_for_baka": {
+    "c_secret": {"keep_secret": {"word": 2}, "boast": {"word": -1}, "tell": {"word": -2}}
+  },
+  "ch04_words_in_a_strange_tongue": {
+    "c_distract": {"braid": {}, "spill": {}, "purse": {}}
+  },
+  "ch05_a_stall_in_the_market": {
+    "c_headman": {"pay": {}, "gossip": {}, "garland": {}}
+  },
+  "ch05_fodder_at_kampilya": {
+    "c_seller": {"haggle": {}, "pay": {}, "threaten": {"home": -1}},
+    "c_karna": {"rise": {"banner": 1}, "wait": {}, "song": {}}
+  },
+  "ch05_karna_at_the_bow": {
+    "c_song": {"true_song": {"word": 2}, "cheat_song": {"word": -2}, "no_song": {}}
+  },
+  "ch05_the_bow_contest": {
+    "c_order": {"follow": {"mercy": -2}, "shield": {"mercy": 2}}
+  },
+  "ch05_the_kings_camp": {
+    "c_terms": {"share": {"home": 2}, "kosala_first": {"home": -1, "gold": 1}, "lots": {"home": 2}}
+  },
+  "ch05_the_potters_guests": {
+    "c_kanaka": {"mislead": {"gold": -1}, "only_jasmine": {"word": 1, "gold": -1}, "sell": {"word": -3, "gold": 2}},
+    "c_bhima_asks": {"garland": {}, "kitchen": {"word": 1}}
+  },
+  "ch05_word_of_the_bride": {
+    "c_sharada": {"keep": {"word": 2}, "tell": {"word": -2}}
+  },
+  "ch06_a_bride_comes_to_hastinapura": {
+    "c_draupadi": {"elders": {"word": 1}, "warn": {"word": 1}, "everyone": {"word": -1}}
+  },
+  "ch06_colts_for_the_race": {
+    "c_groom": {"refuse": {"mercy": 1}, "buy": {"mercy": -2}, "report": {"mercy": 1}}
+  },
+  "ch06_measuring_the_city": {
+    "c_quarrel": {"boundary": {"home": 2, "nila": 1}, "bargain": {"home": 2, "nila": 1}, "drive_off": {"home": -2, "nila": -2}, "walk_together": {"home": 2, "nila": 2}}
+  },
+  "ch06_picket_at_the_fire": {
+    "c_family": {"let_pass": {"mercy": 3, "nila": 2}, "the_gap": {"mercy": 3, "nila": 2}, "obey": {"mercy": -3, "nila": -2}}
+  },
+  "ch06_race_of_the_new_city": {
+    "c_report": {"plain_truth": {"word": 2, "gold": -1}, "flatter": {"word": -2, "gold": 2}}
+  },
+  "ch06_the_half_kingdom": {
+    "c_gold": {"to_vidura": {"word": 2, "gold": -1}, "skim": {"word": -2, "gold": 2}, "leave": {}}
+  },
+  "ch06_warn_the_naga_village": {
+    "c_headman": {"whole_truth": {"word": 2}, "only_run": {}},
+    "c_secret": {"keep": {"word": 1, "home": 2, "nila": 2}, "report": {"home": -2, "nila": -2}}
+  },
+  "ch07_deed_captive_kings": {
+    "c_guard": {"vow": {}, "proud": {}, "unknown": {}}
+  },
+  "ch07_deed_captive_kings_scout": {
+    "c_plan": {"snataka": {}, "hills": {}}
+  },
+  "ch07_gifts_for_the_hall": {
+    "c_report": {"tell_all": {"word": 1, "banner": 2}, "tell_little": {"word": -1, "banner": -1}, "counsel": {"word": 1, "banner": 1}}
+  },
+  "ch07_prep_gate_servant": {
+    "c_servant": {"bout": {}, "bribe": {"word": -1}, "stories": {}}
+  },
+  "ch07_prep_snataka_garb": {
+    "c_washer": {"buy_new": {"home": 1}, "take_priests": {"home": -2}},
+    "c_garlands": {"pay": {"home": 1}, "wedding": {"word": -1}, "snatch": {"home": -2}}
+  },
+  "ch07_the_freed_kings": {
+    "c_bar": {"refuse": {"mercy": 2, "word": 1}, "give": {"mercy": -1}},
+    "c_ring": {"take": {"gold": 2}, "refuse": {"gold": -1}}
+  },
+  "ch07_the_old_singer": {
+    "c_end_verse": {"bhishma": {}, "arena": {"banner": 1}, "open": {}}
+  },
+  "ch07_the_road_to_girivraja": {
+    "c_mercy": {"spare": {"mercy": 2}, "bind": {"mercy": 1}, "strike": {"mercy": -3}, "feed_village": {"mercy": 2, "home": 1}}
+  },
+  "ch07_timber_for_the_hall": {
+    "c_merchant": {"refuse": {"word": 2, "gold": -1}, "report_him": {"word": 2, "gold": -1}, "sell": {"word": -2, "gold": 2}}
+  },
+  "ch08_the_abhira_wells": {
+    "c_well": {"dig": {"home": 2}, "pay": {"home": 1}, "force": {"home": -2}}
+  },
+  "ch08_the_elephant_king": {
+    "c_wounded": {"carry": {"mercy": 2, "gold": -1}, "water": {"mercy": 1}, "loot": {"mercy": -3, "gold": 2}}
+  },
+  "ch08_the_kamboja_horses": {
+    "c_trader": {"haggle": {}, "pay": {}, "lean": {"home": -1}}
+  },
+  "ch08_the_lame_relay_horse": {
+    "c_master": {"own_purse": {"word": 1, "gold": -2}, "prince": {}, "kanaka": {"word": -2}}
+  },
+  "ch08_the_nishada_king": {
+    "c_plan": {"loud": {}, "quiet": {}, "remember": {}},
+    "c_chief": {"forest_law": {"mercy": 2}, "sahadeva_law": {"mercy": 1}, "kill": {"mercy": -3}}
+  },
+  "ch08_the_treasure_home": {
+    "c_kanaka_ask": {"help": {"word": -2, "banner": 1}, "count": {"word": 1}, "warn": {"word": 1, "banner": -1}},
+    "c_gauri": {"give_half": {"gold": -2, "home": 2}, "give_little": {"gold": -1, "home": 1}, "keep": {}}
+  },
+  "ch08_the_tribute_column": {
+    "c_oxen": {"pay": {"gold": -2, "home": 2}, "lend": {"home": 1}, "seize": {"home": -3}, "plough_first": {"gold": -1, "home": 2}},
+    "c_fire": {"north": {}, "east": {}, "south": {}, "west": {}}
+  },
+  "ch08_the_western_march": {
+    "c_youth": {"spare": {"mercy": 2}, "bind": {}, "beat": {"mercy": -2}},
+    "c_parley_oath": {"promise": {"word": 1}, "threaten": {"mercy": -1}}
+  },
+  "ch08_word_from_anga": {
+    "c_report": {"plain_truth": {"word": 2, "banner": 1}, "proud_telling": {"banner": 2}, "hide_it": {"word": -2}}
+  },
+  "ch09_gates_of_the_rajasuya": {
+    "c_quarrel": {"calm": {}, "priests_first": {}, "chedi_first": {}, "name_both": {}},
+    "c_ekalavya": {"kings_gate": {"home": 2, "nila": 1}, "back_gate": {"home": -2, "nila": -1}}
+  },
+  "ch09_the_crystal_floor": {
+    "c_choice": {"shield_him": {"banner": 1}, "look_down": {}, "laugh": {"banner": -1}},
+    "c_herd": {"wait": {"home": 2, "banner": -1}, "through": {"home": -2, "banner": 1}}
+  },
+  "ch09_the_first_honour": {
+    "c_captain": {"words": {"mercy": 1}, "threat": {}},
+    "c_groom": {"stop": {"mercy": 2, "kshema": 1}, "look_away": {"mercy": -2, "kshema": -1}, "hold_arms": {"mercy": -3, "kshema": -1}}
+  },
+  "ch09_the_ladies_of_chedi": {
+    "c_lady": {"truth": {"word": 1}, "kind": {"mercy": 1}, "silent": {}}
+  },
+  "ch09_the_steward_of_the_sacrifice": {
+    "c_cook": {"report": {"banner": 1, "home": -1}, "silent": {"word": -1, "home": 1}, "ask": {"word": 1, "home": 1}}
+  },
+  "ch09_the_tribute_count": {
+    "c_kanaka": {"refuse": {"word": 2, "gold": -1}, "sell": {"word": -2, "gold": 2}, "false_sum": {"word": -1}},
+    "c_report": {"truth": {"word": 2}, "soothe": {"banner": 1}, "feed_it": {"word": -2, "banner": 1}}
+  },
+  "ch09_whispers_in_the_camps": {
+    "c_guard": {"comb_box": {}, "charm": {}},
+    "c_ask": {"gossip": {}, "leave_it": {}},
+    "c_report": {"all": {"banner": 1}, "enough": {}}
+  },
+  "ch10_cushions_for_the_new_hall": {
+    "c_weaver": {"own_coin": {"gold": -1, "home": 1}, "steward": {}, "order": {"home": -1}}
+  },
+  "ch10_the_doorkeeper": {
+    "c_usher_ask": {"truth": {"word": 1}, "little": {}, "stay": {"mercy": 1}},
+    "c_door": {"bar": {"mercy": 3}, "aside": {"mercy": -1}, "call": {"mercy": 2}},
+    "c_runner": {"let_go": {"mercy": 2}, "hold": {"mercy": -1}}
+  },
+  "ch10_the_eve_of_the_game": {
+    "c_report": {"keep_silent": {"banner": 2}, "warn_queen": {"mercy": 2, "banner": -1}}
+  },
+  "ch10_the_invitation": {
+    "c_fire": {"no": {}, "yes": {}, "go_not_play": {}}
+  },
+  "ch10_the_jackal_in_the_fire_house": {
+    "c_eyes": {"floor": {"word": 2}, "stands": {"word": 1, "mercy": 1}, "quiet": {"word": -1}}
+  },
+  "ch10_the_pale_prince": {
+    "c_carpenter": {"admire": {}, "ask_when": {}, "slow_him": {"banner": 1}},
+    "c_vidura": {"comfort": {}, "the_nuts": {}}
+  },
+  "ch10_the_road_to_exile": {
+    "c_stone": {"stop_him": {"mercy": 2}, "let_him": {"mercy": -1}},
+    "c_choice": {"pandava": {}, "kaurava": {}}
+  },
+  "ch10_the_second_summons": {
+    "c_share": {"take": {"gold": 3}, "refuse": {"gold": -1}, "knock": {"gold": -2}}
+  },
+  "ch11_karnas_conquest": {
+    "c_terms": {"all": {"gold": 3, "home": -2}, "fair": {"gold": 1, "home": 1}, "seed": {"home": 2}}
+  },
+  "ch11_kirmiras_road_p": {
+    "c_fleeing": {"bind_arm": {"mercy": 2}, "let_go": {"mercy": 1}, "finish": {"mercy": -3}}
+  },
+  "ch11_shadow_on_the_forest_road_k": {
+    "c_guest": {"share": {"home": 2}, "share_tell": {"word": 1, "home": 2}, "chase": {"home": -2}},
+    "c_clansman": {"let_pass": {"mercy": 2}, "take_him": {"mercy": -2, "banner": 1}},
+    "c_report": {"truth": {"word": 2, "gold": -1}, "please": {"word": -2, "gold": 2, "banner": 1}, "facts": {"word": 1}}
+  },
+  "ch11_the_armour_and_the_earrings": {
+    "c_knife": {"turn_crowd": {"banner": 1}, "cloth": {"banner": 1}, "stop": {}}
+  },
+  "ch11_the_cattle_expedition": {
+    "c_boys": {"race": {}, "no": {}},
+    "c_ask": {"kneel": {"word": 2}, "proud": {}, "women": {"word": 1}}
+  },
+  "ch11_the_golden_plough": {
+    "c_boy": {"tell": {"word": 1}, "share": {"gold": 2, "home": -3}, "put_back": {"gold": -1, "home": 2}},
+    "c_vidura": {"honest": {}, "the_boy": {"word": 1}, "lie": {"word": -1}}
+  },
+  "ch11_the_kings_regret": {
+    "c_bhanu": {"trust": {"three": 2}, "pay": {}, "threat": {"three": -2}}
+  },
+  "ch11_the_sindhu_kings_raid": {
+    "c_k_choice": {"tell_priest": {"mercy": 3, "banner": -1}, "stand_aside": {"mercy": -2}, "hold_horses": {"mercy": -3, "banner": 1}}
+  },
+  "ch11_the_womens_carts": {
+    "c_women": {"truth": {"word": 1}, "friends": {}, "nothing": {}}
+  },
+  "ch12_deed_herds_of_matsya": {
+    "c_k_whisper": {"sent": {"home": -1, "banner": 1}, "ranks": {"home": 1, "banner": -1}}
+  },
+  "ch12_deed_herds_scout": {
+    "c_k_runner": {"warn": {"home": -2, "banner": 1}, "silent": {"home": 2, "banner": -1}},
+    "c_plan": {"pursuit": {}, "stampede": {}}
+  },
+  "ch12_prep_chariot_wheels": {
+    "c_k_count": {"tell": {"home": -1, "banner": 1}, "keep": {"home": 1, "banner": -1}}
+  },
+  "ch12_prep_drums_and_torches": {
+    "c_cowherds": {"wrestle": {}, "speak": {}, "pay": {}},
+    "c_k_drums": {"tell": {"home": -2, "banner": 1}, "lie": {"home": 1, "banner": -1}}
+  },
+  "ch12_prep_the_stable_gate": {
+    "c_keys": {"queen": {}, "trade": {}, "lift": {}}
+  },
+  "ch12_the_blood_on_the_dice": {
+    "c_door": {"queen": {}, "truth": {"word": 1}},
+    "c_kanaka": {"lead_out": {}, "watch": {}},
+    "c_choice": {"stay": {"mercy": 1}, "return": {"banner": 1}}
+  },
+  "ch12_the_cattle_raid": {
+    "c_after": {"loyal": {"banner": 1}, "honest": {"word": 1}, "silent": {}}
+  },
+  "ch12_the_festival_of_brahma": {
+    "c_p_loud": {"laugh": {"banner": 1}, "calm": {"banner": 1}, "threat": {"mercy": -1, "banner": 1}},
+    "c_k_report": {"name_him": {"mercy": -2, "banner": 2}, "a_cook": {"mercy": 1, "word": -1}, "nothing": {"mercy": 2, "banner": -2}}
+  },
+  "ch12_the_new_sairandhri": {
+    "c_malini": {"sister": {"mercy": 1, "home": 1}, "bow": {}},
+    "c_kanaka": {"east": {}, "dice": {}, "say_nothing": {}}
+  },
+  "ch12_the_night_watch": {
+    "c_resist": {"block": {"mercy": 2}, "wake": {"mercy": 2}, "aside": {"mercy": -2}},
+    "c_p_question": {"gandharva": {"banner": 2, "word": -1}, "dark": {"banner": 1}},
+    "c_k_ford": {"confirm": {"mercy": -2, "banner": 2}, "gandharva": {"mercy": 1, "banner": -1}}
+  },
+  "ch12_the_queens_brother": {
+    "c_ask": {"gandharvas": {}, "nobody": {"mercy": 1}, "queen": {}}
+  },
+  "ch12_the_spies_return": {
+    "c_boy": {"take": {"mercy": -1, "banner": 1}, "let_go": {"mercy": 1}, "ride_home": {"mercy": 2}},
+    "c_asked": {"ready": {"banner": 1}, "doubt": {"word": 1}}
+  },
+  "ch12_thirteen_days": {
+    "c_queen": {"plain": {"word": 1}, "calm": {}, "fear": {}}
+  },
+  "ch12_wine_from_kichakas_house": {
+    "c_offer": {"go_instead": {"mercy": 2}, "speak_up": {"mercy": 2}, "silent": {"mercy": -1}}
+  },
+  "ch13_deed_envoys_road": {
+    "c_kanaka": {"to_vidura": {"mercy": 1, "word": 1}, "let_go": {}, "beat": {"mercy": -2}}
+  },
+  "ch13_deed_envoys_road_scout": {
+    "c_plan": {"kings_road": {}, "hidden_road": {}}
+  },
+  "ch13_kuntis_message": {
+    "c_question": {"ask": {"banner": 1}, "why": {}},
+    "c_adhiratha": {"flowers": {"word": -1}, "coin": {"word": -1}, "truth": {"word": 2}},
+    "c_steps": {"go": {}, "wait_top": {"banner": 1}}
+  },
+  "ch13_prep_check_fords": {
+    "c_watcher": {"bind": {"banner": 1}, "lie": {}, "free": {"mercy": 1}}
+  },
+  "ch13_prep_escort_riders": {
+    "c_pick": {"fast": {}, "honest": {"word": 1}, "trap": {"banner": 1}}
+  },
+  "ch13_prep_fresh_horses": {
+    "c_choice": {"tell_karna": {"banner": 1, "ashu": -1}, "tell_dridha": {"word": 1, "ashu": -1}, "bury": {"ashu": 2}}
+  },
+  "ch13_sanjayas_embassy_k": {
+    "c_dridha": {"yes": {"word": 1, "banner": -1}, "ask_leave": {"banner": 1}}
+  },
+  "ch13_sanjayas_embassy_p": {
+    "c_kanaka": {"refuse": {"word": 2, "gold": -1}, "report": {"banner": 2}, "sell": {"word": -2, "gold": 3}},
+    "c_farewell": {"alive": {"home": 1}, "leave": {"home": 1}, "nothing": {}}
+  },
+  "ch13_the_camp_ditches_k": {
+    "c_bhanu": {"pride": {"three": 1}, "truth": {"word": 1, "three": 1}, "cold": {"three": -1}}
+  },
+  "ch13_the_camp_ditches_p": {
+    "c_water": {"turns": {"home": 1}, "rank": {}, "joke": {}},
+    "c_uluka_you": {"calm": {"mercy": 1}, "silent": {}, "threat": {"mercy": -1}},
+    "c_boy": {"captive": {"banner": 1}, "send_home": {"mercy": 2, "banner": -1}}
+  },
+  "ch13_the_envoys_road_k": {
+    "c_ferry": {"honest": {"word": 1, "home": 1}, "pay": {}, "threat": {"home": -2}},
+    "c_jeers": {"calm": {"word": 1}, "proud": {"banner": 1}, "silent": {}}
+  },
+  "ch13_the_mother_at_the_river": {
+    "c_drive": {"silent": {}, "ask": {}},
+    "c_lady": {"let_pass": {"three": 1}, "ask_first": {"banner": 1}}
+  },
+  "ch13_the_plot_in_the_hall": {
+    "c_satyaki": {"all": {}, "names": {"word": 1}},
+    "c_question": {"truth": {"word": 2}, "half": {"word": -1}}
+  },
+  "ch13_the_two_guests_at_dwaraka": {
+    "c_ashu": {"refuse": {"mercy": 1, "gold": -1}, "warn": {"mercy": 2, "gold": -1, "ashu": -1}, "cut": {"mercy": -3, "gold": 2}},
+    "c_karna": {"truth": {"word": 1}, "comfort": {"banner": 1}, "daruka": {}}
+  },
+  "ch13_the_wedding_at_upaplavya": {
+    "c_bride": {"honest": {"word": 1}, "comfort": {}}
+  },
+  "ch14_linen_for_the_field": {
+    "c_weaver": {"no_side": {"mercy": 1}, "double": {"gold": -1, "home": 1}, "order": {"home": -1}}
+  },
+  "ch14_the_eighth_day_k": {
+    "c_dusk": {"help": {"mercy": 2}, "point": {"mercy": 1}, "turn_away": {"mercy": -1}}
+  },
+  "ch14_the_eighth_day_p": {
+    "c_dusk": {"help": {"mercy": 2}, "point": {"mercy": 1}, "turn_away": {"mercy": -1}}
+  },
+  "ch14_the_first_morning_k": {
+    "c_yuyutsu_k": {"let_go": {"mercy": 1}, "curse": {"banner": 1}, "salute": {"mercy": 1, "banner": -1}},
+    "c_roll": {"search": {"mercy": 1}, "rite": {}},
+    "c_pressure": {"to_banner": {"banner": 1}, "to_line": {}}
+  },
+  "ch14_the_first_morning_p": {
+    "c_hold_men": {"hold": {"banner": 1}, "pray": {}},
+    "c_roll": {"search": {"mercy": 1}, "rite": {}},
+    "c_pressure": {"to_dhruva": {"mercy": 1}, "to_prong": {"banner": 1}}
+  },
+  "ch14_the_grandsires_secret_k": {
+    "c_choice": {"keep": {"word": 2}, "report": {"word": -1, "banner": 1}},
+    "c_leave": {"bow": {"banner": 1}, "earth": {"banner": 1}, "go": {}}
+  },
+  "ch14_the_grandsires_secret_p": {
+    "c_leave": {"bow": {"mercy": 1}, "earth": {}, "go": {}}
+  },
+  "ch14_the_healers_for_the_grandsire": {
+    "c_gold": {"pay": {"word": 1}, "skim": {"word": -2, "gold": 2}, "to_tents": {"mercy": 2}}
+  },
+  "ch14_the_idle_chariot": {
+    "c_wounded": {"water": {"mercy": 1}, "strip": {"mercy": -3, "gold": 3}, "carry": {"mercy": 2, "gold": -1}}
+  },
+  "ch14_the_kalinga_day": {
+    "c_report": {"all": {"word": 1}, "comfort": {"banner": 1}, "driver": {}}
+  },
+  "ch14_the_news_at_night": {
+    "c_maids": {"work": {}, "pray": {"mercy": 1}, "hush": {}},
+    "c_queen_choice": {"self": {"word": 1}, "sharada": {}}
+  },
+  "side_re_deserter": {
+    "c_found": {"hide": {"mercy": 2, "banner": -1}, "persuade": {"mercy": 2}, "hand_in": {"mercy": -1, "banner": 1}, "look_away": {"mercy": 1}}
+  },
+  "side_re_supper_for_the_wrong_side": {
+    "c_boy": {"eat": {"home": 1}, "carry": {"home": 1}, "send": {"home": -1}}
+  },
+  "ch15_a_draught_for_the_king": {
+    "c_king": {"sanjaya": {}, "lions": {"word": -1}, "truth": {"word": 1}}
+  },
+  "ch15_ashvatthama_is_dead_k": {
+    "c_narayana": {"hold": {"mercy": 2, "banner": -1}, "charge": {"mercy": -3, "banner": 1}}
+  },
+  "ch15_ashvatthama_is_dead_p": {
+    "c_cry": {"shout": {"word": -2, "banner": 1}, "whole": {"word": 2, "banner": -1}, "silent": {"word": 1}}
+  },
+  "ch15_karna_takes_the_field": {
+    "c_driver": {"carry": {"mercy": 2, "gold": -1}, "leave": {"banner": 1}, "spoil": {"mercy": -3, "gold": 2}, "carry_both": {"mercy": 2, "gold": -1}}
+  },
+  "ch15_outside_the_wheel_k": {
+    "c_ring": {"refuse": {"mercy": 2, "banner": -1, "kshema": 1}, "call": {"mercy": 2, "kshema": 1}, "hold": {"mercy": -2, "banner": 1, "kshema": -1}},
+    "c_jeer": {"guard": {"mercy": 2}, "words": {"mercy": 1}, "ignore": {"mercy": -2}}
+  },
+  "ch15_outside_the_wheel_p": {
+    "c_jeer": {"silent": {"mercy": 1}, "words": {"banner": 1}, "strike": {"mercy": -2, "word": -1}}
+  },
+  "ch15_the_elephant_screen_k": {
+    "c_mercy": {"lift": {"mercy": 2, "kshema": 1}, "bind": {"mercy": 1, "banner": 1, "kshema": 1}, "kill": {"mercy": -3, "kshema": -1}}
+  },
+  "ch15_the_elephant_screen_p": {
+    "c_mercy": {"spare": {"mercy": 2, "kshema": 1}, "bind": {"mercy": 1, "banner": 1, "kshema": 1}, "kill": {"mercy": -3, "kshema": -1}}
+  },
+  "ch15_the_horse_lines_at_night": {
+    "c_stray": {"treat": {"mercy": 2}, "keep": {"mercy": 1, "banner": 1}, "cooks": {"mercy": -2}}
+  },
+  "ch15_the_night_of_torches": {
+    "c_after": {"army": {}, "arjuna": {}, "silent": {}}
+  },
+  "ch15_word_for_the_house_of_vidura": {
+    "c_widow": {"kind": {"mercy": 1}, "truth": {"word": 1}, "hush": {}},
+    "c_kunti": {"all": {"word": 1}, "soft": {"word": -1}}
+  },
+  "ch16_kripas_counsel": {
+    "c_queen": {"all": {"word": 1}, "fight": {}, "spare": {}}
+  },
+  "ch16_shalya_takes_the_reins": {
+    "c_shalya": {"respect": {"banner": 1}, "sharp": {}, "silent": {}}
+  },
+  "ch16_the_arrow_carrier_k": {
+    "c_gossip": {"calm": {"word": 1}, "block": {"banner": 1}, "insult": {"banner": -2}}
+  },
+  "ch16_the_arrow_carrier_p": {
+    "c_gossip": {"deny": {"word": 1, "banner": 1}, "silent": {"word": 1}, "tell": {"word": -2, "banner": -2}}
+  },
+  "ch16_the_road_of_the_women": {
+    "c_yuyutsu": {"reason": {}, "queen": {}, "bribe": {"word": -1}},
+    "c_deserters": {"shame": {"mercy": 1, "home": 1}, "food": {"mercy": 1, "home": 1}, "forest": {}, "name_villages": {"mercy": 2, "home": 2}}
+  },
+  "ch16_the_search_at_the_lake_k": {
+    "c_hunters": {"let_go": {"mercy": 2, "banner": -1}, "catch": {"mercy": 1, "banner": 1}, "kill": {"mercy": -3, "banner": 1}},
+    "c_kshema": {"go": {"kshema": 1}, "stay": {"kshema": -1}}
+  },
+  "ch16_the_search_at_the_lake_p": {
+    "c_hunters": {"pay": {"gold": -2, "home": 1}, "promise": {}, "threaten": {"home": -2}},
+    "c_jeer": {"stop": {"mercy": 2}, "ignore": {}, "join": {"mercy": -2}},
+    "c_kshema": {"go": {"kshema": 1}, "stay": {}}
+  },
+  "ch16_the_sunken_wheel": {
+    "c_secret": {"keep": {"word": 2}, "tell": {"word": -3}}
+  },
+  "ch16_water_for_the_womens_tents": {
+    "c_widow": {"let_go": {"mercy": 1}, "stay": {}, "ask_queen": {"banner": 1}}
+  },
+  "ch17_deed_night_raid": {
+    "c_post": {"p_gate": {}, "p_lines": {}, "k_gate": {}, "k_ditch": {}},
+    "c_p_prisoner": {"protect": {"mercy": 4}, "stand_by": {"mercy": -3}, "strike": {"mercy": -6}, "give_water": {"mercy": 4}},
+    "c_k_gate": {"refuse": {"mercy": 4}, "stand_by": {"mercy": -3}, "strike": {"mercy": -6}, "shield_him": {"mercy": 4}},
+    "c_k_ditch": {"let_go": {"mercy": 4}, "turn_back": {"mercy": -3}, "strike": {"mercy": -6}},
+    "c_k_staked": {"pull": {"mercy": 4}, "stand": {"mercy": -3}}
+  },
+  "ch17_deed_night_raid_scout": {
+    "c_k_report": {"tell": {"mercy": -2, "banner": 1}, "keep": {"mercy": 2, "word": -1, "banner": -1}}
+  },
+  "ch17_fuel_for_the_pyres": {
+    "c_widow": {"search": {"mercy": 1, "home": 1}, "name": {"home": 1}, "plain": {}}
+  },
+  "ch17_prep_the_ditch_gap": {
+    "c_looter": {"feed": {"home": 2}, "chase": {}},
+    "c_k_stakes": {"stake": {"mercy": -2, "banner": 1}, "leave": {"mercy": 2, "banner": -1}}
+  },
+  "ch17_prep_the_sleeping_watch": {
+    "c_k_conch": {"kill": {"mercy": -3}, "bind": {"banner": 1}, "wake": {"mercy": 2, "banner": -1}}
+  },
+  "ch17_the_blind_kings_road_k": {
+    "c_spear": {"lay_down": {"mercy": 1}, "keep": {"banner": 1}}
+  },
+  "ch17_the_guest_by_night": {
+    "c_gate": {"vidura": {}, "truth": {}},
+    "c_vidura": {"all": {"word": 1}, "spare": {"mercy": 1}}
+  },
+  "ch17_the_jewel_p": {
+    "c_road": {"worse": {}, "kill": {"mercy": -1}, "enough": {"mercy": 1}}
+  },
+  "ch17_the_owl_and_the_crows": {
+    "c_speak": {"speak": {"word": 2}, "silent": {}},
+    "c_runner": {"hide": {"mercy": 3}, "call": {"mercy": -3}, "away": {}}
+  },
+  "ch17_the_women_on_the_field": {
+    "c_looter": {"food": {"home": 2}, "guards": {"home": -1}, "let_go": {}}
+  },
+  "ch17_water_for_karna": {
+    "c_brother": {"truth": {"word": 2}, "secret": {"banner": 1}}
+  },
+  "ch18_a_month_by_the_ganga": {
+    "c_gandhari": {"little": {"word": 1}, "forest": {}, "king": {}}
+  },
+  "ch18_the_caravan_from_dwaraka": {
+    "c_chase": {"chase": {}, "hold": {}},
+    "c_three": {"school": {}, "home": {}, "road": {}}
+  },
+  "ch18_the_forest_fire": {
+    "c_tell": {"exact": {"word": 2}, "soft": {"word": -2, "mercy": 1}}
+  },
+  "ch18_the_old_kings_gifts": {
+    "c_bhima": {"saw": {"word": 1}, "silent": {}, "mother": {"mercy": 2}},
+    "c_gifts": {"list": {"banner": 1}, "widows": {"home": 2}, "pocket": {"gold": 2, "home": -2}}
+  },
+  "ch18_the_old_kings_vow": {
+    "c_queen": {"rite": {"word": 1}, "stay": {}, "follow": {"banner": 2}}
+  },
+  "ch18_the_son_at_manipura": {
+    "c_song": {"son": {}, "mothers": {}, "karna": {"word": 1}}
+  },
+  "ch18_end_two_old_fools": {
+    "c_price": {"praise": {}, "song": {}, "pull": {}},
+    "c_lie_1": {"shadow": {}, "king": {}, "rain": {}},
+    "c_lie_2": {"bath": {}, "under": {}, "year": {}},
+    "c_lie_3": {"brave": {}, "me": {}, "dream": {}},
+    "c_strap_secret": {"say": {}, "keep": {}},
+    "c_strap_known": {"sorry": {}, "small": {}},
+    "c_strap_warned": {"thank": {}, "fair": {}},
+    "c_strap_fair": {"thought": {}, "never": {}},
+    "c_mare_won": {"both": {}, "give": {}, "again": {}},
+    "c_mare_lost": {"both": {}, "give": {}, "again": {}}
+  },
+  "ch18_end_the_song_on_the_road": {
+    "c_answer": {"place": {}, "him": {}, "two": {}},
+    "c_captain": {"come": {}, "name": {}, "go": {}}
+  },
+  "ch18_end_the_barley_wall": {
+    "c_bangle": {"feed": {}, "bind": {}, "send": {}},
+    "c_gift": {"stakes_water": {}, "stakes_bells": {}, "water_bells": {}},
+    "c_gap": {"kshema": {}, "ayasi": {}, "women": {}},
+    "c_river": {"nila": {}, "shabara": {}, "suti": {}, "nobody": {}},
+    "c_lane": {"ajit": {}, "carts": {}, "goat": {}},
+    "c_word": {"sack": {}, "walk": {}, "work": {}}
+  },
+  "ch18_end_the_toll": {
+    "c_landing": {"fight": {}, "pay": {}},
+    "c_head": {"stay": {}, "go": {}, "bow": {}},
+    "c_boats": {"take": {}, "break": {}, "leave_one": {}},
+    "c_price": {"same": {}, "double": {}, "shut": {}},
+    "c_merchant": {"tenth": {}, "half": {}, "boat": {}},
+    "c_bride": {"flowers": {}, "song": {}, "ring": {}},
+    "c_third_ks": {"pass": {}, "work": {}, "no": {}},
+    "c_third_sh": {"pass": {}, "work": {}, "no": {}},
+    "c_third_ta": {"pass": {}, "work": {}, "no": {}},
+    "c_lamp_nila": {"let": {}, "take": {}, "burn": {}},
+    "c_lamp_girl": {"let": {}, "take": {}, "burn": {}},
+    "c_sack": {"back": {}, "price": {}, "take": {}}
+  },
+  "ch18_the_song_for_karna": {
+    "c_song": {"gift": {"word": 1}, "vow": {"word": 2}, "victory": {"word": -1}}
+  },
+  "ch18_the_turning_of_the_sun": {
+    "c_offer": {"keep": {"banner": 1}, "give": {"gold": -1, "home": 3}}
+  },
+  "ch18_the_white_horse": {
+    "c_village": {"pay": {"gold": -2, "home": 2}, "explain": {}, "force": {"home": -2}},
+    "c_wounded": {"free": {"mercy": 2}, "captive": {}}
+  },
+  "side_re_deer_on_the_field": {
+    "c_boy": {"barley": {"home": 2}, "goat": {"gold": -1, "home": 2}, "shoot": {}}
+  },
+  "side_re_eyes_of_the_road": {
+    "c_river": {"truth": {}, "soft": {}},
+    "c_arena": {"truth": {"word": 1}, "soft": {}},
+    "c_door": {"tell": {}, "hand": {}}
+  }
+}
