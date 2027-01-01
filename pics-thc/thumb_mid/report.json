@@ -1,0 +1,521 @@
+{
+  "started": "2027-01-01T04:39:12.454Z",
+  "checks": [
+    {
+      "name": "dc: by the thumb as far as the_drive",
+      "ok": true,
+      "detail": {
+        "s": 155,
+        "lost": 0
+      }
+    },
+    {
+      "name": "dc: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/dc_01_dc_to_drum_0.png",
+      "note": "You are the Sainik. Walk to the old drum · 14 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/dc_02_dc_to_drum_4s.png",
+      "note": "You are the Sainik. Walk to the old drum · 14 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/dc_03_dc_walk_off_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/dc_04_dc_walk_off_4s.png",
+      "note": "They come running! Walk to the fire. Slowly · 67 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/dc_05_dc_sit_down_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/dc_06_dc_sit_down_4s.png",
+      "note": "Sit down. Warm your hands. Look very old",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/dc_07_dc_answer_guard_0.png",
+      "note": "A guard stands over you. Answer him",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/dc_08_dc_answer_guard_4s.png",
+      "note": "A guard stands over you. Answer him",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/dc_09_dc_choice.png",
+      "note": "I did. | The old watch. They come on still nights. | My son? He is well, thank you.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/dc_10_dc_carry_names_0.png",
+      "note": "Carry out three baskets: wheel, comb, spear (3) · 8 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/dc_11_dc_carry_names_4s.png",
+      "note": "Carry out three baskets: wheel, comb, spear (3) · 8 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/dc_12_dc_to_bhanu_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/dc_13_dc_to_bhanu_4s.png",
+      "note": "Everybody up!",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "dc_01_dc_to_drum_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "dc_02_dc_to_drum_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "dc_03_dc_walk_off_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "dc_04_dc_walk_off_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "dc_05_dc_sit_down_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "dc_06_dc_sit_down_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "dc_07_dc_answer_guard_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "dc_08_dc_answer_guard_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "dc_09_dc_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "dc_10_dc_carry_names_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "dc_11_dc_carry_names_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "dc_12_dc_to_bhanu_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "dc_13_dc_to_bhanu_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    }
+  ],
+  "plays": {
+    "dc": {
+      "goals": [
+        {
+          "id": "to_drum",
+          "stage": "the_noise",
+          "first": {
+            "says": "You are the Sainik. Walk to the old drum · 14 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "You are the Sainik. Walk to the old drum · 14 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 8.5296875,
+            "y": 9.7796875
+          },
+          "wall": 0,
+          "lastD": 14.131756763307038,
+          "s": 5
+        },
+        {
+          "id": "walk_off",
+          "stage": "the_walk",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 8.5359375,
+            "y": 9.7859375
+          },
+          "wall": 0,
+          "lastD": 10.593353254855314,
+          "four": {
+            "says": "They come running! Walk to the fire. Slowly · 67 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 20
+        },
+        {
+          "id": "sit_down",
+          "stage": "the_old_men",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Sit down. Warm your hands. Look very old",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 6
+        },
+        {
+          "id": "answer_guard",
+          "stage": "the_old_men",
+          "first": {
+            "says": "A guard stands over you. Answer him",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A guard stands over you. Answer him",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 7
+        },
+        {
+          "id": "carry_names",
+          "stage": "the_store",
+          "first": {
+            "says": "Carry out three baskets: wheel, comb, spear (3) · 8 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:55"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Carry out three baskets: wheel, comb, spear (3) · 8 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:49"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "guards_back": 35
+          },
+          "wall": 0,
+          "lastD": 3.377885071483075,
+          "words": [
+            "Talk"
+          ],
+          "said": [
+            "Talk: Vasanti",
+            "2 / 3"
+          ],
+          "door": {
+            "x": 8.6109375,
+            "y": 9.8328125
+          },
+          "s": 80
+        },
+        {
+          "id": "to_bhanu",
+          "stage": "the_store",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "3 / 3",
+            "timers": [
+              "Time0:35"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Everybody up!",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time0:35"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "guards_back": 34
+          },
+          "s": 6
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "I did."
+      ],
+      "games": [],
+      "seen": {
+        "the_noise/to_drum": {
+          "shown": 6.6
+        },
+        "the_walk/walk_off": {
+          "shown": 20.3
+        },
+        "the_old_men/sit_down": {
+          "shown": 6,
+          "done": 47.3
+        },
+        "the_old_men/answer_guard": {
+          "shown": 16.4
+        },
+        "the_store/carry_names": {
+          "shown": 87.1,
+          "done": 147.7
+        },
+        "the_store/to_bhanu": {
+          "shown": 5.6
+        }
+      },
+      "s": 155
+    }
+  },
+  "passed": true,
+  "seconds": 771
+}

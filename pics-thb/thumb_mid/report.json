@@ -1,0 +1,665 @@
+{
+  "started": "2027-01-01T04:15:49.442Z",
+  "checks": [
+    {
+      "name": "db: by the thumb as far as the_drive_on",
+      "ok": true,
+      "detail": {
+        "s": 286,
+        "lost": 0
+      }
+    },
+    {
+      "name": "db: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/db_01_db_night_drive_0.png",
+      "note": "You are Bhanu. Drive! Two cars of the watch · 541 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_02_db_night_drive_4s.png",
+      "note": "You are Bhanu. Drive! Two cars of the watch · 541 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_03_drive_night_drive.png",
+      "note": "[\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_04_db_wheel_off_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_05_db_wheel_off_4s.png",
+      "note": "Something rolls past you",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: I go. I have run from worse things. Now I run after one."
+        ],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_06_db_catch_wheel_0.png",
+      "note": "Your wheel runs away! Run after it · 29 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_07_db_catch_wheel_4s.png",
+      "note": "Your wheel runs away! Run after it · 43 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_08_db_hold_axle_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_09_db_hold_axle_4s.png",
+      "note": "Hold the axle up. Somebody comes running!",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_10_hands_hold_axle.png",
+      "note": "Hold the axle up. Somebody comes running!",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_11_db_hear_young_0.png",
+      "note": "A very young watchman",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_12_db_hear_young_4s.png",
+      "note": "A very young watchman",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_13_db_hammer_pin_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_14_hands_hammer_pin.png",
+      "note": "Beat the old pin in",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_15_hands_hammer_pin_2.png",
+      "note": "Beat the old pin in",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_16_db_to_bhanu_2_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_17_db_to_bhanu_2_4s.png",
+      "note": "It sits. For a while",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "db_01_db_night_drive_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "db_02_db_night_drive_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "db_03_drive_night_drive.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "db_04_db_wheel_off_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "db_05_db_wheel_off_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: I go. I have run from worse things. Now I run after one."
+      ],
+      "n": 16
+    },
+    {
+      "file": "db_06_db_catch_wheel_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "db_07_db_catch_wheel_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "db_08_db_hold_axle_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "db_09_db_hold_axle_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "db_10_hands_hold_axle.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "db_11_db_hear_young_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "db_12_db_hear_young_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "db_13_db_hammer_pin_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "db_14_hands_hammer_pin.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "db_15_hands_hammer_pin_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "db_16_db_to_bhanu_2_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "db_17_db_to_bhanu_2_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    }
+  ],
+  "plays": {
+    "db": {
+      "goals": [
+        {
+          "id": "night_drive",
+          "stage": "the_drive",
+          "first": {
+            "says": "You are Bhanu. Drive! Two cars of the watch · 541 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "You are Bhanu. Drive! Two cars of the watch · 541 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "said": [
+            "Smooth play is on. You can change it in Settings."
+          ],
+          "s": 187
+        },
+        {
+          "id": "wheel_off",
+          "stage": "the_wheel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Something rolls past you",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 13
+        },
+        {
+          "id": "catch_wheel",
+          "stage": "the_wheel",
+          "first": {
+            "says": "Your wheel runs away! Run after it · 29 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Your wheel runs away! Run after it · 43 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 28
+        },
+        {
+          "id": "hold_axle",
+          "stage": "the_pin",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Hold the axle up. Somebody comes running!",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "handPic": 1,
+          "s": 6
+        },
+        {
+          "id": "hear_young",
+          "stage": "the_pin",
+          "first": {
+            "says": "A very young watchman",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A very young watchman",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 18
+        },
+        {
+          "id": "hammer_pin",
+          "stage": "the_pin",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "handPic": 2,
+          "s": 3
+        },
+        {
+          "id": "to_bhanu_2",
+          "stage": "the_pin",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "It sits. For a while",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 5
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "the_drive/night_drive": {
+          "shown": 192.2
+        },
+        "the_wheel/wheel_off": {
+          "shown": 13,
+          "done": 209.1
+        },
+        "the_wheel/catch_wheel": {
+          "shown": 30.2
+        },
+        "the_pin/hold_axle": {
+          "shown": 5.6,
+          "done": 253.1
+        },
+        "the_pin/hear_young": {
+          "shown": 25.6,
+          "done": 271.7
+        },
+        "the_pin/hammer_pin": {
+          "shown": 2.8,
+          "done": 279.6
+        },
+        "the_pin/to_bhanu_2": {
+          "shown": 5.2
+        }
+      },
+      "s": 286
+    }
+  },
+  "passed": true,
+  "seconds": 6694
+}

@@ -1,0 +1,1297 @@
+{
+  "started": "2027-01-01T04:17:35.000Z",
+  "checks": [
+    {
+      "name": "da: by the thumb as far as the_noise",
+      "ok": false,
+      "detail": {
+        "s": 426,
+        "lost": 0,
+        "stuck": {
+          "stage": "the_way_out",
+          "goal": "slip_out",
+          "says": "Slip back to the small door, behind the sacks · 27 m",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "da: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/da_01_da_catch_leaves_0.png",
+      "note": "Burning leaves fly from the fire! Catch them (5) · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_02_da_catch_leaves_4s.png",
+      "note": "Burning leaves fly from the fire! Catch them (5) · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_03_da_back_to_scribe_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_04_da_back_to_scribe_4s.png",
+      "note": "Bring them to the old scribe · 10 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_05_da_hear_scribe_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_06_da_hear_scribe_4s.png",
+      "note": "Read one to him",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_07_da_hear_three_0.png",
+      "note": "Three old thieves in a yard. Listen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_08_da_hear_three_4s.png",
+      "note": "Three old thieves in a yard. Listen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_09_da_hold_axle_1_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_10_da_hold_axle_1_4s.png",
+      "note": "Hold the wheel. Bhanu greases the axle",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_11_hands_hold_axle_1.png",
+      "note": "Hold the wheel. Bhanu greases the axle",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_12_da_pick_noise_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_13_da_choice.png",
+      "note": "The old drum of the watch. | My war conch. | I sing.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_14_da_to_vasanti_0.png",
+      "note": "Vasanti goes first",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [
+          "span \"First the key. A lamp, please. An empty \""
+        ],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_15_da_to_vasanti_4s.png",
+      "note": "Vasanti goes first",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_16_da_lamp_1_0.png",
+      "note": "You are Vasanti. Light the first lamp · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_17_da_lamp_1_4s.png",
+      "note": "You are Vasanti. Light the first lamp · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_18_da_hear_guard_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_19_da_hear_guard_4s.png",
+      "note": "A guard looks at you",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_20_da_lamp_2_0.png",
+      "note": "Light the second lamp. Walk, do not hurry · 18 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_21_da_lamp_2_4s.png",
+      "note": "Light the second lamp. Walk, do not hurry · 18 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_22_da_lamp_3_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_23_da_lamp_3_4s.png",
+      "note": "Light the third lamp, near the steward · 13 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_24_da_to_porch_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_25_da_to_porch_4s.png",
+      "note": "Wait till the guard goes. Slip to the porch · 8 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_26_creep_red_to_porch_1.png",
+      "note": "{\"d\":11.057464993480941,\"bearing\":1.1564625013071934,\"meter\":0.14,\"camYaw\":0.8231012699011857,\"turned\":0.5710473561060473}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_27_da_pull_key_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [
+          "span.t \"He sleeps on the key. Pull it out softly\""
+        ],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_28_da_pull_key_4s.png",
+      "note": "He sleeps on the key. Pull it out softly",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [
+          "span.t \"He sleeps on the key. Pull it out softly\""
+        ],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_29_hands_pull_key.png",
+      "note": "He sleeps on the key. Pull it out softly",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [
+          "span.t \"He sleeps on the key. Pull it out softly\""
+        ],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_30_da_hear_girl_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_31_da_hear_girl_4s.png",
+      "note": "The girl with the lamp has seen all",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_32_da_slip_out_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_33_da_slip_out_4s.png",
+      "note": "Slip back to the small door, behind the sacks · 49 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_34_creep_red_slip_out_1.png",
+      "note": "{\"d\":11.902192722312158,\"bearing\":-0.2978401136848883,\"meter\":0.17,\"camYaw\":-1.6813724626171855,\"turned\":0.6371327281387213}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_35_da_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "da_01_da_catch_leaves_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 10
+    },
+    {
+      "file": "da_02_da_catch_leaves_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "da_03_da_back_to_scribe_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "da_04_da_back_to_scribe_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "da_05_da_hear_scribe_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "da_06_da_hear_scribe_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "da_07_da_hear_three_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "da_08_da_hear_three_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "da_09_da_hold_axle_1_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "da_10_da_hold_axle_1_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "da_11_hands_hold_axle_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "da_12_da_pick_noise_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "da_13_da_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "da_14_da_to_vasanti_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [
+        "span \"First the key. A lamp, please. An empty \""
+      ],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "da_15_da_to_vasanti_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "da_16_da_lamp_1_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "da_17_da_lamp_1_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "da_18_da_hear_guard_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "da_19_da_hear_guard_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "da_20_da_lamp_2_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "da_21_da_lamp_2_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "da_22_da_lamp_3_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "da_23_da_lamp_3_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "da_24_da_to_porch_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "da_25_da_to_porch_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "da_26_creep_red_to_porch_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "da_27_da_pull_key_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [
+        "span.t \"He sleeps on the key. Pull it out softly\""
+      ],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "da_28_da_pull_key_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [
+        "span.t \"He sleeps on the key. Pull it out softly\""
+      ],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "da_29_hands_pull_key.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [
+        "span.t \"He sleeps on the key. Pull it out softly\""
+      ],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "da_30_da_hear_girl_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "da_31_da_hear_girl_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "da_32_da_slip_out_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "da_33_da_slip_out_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "da_34_creep_red_slip_out_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "da_35_da_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    }
+  ],
+  "plays": {
+    "da": {
+      "goals": [
+        {
+          "id": "catch_leaves",
+          "stage": "burnt_leaves",
+          "first": {
+            "says": "Burning leaves fly from the fire! Catch them (5) · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Burning leaves fly from the fire! Catch them (5) · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 27.45250330799975,
+          "door": {
+            "x": 8.5796875,
+            "y": 9.8296875
+          },
+          "s": 63
+        },
+        {
+          "id": "back_to_scribe",
+          "stage": "burnt_leaves",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "5 / 5",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 9.955648196991254,
+          "four": {
+            "says": "Bring them to the old scribe · 10 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 8
+        },
+        {
+          "id": "hear_scribe",
+          "stage": "burnt_leaves",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Read one to him",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 24
+        },
+        {
+          "id": "hear_three",
+          "stage": "three_friends",
+          "first": {
+            "says": "Three old thieves in a yard. Listen",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Three old thieves in a yard. Listen",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 34
+        },
+        {
+          "id": "hold_axle_1",
+          "stage": "three_friends",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Gesture"
+          ],
+          "wall": 0,
+          "lastD": 7.696752561957399,
+          "four": {
+            "says": "Hold the wheel. Bhanu greases the axle",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "handPic": 1,
+          "s": 8
+        },
+        {
+          "id": "pick_noise",
+          "stage": "three_friends",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "to_vasanti",
+          "stage": "three_friends",
+          "first": {
+            "says": "Vasanti goes first",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Vasanti goes first",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "The steward's porch"
+          ],
+          "s": 5
+        },
+        {
+          "id": "lamp_1",
+          "stage": "the_lamps",
+          "first": {
+            "says": "You are Vasanti. Light the first lamp · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "You are Vasanti. Light the first lamp · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 8.5609375,
+            "y": 9.8109375
+          },
+          "wall": 20,
+          "lastD": 0.009655665096362466,
+          "words": [
+            "Gesture"
+          ],
+          "s": 23
+        },
+        {
+          "id": "hear_guard",
+          "stage": "the_lamps",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A guard looks at you",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 8.5671875,
+            "y": 9.8171875
+          },
+          "wall": 0,
+          "lastD": 19.199358032269224,
+          "s": 6
+        },
+        {
+          "id": "lamp_2",
+          "stage": "the_lamps",
+          "first": {
+            "says": "Light the second lamp. Walk, do not hurry · 18 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Light the second lamp. Walk, do not hurry · 18 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 8.5671875,
+            "y": 9.8171875
+          },
+          "wall": 17,
+          "lastD": 0.37029085979972304,
+          "words": [
+            "Gesture"
+          ],
+          "s": 25
+        },
+        {
+          "id": "lamp_3",
+          "stage": "the_lamps",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 10.194605011200657,
+          "four": {
+            "says": "Light the third lamp, near the steward · 13 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Gesture"
+          ],
+          "s": 24
+        },
+        {
+          "id": "to_porch",
+          "stage": "the_lamps",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "meter": 0.14,
+          "bent": true,
+          "sneak": "Sneak",
+          "wall": 0,
+          "lastD": 5.448932844501733,
+          "four": {
+            "says": "Wait till the guard goes. Slip to the porch · 8 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "He is coming. Out of his sight!"
+          ],
+          "waited": 0,
+          "red": 1,
+          "s": 15
+        },
+        {
+          "id": "pull_key",
+          "stage": "the_key",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Stand Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "He sleeps on the key. Pull it out softly",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Stand Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "handPic": 1,
+          "s": 6
+        },
+        {
+          "id": "hear_girl",
+          "stage": "the_key",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The girl with the lamp has seen all",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 13
+        },
+        {
+          "id": "slip_out",
+          "stage": "the_way_out",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Stand Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Slip back to the small door, behind the sacks · 49 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "meter": 0.17,
+          "bent": true,
+          "sneak": "Stand",
+          "door": {
+            "x": 8.5453125,
+            "y": 9.8203125
+          },
+          "wall": 0,
+          "lastD": 28.75205338751006,
+          "said": [
+            "He is coming. Out of his sight!",
+            "He is gone. Go back."
+          ],
+          "waited": 0,
+          "red": 1,
+          "s": 107
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "The old drum of the watch."
+      ],
+      "games": [],
+      "seen": {
+        "burnt_leaves/catch_leaves": {
+          "shown": 66.3,
+          "done": 71.3
+        },
+        "burnt_leaves/back_to_scribe": {
+          "shown": 8.1,
+          "done": 82.9
+        },
+        "burnt_leaves/hear_scribe": {
+          "shown": 24.4
+        },
+        "three_friends/hear_three": {
+          "shown": 35,
+          "done": 143.7
+        },
+        "three_friends/hold_axle_1": {
+          "shown": 7.6,
+          "done": 154.1
+        },
+        "three_friends/pick_noise": {
+          "shown": 6,
+          "done": 167.5
+        },
+        "three_friends/to_vasanti": {
+          "shown": 12.8
+        },
+        "the_lamps/lamp_1": {
+          "shown": 23.5,
+          "done": 199.1
+        },
+        "the_lamps/hear_guard": {
+          "shown": 5.8,
+          "done": 211.1
+        },
+        "the_lamps/lamp_2": {
+          "shown": 30.8,
+          "done": 235.9
+        },
+        "the_lamps/lamp_3": {
+          "shown": 23.6,
+          "done": 259.5
+        },
+        "the_lamps/to_porch": {
+          "shown": 15.5
+        },
+        "the_key/pull_key": {
+          "shown": 6.4,
+          "done": 298.3
+        },
+        "the_key/hear_girl": {
+          "shown": 13
+        },
+        "the_way_out/slip_out": {
+          "shown": 107.5
+        },
+        "the_way_out/to_sainik": {
+          "shown": 0
+        }
+      },
+      "stuck": {
+        "stage": "the_way_out",
+        "goal": "slip_out",
+        "says": "Slip back to the small door, behind the sacks · 27 m",
+        "why": "time"
+      },
+      "s": 426
+    }
+  },
+  "passed": false,
+  "seconds": 2799
+}
