@@ -102,7 +102,7 @@
           "hud": {
             "key": "m.ch05_the_potters_guests.o.watch_orders",
             "en": "Sit with Vidura's steward at the steps.",
-            "hi": "घाट पर विदुर के प्रबंधक के पास बैठो।"
+            "hi": "घाट पर विदुर के प्रबंधक के पास बैठिए।"
           },
           "show_blip": false,
           "params": {
@@ -140,7 +140,7 @@
           "text": {
             "key": "m.ch05_the_potters_guests.hint.market",
             "en": "Stand near people who talk. Sell a garland, then ask. A full basket opens no mouths.",
-            "hi": "बात करते लोगों के पास खड़ी रहो। माला बेचो, फिर पूछो। भरी टोकरी किसी का मुँह नहीं खोलती।"
+            "hi": "बात करते लोगों के पास खड़ी रहिए। माला बेचिए, फिर पूछिए। भरी टोकरी किसी का मुँह नहीं खोलती।"
           }
         }
       ],
@@ -151,7 +151,7 @@
           "hud": {
             "key": "m.ch05_the_potters_guests.o.listen",
             "en": "Sell garlands and ask for news (3).",
-            "hi": "मालाएँ बेचो और समाचार पूछो (3)।"
+            "hi": "मालाएँ बेचिए और समाचार पूछिए (3)।"
           },
           "target": "obj_market_gossips",
           "count": 3,
@@ -203,11 +203,11 @@
           "hud": {
             "key": "m.ch05_the_potters_guests.o.follow",
             "en": "Follow the big brahmin. He looks back: stand still!",
-            "hi": "बड़े ब्राह्मण के पीछे चलो। वह मुड़े तो रुक जाओ!"
+            "hi": "बड़े ब्राह्मण के पीछे चलिए। वह मुड़े तो रुक जाइए!"
           },
           "target": "npc_bhima",
           "location": "loc_potter_house",
-          "radius_m": 25,
+          "radius_m": 8,
           "params": {
             "unseen": true,
             "detect_flag": "ch05.vasanti_seen",
@@ -216,10 +216,10 @@
               10,
               50
             ],
-            "cut_to_m": 40,
+            "cut_to_m": 42,
             "settle_s": 16,
             "looks_back_s": 9,
-            "lead_m": 16
+            "lead_m": 10
           }
         }
       ],
@@ -272,7 +272,7 @@
           "hud": {
             "key": "m.ch05_the_potters_guests.o.wall",
             "en": "Sneak to the wall of the potter's yard.",
-            "hi": "कुम्हार के आँगन की दीवार तक छिपकर जाओ।"
+            "hi": "कुम्हार के आँगन की दीवार तक छिपकर जाइए।"
           },
           "target": "obj_potter_yard_wall",
           "location": "loc_potter_house",
@@ -299,7 +299,7 @@
           "hud": {
             "key": "m.ch05p.o.mats",
             "en": "Optional: count the sleeping mats by the wall (3)",
-            "hi": "चाहो तो: दीवार के पास सोने की चटाइयाँ गिनो (3)"
+            "hi": "चाहें तो: दीवार के पास सोने की चटाइयाँ गिनिए (3)"
           },
           "target": "obj_sleep_mats",
           "count": 3,
@@ -373,7 +373,7 @@
           "hud": {
             "key": "m.ch05_the_potters_guests.o.watch",
             "en": "Watch the yard.",
-            "hi": "आँगन को देखो।"
+            "hi": "आँगन को देखिए।"
           },
           "show_blip": false,
           "params": {
@@ -416,7 +416,7 @@
           "hud": {
             "key": "m.ch05_the_potters_guests.o.answer_kanaka",
             "en": "Kanaka stops you in the potters' lane.",
-            "hi": "कुम्हारों की गली में कनक तुम्हें रोकता है।"
+            "hi": "कुम्हारों की गली में कनक आपको रोकता है।"
           },
           "params": {
             "conversation": "c_kanaka"
@@ -451,7 +451,7 @@
           "text": {
             "key": "m.ch05_the_potters_guests.hint.lose",
             "en": "Run, and do not stop till he is far behind.",
-            "hi": "भागो, और जब तक वह बहुत पीछे न छूट जाए, रुको मत।"
+            "hi": "भागिए, और जब तक वह बहुत पीछे न छूट जाए, रुकिए मत।"
           }
         }
       ],
@@ -462,7 +462,7 @@
           "hud": {
             "key": "m.ch05_the_potters_guests.o.shake_him",
             "en": "Kanaka walks behind you. Run and lose him!",
-            "hi": "कनक तुम्हारे पीछे है। भागो, उसे छकाओ!"
+            "hi": "कनक आपके पीछे है। भागिए, उसे छकाइए!"
           },
           "target": "npc_o_sumukha",
           "location": "loc_kampilya_well",
@@ -482,7 +482,7 @@
           "hud": {
             "key": "m.ch05_the_potters_guests.o.tell_steward",
             "en": "Tell the king's man what you saw.",
-            "hi": "राजा के आदमी को बताओ, क्या देखा।"
+            "hi": "राजा के आदमी को बताइए, क्या देखा।"
           },
           "target": "npc_o_sumukha",
           "location": "loc_kampilya_well",

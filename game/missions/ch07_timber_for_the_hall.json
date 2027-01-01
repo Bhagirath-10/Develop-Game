@@ -61,7 +61,7 @@
         { "do": "play_cutscene", "conversation": "c_intro" }
       ],
       "objectives": [
-        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch07_timber_for_the_hall.o.watch_intro", "en": "Hear the builder.", "hi": "शिल्पी की बात सुनो।" }, "show_blip": false, "params": { "conversation": "c_intro" } }
+        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch07_timber_for_the_hall.o.watch_intro", "en": "Hear the builder.", "hi": "शिल्पी की बात सुनिए।" }, "show_blip": false, "params": { "conversation": "c_intro" } }
       ],
       "next": "load_cart"
     },
@@ -71,11 +71,12 @@
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_stone_blocks", "model": "dressed_stone_block_x6", "location": "loc_ridge_quarry_camp" },
         { "do": "spawn_prop", "id": "obj_stone_cart", "model": "ox_cart_heavy", "location": "loc_ridge_quarry_camp" },
-        { "do": "start_timer", "timer": "load_fast", "seconds": 180 },
-        { "do": "show_hint", "text": { "key": "hint.ch07_timber_for_the_hall.lift", "en": "The stones are heavy. Walk with them; if you run, they slip.", "hi": "पत्थर भारी हैं। इन्हें लेकर धीरे चलो; दौड़ोगे तो फिसल जाएँगे।" } }
+        { "do": "start_timer", "timer": "load_fast", "seconds": 80 },
+        { "do": "show_hint", "text": { "key": "hint.ch07_timber_for_the_hall.lift", "en": "The stones are heavy. Walk with them; if you run, they slip.", "hi": "पत्थर भारी हैं। इन्हें लेकर धीरे चलिए; दौड़ेंगे तो फिसल जाएँगे।" } },
+        { "do": "play_dialogue", "conversation": "c_intro_work" }
       ],
       "objectives": [
-        { "id": "load_stone", "type": "collect", "hud": { "key": "m.ch07_timber_for_the_hall.o.load_stone", "en": "Load the dressed stones onto the cart (6).", "hi": "गढ़े हुए पत्थर गाड़ी पर लादो (6)।" }, "target": "obj_stone_blocks", "count": 6, "params": { "carry_to": "obj_stone_cart", "walk_only": true } }
+        { "id": "load_stone", "type": "collect", "hud": { "key": "m.ch07_timber_for_the_hall.o.load_stone", "en": "Load the last stones onto the cart (3).", "hi": "बचे हुए पत्थर गाड़ी पर लादिए (3)।" }, "target": "obj_stone_blocks", "count": 3, "params": { "carry_to": "obj_stone_cart", "walk_only": true } }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "load_fast" } ],
       "next": "rockfall"
@@ -95,7 +96,7 @@
           "hud": {
             "key": "m.ch07_timber_for_the_hall.o.clear_rocks",
             "en": "Clear the fallen rocks off the track (4).",
-            "hi": "रास्ते से गिरे पत्थर हटाओ (4)।"
+            "hi": "रास्ते से गिरे पत्थर हटाइए (4)।"
           },
           "target": "obj_fallen_rocks",
           "location": "loc_ridge_quarry_camp",
@@ -125,10 +126,10 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "play_dialogue", "conversation": "c_cart_talk" },
-        { "do": "show_hint", "text": { "key": "hint.ch07_timber_for_the_hall.brake", "en": "On the steep track, hold back the oxen. Too fast and the cart runs away; every hard jolt cracks a stone.", "hi": "खड़ी ढलान पर बैलों को थामे रखो। तेज़ी से गाड़ी बेकाबू होगी; हर झटके से पत्थर चटकेगा।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch07_timber_for_the_hall.brake", "en": "On the steep track, hold back the oxen. Too fast and the cart runs away; every hard jolt cracks a stone.", "hi": "खड़ी ढलान पर बैलों को थामे रखिए। तेज़ी से गाड़ी बेकाबू होगी; हर झटके से पत्थर चटकेगा।" } }
       ],
       "objectives": [
-        { "id": "bring_cart", "type": "drive_chariot", "hud": { "key": "m.ch07_timber_for_the_hall.o.bring_cart", "en": "Drive the ox cart down to the new hall.", "hi": "बैलगाड़ी नीचे नई सभा तक हाँको।" }, "target": "obj_stone_cart", "location": "loc_maya_sabha", "radius_m": 12, "params": { "cart": true, "load": "stone", "count_jolts_in": "cracked_stones", "cut_to_m": 90 } }
+        { "id": "bring_cart", "type": "drive_chariot", "hud": { "key": "m.ch07_timber_for_the_hall.o.bring_cart", "en": "Drive the ox cart to the new hall", "hi": "बैलगाड़ी नीचे नई सभा तक हाँकिए।" }, "target": "obj_stone_cart", "location": "loc_maya_sabha", "radius_m": 12, "params": { "cart": true, "load": "stone", "count_jolts_in": "cracked_stones", "cut_to_m": 90 } }
       ],
       "next": "the_beam"
     },
@@ -143,8 +144,8 @@
         { "do": "play_dialogue", "conversation": "c_beam" }
       ],
       "objectives": [
-        { "id": "reach_beam", "type": "go_to", "hud": { "key": "m.ch07_timber_for_the_hall.o.reach_beam", "en": "A beam fell on a man. Run to him!", "hi": "एक आदमी पर शहतीर गिरा। उसके पास दौड़ो!" }, "location": "loc_hall_scaffold", "radius_m": 3, "params": { "on_foot": true } },
-        { "id": "lift_beam", "type": "wait", "hud": { "key": "m.ch07_timber_for_the_hall.o.lift_beam", "en": "Stand still and hold the beam up.", "hi": "स्थिर रहो और शहतीर उठाए रखो।" }, "target": "obj_fallen_beam", "params": { "after": "reach_beam", "seconds": 6, "hold_button_s": 6, "uses_core": "bala" } }
+        { "id": "reach_beam", "type": "go_to", "hud": { "key": "m.ch07_timber_for_the_hall.o.reach_beam", "en": "A beam fell on a man. Run to him!", "hi": "एक आदमी पर शहतीर गिरा। उसके पास दौड़िए!" }, "location": "loc_hall_scaffold", "radius_m": 3, "params": { "on_foot": true } },
+        { "id": "lift_beam", "type": "wait", "hud": { "key": "m.ch07_timber_for_the_hall.o.lift_beam", "en": "Stand still and hold the beam up.", "hi": "स्थिर रहिए और शहतीर उठाए रखिए।" }, "target": "obj_fallen_beam", "params": { "after": "reach_beam", "seconds": 6, "hold_button_s": 6, "uses_core": "bala", "hands": "steady" } }
       ],
       "fail": [
         { "id": "too_late", "when": { "type": "timer_expired", "timer": "beam" }, "reason": { "key": "m.ch07_timber_for_the_hall.f.too_late", "en": "You came too late. The carpenter's leg is crushed.", "hi": "तुम देर से पहुँचे। बढ़ई का पैर कुचल गया।" } }
@@ -162,7 +163,7 @@
         { "do": "spawn_prop", "id": "obj_mace_litter", "model": "litter_with_great_mace", "location": "loc_maya_sabha" }
       ],
       "objectives": [
-        { "id": "carry_mace", "type": "deliver", "hud": { "key": "m.ch07_timber_for_the_hall.o.carry_mace", "en": "Carry the mace to Bhima. Keep in step.", "hi": "गदा भीम तक ले चलो। कदम मिलाओ।" }, "target": "obj_mace_litter", "location": "loc_maya_sabha", "radius_m": 4, "params": { "walk_only": true, "rhythm": "step_with_porters", "misstep_counter": "missteps" } },
+        { "id": "carry_mace", "type": "deliver", "hud": { "key": "m.ch07_timber_for_the_hall.o.carry_mace", "en": "Carry the mace to Bhima. Keep in step.", "hi": "गदा भीम तक ले चलिए। कदम मिलाइए।" }, "target": "obj_mace_litter", "location": "loc_maya_sabha", "radius_m": 4, "params": { "walk_only": true, "rhythm": "step_with_porters", "misstep_counter": "missteps" } },
         { "id": "watch_mace", "type": "watch_cutscene", "hud": { "key": "m.ch07_timber_for_the_hall.o.watch_mace", "en": "Maya's gifts.", "hi": "मय के उपहार।" }, "show_blip": false, "params": { "conversation": "c_gifts" } }
       ],
       "on_exit": [ {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "porter", "location": "loc_maya_sabha"}, { "do": "play_cutscene", "conversation": "c_gifts" } ],
@@ -175,8 +176,8 @@
         { "do": "spawn_npc", "id": "timber_merchant", "npc": "npc_a_merchant", "model": "merchant", "location": "loc_maya_sabha" }
       ],
       "objectives": [
-        { "id": "hear_merchant", "type": "choose", "hud": { "key": "m.ch07_timber_for_the_hall.o.merchant", "en": "Hear the wood seller. Choose your answer.", "hi": "लकड़ी के व्यापारी को सुनो। उत्तर चुनो।" }, "target": "npc_a_merchant", "params": { "conversation": "c_merchant" } },
-        { "id": "report", "type": "talk_to", "hud": { "key": "m.ch07_timber_for_the_hall.o.report", "en": "Report to Vishvaka.", "hi": "विश्वक को बताओ।" }, "target": "npc_o_vishvaka", "location": "loc_maya_sabha", "radius_m": 3 }
+        { "id": "hear_merchant", "type": "choose", "hud": { "key": "m.ch07_timber_for_the_hall.o.merchant", "en": "Hear the wood seller. Choose your answer.", "hi": "लकड़ी के व्यापारी को सुनिए। उत्तर चुनिए।" }, "target": "npc_a_merchant", "params": { "conversation": "c_merchant" } },
+        { "id": "report", "type": "talk_to", "hud": { "key": "m.ch07_timber_for_the_hall.o.report", "en": "Report to Vishvaka.", "hi": "विश्वक को बताइए।" }, "target": "npc_o_vishvaka", "location": "loc_maya_sabha", "radius_m": 3 }
       ],
       "next": "beam_thieves"
     },
@@ -205,7 +206,7 @@
         {
           "id": "stop_thieves",
           "type": "defeat",
-          "hud": { "key": "m.ch07_timber_for_the_hall.o.stop_thieves", "en": "Stop the men taking beams (3).", "hi": "शहतीर ले जाते आदमियों को रोको (3)।" },
+          "hud": { "key": "m.ch07_timber_for_the_hall.o.stop_thieves", "en": "Stop the men taking beams (3).", "hi": "शहतीर ले जाते आदमियों को रोकिए (3)।" },
           "target": "obj_beam_thieves",
           "count": 3,
           "params": { "nonlethal_ok": true, "count_kills_in": "beam_thieves_killed" }
@@ -222,16 +223,23 @@
 
   "dialogue": [
     {
+      "id": "c_intro_work",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {"speaker": "npc_o_vishvaka", "mood": "stern", "text": {"key": "d.ch07_timber_for_the_hall.c_intro.5", "en": "Six blocks on the cart, then down the track. The track is steep, the oxen are young. Lose that cart and you are paying for it until the rajasuya.", "hi": "छह पत्थर गाड़ी पर, फिर नीचे वाला रास्ता। रास्ता खड़ा है, बैल नए हैं। गाड़ी गँवाई तो राजसूय तक उसकी क़ीमत चुकाते रहोगे।"}},
+        {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.ch07_timber_for_the_hall.c_intro.6", "en": "Rajasuya? Is the king going to...", "hi": "राजसूय? क्या राजा..."}},
+        {"speaker": "npc_o_vishvaka", "mood": "amused", "text": {"key": "d.ch07_timber_for_the_hall.c_intro.7", "en": "Builders hear everything and say nothing. Lift.", "hi": "कारीगर सब सुनते हैं और कुछ नहीं कहते। उठाओ।"}}
+      ]
+    },
+    {
       "id": "c_intro",
       "kind": "cutscene",
       "lines": [
         { "speaker": "npc_o_vishvaka", "mood": "proud", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.1", "en": "Look at it, soldier. Last year this ridge was forest and ash. Now it feeds a hall that will not have its equal on the earth.", "hi": "देखो, सैनिक। पिछले साल यह पहाड़ी जंगल और राख थी। अब यही उस सभा को पत्थर दे रही है जिसकी बराबरी धरती पर न होगी।" } },
         { "speaker": "npc_maya", "mood": "calm", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.2", "en": "I owe my life to the son of Pandu. A life is paid back with work. Fourteen months, I told the king, and I keep my word.", "hi": "मेरे प्राण पांडु के पुत्र की देन हैं। प्राणों का ऋण काम से चुकता है। चौदह महीने, मैंने राजा से कहा था, और मैं अपना वचन निभाता हूँ।" } },
         { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.3", "en": "They say you brought stone from a lake beyond the snows.", "hi": "कहते हैं आप बर्फ़ के पार की किसी झील से पत्थर लाए हैं।" } },
-        { "speaker": "npc_maya", "mood": "amused", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.4", "en": "The rare things, yes. The common stone comes from this ridge, on the backs of men like you. Both are needed. Neither is less.", "hi": "दुर्लभ चीज़ें, हाँ। साधारण पत्थर इसी पहाड़ी से आता है, तुम जैसे लोगों की पीठ पर। दोनों ज़रूरी हैं। कोई कम नहीं।" } },
-        { "speaker": "npc_o_vishvaka", "mood": "stern", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.5", "en": "Six blocks on the cart, then down the track. The track is steep, the oxen are young. Lose that cart and you are paying for it until the rajasuya.", "hi": "छह पत्थर गाड़ी पर, फिर नीचे वाला रास्ता। रास्ता खड़ा है, बैल नए हैं। गाड़ी गँवाई तो राजसूय तक उसकी क़ीमत चुकाते रहोगे।" } },
-        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.6", "en": "Rajasuya? Is the king going to...", "hi": "राजसूय? क्या राजा..." } },
-        { "speaker": "npc_o_vishvaka", "mood": "amused", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.7", "en": "Builders hear everything and say nothing. Lift.", "hi": "कारीगर सब सुनते हैं और कुछ नहीं कहते। उठाओ।" } }
+        { "speaker": "npc_maya", "mood": "amused", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.4", "en": "The rare things, yes. The common stone comes from this ridge, on the backs of men like you. Both are needed. Neither is less.", "hi": "दुर्लभ चीज़ें, हाँ। साधारण पत्थर इसी पहाड़ी से आता है, तुम जैसे लोगों की पीठ पर। दोनों ज़रूरी हैं। कोई कम नहीं।" } }
       ]
     },
     {
@@ -337,7 +345,7 @@
   ],
 
   "medals": [
-    { "id": "fast_load", "text": { "key": "m.ch07_timber_for_the_hall.medal.fast", "en": "Load all six stones within three minutes.", "hi": "छहों पत्थर तीन मिनट में लादो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "load_fast" } ] } },
+    { "id": "fast_load", "text": { "key": "m.ch07_timber_for_the_hall.medal.fast", "en": "Load the stones within 80 seconds.", "hi": "80 सेकंड में पत्थर लादो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "load_fast" } ] } },
     { "id": "no_cracks", "text": { "key": "m.ch07_timber_for_the_hall.medal.no_cracks", "en": "Bring the cart down without cracking a stone.", "hi": "एक भी पत्थर चटकाए बिना गाड़ी नीचे लाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "cracked_stones", "value": 1 } ] } },
     { "id": "in_step", "text": { "key": "m.ch07_timber_for_the_hall.medal.in_step", "en": "Carry the mace without a single misstep.", "hi": "एक भी गलत कदम के बिना गदा पहुँचाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "missteps", "value": 1 } ] } },
     {

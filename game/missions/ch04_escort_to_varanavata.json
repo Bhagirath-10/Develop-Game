@@ -104,7 +104,7 @@
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.watch_brief",
             "en": "Hear the steward's orders.",
-            "hi": "प्रबंधक के आदेश सुनो।"
+            "hi": "प्रबंधक के आदेश सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -197,7 +197,7 @@
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.escort",
             "en": "Guard the Pandavas' carts on the road.",
-            "hi": "रास्ते में पांडवों की गाड़ियों की रक्षा करो।"
+            "hi": "रास्ते में पांडवों की गाड़ियों की रक्षा कीजिए।"
           },
           "target": "obj_pandava_carts",
           "location": "loc_varanavata_road",
@@ -216,7 +216,7 @@
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.send_home",
             "en": "Optional: gently turn the mourners back home (5).",
-            "hi": "चाहो तो: रोते लोगों को प्यार से घर लौटाओ (5)।"
+            "hi": "चाहें तो: रोते लोगों को प्यार से घर लौटाइए (5)।"
           },
           "target": "npc_a_townsman",
           "count": 5,
@@ -237,7 +237,7 @@
         {"do": "despawn", "id": "mourners"},
         { "do": "give_item", "item": "item_spare_wheel" },
         { "do": "start_timer", "timer": "wheel_fast", "seconds": 60 },
-        { "do": "show_hint", "text": { "key": "hint.ch04_escort_to_varanavata.wheel", "en": "A wheel cracked on a stone in the road. Lift the axle, knock out the pin, fit the spare.", "hi": "राह के पत्थर पर एक पहिया चटक गया। धुरा उठाओ, कील निकालो, अतिरिक्त पहिया लगाओ।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch04_escort_to_varanavata.wheel", "en": "A wheel cracked on a stone in the road. Lift the axle, knock out the pin, fit the spare.", "hi": "राह के पत्थर पर एक पहिया चटक गया। धुरा उठाइए, कील निकालिए, अतिरिक्त पहिया लगाइए।" } }
       ],
       "objectives": [
         {
@@ -246,7 +246,7 @@
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.fix_wheel",
             "en": "Fit a new wheel to Kunti's cart.",
-            "hi": "कुंती की गाड़ी में नया पहिया लगाओ।"
+            "hi": "कुंती की गाड़ी में नया पहिया लगाइए।"
           },
           "target": "obj_pandava_carts",
           "minigame": "wheel_fitting",
@@ -287,6 +287,12 @@
           "model": "festive_crowd",
           "location": "loc_varanavata"
         },
+        {"do": "despawn", "id": "yudhishthira"},
+        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "prince_travel", "location": "loc_varanavata"},
+        {"do": "set_npc_task", "id": "yudhishthira", "task": "follow_player"},
+        {"do": "despawn", "id": "bhima"},
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince_travel", "location": "loc_varanavata"},
+        {"do": "set_npc_task", "id": "bhima", "task": "follow_player"},
         {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"}
       ],
       "objectives": [
@@ -295,8 +301,8 @@
           "type": "escort",
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.through_crowd",
-            "en": "Bring the carts through the town to the house.",
-            "hi": "गाड़ियाँ नगर से होकर घर तक लाओ।"
+            "en": "Bring the carts to the new house",
+            "hi": "गाड़ियाँ नगर से होकर घर तक लाइए।"
           },
           "target": "obj_pandava_carts",
           "location": "loc_lac_house",
@@ -322,6 +328,8 @@
           "model": "minister",
           "location": "loc_lac_house"
         },
+        {"do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_lac_house_inner"},
+        {"do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_lac_house_inner"},
         {
           "do": "give_item",
           "item": "item_kunti_chest"
@@ -334,11 +342,29 @@
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.carry_chest",
             "en": "Carry the queen's chest into the inner room.",
-            "hi": "रानी का संदूक भीतरी कक्ष में ले जाओ।"
+            "hi": "रानी का संदूक भीतरी कक्ष में ले जाइए।"
           },
           "target": "item_kunti_chest",
           "location": "loc_lac_house_inner",
           "radius_m": 3
+        },
+        {
+          "id": "smell_walls",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch04_escort_to_varanavata.o.smell_walls",
+            "en": "Smell the new walls (3)",
+            "hi": "नई दीवारें सूँघिए (3)"
+          },
+          "target": "obj_wall_smell",
+          "location": "loc_lac_house_inner",
+          "count": 3,
+          "params": {
+            "look_mode": true,
+            "clues": ["ghee_in_the_wall", "lac_under_the_paint", "hemp_in_the_plaster"],
+            "after": "carry_chest",
+            "apart_at": ["loc_lac_house_inner", "loc_lac_water", "loc_lac_sleep"]
+          }
         },
         {
           "id": "overhear",
@@ -346,12 +372,12 @@
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.overhear",
             "en": "Keep your eyes down.",
-            "hi": "नज़रें नीची रखो।"
+            "hi": "नज़रें नीची रखिए।"
           },
           "show_blip": false,
           "params": {
             "conversation": "c_smell",
-            "after": "carry_chest"
+            "after": "smell_walls"
           }
         }
       ],
@@ -378,7 +404,7 @@
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.answer",
             "en": "Hear Purochana's offer. Choose your answer.",
-            "hi": "पुरोचन की बात सुनो। उत्तर चुनो।"
+            "hi": "पुरोचन की बात सुनिए। उत्तर चुनिए।"
           },
           "params": {
             "conversation": "c_purochana"
@@ -422,12 +448,12 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.meet",
-            "en": "It is night. Reach the festival ground unseen.",
-            "hi": "रात है। छिपकर मेले के मैदान तक पहुँचो।"
+            "en": "Reach the festival ground unseen",
+            "hi": "छिपकर मेले के मैदान तक पहुँचिए"
           },
           "location": "loc_pashupati_festival",
           "radius_m": 6,
-          "params": { "watchers": ["purochana_men", "tail"], "detect_meter_s": 2.0, "seen_flag": "ch04.followed_to_contact", "start_at": "loc_varanavata", "cut_to_m": 58, "sight_m": 24 }
+          "params": { "watchers": ["tail"], "detect_meter_s": 2.0, "seen_flag": "ch04.followed_to_contact", "start_at": "loc_varanavata", "cut_to_m": 50, "sight_m": 24, "comes_and_goes": {"who": "tail", "at": "loc_pashupati_festival", "away_m": 32, "gone_s": 14, "stay_s": 5} }
         },
         {
           "id": "the_words",
@@ -435,7 +461,7 @@
           "hud": {
             "key": "m.ch04_escort_to_varanavata.o.the_words",
             "en": "Meet the man who knows the words.",
-            "hi": "उस आदमी से मिलो जो वे शब्द जानता है।"
+            "hi": "उस आदमी से मिलिए जो वे शब्द जानता है।"
           },
           "show_blip": false,
           "params": {
@@ -455,7 +481,7 @@
         {
           "id": "catch_tail",
           "type": "follow",
-          "hud": { "key": "m.ch04e.o.tail", "en": "Purochana's man saw you! Catch him", "hi": "पुरोचन के आदमी ने देख लिया! उसे पकड़ो" },
+          "hud": { "key": "m.ch04e.o.tail", "en": "Purochana's man saw you! Catch him", "hi": "पुरोचन के आदमी ने देख लिया! उसे पकड़िए" },
           "target": "obj_tail",
           "location": "loc_purochana_post",
           "radius_m": 8,

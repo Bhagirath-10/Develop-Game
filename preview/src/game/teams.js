@@ -17,6 +17,7 @@ import { RQ } from '../render/quality.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (v) => V(v.x, 0, v.z);
 const turnBy = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), aim = (yaw) => V(Math.sin(yaw), 0, Math.cos(yaw));
+const ASIDE_M = 3.1, AHEAD_M = 6;          // a cart beside the one who leads it on foot: to his side; how far before him its aim lies (it stops HERO_M short of it)
 export const GAP = 7.8, KEEP = 6.8, HERO_M = 7.6, NEAR_M = 12, FAR_M = 150;          // m: from axle to axle in a column; from the axle to a cart that waits before it; to the hero it follows (the noses are 4 m before the axle, and who walks with him keeps 2.6 m behind him: with 6.8 they were in his back); the full bullock; no team is drawn further off
 const HOLD_S = 4, JUMP_M = 6;                                           // so long a cart waits for who stands before it; a step this long is no step, it was set down anew
 const GOES = new Set(['escort', 'follow']), CART = /^(ox_cart|settler_cart|caravan_carts|cart)/, NOT = /wheel|broken|torch|mule|chariot/;
@@ -100,7 +101,19 @@ export class Teams {
   gap(p, gap) { return this.list.has(p) ? Math.max(gap, HERO_M) : gap; }
   // where a cart that comes with him goes to: to him; is he in a room of ours (walls, a door, a porch: scene_places.js yards; not a tent, a cave or an awning), to the free ground before
   // its door, and there it stands until he comes out: it drove in at the door after him, against a pillar of the porch.  Only a cart whose way ends in that same house goes to him still, else it never arrives
-  aim(p, hero) {
+  aim(p, hero) { const at = this.door(p, hero); return at === hero ? this.beside(p, hero) : at; }
+  // A cart that comes with one on foot goes beside him, the first at his right, the next at his left, where there is room: right behind him nobody saw it, and the
+  // horns of its oxen stood in the picture from behind (ch03_the_new_border, ch04_the_cart_for_baka).  In a lane it goes behind him as before
+  beside(p, hero) {
+    const g = this.g, c = g.c && g.c.heroControls, m = c && c.mount, W = this.sys.ways; if (!p.escort || !this.list.has(p) || this.sys.vehicle || (m && (m.riding || m.driving)) || !W || !W.on || !g.state || g.state.yaw === undefined) return hero;
+    const T = this.list.get(p), B = T.beside ||= { yaw: g.state.yaw, t: 0, side: 0 }, now = performance.now() / 1000, dt = Math.min(0.2, B.at ? now - B.at : 0); B.at = now;
+    if ((g.state.speed || 0) > 0.4) B.yaw += THREE.MathUtils.clamp(turnBy(g.state.yaw, B.yaw), -1.2 * dt, 1.2 * dt);
+    const spot = (side) => { const s = Math.sin(B.yaw), k = Math.cos(B.yaw); return hero.clone().add(new THREE.Vector3(-k * side * ASIDE_M + s * AHEAD_M, 0, s * side * ASIDE_M + k * AHEAD_M)); };
+    B.t -= dt; if (B.t <= 0) { B.t = 0.6; const first = B.side || ([...this.list.keys()].filter((x) => x.escort).indexOf(p) % 2 ? -1 : 1); B.side = [first, -first].find((side) => { const q = spot(side); return W.clear(hero, q, 1.3) && W.clear(p.pos, q, 1.1); }) || 0; }
+    if (!B.side) return hero; const q = spot(B.side), off = (x) => Math.hypot(p.pos.x - x.x, p.pos.z - x.z);
+    return off(hero) > HERO_M + 0.1 && off(q) < HERO_M + 0.5 ? hero : g.onGround(q);          // (set down far before him after a cut road it had arrived there, 12 m off, and waited while he waited for it)
+  }
+  door(p, hero) {
     const g = this.g, S = g.places; if (!p.escort || !this.list.has(p) || !S || !S.outside) return hero; const q = S.outside(hero, true); if (!q) return hero;
     const c = this.sys.ctx, o = c && c.def && (c.def.stages || []).flatMap((s) => s.objectives || []).find((x) => x.id === p.escort && x.location), to = o && c.resolveLocation && c.resolveLocation(o.location), at = to && S.outside(g.kmToF0(to), true);
     return at && at.pos.distanceTo(q.pos) < 7 ? hero : q.pos;          // (the ground before one door is one place, up to 6 m to the side of it)

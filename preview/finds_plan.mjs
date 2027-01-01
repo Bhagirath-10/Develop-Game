@@ -1,0 +1,38 @@
+// What make_finds.mjs looks places for (plan 27, section 7): the hills, what each secret belongs to, and how many small finds each region has.  Not in the game itself.
+// VIEWS: where the 26 pictures of the regions are taken from (km, km, degrees; the same ones since package M9): the first find of each region stands in its picture.
+// (a fourth and fifth number: from how many degrees left or right of the middle to how many a mark is looked for there: trees of the road or the first city, which finds_land.mjs does not know, stand elsewhere)
+export const VIEWS = {
+  hastinapura: [9.06, 8.15, 0], kuru_hunting_forest: [8.62, 12.6, 320], nishada_forest: [11.98, 12.79, 332], hidimba_forest: [11.35, 8.87, 227], varanavata: [7.0, 8.9, 30, 4, 26], khandava: [5.04, 8.79, 80], indraprastha: [5.53, 5.77, 217, 14, 25], kurujangala: [5.98, 12.3, 345],
+  himavat_foothills: [6.2, 14.6, 0], gangadvara: [11.54, 14.6, 340], panchala_terai: [13.19, 14.6, 65], north_panchala: [15.08, 9.64, 319], panchala_south: [11.91, 4.22, 168, 7, 22], charmanvati_ravines: [11.42, 0.58, 80], doab_villages: [8.9, 6.6, 250], surasena: [6.09, 0.58, 339],
+  matsya: [2.68, 2.61, 158], matsya_hills: [2.4, 5.28, 344], kamyaka: [1.3, 8.9, 330], dvaita: [3.39, 8.48, 37, -13, 5], sarasvati_banks: [1.0, 12.0, 300], kurukshetra: [3.37, 12.3, 330], trigarta_hills: [1.91, 14.18, 319], magadha: [20.54, 13.14, 237, 6, 20], anarta: [20.2, 8.2, 50], gandhara: [20.12, 1.49, 246, 4, 11],
+};
+export const QUOTA = {
+  hastinapura: 2, kuru_hunting_forest: 2, nishada_forest: 1, hidimba_forest: 2, varanavata: 2, khandava: 2, indraprastha: 4, kurujangala: 3, himavat_foothills: 2, gangadvara: 2, panchala_terai: 1, north_panchala: 4, panchala_south: 6, charmanvati_ravines: 1, doab_villages: 4, surasena: 3,
+  matsya: 3, matsya_hills: 2, kamyaka: 1, dvaita: 2, sarasvati_banks: 1, kurukshetra: 3, trigarta_hills: 1, magadha: 2, anarta: 2, gandhara: 2,
+};
+// box: where the top is looked for
+export const HIGHS = [
+  { id: 'high_tower', reg: 'hastinapura', kind: 'none', tower: 'm10_t_market' }, { id: 'high_hunters', reg: 'kuru_hunting_forest', box: [8.1, 13.0, 8.3, 13.4] }, { id: 'high_sal', reg: 'nishada_forest', box: [11.4, 13.2, 11.8, 13.55] }, { id: 'high_ridge', reg: 'indraprastha', box: [4.61, 6.9, 4.8, 7.9] },
+  { id: 'high_matsya', reg: 'matsya_hills', box: [2.0, 5.8, 2.35, 6.3] }, { id: 'high_govardhana', reg: 'surasena', box: [5.5, 1.1, 5.9, 1.9] }, { id: 'high_pine', reg: 'himavat_foothills', box: [4.7, 14.5, 5.5, 15.4] }, { id: 'high_dune', reg: 'sarasvati_banks', box: [0.1, 12.5, 0.4, 13.3] },
+  { id: 'high_dvaita', reg: 'dvaita', box: [4.0, 9.4, 4.4, 9.7] }, { id: 'high_gandhara', reg: 'gandhara', box: [18.3, 3.2, 18.7, 3.7] }, { id: 'high_chaityaka', reg: 'magadha', box: [19.3, 15.3, 19.8, 15.6] }, { id: 'high_raivataka', reg: 'anarta', box: [20.8, 9.3, 21.5, 9.8] },
+].map((h, i) => ({ ...h, v: i }));
+// near: [x, y, km round it]; off: how far from the road (km); water: at a bank
+export const SECRETS = [
+  { id: 'lost_river', reg: 'sarasvati_banks', near: [0.6, 11.1, 0.9], R: 9 }, { id: 'clay_teacher', reg: 'kuru_hunting_forest', near: [8.9, 12.4, 0.7], R: 6, trees: [[-5, -5.5, 1, 1.2]] }, { id: 'baka_den', reg: 'doab_villages', near: [9.8, 4.4, 0.7], R: 7, steep: 0.2 }, { id: 'four_birds', reg: 'khandava', near: [5.6, 9.3, 1.0], R: 6 },
+  { id: 'asking_pool', reg: 'dvaita', near: [3.2, 9.9, 0.8], R: 8, trees: [[-7, -6.5, 1, 1.3]] }, { id: 'hill_wall', reg: 'magadha', near: [19.6, 15.3, 0.9], R: 8, hill: 1, steep: 0.45, high: 1, off: 0.3 }, { id: 'drowned_steps', reg: 'hastinapura', near: [9.7, 8.45, 0.45], R: 6, water: 1, water_m: 0.03, steep: 0.2, off: 0.3 }, { id: 'shami_bundle', reg: 'matsya', near: [2.6, 2.6, 0.8], R: 6, trees: [[0, -3.4, 8, 1.7]] },
+  { id: 'sea_light', reg: 'anarta', near: [18.75, 9.4, 0.55], R: 7, sea: 1, water_m: 0.06, steep: 0.2, off: 0.3 }, { id: 'hunters_board', reg: 'panchala_terai', near: [13.9, 14.9, 0.9], R: 6 }, { id: 'giant_swing', reg: 'hidimba_forest', near: [11.4, 8.2, 0.9], R: 8 }, { id: 'miners_lamp', reg: 'varanavata', near: [7.7, 9.2, 0.7], R: 6 },
+  { id: 'water_floor', reg: 'indraprastha', near: [5.9, 6.0, 1.2], R: 6 }, { id: 'herd_stone', reg: 'kurujangala', near: [6.7, 11.9, 1.0], R: 7 }, { id: 'hidden_spring', reg: 'himavat_foothills', near: [5.6, 15.0, 1.4], R: 7, trees: [[-6.5, -5.5, 5, 1.2], [6.4, -6, 5, 1.05]], steep: 0.35, off: 0.22 }, { id: 'serpent_lamp', reg: 'gangadvara', near: [10.3, 14.9, 1.1], R: 6, water: 1, water_m: 0.05, steep: 0.3, off: 0.25 },
+  { id: 'half_line', reg: 'north_panchala', near: [13.4, 7.1, 0.9], R: 7 }, { id: 'turning_fish', reg: 'panchala_south', near: [12.7, 2.4, 1.1], R: 6 }, { id: 'robbers_box', reg: 'charmanvati_ravines', near: [13.0, 0.9, 1.1], R: 6, steep: 0.25 }, { id: 'hanging_flute', reg: 'surasena', near: [6.4, 2.9, 1.1], R: 6, trees: [[0, -3.2, 0, 0.95]] },
+  { id: 'sun_pot', reg: 'kamyaka', near: [1.3, 8.8, 1.1], R: 6 }, { id: 'kings_plough', reg: 'kurukshetra', near: [3.8, 11.8, 1.1], R: 7 }, { id: 'echo_horn', reg: 'trigarta_hills', near: [2.2, 15.0, 1.0], R: 5, steep: 0.35 }, { id: 'white_loom', reg: 'gandhara', near: [20.0, 1.9, 1.3], R: 6 },
+];
+const FARM = ['riverine_farmland', 'terai_grassland', 'coast', 'battlefield_plain'], DRY = ['dry_grassland', 'thar_margin', 'aravalli_scrub', 'ravines', 'northwest_upland', 'rocky_hills_valley'], WOOD = ['dry_deciduous_forest', 'sal_forest', 'siwalik_foothills', 'terai_grassland'], EVERY = [...FARM, ...DRY, ...WOOD];
+// the marks of the plain: the land each belongs to (the first the most), metres round it, and what lies there
+export const MARKS_OF = {
+  tower: { R: 6, item: 'arrowhead', land: ['aravalli_scrub', ...DRY, 'battlefield_plain', 'riverine_farmland'] }, stones: { R: 7, item: 'arrowhead', land: ['northwest_upland', ...DRY, 'siwalik_foothills', 'dry_deciduous_forest'] }, warcar: { R: 6, item: 'arrowhead', land: ['battlefield_plain', ...EVERY] },
+  wall: { R: 7, item: 'arrowhead', land: ['ravines', ...DRY, 'riverine_farmland', 'coast'] }, rock: { R: 6, item: 'arrowhead', land: ['rocky_hills_valley', ...DRY, ...WOOD] }, wishtree: { R: 5, item: 'feather', land: ['dry_deciduous_forest', ...EVERY] }, cloths: { R: 6, item: 'feather', land: ['coast', ...EVERY] },
+  gate: { R: 5, item: 'feather', land: ['riverine_farmland', ...EVERY] }, stand: { R: 5, item: 'feather', land: ['sal_forest', ...WOOD, ...FARM] }, straw: { R: 5, item: 'feather', land: ['riverine_farmland', ...FARM, 'northwest_upland', 'dry_grassland'] }, boat: { R: 7, item: 'bowl', land: ['riverine_farmland', ...FARM, 'ravines'] },
+  horse: { R: 5, item: 'bowl', land: ['dry_grassland', ...EVERY] }, bell: { R: 5, item: 'bowl', land: ['siwalik_foothills', ...EVERY] }, anthill: { R: 5, item: 'bowl', land: ['sal_forest', ...WOOD, ...DRY] }, sweep: { R: 6, item: 'bowl', land: ['thar_margin', ...DRY, ...FARM] },
+};
+// what the ground of each must be (finds_land.mjs wrong): metres from the road's edge, how steep, metres from a place of a mission (and over its own clear ground)
+const HILLY = ['himavat_foothills', 'gangadvara', 'trigarta_hills', 'kuru_hunting_forest', 'matsya_hills'];          // (no level ground there: a mark may stand on a slope)
+export const groundOf = (s) => { if (s.set === 'high') return { road: 20, steep: 0.3, spot: 40, hill: true }; if (s.set === 'small') return { road: 22, steep: HILLY.includes(s.reg) ? 0.18 : 0.1, spot: 45 }; const q = SECRETS.find((a) => a.id === s.id); return { road: q.road || 30, steep: q.steep || 0.12, spot: 45, water: q.water, sea: q.sea, hill: q.hill, water_m: q.water_m }; };

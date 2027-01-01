@@ -113,7 +113,7 @@
           "hud": {
             "key": "m.ch04_deed_tunnel_scout.o.watch_plan",
             "en": "Hear the miner.",
-            "hi": "खनिक की बात सुनो।"
+            "hi": "खनिक की बात सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -144,7 +144,7 @@
           "text": {
             "key": "hint.ch04_deed_tunnel_scout.marks",
             "en": "Stand still at the place. You leave a mark only the miner knows.",
-            "hi": "जगह पर रुको। तुम वह निशान छोड़ोगे जो केवल खनक जानता है।"
+            "hi": "जगह पर रुकिए। आप वह निशान छोड़ेंगे जो केवल खनक जानता है।"
           }
         },
         {"do": "spawn_prop", "id": "lac_house_big", "model": "lac_house_new", "location": "loc_lac_house"}
@@ -156,7 +156,7 @@
           "hud": {
             "key": "m.ch04_deed_tunnel_scout.o.mark_thicket",
             "en": "Stand by the wood. Leave the miner a sign.",
-            "hi": "लकड़ी के पास रुको। खोदने वाले के लिए निशान छोड़ो।"
+            "hi": "लकड़ी के पास रुकिए। खोदने वाले के लिए निशान छोड़िए।"
           },
           "location": "loc_tunnel_mouth",
           "radius_m": 4,
@@ -168,7 +168,7 @@
           "hud": {
             "key": "m.ch04_deed_tunnel_scout.o.mark_bank",
             "en": "Mark the river bank where a boat could wait.",
-            "hi": "नदी के किनारे निशान लगाओ, जहाँ नाव रुक सके।"
+            "hi": "नदी के किनारे निशान लगाइए, जहाँ नाव रुक सके।"
           },
           "location": "loc_reed_bed_hindon",
           "radius_m": 6,
@@ -180,7 +180,7 @@
           "hud": {
             "key": "m.ch04_deed_tunnel_scout.o.count_post",
             "en": "Creep close to Purochana's post and count his men.",
-            "hi": "छिपकर पुरोचन की चौकी के पास जाओ, आदमी गिनो।"
+            "hi": "छिपकर पुरोचन की चौकी के पास जाइए, आदमी गिनिए।"
           },
           "location": "loc_purochana_post",
           "radius_m": 10,
@@ -194,6 +194,7 @@
               "woodpile"
             ],
             "detect_meter_s": 1.5,
+            "comes_and_goes": {"who": "purochana_men", "at": "loc_purochana_post", "away_m": 30, "gone_s": 13, "stay_s": 5},
             "half_seen_flag": "ch04.scout_half_seen",
             "cut_to_m": 60,
             "sight_m": 24,
@@ -242,7 +243,7 @@
           "text": {
             "key": "hint.ch04_deed_tunnel_scout.switch",
             "en": "Switch to Vasanti. She is already inside the house as the queen's sairandhri.",
-            "hi": "वसंती पर जाओ। वह रानी की सैरंध्री के रूप में पहले से घर के भीतर है।"
+            "hi": "वसंती पर जाइए। वह रानी की सैरंध्री के रूप में पहले से घर के भीतर है।"
           }
         }
       ],
@@ -253,7 +254,7 @@
           "hud": {
             "key": "m.ch04_deed_tunnel_scout.o.switch",
             "en": "Switch to Vasanti.",
-            "hi": "वसंती पर जाओ।"
+            "hi": "वसंती पर जाइए।"
           },
           "params": {
             "switch_to": "p_vasanti"
@@ -264,23 +265,20 @@
           "type": "wait",
           "hud": {
             "key": "m.ch04_deed_tunnel_scout.o.floor",
-            "en": "Knock on the floor. Hide when the servant comes!",
-            "hi": "फ़र्श पर खटखटाओ। नौकर आए तो छिपो!"
+            "en": "Knock on the floor. Hush when the servant looks!",
+            "hi": "फ़र्श पर खटखटाइए। नौकर देखे तो रुक जाइए!"
           },
           "location": "loc_lac_house_inner",
           "radius_m": 4,
           "params": {
-            "watchers": [
-              "servants"
-            ],
-            "detect_meter_s": 2.0,
-            "half_seen_flag": "ch04.vasanti_half_seen",
+            "hands": "hush",
+            "hands_need": 3,
+            "hands_fail_flag": "ch04.vasanti_half_seen",
+            "hands_misses": 2,
             "after": "switch",
             "start_at": "loc_lac_house",
             "seconds": 12,
-            "activity": "test_floor",
-            "sight_m": 11,
-            "comes_and_goes": {"who": "servants", "to": "loc_lac_house", "away_m": 22, "gone_s": 9, "stay_s": 4}
+            "activity": "test_floor"
           }
         },
         {
@@ -298,21 +296,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "seen_inside",
-          "when": {
-            "type": "flag",
-            "flag": "ch04.vasanti_seen_inner",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch04_deed_tunnel_scout.f.seen_inside",
-            "en": "Purochana's servant saw Vasanti at the floor of the inner room.",
-            "hi": "पुरोचन के सेवक ने वसंती को भीतरी कक्ष के फ़र्श पर देख लिया।"
-          }
-        }
-      ],
       "next": "choose_way"
     },
     {
@@ -324,20 +307,20 @@
           "text": {
             "key": "hint.ch04_deed_tunnel_scout.back",
             "en": "Switch back to the Sainik and return to the miner's hut.",
-            "hi": "सैनिक पर लौटो और खनिक की झोंपड़ी पर वापस जाओ।"
+            "hi": "सैनिक पर लौटिए और खनिक की झोंपड़ी पर वापस जाइए।"
           }
         }
       ],
       "objectives": [
         {"id": "switch_back", "type": "wait", "hud": {"key": "m.ch04_deed_tunnel_scout.o.switch_back", "en": "Switch to the Sainik.", "hi": "सैनिक बनो।"}, "params": {"switch_to": "p_sainik"}},
-        {"id": "back_hut", "type": "go_to", "hud": {"key": "m.ch04_deed_tunnel_scout.o.back_hut", "en": "Go back to the miner's hut.", "hi": "खोदने वाले की झोंपड़ी पर लौटो।"}, "location": "loc_miner_hut", "radius_m": 3, "params": {"after": "switch_back", "start_at": "loc_tunnel_mouth", "cut_to_m": 60}},
+        {"id": "back_hut", "type": "go_to", "hud": {"key": "m.ch04_deed_tunnel_scout.o.back_hut", "en": "Go back to the miner's hut.", "hi": "खोदने वाले की झोंपड़ी पर लौटिए।"}, "location": "loc_miner_hut", "radius_m": 3, "params": {"after": "switch_back", "start_at": "loc_tunnel_mouth", "cut_to_m": 60}},
         {
           "id": "choose",
           "type": "choose",
           "hud": {
             "key": "m.ch04_deed_tunnel_scout.o.choose",
             "en": "Choose how the tunnel will be dug.",
-            "hi": "तय करो कि सुरंग कैसे खुदेगी।"
+            "hi": "तय कीजिए कि सुरंग कैसे खुदेगी।"
           },
           "params": {
             "conversation": "c_choose_way",
@@ -391,24 +374,6 @@
             "key": "d.ch04_deed_tunnel_scout.c_plan.3",
             "en": "The soldier looks outside. The sairandhri looks inside; she already combs the queen's hair in that house.",
             "hi": "सैनिक बाहर देखेगा। सैरंध्री भीतर देखेगी; वह पहले से उस घर में रानी के केश सँवारती है।"
-          }
-        },
-        {
-          "speaker": "p_sainik",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch04_deed_tunnel_scout.c_plan.4",
-            "en": "And if Purochana's men see me walking about at night?",
-            "hi": "और अगर पुरोचन के आदमियों ने मुझे रात में घूमते देख लिया?"
-          }
-        },
-        {
-          "speaker": "npc_khanaka",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch04_deed_tunnel_scout.c_plan.5",
-            "en": "Then you were looking for a quiet place to drink. Guards do that.",
-            "hi": "तो तुम चुपके से पीने की जगह ढूँढ रहे थे। रक्षक ऐसा करते हैं।"
           }
         },
         {

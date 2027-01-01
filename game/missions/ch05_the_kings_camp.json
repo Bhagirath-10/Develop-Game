@@ -115,7 +115,7 @@
           "hud": {
             "key": "m.ch05_the_kings_camp.o.watch_hired",
             "en": "Listen to the captain of Kosala.",
-            "hi": "कोसल के सेनानायक की बात सुनो।"
+            "hi": "कोसल के सेनानायक की बात सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -157,6 +157,7 @@
           "model": "porter",
           "location": "loc_ganga_raft"
         },
+        {"do": "play_dialogue", "conversation": "c_hired_way"},
         {
           "do": "play_dialogue",
           "conversation": "c_ferry"
@@ -169,7 +170,7 @@
           "hud": {
             "key": "m.ch05_the_kings_camp.o.board",
             "en": "Go with the oxen onto the ferry.",
-            "hi": "बैलों के साथ नाव पर जाओ।"
+            "hi": "बैलों के साथ नाव पर जाइए।"
           },
           "target": "obj_ferry_raft",
           "location": "loc_ganga_raft",
@@ -182,7 +183,7 @@
           "hud": {
             "key": "m.ch05_the_kings_camp.o.crossing",
             "en": "Stand in the ring. Keep the oxen calm.",
-            "hi": "घेरे में खड़े रहो। बैलों को शांत रखो।"
+            "hi": "घेरे में खड़े रहिए। बैलों को शांत रखिए।"
           },
           "params": {
             "seconds": 25,
@@ -211,7 +212,7 @@
         {
           "id": "catch_ox",
           "type": "follow",
-          "hud": { "key": "m.ch05c.o.ox", "en": "An ox bolts off the raft! Catch him", "hi": "एक बैल बेड़े से भागा! पकड़ो" },
+          "hud": { "key": "m.ch05c.o.ox", "en": "An ox bolts off the raft! Catch him", "hi": "एक बैल बेड़े से भागा! पकड़िए" },
           "target": "npc_x_runaway_ox",
           "location": "loc_kampilya_steps",
           "radius_m": 10,
@@ -248,7 +249,7 @@
           "text": {
             "key": "m.ch05_the_kings_camp.hint.road",
             "en": "The chariots of Chedi want the whole road. Keep the oxen moving and do not strike a king's men on a festival road.",
-            "hi": "चेदि के रथ पूरा मार्ग चाहते हैं। बैलों को चलाते रहो, और उत्सव के मार्ग पर किसी राजा के आदमी पर हाथ मत उठाओ।"
+            "hi": "चेदि के रथ पूरा मार्ग चाहते हैं। बैलों को चलाते रहिए, और उत्सव के मार्ग पर किसी राजा के आदमी पर हाथ न उठाइए।"
           }
         }
       ],
@@ -259,7 +260,7 @@
           "hud": {
             "key": "m.ch05_the_kings_camp.o.escort",
             "en": "Bring the gift carts to the kings' camp.",
-            "hi": "उपहार की गाड़ियाँ राजाओं के शिविर तक लाओ।"
+            "hi": "उपहार की गाड़ियाँ राजाओं के शिविर तक लाइए।"
           },
           "target": "obj_gift_cart_1",
           "location": "loc_kings_camp_kampilya",
@@ -271,7 +272,7 @@
             ],
             "ditch_flag": "ch05.cart_ditched",
             "road_rivals": "chedi_column",
-            "cut_to_m": 140,
+            "cut_to_m": 75,
             "settle_s": 24
           }
         },
@@ -281,7 +282,7 @@
           "hud": {
             "key": "m.ch05_the_kings_camp.o.lift_wheel",
             "en": "Lift the cart's wheel out of the ditch.",
-            "hi": "गाड़ी का पहिया गड्ढे से उठाओ।"
+            "hi": "गाड़ी का पहिया गड्ढे से उठाइए।"
           },
           "optional": true,
           "params": {
@@ -295,18 +296,18 @@
     {
       "id": "raise_tents",
       "checkpoint": true,
-      "on_enter": [ {"do": "set_npc_task", "id": "ox", "task": "idle"}, {"do": "despawn", "id": "kshema"}, {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_kings_camp_kampilya"}, {"do": "despawn", "id": "dirghabahu"}, {"do": "spawn_npc", "id": "dirghabahu", "npc": "npc_o_dirghabahu", "model": "guard", "location": "loc_kings_camp_kampilya"}, { "do": "spawn_prop", "id": "obj_tent_poles", "model": "tent_pole_group_6", "location": "loc_kings_camp_kampilya" }, { "do": "start_timer", "timer": "tents_fast", "seconds": 50 }, { "do": "play_dialogue", "conversation": "c_camp_talk" } ],
+      "on_enter": [ {"do": "set_npc_task", "id": "ox", "task": "idle"}, {"do": "despawn", "id": "kshema"}, {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_kings_camp_kampilya"}, {"do": "despawn", "id": "dirghabahu"}, {"do": "spawn_npc", "id": "dirghabahu", "npc": "npc_o_dirghabahu", "model": "guard", "location": "loc_kings_camp_kampilya"}, { "do": "spawn_prop", "id": "obj_tent_poles", "model": "tent_pole_group_6", "location": "loc_kings_camp_kampilya" }, { "do": "start_timer", "timer": "tents_fast", "seconds": 35 }, { "do": "play_dialogue", "conversation": "c_camp_talk" } ],
       "objectives": [
         {
           "id": "poles",
           "type": "collect",
           "hud": {
             "key": "m.ch05_the_kings_camp.o.poles",
-            "en": "Carry the tent poles to the king's square (6).",
-            "hi": "तंबू के बाँस राजा के चौक तक ले जाओ (6)।"
+            "en": "Carry the tent poles to the king's square (4).",
+            "hi": "तंबू के बाँस राजा के चौक तक ले जाइए (4)।"
           },
           "target": "obj_tent_poles",
-          "count": 6,
+          "count": 4,
           "location": "loc_kings_camp_kampilya",
           "params": {"carry_to": "loc_kings_camp_kampilya"}
         }
@@ -362,7 +363,7 @@
           "hud": {
             "key": "m.ch05_the_kings_camp.o.calm_grooms",
             "en": "Talk to the grooms at the well. Calm them.",
-            "hi": "कुएँ पर साईसों से बात करो। उन्हें शांत करो।"
+            "hi": "कुएँ पर साईसों से बात कीजिए। उन्हें शांत कीजिए।"
           },
           "target": "npc_s_ashvapala",
           "location": "loc_kings_camp_well",
@@ -377,7 +378,7 @@
           "hud": {
             "key": "m.ch05_the_kings_camp.o.beat_grooms",
             "en": "Or push the grooms back with bare hands (4).",
-            "hi": "या साईसों को ख़ाली हाथ पीछे हटाओ (4)।"
+            "hi": "या साईसों को ख़ाली हाथ पीछे हटाइए (4)।"
           },
           "target": "obj_chedi_grooms",
           "count": 4,
@@ -401,6 +402,8 @@
     {
       "id": "the_terms",
       "on_enter": [
+        {"do": "set_npc_task", "id": "obj_chedi_grooms", "task": "idle"},
+        {"do": "set_npc_task", "id": "kosala_grooms", "task": "idle"},
         {
           "do": "play_dialogue",
           "conversation": "c_terms"
@@ -413,7 +416,7 @@
           "hud": {
             "key": "m.ch05_the_kings_camp.o.choose_terms",
             "en": "Settle who drinks first.",
-            "hi": "तय करो कि पहले कौन पिएगा।"
+            "hi": "तय कीजिए कि पहले कौन पिएगा।"
           },
           "params": {
             "conversation": "c_terms"
@@ -444,7 +447,7 @@
           "hud": {
             "key": "m.ch05_the_kings_camp.o.report",
             "en": "Report to the captain at the king's tent.",
-            "hi": "राजा के तंबू पर सेनानायक को सूचना दो।"
+            "hi": "राजा के तंबू पर सेनानायक को सूचना दीजिए।"
           },
           "target": "npc_o_dirghabahu",
           "location": "loc_kings_camp_kampilya",
@@ -456,7 +459,7 @@
           "hud": {
             "key": "m.ch05_the_kings_camp.o.hear_herald",
             "en": "Hear the herald of Panchala.",
-            "hi": "पांचाल के घोषक को सुनो।"
+            "hi": "पांचाल के घोषक को सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -574,7 +577,14 @@
             "en": "Two nishka for the road, two more when the festival ends. Kosala pays on time. Kosala also remembers thieves.",
             "hi": "मार्ग के दो निष्क, उत्सव समाप्त होने पर दो और। कोसल समय पर देता है। कोसल चोरों को भी याद रखता है।"
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "c_hired_way",
+      "kind": "scripted",
+      "max_distance_m": 80,
+      "lines": [
         {
           "speaker": "p_sainik",
           "mood": "calm",
@@ -934,8 +944,8 @@
       "id": "fast_tents",
       "text": {
         "key": "m.ch05_the_kings_camp.medal.fast_tents",
-        "en": "Raise the tent in 50 seconds.",
-        "hi": "50 सेकंड में तंबू खड़ा करो।"
+        "en": "Raise the tent in 35 seconds.",
+        "hi": "35 सेकंड में तंबू खड़ा करो।"
       },
       "check": {
         "type": "not",

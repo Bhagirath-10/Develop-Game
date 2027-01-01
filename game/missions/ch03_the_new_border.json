@@ -131,7 +131,7 @@
           "hud": {
             "key": "m.ch03_the_new_border.o.watch_brief",
             "en": "Hear the new orders.",
-            "hi": "नए आदेश सुनो।"
+            "hi": "नए आदेश सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -165,7 +165,8 @@
         {
           "do": "set_blip",
           "id": "loc_kampilya_landing"
-        }
+        },
+        { "do": "play_dialogue", "conversation": "c_border_way" }
       ],
       "objectives": [
         {
@@ -180,9 +181,8 @@
           "location": "loc_kampilya_landing",
           "radius_m": 20,
           "params": {
-            "cut_to_m": 150,
-            "max_gap_m": 40
-          }
+            "cut_to_m": 120,
+            "max_gap_m": 40, "calm_animals": ["obj_drona_carts"], "shy_every_s": 14 }
         }
       ],
       "fail": [
@@ -301,13 +301,12 @@
           "type": "wait",
           "hud": {
             "key": "m.ch03_the_new_border.o.cross",
-            "en": "Cross the Ganga with the carts.",
-            "hi": "गाड़ियों के साथ गंगा पार करो।"
+            "en": "Hold the rope while the raft goes over",
+            "hi": "बेड़ा पार हो, तब तक रस्सी थामिए"
           },
           "params": {
-            "seconds": 20,
-            "vehicle": "ferry_raft"
-          }
+            "seconds": 14,
+            "vehicle": "ferry_raft", "hands": "steady" }
         }
       ],
       "next": "ambush"
@@ -427,14 +426,14 @@
         {
           "id": "keep_kripi",
           "type": "defend",
-          "hud": { "key": "m.ch03n.o.kripi", "en": "Keep Kripi safe", "hi": "कृपी को सुरक्षित रखो" },
+          "hud": { "key": "m.ch03n.o.kripi", "en": "Keep Kripi safe", "hi": "कृपी को सुरक्षित रखिए" },
           "target": "kripi",
           "params": { "until_objective": "stop_raiders" }
         },
         {
           "id": "find_token",
           "type": "collect",
-          "hud": { "key": "m.ch03n.o.token", "en": "Optional: search the raiders for a sign", "hi": "चाहो तो: हमलावरों की तलाशी लो" },
+          "hud": { "key": "m.ch03n.o.token", "en": "Optional: search the raiders for a sign", "hi": "चाहें तो: हमलावरों की तलाशी लीजिए" },
           "target": "obj_raider_seal",
           "count": 1,
           "optional": true
@@ -471,7 +470,7 @@
           "location": "loc_ahichchhatra",
           "radius_m": 25,
           "params": {
-            "cut_to_m": 150,
+            "cut_to_m": 120,
             "max_gap_m": 40
           }
         }
@@ -622,6 +621,17 @@
   ],
   "dialogue": [
     {
+      "id": "c_border_way",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {"speaker": "npc_o_bhadra", "mood": "stern", "text": {"key": "d.ch03_the_new_border.c_border.5", "en": "Panchala men will not love us on that road.", "hi": "उस रास्ते पर पांचाल हमें प्यार नहीं करेंगे।"}},
+        {"speaker": "npc_o_bhadra", "mood": "stern", "text": {"key": "d.ch03_the_new_border.c_border.5b", "en": "Keep the carts together, and your hands off your swords until I say.", "hi": "गाड़ियाँ साथ रखो, और जब तक मैं न कहूँ, तलवारों से हाथ दूर।"}},
+        {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.ch03_the_new_border.c_border.6", "en": "And if they hold the ferry against us?", "hi": "और अगर वे घाट रोक दें?"}},
+        {"speaker": "npc_o_bhadra", "mood": "amused", "text": {"key": "d.ch03_the_new_border.c_border.7", "en": "Then you talk first. You are good at talking, Shanku says. Too good.", "hi": "तो पहले बात करना। शंकु कहता है तुम बातें अच्छी करते हो। ज़रूरत से ज़्यादा।"}}
+      ]
+    },
+    {
       "id": "c_border",
       "kind": "cutscene",
       "hero_at": "loc_levy_camp_hero",
@@ -678,42 +688,6 @@
             "key": "d.ch03_the_new_border.c_border.4",
             "en": "Only a year? Walk, my son, and let these men do their work.",
             "hi": "बस एक साल? चलो बेटा, और इन लोगों को अपना काम करने दो।"
-          }
-        },
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch03_the_new_border.c_border.5",
-            "en": "Panchala men will not love us on that road.",
-            "hi": "उस रास्ते पर पांचाल हमें प्यार नहीं करेंगे।"
-          }
-        },
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch03_the_new_border.c_border.5b",
-            "en": "Keep the carts together, and your hands off your swords until I say.",
-            "hi": "गाड़ियाँ साथ रखो, और जब तक मैं न कहूँ, तलवारों से हाथ दूर।"
-          }
-        },
-        {
-          "speaker": "p_sainik",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch03_the_new_border.c_border.6",
-            "en": "And if they hold the ferry against us?",
-            "hi": "और अगर वे घाट रोक दें?"
-          }
-        },
-        {
-          "speaker": "npc_o_bhadra",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch03_the_new_border.c_border.7",
-            "en": "Then you talk first. You are good at talking, Shanku says. Too good.",
-            "hi": "तो पहले बात करना। शंकु कहता है तुम बातें अच्छी करते हो। ज़रूरत से ज़्यादा।"
           }
         }
       ]

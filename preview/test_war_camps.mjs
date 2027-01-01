@@ -16,7 +16,7 @@ const CAMPS = [['kaurava_camp', 'loc_kaurava_camp', 'loc_kaurava_camp_ditch', 'l
 const FORD = WATER_Y - 0.45, ST = 2, N = 520;          // m: as deep as a ford; the step of the net, its cells a side
 // what is cut off from the camp's middle: every cell of the net he can walk to
 function cutOff(spec, id, mid) {
-  const s = spec.settlements.find((q) => q.id === id), land = new LandFn(spec), L = layout(s, 16, spec.spots, (x, y) => land.height(x, y)), free = new Uint8Array(N * N), at = (x, y) => Math.round(y / ST + N / 2) * N + Math.round(x / ST + N / 2);
+  const s = spec.settlements.find((q) => q.id === id), land = new LandFn(spec), L = layout(s, 16, spec.spots, (x, y) => land.height(x, y), (x, y) => land.sample(x, y, {}).road), free = new Uint8Array(N * N), at = (x, y) => Math.round(y / ST + N / 2) * N + Math.round(x / ST + N / 2);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) free[j * N + i] = land.height(s.x + ((i - N / 2) * ST) / 1000, s.y + ((j - N / 2) * ST) / 1000) >= FORD ? 1 : 0;
   for (const o of L.solids) { const r = Math.hypot(o.hw, o.hd), c = Math.cos(o.rot), q = Math.sin(o.rot); for (let y = o.y - r - ST; y <= o.y + r + ST; y += ST) for (let x = o.x - r - ST; x <= o.x + r + ST; x += ST) { const k = at(x, y), X = (k % N - N / 2) * ST - o.x, Y = (Math.floor(k / N) - N / 2) * ST - o.y; if (Math.abs(X * c + Y * q) < o.hw + 0.35 && Math.abs(Y * c - X * q) < o.hd + 0.35) free[k] = 0; } }
   const P = (l) => { const p = spec.spots.find((q) => q[3] === l); return [(p[0] - s.x) * 1000, (p[1] - s.y) * 1000]; }, seen = new Int32Array(N * N), todo = [at(...P(mid))], M = P(mid); seen[todo[0]] = 1;
@@ -37,7 +37,8 @@ for (const [id, mid, gate, council] of CAMPS) {
 }
 // everywhere on the open land: a place that is no river place is no island (its own mound, and deep water all round it), and
 // where chariots fight or race in a wide ring the ring is dry
-const isles = (S) => { const land = new LandFn(S); return S.spots.filter((p) => p[3] && used.has(p[3]) && !/river|ford|ghat/.test(p[2])).filter((p) => { let w = 0; for (let k = 0; k < 32; k++) if (land.height(p[0] + 0.024 * Math.cos((k * Math.PI) / 16), p[1] + 0.024 * Math.sin((k * Math.PI) / 16)) < 0) w++; return w >= 16; }).map((p) => p[3]); };
+const AFLOAT = new Set(['loc_rope_boat_out', 'loc_rope_sweep_2']);          // (in the river on purpose: he goes there in a boat and swimming, The Cut Rope)
+const isles = (S) => { const land = new LandFn(S); return S.spots.filter((p) => p[3] && used.has(p[3]) && !AFLOAT.has(p[3]) && !/river|ford|ghat/.test(p[2])).filter((p) => { let w = 0; for (let k = 0; k < 32; k++) if (land.height(p[0] + 0.024 * Math.cos((k * Math.PI) / 16), p[1] + 0.024 * Math.sin((k * Math.PI) / 16)) < 0) w++; return w >= 16; }).map((p) => p[3]); };
 const rings = (S) => { const land = new LandFn(S), bad = []; for (const f of fs.readdirSync(path.join(GAME, 'missions'))) if (f.endsWith('.json')) for (const st of json(`missions/${f}`).stages || []) for (const o of st.objectives || []) { const p = o.type === 'drive_chariot' && o.radius_m >= 60 && S.spots.find((q) => q[3] === o.location); if (!p) continue; let w = 0, n = 0; for (let y = -o.radius_m; y <= o.radius_m; y += 10) for (let x = -o.radius_m; x <= o.radius_m; x += 10) if (Math.hypot(x, y) <= o.radius_m) { n++; if (land.height(p[0] + x / 1000, p[1] + y / 1000) < FORD) w++; } if (w > n * 0.03) bad.push(`${f.slice(0, -5)}.${o.id}: ${Math.round((100 * w) / n)}% water`); } return bad; };
 { const a = isles(spec), b = rings(spec); check('no place on the open land is an island in a pool or a river', !a.length, a); check('where chariots fight in a wide ring the ring is dry', !b.length, b); }
 { // without the repair (the places in the river, no ford) the check finds them

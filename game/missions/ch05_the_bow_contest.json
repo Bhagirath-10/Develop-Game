@@ -116,7 +116,7 @@
           "hud": {
             "key": "m.ch05_the_bow_contest.o.watch_wager",
             "en": "Hear the wager.",
-            "hi": "शर्त सुनो।"
+            "hi": "शर्त सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -151,7 +151,7 @@
           "hud": {
             "key": "m.ch05_the_bow_contest.o.shoot",
             "en": "Shoot three arrows through the turning wheel. Five arrows.",
-            "hi": "घूमते चक्र में से तीन बाण चलाओ। पाँच बाण हैं।"
+            "hi": "घूमते चक्र में से तीन बाण चलाइए। पाँच बाण हैं।"
           },
           "target": "obj_turning_target",
           "count": 3,
@@ -240,7 +240,7 @@
           "hud": {
             "key": "m.ch05_the_bow_contest.o.hold",
             "en": "Guard the king's seat. Stand in the crowd's way!",
-            "hi": "राजा का आसन बचाओ। भीड़ के बीच में खड़े हो!"
+            "hi": "राजा का आसन बचाइए। भीड़ के बीच में खड़े रहिए!"
           },
           "target": "obj_kosala_seat",
           "time_limit_s": 60,
@@ -335,7 +335,7 @@
           "hud": {
             "key": "m.ch05_the_bow_contest.o.watch_contest",
             "en": "Watch the kings go down to the bow.",
-            "hi": "राजाओं को धनुष तक जाते देखो।"
+            "hi": "राजाओं को धनुष तक जाते देखिए।"
           },
           "show_blip": false,
           "params": {
@@ -363,7 +363,7 @@
           "hud": {
             "key": "m.ch05_the_bow_contest.o.choose_side",
             "en": "The kings are fighting. Choose your side.",
-            "hi": "राजा लड़ रहे हैं। अपना पक्ष चुनो।"
+            "hi": "राजा लड़ रहे हैं। अपना पक्ष चुनिए।"
           },
           "params": {
             "conversation": "c_order"
@@ -407,7 +407,7 @@
           "hud": {
             "key": "m.ch05_the_bow_contest.o.break_line",
             "en": "Knock down Drupada's guards (4). Kill no one.",
-            "hi": "द्रुपद के पहरेदारों को गिराओ (4)। किसी को मारो मत।"
+            "hi": "द्रुपद के पहरेदारों को गिराइए (4)। किसी को मारिए मत।"
           },
           "target": "obj_panchala_guards",
           "count": 4,
@@ -443,7 +443,7 @@
           "hud": {
             "key": "m.ch05_the_bow_contest.o.lead_out",
             "en": "Lead the old men to the east gate.",
-            "hi": "बूढ़ों को पूर्वी द्वार तक ले जाओ।"
+            "hi": "बूढ़ों को पूर्वी द्वार तक ले जाइए।"
           },
           "target": "npc_a_priest",
           "location": "loc_field_east_gate",
@@ -458,7 +458,7 @@
           "hud": {
             "key": "m.ch05_the_bow_contest.o.pull_fallen",
             "en": "Pull fallen men out from under the feet (3).",
-            "hi": "पैरों तले गिरे लोगों को बाहर खींचो (3)।"
+            "hi": "पैरों तले गिरे लोगों को बाहर खींचिए (3)।"
           },
           "target": "obj_fallen_men",
           "count": 3,
@@ -491,14 +491,14 @@
         { "do": "play_dialogue", "conversation": "c_stampede" },
         {
           "do": "show_hint",
-          "text": { "key": "hint.ch05b.stampede", "en": "Get him out. The crowd runs east.", "hi": "उसे निकालो। भीड़ पूरब भाग रही है।" }
+          "text": { "key": "hint.ch05b.stampede", "en": "Get him out. The crowd runs east.", "hi": "उसे निकालिए। भीड़ पूरब भाग रही है।" }
         }
       ],
       "objectives": [
         {
           "id": "save_boy",
           "type": "escort",
-          "hud": { "key": "m.ch05b.o.boy", "en": "Lead the boy to the east gate!", "hi": "लड़के को पूर्वी द्वार तक ले जाओ!" },
+          "hud": { "key": "m.ch05b.o.boy", "en": "Lead the boy to the east gate!", "hi": "लड़के को पूर्वी द्वार तक ले जाइए!" },
           "target": "obj_lost_boy",
           "location": "loc_field_east_gate",
           "radius_m": 8,
@@ -531,7 +531,7 @@
           "hud": {
             "key": "m.ch05_the_bow_contest.o.watch_peace",
             "en": "Watch the fight at Drupada's stand.",
-            "hi": "द्रुपद के मंच पर लड़ाई देखो।"
+            "hi": "द्रुपद के मंच पर लड़ाई देखिए।"
           },
           "show_blip": false,
           "params": {
@@ -561,7 +561,7 @@
           "hud": {
             "key": "m.ch05_the_bow_contest.o.back_to_camp",
             "en": "Go back to the captain at the kings' camp.",
-            "hi": "राजाओं के शिविर में सेनानायक के पास लौटो।"
+            "hi": "राजाओं के शिविर में सेनानायक के पास लौटिए।"
           },
           "target": "npc_o_dirghabahu",
           "location": "loc_kings_camp_kampilya",

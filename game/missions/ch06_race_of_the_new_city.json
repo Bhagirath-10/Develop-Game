@@ -186,7 +186,7 @@
           "hud": {
             "key": "m.ch06_race_of_the_new_city.o.check_wheels",
             "en": "Check wheels and pins before the race.",
-            "hi": "दौड़ से पहले पहिए और कीलें जाँचो।"
+            "hi": "दौड़ से पहले पहिए और कीलें जाँचिए।"
           },
           "target": "obj_bhanu_chariot",
           "minigame": "wheel_fitting",
@@ -228,8 +228,8 @@
           "type": "race",
           "hud": {
             "key": "m.ch06_race_of_the_new_city.o.win",
-            "en": "Win the race: two laps along the west wall!",
-            "hi": "दौड़ जीतो: पश्चिमी दीवार के साथ दो चक्कर!"
+            "en": "Win the race: two laps",
+            "hi": "दौड़ जीतिए: दो चक्कर"
           },
           "target": "npc_o_ashu",
           "location": "loc_ip_race_line",
@@ -251,7 +251,7 @@
           "hud": {
             "key": "m.ch06_race_of_the_new_city.o.count_gates",
             "en": "Count the gates as you pass them (4).",
-            "hi": "गुज़रते हुए द्वार गिनो (4)।"
+            "hi": "गुज़रते हुए द्वार गिनिए (4)।"
           },
           "target": "obj_city_gates",
           "count": 4,
@@ -269,7 +269,7 @@
           "hud": {
             "key": "m.ch06_race_of_the_new_city.o.look_moat",
             "en": "Go and look where the ditch meets the river.",
-            "hi": "जाकर देखो, खाई नदी से कहाँ मिलती है।"
+            "hi": "जाकर देखिए, खाई नदी से कहाँ मिलती है।"
           },
           "target": "obj_moat_mouth",
           "count": 1,
@@ -313,7 +313,7 @@
           "hud": {
             "key": "m.ch06_race_of_the_new_city.o.watch_prize",
             "en": "Take the prize.",
-            "hi": "पुरस्कार लो।"
+            "hi": "पुरस्कार लीजिए।"
           },
           "show_blip": false,
           "params": {
@@ -338,7 +338,7 @@
         {
           "id": "beat_ashu_grooms",
           "type": "defeat",
-          "hud": { "key": "m.ch06r.o.grooms", "en": "Ashu's grooms wait on the road! Fight (2)", "hi": "आशु के साईस सड़क पर! लड़ो (2)" },
+          "hud": { "key": "m.ch06r.o.grooms", "en": "Ashu's grooms wait on the road! Fight (2)", "hi": "आशु के साईस सड़क पर! लड़िए (2)" },
           "target": "obj_ashu_groom",
           "count": 2,
           "params": { "non_lethal": true, "fists": "all", "weapons_allowed": ["goad"] }
@@ -346,7 +346,7 @@
         {
           "id": "keep_chariot",
           "type": "defend",
-          "hud": { "key": "m.ch06r.o.chariot", "en": "Keep the prize chariot whole", "hi": "पुरस्कार का रथ बचाओ" },
+          "hud": { "key": "m.ch06r.o.chariot", "en": "Keep the prize chariot whole", "hi": "पुरस्कार का रथ बचाइए" },
           "target": "obj_bhanu_chariot",
           "time_limit_s": 40,
           "params": { "until_objective": "beat_ashu_grooms" }
@@ -381,7 +381,7 @@
           "hud": {
             "key": "m.ch06_race_of_the_new_city.o.drive_home",
             "en": "Drive back to Hastinapura.",
-            "hi": "हस्तिनापुर लौटो।"
+            "hi": "हस्तिनापुर लौटिए।"
           },
           "target": "obj_bhanu_chariot",
           "location": "loc_raja_nivesana",
@@ -398,7 +398,7 @@
           "hud": {
             "key": "m.ch06_race_of_the_new_city.o.tell_duryodhana",
             "en": "Tell Duryodhana what you saw.",
-            "hi": "दुर्योधन को बताओ कि तुमने क्या देखा।"
+            "hi": "दुर्योधन को बताइए कि आपने क्या देखा।"
           },
           "params": {
             "conversation": "c_report",

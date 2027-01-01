@@ -174,7 +174,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.naga_way",
             "en": "Choose the way in.",
-            "hi": "भीतर का रास्ता चुनो।"
+            "hi": "भीतर का रास्ता चुनिए।"
           },
           "params": {
             "from": "approaches"
@@ -218,7 +218,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.run_overlook",
             "en": "Run with Nila to the overlook on the Yamuna.",
-            "hi": "नीला के साथ यमुना के ऊँचे स्थान तक दौड़ो।"
+            "hi": "नीला के साथ यमुना के ऊँचे स्थान तक दौड़िए।"
           },
           "target": "npc_o_nila",
           "location": "loc_khandava_overlook",
@@ -232,7 +232,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.watch_river",
             "en": "Look down at the river.",
-            "hi": "नीचे नदी की ओर देखो।"
+            "hi": "नीचे नदी की ओर देखिए।"
           },
           "show_blip": false,
           "params": {
@@ -278,7 +278,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.to_village",
             "en": "Follow Nila to the village. Mind the running deer!",
-            "hi": "नीला के पीछे गाँव चलो। भागते हिरनों से बचो!"
+            "hi": "नीला के पीछे गाँव चलिए। भागते हिरनों से बचिए!"
           },
           "target": "npc_o_nila",
           "location": "loc_naga_village",
@@ -322,7 +322,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.speak_elder",
             "en": "Speak to the village elder.",
-            "hi": "गाँव के वृद्ध से बात करो।"
+            "hi": "गाँव के वृद्ध से बात कीजिए।"
           },
           "target": "npc_a_naga",
           "location": "loc_naga_village",
@@ -375,7 +375,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.families",
             "en": "Find the families by the river (4).",
-            "hi": "नदी के पास परिवारों को ढूँढो (4)।"
+            "hi": "नदी के पास परिवारों को ढूँढिए (4)।"
           },
           "target": "obj_naga_families",
           "count": 4,
@@ -395,7 +395,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.free_goats",
             "en": "Open the goat pens (2).",
-            "hi": "बकरियों के बाड़े खोलो (2)।"
+            "hi": "बकरियों के बाड़े खोलिए (2)।"
           },
           "target": "obj_goat_pens",
           "count": 2,
@@ -416,7 +416,7 @@
         {
           "id": "catch_goat_boy",
           "type": "follow",
-          "hud": { "key": "m.ch06n.o.boy", "en": "A boy runs back for his goat! Catch him", "hi": "एक लड़का बकरी के लिए लौटा! पकड़ो" },
+          "hud": { "key": "m.ch06n.o.boy", "en": "A boy runs back for his goat! Catch him", "hi": "एक लड़का बकरी के लिए लौटा! पकड़िए" },
           "target": "obj_goat_boy",
           "location": "loc_fire_start",
           "radius_m": 12,
@@ -469,7 +469,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.lead_out",
             "en": "Lead the villagers to the boats.",
-            "hi": "गाँव वालों को नावों तक ले जाओ।"
+            "hi": "गाँव वालों को नावों तक ले जाइए।"
           },
           "target": "obj_naga_families",
           "location": "loc_serpent_pool",
@@ -488,7 +488,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.ferry",
             "en": "Hold the river bank. Mind the burning trees!",
-            "hi": "नदी के किनारे डटे रहो। जलते पेड़ों से बचो!"
+            "hi": "नदी के किनारे डटे रहिए। जलते पेड़ों से बचिए!"
           },
           "params": {
             "seconds": 45,
@@ -554,7 +554,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.to_ford",
             "en": "Run to the dugouts at the reed ford.",
-            "hi": "सरकंडा घाट पर डोंगियों तक दौड़ो।"
+            "hi": "सरकंडा घाट पर डोंगियों तक दौड़िए।"
           },
           "location": "loc_khandava_reed_ford",
           "radius_m": 8,
@@ -580,7 +580,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.pole_down",
             "en": "Row up to the village. Steer round the fire!",
-            "hi": "नाव से गाँव तक जाओ। जलते तनों से बचकर निकलो!"
+            "hi": "नाव से गाँव तक जाइए। जलते तनों से बचकर निकलिए!"
           },
           "location": "loc_serpent_pool",
           "radius_m": 16,
@@ -638,7 +638,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.load_boats",
             "en": "Stay by the boats. Mind the burning trees!",
-            "hi": "नावों के पास रहो। जलते पेड़ों से बचो!"
+            "hi": "नावों के पास रहिए। जलते पेड़ों से बचिए!"
           },
           "params": {
             "seconds": 40,
@@ -700,7 +700,7 @@
           "hud": {
             "key": "m.ch06_warn_the_naga_village.o.answer_nila",
             "en": "Nila asks you to keep a secret.",
-            "hi": "नीला तुमसे एक रहस्य रखने को कहती है।"
+            "hi": "नीला आपसे एक रहस्य रखने को कहती है।"
           },
           "params": {
             "conversation": "c_secret"

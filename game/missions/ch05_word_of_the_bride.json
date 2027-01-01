@@ -102,7 +102,7 @@
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.watch_brief",
             "en": "Hear the steward.",
-            "hi": "प्रबंधक की बात सुनो।"
+            "hi": "प्रबंधक की बात सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -134,7 +134,7 @@
           "text": {
             "key": "m.ch05_word_of_the_bride.hint.lamp",
             "en": "Lamp dark! The prince often looks back.",
-            "hi": "दीया बुझाए रखो। राजकुमार बार-बार पीछे देखता है।"
+            "hi": "दीया बुझाए रखिए। राजकुमार बार-बार पीछे देखता है।"
           }
         }
       ],
@@ -145,7 +145,7 @@
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.follow_prince",
             "en": "Follow the prince. Stand still when he looks back!",
-            "hi": "अँधेरे में राजकुमार के पीछे चलो। वह मुड़े तो रुको!"
+            "hi": "अँधेरे में राजकुमार के पीछे चलिए। वह मुड़े तो रुकिए!"
           },
           "target": "npc_dhrishtadyumna",
           "location": "loc_potter_house",
@@ -209,7 +209,7 @@
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.eaves",
             "en": "Hide under the eaves. Wait until the dog goes!",
-            "hi": "छप्पर के नीचे छिपो। कुत्ता जाए तब बढ़ो!"
+            "hi": "छप्पर के नीचे छिपिए। कुत्ता जाए तब बढ़िए!"
           },
           "target": "obj_potter_eaves",
           "location": "loc_potter_house",
@@ -293,7 +293,7 @@
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.hear_house",
             "en": "Listen.",
-            "hi": "सुनो।"
+            "hi": "सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -328,7 +328,7 @@
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.to_cart",
             "en": "Reach Vidura's cart when the guards turn away!",
-            "hi": "पहरेदार मुड़ें तो विदुर की गाड़ी तक पहुँचो!"
+            "hi": "पहरेदार मुड़ें तो विदुर की गाड़ी तक पहुँचिए!"
           },
           "target": "obj_vidura_cart",
           "location": "loc_kampilya_steps",
@@ -338,7 +338,7 @@
               "gandhara_men"
             ],
             "detect_flag": "ch05.followed_from_house",
-            "cut_to_m": 130,
+            "cut_to_m": 50,
             "settle_s": 5,
             "sight_m": 20,
             "comes_and_goes": {"who": "gandhara_men", "at": "loc_kampilya_steps", "away_m": 32, "gone_s": 13, "stay_s": 5}
@@ -356,14 +356,14 @@
         { "do": "play_dialogue", "conversation": "c_run_cart" },
         {
           "do": "show_hint",
-          "text": { "key": "hint.ch05w.run", "en": "Run for the ferry. Do not stop.", "hi": "नाव घाट की ओर दौड़ो। रुको मत।" }
+          "text": { "key": "hint.ch05w.run", "en": "Run for the ferry. Do not stop.", "hi": "नाव घाट की ओर दौड़िए। रुकिए मत।" }
         }
       ],
       "objectives": [
         {
           "id": "shake_them",
           "type": "go_to",
-          "hud": { "key": "m.ch05w.o.shake", "en": "They saw you! Run to the ferry!", "hi": "उन्होंने देख लिया! नाव तक दौड़ो!" },
+          "hud": { "key": "m.ch05w.o.shake", "en": "They saw you! Run to the ferry!", "hi": "उन्होंने देख लिया! नाव तक दौड़िए!" },
           "location": "loc_kampilya_ferry",
           "radius_m": 15
         }
@@ -411,7 +411,7 @@
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.palace_gate",
             "en": "Go through the palace gate of Hastinapura.",
-            "hi": "हस्तिनापुर के राजद्वार से अंदर जाओ।"
+            "hi": "हस्तिनापुर के राजद्वार से अंदर जाइए।"
           },
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 6,
@@ -457,10 +457,10 @@
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.go_vidura",
             "en": "Go to Vidura's house.",
-            "hi": "विदुर के घर जाओ।"
+            "hi": "विदुर के घर जाइए।"
           },
           "location": "loc_vidura_house",
-          "radius_m": 4
+          "radius_m": 2
         },
         {
           "id": "recite",
@@ -468,7 +468,7 @@
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.recite",
             "en": "Tell Vidura what you heard, word for word.",
-            "hi": "विदुर को शब्दशः बताओ कि तुमने क्या सुना।"
+            "hi": "विदुर को शब्दशः बताइए कि आपने क्या सुना।"
           },
           "target": "npc_vidura",
           "minigame": "recite_message",
@@ -525,11 +525,12 @@
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.carry_water",
             "en": "Carry the water jar into the king's hall.",
-            "hi": "जलपात्र राजा की सभा में ले जाओ।"
+            "hi": "जलपात्र राजा की सभा में ले जाइए।"
           },
           "target": "item_water_jar",
           "location": "loc_sabha_hall",
-          "radius_m": 4
+          "radius_m": 4,
+          "params": {"cut_to_m": 45}
         }
       ],
       "on_exit": [
@@ -562,7 +563,7 @@
           "hud": {
             "key": "m.ch05_word_of_the_bride.o.watch_king",
             "en": "Stand with the attendants and watch the king.",
-            "hi": "दासियों के साथ खड़ी होकर राजा को देखो।"
+            "hi": "दासियों के साथ खड़ी होकर राजा को देखिए।"
           },
           "show_blip": false,
           "params": {

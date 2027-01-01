@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { CHARIOT } from './player/mount.js';
 import { plainProp } from './prop_plain.js';
 export const PLACES = [[0.33, -0.3], [-0.33, -0.3], [0, -0.42]], FULL = [[0.38, -0.1], [-0.38, -0.1], [0, -0.42]], REACH = 4.5, STEP_S = 0.45;          // [to the side, forward] on the floor; metres; seconds
+const ON_SACK = [-0.35, -0.2], SACK_Y = 0.33;          // the slow bullock cart: one friend sits on its left sack
 const DRIVER = [0.24, 0.24], WARRIOR = [-0.22, -0.24];          // on the chariot of the one who is followed (params.driver)
 const STAYS = new Set([null, undefined, '', 'idle', 'follow_player']);          // the tasks of one who has nothing else to do
 const DRIVES = new Set(['drive_chariot', 'race']), FIGHTS = new Set(['defeat', 'survive', 'defend']);
@@ -31,13 +32,17 @@ export function notYet(tracker, place) {
   return false;
 }
 
+// what stands on the floor behind him on a drive with params.cargo ("Careful with the jars, suta", and the car was empty)
+const LOADS = { jars: [['jar_sealed', -0.36, -0.74], ['jar_sealed', 0, -0.78], ['jar_sealed', 0.36, -0.74]], fragile: [['jar_sealed', -0.36, -0.66], ['sack', 0.05, -0.74], ['jar_sealed', 0.4, -0.66]] };
 export class Aboard {
   constructor(sys) { this.sys = sys; this.on = new Map(); }          // person -> { place, t, from }
-  // the chariot the player drives now (not the slow bullock cart: its floor is full of sacks)
-  car() { const s = this.sys, m = s.g.c.heroControls && s.g.c.heroControls.mount; return s.vehicle && !s.ox && m && m.driving && m.chariot ? m.chariot : null; }
+  // the chariot the player drives now.  On the slow bullock cart, its floor full of sacks, there is one place, on a sack: Kshema, who should
+  // bring the iron home with him, ran behind the wheels for the whole way.  Not where it carries logs, stone or gifts
+  get slow() { const x = this.sys.ox; return !!x; }
+  car() { const s = this.sys, m = s.g.c.heroControls && s.g.c.heroControls.mount; return s.vehicle && !(s.ox && s.ox.logs && s.ox.logs.visible) && m && m.driving && m.chariot ? m.chariot : null; }
   at(car, place) {          // a place on the floor (the places of people are frame 0, the chariot's is the scene's)
-    const [x, z] = ([...this.on.values()].some((o) => o.place === 2) ? FULL : PLACES)[place], s = Math.sin(car.yaw), c = Math.cos(car.yaw), p = car.pos.clone().sub(this.sys.g.root.position);
-    return p.add(V(c * x + s * z, CHARIOT.deck + 0.04, -s * x + c * z));
+    const [x, z] = this.slow ? ON_SACK : ([...this.on.values()].some((o) => o.place === 2) ? FULL : PLACES)[place], s = Math.sin(car.yaw), c = Math.cos(car.yaw), p = car.pos.clone().sub(this.sys.g.root.position);
+    return p.add(V(c * x + s * z, CHARIOT.deck + (this.slow ? SACK_Y : 0.04), -s * x + c * z));
   }
   // the goal says he rides (params.passenger)
   named(n) { const s = this.sys; return s.passengers ? !!s.vehicle && s.passengers().includes(n) : s.passengerOf(n); }
@@ -47,7 +52,7 @@ export class Aboard {
   // one who only walks with him: may he ride now?
   comes(n) {
     if (n.task !== 'follow_player' || n.escort || !n.npcId || NAMELESS.test(n.npcId) || MANY.test(n.model || '') || n.animalObj || (n.role && (n.role.animal || n.role.mount)) || n.raceCar || n.paceCar || n.pace || n.carFor || n.mounted || n.rideOn || n.borne || n.folk || n.reins) return false;
-    const d = this.turn(); if (!d || !DRIVES.has(d.type)) return false;
+    const d = this.turn(); if (!d || !(DRIVES.has(d.type) || (d.params && d.params.on_cart))) return false;          // (a thief on the moving cart is shaken off by driving)
     return this.sys.entities(n.localId).length < 2;
   }
   keeps(n) { const car = this.car(), d = this.turn(); return this.comes(n) || (n.task === 'follow_player' && !!car && Math.abs(car.speed || 0) > 0.8 && !(d && this.asks(n, d))); }          // (he does not jump off while it rolls)
@@ -59,19 +64,19 @@ export class Aboard {
   take(n) {
     if (this.on.has(n)) return true;
     const car = this.car(); if (!car || this.scene() || n.rig === undefined || n.down || n.dead) return false;
-    const named = this.named(n); if (!named && !this.comes(n)) return false;
+    const named = this.named(n); if ((!named || this.slow) && !this.comes(n)) return false; if (this.slow && this.on.size) return false;
     const p = car.pos.clone().sub(this.sys.g.root.position); if (Math.hypot(p.x - n.pos.x, p.z - n.pos.z) > REACH) return false;
     if (!named && this.on.size + this.kept() >= PLACES.length) return false;
     if (named && this.on.size >= PLACES.length) { const last = [...this.on].reverse().find(([, S]) => S.comes); if (last) this.down(last[0]); }
     const taken = new Set([...this.on.values()].map((s) => s.place)), place = PLACES.findIndex((_, i) => !taken.has(i)); if (place < 0) return false;
-    this.on.set(n, { place, t: 0, from: n.pos.clone(), comes: !named }); return true;
+    this.on.set(n, { place, t: 0, from: n.pos.clone(), comes: !named }); if (this.slow && this.sys.g.acting) { this.sits = n; this.sys.g.acting.perform(n.id, 'sit', { loop: true }); } return true;
   }
   stays(n) {
     if (n.gone || n.retired || n.down || n.dead || this.scene()) return false; const S = this.on.get(n), named = this.named(n);
     if (S && S.comes && named) S.comes = false; return named || (S && S.comes ? this.keeps(n) : STAYS.has(n.task));
   }
   down(n) {
-    const S = this.on.get(n); if (!S) return; this.on.delete(n); if (n.gone) return;
+    const S = this.on.get(n); if (!S) return; this.on.delete(n); if (this.sits === n) { this.sits = null; const A = this.sys.g.acting; if (A && A.stop) A.stop(n.id); } if (n.gone) return;
     const g = this.sys.g, m = g.c.heroControls.mount, car = m && m.chariot, [side, back] = [[1.9, 0], [-1.9, 0], [0, 2]][S.place], sin = Math.sin(car && car.yaw), cos = Math.cos(car && car.yaw);          // each to his own place: beside the one wheel, the other, behind the car
     if (!car) { this.sys.moveThing(n, g.onGround(n.pos.clone())); return; }
     const p = car.pos.clone().sub(g.root.position).add(V(cos * side - sin * back, 0, -sin * side - cos * back)); this.sys.moveThing(n, onDry(g, g.onGround(g.free(p, 3, 0.4)), ANKLE));          // (the car stood at a ferry, and the old king got down into the river)
@@ -79,9 +84,11 @@ export class Aboard {
   // params.cargo of a drive, one who is brought home dead ("..._body"): he lies under a cloth on a board at the driver's right,
   // from the front rail out over the open back, as long as that goal is open
   body(car) {
-    const T = this.sys.ctx && this.sys.ctx.runner.tracker, o = T && T.active.find((x) => x.state === 'active' && x.def.type === 'drive_chariot' && /_body$/.test((x.def.params || {}).cargo || '')), to = o && car ? car.C.g : null;
+    const T = this.sys.ctx && this.sys.ctx.runner.tracker, o = T && T.active.find((x) => x.state === 'active' && x.def.type === 'drive_chariot' && (/_body$/.test((x.def.params || {}).cargo || '') || LOADS[(x.def.params || {}).cargo])), to = o && car ? car.C.g : null;
     if (this.dead && this.dead.parent !== to) { this.dead.parent.remove(this.dead); this.dead = null; }
-    if (!to || this.dead) return; const g = this.dead = new THREE.Group(), y = CHARIOT.deck + 0.06, b = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 1.95), new THREE.MeshStandardMaterial({ color: 0x5a3b22, roughness: 0.9 })), m = plainProp(o.def.params.cargo);
+    if (!to || this.dead) return; const g = this.dead = new THREE.Group(), y = CHARIOT.deck + 0.06, L = LOADS[o.def.params.cargo];
+    if (L) { for (const [m, x, z] of L) { const q = plainProp(m, null); if (!q) continue; q.position.set(x, 0, z); q.scale.setScalar(0.6); g.add(q); } g.position.set(0, y, 0); g.name = 'cargo'; to.add(g); return; }
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 1.95), new THREE.MeshStandardMaterial({ color: 0x5a3b22, roughness: 0.9 })), m = plainProp(o.def.params.cargo);
     b.castShadow = true; b.position.set(0, 0, 0); m.position.set(0, 0.02, 0); m.scale.x = 0.72; g.add(b, m); g.position.set(-0.31, y, -0.55); g.name = 'cargo'; to.add(g);
   }
   leave() { for (const n of [...this.on.keys()]) this.down(n); this.off(); }

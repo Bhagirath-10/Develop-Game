@@ -1,0 +1,173 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "wheels",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch03_wheels_for_the_levy",
+    "THUMB_NAME": "wheels",
+    "THUMB_TABLE": "1",
+    "THUMB_DRAW": "demand",
+    "THUMB_MISTAKES": "1",
+    "THUMB_KINDS": "none,away,none,leave,none,none,stand,none,fall",
+    "THUMB_EVERY": "20"
+   }
+  },
+  {
+   "name": "fodder",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch05_fodder_at_kampilya",
+    "THUMB_NAME": "fodder",
+    "THUMB_TABLE": "1",
+    "THUMB_DRAW": "demand",
+    "THUMB_MISTAKES": "1",
+    "THUMB_KINDS": "away,none,none,leave,none,none,stand,none,none,fall,none",
+    "THUMB_EVERY": "20"
+   }
+  },
+  {
+   "name": "contest",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch05_the_bow_contest",
+    "THUMB_NAME": "contest",
+    "THUMB_TABLE": "1",
+    "THUMB_DRAW": "demand",
+    "THUMB_MISTAKES": "1",
+    "THUMB_KINDS": "none,away,none,none,stand,none,leave,none,none,fall",
+    "THUMB_EVERY": "20"
+   }
+  },
+  {
+   "name": "kbow",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch05_karna_at_the_bow",
+    "THUMB_NAME": "kbow",
+    "THUMB_TABLE": "1",
+    "THUMB_DRAW": "demand",
+    "THUMB_MISTAKES": "1",
+    "THUMB_KINDS": "away,none,leave,none,none,stand,none,fall,none",
+    "THUMB_EVERY": "20"
+   }
+  },
+  {
+   "name": "colts",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch06_colts_for_the_race",
+    "THUMB_NAME": "colts",
+    "THUMB_TABLE": "1",
+    "THUMB_DRAW": "demand",
+    "THUMB_MISTAKES": "1",
+    "THUMB_KINDS": "away,none,none,leave,none,stand,none,reload,none",
+    "THUMB_EVERY": "20"
+   }
+  },
+  {
+   "name": "picket",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch06_picket_at_the_fire",
+    "THUMB_NAME": "picket",
+    "THUMB_TABLE": "1",
+    "THUMB_DRAW": "demand",
+    "THUMB_MISTAKES": "1",
+    "THUMB_KINDS": "none,away,none,leave,none,stand,none,none,fall,none",
+    "THUMB_EVERY": "20"
+   }
+  },
+  {
+   "name": "dugouts",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch06_prep_dugouts_for_the_nagas",
+    "THUMB_NAME": "dugouts",
+    "THUMB_TABLE": "1",
+    "THUMB_DRAW": "demand",
+    "THUMB_MISTAKES": "1",
+    "THUMB_KINDS": "away,stand,leave",
+    "THUMB_EVERY": "20"
+   }
+  },
+  {
+   "name": "race",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch06_race_of_the_new_city",
+    "THUMB_NAME": "race",
+    "THUMB_TABLE": "1",
+    "THUMB_DRAW": "demand",
+    "THUMB_MISTAKES": "1",
+    "THUMB_KINDS": "none,away,none,leave,none,none,stand,none",
+    "THUMB_EVERY": "20"
+   }
+  },
+  {
+   "name": "warn",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch06_warn_the_naga_village",
+    "THUMB_NAME": "warn",
+    "THUMB_TABLE": "1",
+    "THUMB_DRAW": "demand",
+    "THUMB_MISTAKES": "1",
+    "THUMB_KINDS": "away,none,none,leave,none,none,stand,none,none,fall,none",
+    "THUMB_EVERY": "20"
+   }
+  },
+  {
+   "name": "gifts",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_gifts_for_the_hall",
+    "THUMB_NAME": "gifts",
+    "THUMB_TABLE": "1",
+    "THUMB_DRAW": "demand",
+    "THUMB_MISTAKES": "1",
+    "THUMB_KINDS": "away,none,leave,none,none,none,stand,none,none,fall,none",
+    "THUMB_EVERY": "20"
+   }
+  },
+  {
+   "name": "freed",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_the_freed_kings",
+    "THUMB_NAME": "freed",
+    "THUMB_TABLE": "1",
+    "THUMB_DRAW": "demand",
+    "THUMB_MISTAKES": "1",
+    "THUMB_KINDS": "none,away,none,leave,none,stand,none",
+    "THUMB_EVERY": "20"
+   }
+  },
+  {
+   "name": "singer",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_the_old_singer",
+    "THUMB_NAME": "singer",
+    "THUMB_TABLE": "1",
+    "THUMB_DRAW": "demand",
+    "THUMB_MISTAKES": "1",
+    "THUMB_KINDS": "away,none,leave,none,stand,none,fall,none",
+    "THUMB_EVERY": "20"
+   }
+  }
+ ]
+}

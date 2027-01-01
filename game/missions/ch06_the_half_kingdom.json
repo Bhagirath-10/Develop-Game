@@ -104,7 +104,7 @@
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.carry_jar",
             "en": "Take the water jar to the king's hall.",
-            "hi": "पानी का घड़ा राजा की सभा में ले जाओ।"
+            "hi": "पानी का घड़ा राजा की सभा में ले जाइए।"
           },
           "target": "item_water_jar",
           "location": "loc_sabha_hall_door",
@@ -122,7 +122,7 @@
           "id": "dhritarashtra",
           "npc": "npc_dhritarashtra",
           "model": "royal",
-          "location": "loc_sabha_hall"
+          "location": "loc_sabha_throne"
         },
         {
           "do": "spawn_npc",
@@ -136,34 +136,34 @@
           "id": "karna",
           "npc": "npc_karna",
           "model": "karna",
-          "location": "loc_sabha_hall"
+          "location": "loc_sabha_kaurava_seats"
         },
         {
           "do": "spawn_npc",
           "id": "bhishma",
           "npc": "npc_bhishma",
           "model": "bhishma_white",
-          "location": "loc_sabha_hall"
+          "location": "loc_sabha_throne"
         },
         {
           "do": "spawn_npc",
           "id": "drona",
           "npc": "npc_drona",
           "model": "guru",
-          "location": "loc_sabha_hall"
+          "location": "loc_sabha_teachers_seats"
         },
         {
           "do": "spawn_npc",
           "id": "vidura",
           "npc": "npc_vidura",
           "model": "minister",
-          "location": "loc_sabha_hall"
+          "location": "loc_sabha_throne"
         },
         {
           "do": "spawn_prop",
           "id": "obj_attendant_pillar",
           "model": "hall_pillar",
-          "location": "loc_sabha_hall"
+          "location": "loc_sabha_listening_pillar"
         }
       ],
       "objectives": [
@@ -173,10 +173,10 @@
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.pillar",
             "en": "Get behind the pillar. Wait until Duryodhana turns away!",
-            "hi": "खंभे के पीछे पहुँचो। दुर्योधन मुड़े तब बढ़ो!"
+            "hi": "खंभे के पीछे पहुँचिए। दुर्योधन मुड़े तब बढ़िए!"
           },
           "target": "obj_attendant_pillar",
-          "location": "loc_sabha_hall",
+          "location": "loc_sabha_listening_pillar",
           "radius_m": 2,
           "params": {
             "watchers": ["duryodhana"],
@@ -192,7 +192,7 @@
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.hear_first",
             "en": "Listen to the princes.",
-            "hi": "राजकुमारों को सुनो।"
+            "hi": "राजकुमारों को सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -240,7 +240,7 @@
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.pour_elders",
             "en": "Pour water for Bhishma. Walk: do not spill.",
-            "hi": "भीष्म को जल दो। चलकर जाओ: छलकाना मत।"
+            "hi": "भीष्म को जल दीजिए। चलकर जाइए: छलकाइए मत।"
           },
           "target": "npc_bhishma",
           "params": {
@@ -255,7 +255,7 @@
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.pour_teacher",
             "en": "Now pour for Drona. Walk: do not spill.",
-            "hi": "अब द्रोण को जल दो। चलकर जाओ: छलकाना मत।"
+            "hi": "अब द्रोण को जल दीजिए। चलकर जाइए: छलकाइए मत।"
           },
           "target": "npc_drona",
           "params": {
@@ -271,7 +271,7 @@
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.hear_second",
             "en": "Listen to the elders.",
-            "hi": "बड़ों को सुनो।"
+            "hi": "बड़ों को सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -322,7 +322,7 @@
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.tail",
             "en": "Follow Kanaka. Stand still when he looks back!",
-            "hi": "कनक के पीछे चलो। वह मुड़े तो रुक जाओ!"
+            "hi": "कनक के पीछे चलिए। वह मुड़े तो रुक जाइए!"
           },
           "target": "npc_o_kanaka",
           "location": "loc_gandhara_stable",
@@ -346,7 +346,7 @@
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.hear_rider",
             "en": "Listen from behind the hay.",
-            "hi": "भूसे के पीछे से सुनो।"
+            "hi": "भूसे के पीछे से सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -383,6 +383,7 @@
       "checkpoint": true,
       "on_enter": [
         {"do": "despawn", "id": "kanaka"},
+        {"do": "set_npc_task", "id": "rider", "task": "sleep"},
         {
           "do": "spawn_prop",
           "id": "obj_rider_horse",
@@ -404,7 +405,7 @@
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.loose_horse",
             "en": "Cut the rider's horse loose. Hide from the groom!",
-            "hi": "सवार का घोड़ा खोल दो। साईस से छिपो!"
+            "hi": "सवार का घोड़ा खोल दीजिए। साईस से छिपिए!"
           },
           "target": "obj_rider_horse",
           "location": "loc_gandhara_stable",
@@ -454,14 +455,14 @@
         { "do": "play_dialogue", "conversation": "c_rider_wakes" },
         {
           "do": "show_hint",
-          "text": { "key": "hint.ch06h.run", "en": "Run for the lanes. Do not fight them.", "hi": "गलियों की ओर दौड़ो। उनसे लड़ो मत।" }
+          "text": { "key": "hint.ch06h.run", "en": "Run for the lanes. Do not fight them.", "hi": "गलियों की ओर दौड़िए। उनसे लड़िए मत।" }
         }
       ],
       "objectives": [
         {
           "id": "escape_stable",
           "type": "go_to",
-          "hud": { "key": "m.ch06h.o.escape", "en": "The rider woke! Run to the palace gate!", "hi": "सवार जाग गया! महल के द्वार तक भागो!" },
+          "hud": { "key": "m.ch06h.o.escape", "en": "The rider woke! Run to the palace gate!", "hi": "सवार जाग गया! महल के द्वार तक भागिए!" },
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 15
         }
@@ -497,7 +498,7 @@
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.tell_vidura",
             "en": "Go to Vidura's house and tell him everything.",
-            "hi": "विदुर के घर जाओ और उन्हें सब बताओ।"
+            "hi": "विदुर के घर जाइए और उन्हें सब बताइए।"
           },
           "target": "npc_vidura",
           "location": "loc_vidura_house",
@@ -626,7 +627,7 @@
       "id": "c_council_2",
       "kind": "scripted",
       "interrupt": "next_line",
-      "max_distance_m": 15,
+      "max_distance_m": 30,
       "lines": [
         {
           "speaker": "npc_bhishma",

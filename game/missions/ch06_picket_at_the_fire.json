@@ -123,7 +123,7 @@
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.watch_muster",
             "en": "Take your post on the picket line.",
-            "hi": "पहरे की पंक्ति पर अपनी चौकी सँभालो।"
+            "hi": "पहरे की पंक्ति पर अपनी चौकी सँभालिए।"
           },
           "show_blip": false,
           "params": {
@@ -137,20 +137,21 @@
     {
       "id": "firebreak",
       "checkpoint": true,
-      "on_enter": [ { "do": "give_item", "item": "item_axe" }, { "do": "spawn_prop", "id": "obj_firebreak_brush", "model": "brush_stretch_8", "location": "loc_khandava_firebreak" }, { "do": "start_timer", "timer": "brush_fast", "seconds": 40 } ],
+      "on_enter": [ { "do": "give_item", "item": "item_axe" }, { "do": "spawn_prop", "id": "obj_firebreak_brush", "model": "brush_stretch_8", "location": "loc_khandava_firebreak" }, { "do": "start_timer", "timer": "brush_fast", "seconds": 30 },
+        { "do": "play_dialogue", "conversation": "c_muster_work" } ],
       "objectives": [
         {
           "id": "cut_brush",
           "type": "collect",
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.cut_brush",
-            "en": "Cut the bushes to stop the fire (8).",
-            "hi": "आग रोकने के लिए झाड़ियाँ काटो (8)।"
+            "en": "Cut the bushes to stop the fire (5).",
+            "hi": "आग रोकने के लिए झाड़ियाँ काटिए (5)।"
           },
           "target": "obj_firebreak_brush",
-          "count": 8,
+          "count": 5,
           "location": "loc_khandava_firebreak",
-          "params": {"trail_from": "loc_khandava_firebreak", "trail_to": "loc_khandava_edge", "short_m": 205, "trail_look": "brush"}
+          "params": {"trail_from": "loc_khandava_firebreak", "trail_to": "loc_khandava_edge", "short_m": 130, "trail_look": "brush"}
         }
       ],
       "on_exit": [
@@ -183,7 +184,7 @@
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.beat_sparks",
             "en": "Sparks fall in the barley! Beat out each fire.",
-            "hi": "जौ में चिनगारियाँ गिर रही हैं! हर आग बुझाओ।"
+            "hi": "जौ में चिनगारियाँ गिर रही हैं! हर आग बुझाइए।"
           },
           "target": "obj_settlers_fields",
           "time_limit_s": 70,
@@ -212,14 +213,14 @@
         {
           "id": "fetch_water",
           "type": "collect",
-          "hud": { "key": "m.ch06p.o.water", "en": "Bring water (3). Mind the burning branches!", "hi": "पानी लाओ (3)। जलती डालियों से बचो!" },
+          "hud": { "key": "m.ch06p.o.water", "en": "Bring water (3). Mind the burning branches!", "hi": "पानी लाइए (3)। जलती डालियों से बचिए!" },
           "target": "obj_water_jars",
           "count": 3
         },
         {
           "id": "hold_fields",
           "type": "defend",
-          "hud": { "key": "m.ch06p.o.hold", "en": "Keep the barley from catching", "hi": "जौ में आग न पकड़ने दो" },
+          "hud": { "key": "m.ch06p.o.hold", "en": "Keep the barley from catching", "hi": "जौ में आग न पकड़ने दीजिए" },
           "target": "obj_settlers_fields",
           "time_limit_s": 50,
           "params": {"falling_branches": {"at": "loc_khandava_firebreak", "within_m": 70, "every_s": 6}}
@@ -262,7 +263,7 @@
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.to_north_end",
             "en": "Run to the shout! The fire is behind you.",
-            "hi": "आवाज़ की ओर दौड़ो! आग पीछे है।"
+            "hi": "आवाज़ की ओर दौड़िए! आग पीछे है।"
           },
           "location": "loc_maya_escape",
           "radius_m": 14,
@@ -274,7 +275,7 @@
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.see_maya",
             "en": "Watch.",
-            "hi": "देखो।"
+            "hi": "देखिए।"
           },
           "show_blip": false,
           "params": {
@@ -327,7 +328,7 @@
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.decide",
             "en": "Someone comes out of the smoke. Choose what to do.",
-            "hi": "धुएँ से कोई आ रहा है। क्या करना है, चुनो।"
+            "hi": "धुएँ से कोई आ रहा है। क्या करना है, चुनिए।"
           },
           "params": {
             "conversation": "c_family",
@@ -381,7 +382,7 @@
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.lead_unseen",
             "en": "Lead them to the ferry. Hide from the guards!",
-            "hi": "उन्हें नाव तक ले जाओ। पहरेदारों से छिपो!"
+            "hi": "उन्हें नाव तक ले जाइए। पहरेदारों से छिपिए!"
           },
           "target": "obj_naga_family",
           "location": "loc_ip_ferry",
@@ -396,7 +397,7 @@
             ],
             "detect_flag": "ch06.family_seen",
             "half_seen_flag": "ch06.family_half_seen",
-            "cut_to_m": 100,
+            "cut_to_m": 50,
             "settle_s": 18,
             "sight_m": 22,
             "comes_and_goes": {"who": "picket_men", "at": "loc_ip_ferry", "away_m": 36, "gone_s": 14, "stay_s": 5}
@@ -437,7 +438,7 @@
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.lead_to_pool",
             "en": "Bring the family to the pool. Hurry!",
-            "hi": "परिवार को ताल तक ले जाओ। जल्दी!"
+            "hi": "परिवार को ताल तक ले जाइए। जल्दी!"
           },
           "target": "obj_naga_family",
           "location": "loc_serpent_pool",
@@ -512,7 +513,7 @@
           "hud": {
             "key": "m.ch06_picket_at_the_fire.o.to_vishvaka",
             "en": "Report to Vishvaka at the settlers' village.",
-            "hi": "बसने वालों के गाँव में विश्वक को सूचना दो।"
+            "hi": "बसने वालों के गाँव में विश्वक को सूचना दीजिए।"
           },
           "target": "npc_o_vishvaka",
           "location": "loc_settlers_grama",
@@ -585,6 +586,18 @@
   ],
   "dialogue": [
     {
+      "id": "c_muster_work",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {"speaker": "npc_s_padati", "mood": "stern", "text": {"key": "d.ch06_picket_at_the_fire.c_muster.3", "en": "And hear the word that came down the line: nothing comes out of the forest. Whatever comes, turn it back.", "hi": "और पंक्ति में आया आदेश सुनो: वन से कुछ भी बाहर नहीं आएगा। जो भी आए, वापस लौटा दो।"}, "view": "captain", "view_m": 4},
+        {"speaker": "npc_o_kshema", "mood": "afraid", "text": {"key": "d.ch06_picket_at_the_fire.c_muster.4", "en": "Whatever comes? Deer? People?", "hi": "जो भी आए? हिरन? लोग?"}},
+        {"speaker": "npc_s_padati", "mood": "stern", "text": {"key": "d.ch06_picket_at_the_fire.c_muster.5", "en": "Whatever comes.", "hi": "जो भी आए।"}},
+        {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.ch06_picket_at_the_fire.c_muster.6", "en": "I heard the word.", "hi": "मैंने आदेश सुन लिया।"}},
+        {"speaker": "npc_o_vishvaka", "mood": "sad", "text": {"key": "d.ch06_picket_at_the_fire.c_muster.7", "en": "The city needed land, and the fire needed food. I measure walls, soldier. I did not measure this.", "hi": "नगर को भूमि चाहिए थी, और आग को भोजन। मैं दीवारें नापता हूँ, सैनिक। यह मैंने नहीं नापा था।"}, "view": "fire_line", "view_m": 28}
+      ]
+    },
+    {
       "id": "c_muster",
       "kind": "cutscene",
       "lines": [
@@ -607,55 +620,6 @@
             "en": "Cut the brush back to bare earth. Wet blankets at every post. If a spark lands in the fields, beat it out before it becomes a fire.",
             "hi": "झाड़ियाँ काटकर नंगी धरती कर दो। हर चौकी पर गीले कंबल। खेत में चिंगारी गिरे, तो आग बनने से पहले बुझा दो।"
           }
-        },
-        {
-          "speaker": "npc_s_padati",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch06_picket_at_the_fire.c_muster.3",
-            "en": "And hear the word that came down the line: nothing comes out of the forest. Whatever comes, turn it back.",
-            "hi": "और पंक्ति में आया आदेश सुनो: वन से कुछ भी बाहर नहीं आएगा। जो भी आए, वापस लौटा दो।"
-          },
-          "view": "captain",
-          "view_m": 4
-        },
-        {
-          "speaker": "npc_o_kshema",
-          "mood": "afraid",
-          "text": {
-            "key": "d.ch06_picket_at_the_fire.c_muster.4",
-            "en": "Whatever comes? Deer? People?",
-            "hi": "जो भी आए? हिरन? लोग?"
-          }
-        },
-        {
-          "speaker": "npc_s_padati",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch06_picket_at_the_fire.c_muster.5",
-            "en": "Whatever comes.",
-            "hi": "जो भी आए।"
-          }
-        },
-        {
-          "speaker": "p_sainik",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch06_picket_at_the_fire.c_muster.6",
-            "en": "I heard the word.",
-            "hi": "मैंने आदेश सुन लिया।"
-          }
-        },
-        {
-          "speaker": "npc_o_vishvaka",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch06_picket_at_the_fire.c_muster.7",
-            "en": "The city needed land, and the fire needed food. I measure walls, soldier. I did not measure this.",
-            "hi": "नगर को भूमि चाहिए थी, और आग को भोजन। मैं दीवारें नापता हूँ, सैनिक। यह मैंने नहीं नापा था।"
-          },
-          "view": "fire_line",
-          "view_m": 28
         }
       ]
     },
@@ -1048,8 +1012,8 @@
       "id": "fast_break",
       "text": {
         "key": "m.ch06_picket_at_the_fire.medal.fast_break",
-        "en": "Cut the firebreak in 40 seconds.",
-        "hi": "40 सेकंड में आग रोकने की पट्टी काटो।"
+        "en": "Cut the firebreak in 30 seconds.",
+        "hi": "30 सेकंड में आग रोकने की पट्टी काटो।"
       },
       "check": {
         "type": "not",

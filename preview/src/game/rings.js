@@ -1,6 +1,6 @@
 // Quick work round one spot, asked for with a param (the C# runtime needs none of it):
 //   horses_spook | calm_animals   a beast shies: a gold ring lights up beside it; stand in it a moment, and it is calm.
-//                                 Too late: it pulls loose for a moment (spook_flag); three times: bolt_flag.
+//                                 Too late: it pulls loose for a moment (spook_flag); three times: bolt_flag.  shy_every_s: so many seconds from one ring to the next (7.5; on a long road with carts 14)
 //   sparks   { "limit": 5, "lost_flag": "x", "around_m": 13 }: sparks land and burn; stand in the ring to beat them out.
 //            One that burns too long is lost ground; `limit` of them set the flag.
 // It gets easier after each lost try of the stage, at most two steps: a quarter more time between two rings, and one more may be missed.
@@ -14,6 +14,7 @@ const WORDS = {
   shy: { en: 'He shies! Stand in the ring, calm him.', hi: 'वह बिदका! घेरे में खड़े होकर शांत करो।' }, calm: { en: 'Good. He is calm.', hi: 'शाबाश। वह शांत है।' }, loose: { en: 'He pulls loose! Be quicker.', hi: 'वह छूट रहा है! जल्दी करो।' },
   spark: { en: 'Sparks! Beat out each fire: stand in its ring.', hi: 'चिनगारियाँ! घेरे में खड़े होकर आग बुझाओ।' }, burnt: { en: 'That patch is burnt!', hi: 'वह टुकड़ा जल गया!' },
 };
+export const beside = (a, b, m) => Math.hypot(a.x - b.x, a.z - b.z) < m;
 export class Rings {
   constructor(sys) {
     this.sys = sys; this.g = sys.g; this.on = null; this.pool = []; const b = this.g.bus;
@@ -26,7 +27,8 @@ export class Rings {
     const near = (ids) => { for (const i of [].concat(ids)) if (typeof i === 'string') { const x = this.sys.entities(i)[0]; if (x) return x.pos; } return null; };
     const at = near(Array.isArray(c) ? c : []) || near([d.target || '', this.sys.vehicle || '']) || (d.location && this.sys.ctx.resolveLocation(d.location) && g.kmToF0(this.sys.ctx.resolveLocation(d.location))) || g.heroF0();
     const who = Array.isArray(c) && typeof c[0] === 'string' ? c[0] : null;
-    this.on = { d, who, kind: s ? 'spark' : 'shy', c: s || {}, at: flat(at).distanceTo(flat(g.heroF0())) < 60 ? at.clone() : g.heroF0(), t: s ? 1.5 : 4, list: [], bad: 0, n: 0, lost: this.lost() }; this.say(s ? 'spark' : 'shy', 3);
+    // (a goal begins before he is set down at its place: for sparks it is measured when the first one falls)
+    this.on = { d, who, kind: s ? 'spark' : 'shy', c: s || {}, at: flat(at).distanceTo(flat(g.heroF0())) < 60 ? at.clone() : g.heroF0(), place: s ? at.clone() : null, t: s ? 1.5 : 4, list: [], bad: 0, n: 0, lost: this.lost() }; this.say(s ? 'spark' : 'shy', 3);
   }
   // how often he lost this stage already (the mission log counts it from the checkpoint; the fail card's "Skip" uses the same number)
   lost() { const r = this.g.runner, c = this.sys.ctx; return r && r.log && c ? Math.min(2, r.log.failsAt(c.def.id, c.checkpointStage ?? c.def.start_stage)) : 0; }
@@ -41,9 +43,10 @@ export class Rings {
   update(dt) {
     const O = this.on; if (!O) return; const g = this.g, hero = g.heroF0(), spark = O.kind === 'spark', ease = 1.25 ** O.lost, time = spark ? 13 : 5.5 * ease; O.t -= dt;
     if (O.who && O.t <= 0) { const x = this.sys.entities(O.who)[0]; if (x && flat(x.pos).distanceTo(flat(hero)) < 60) O.at = x.pos.clone(); }      // the beast may be on its way
+    if (O.place && !O.n && O.t <= 0) O.at = beside(O.place, hero, 60) ? O.place : hero;
     if (O.t <= 0 && O.list.length < (spark ? 3 : 1)) {
       O.n++; const a = O.n * 2.39996, m = spark ? 3 + ((O.n * 37) % 100) / 100 * (O.c.around_m || 13) : 3.1, p = g.onGround(g.free(O.at.clone().add(V(Math.sin(a) * m, 0, Math.cos(a) * m)), 4, 0.6)); const o = this.make(O.kind); o.position.copy(p);
-      O.list.push({ o, p, n: `r${O.n}`, left: time, max: time, in: 0 }); O.t = (spark ? Math.max(4.4, 5.6 - O.n * 0.2) : 7.5) * ease; if (!spark) { this.say('shy'); audio.ui('objective'); }
+      O.list.push({ o, p, n: `r${O.n}`, left: time, max: time, in: 0 }); O.t = (spark ? Math.max(4.4, 5.6 - O.n * 0.2) : Number(P(O.d, 'shy_every_s')) || 7.5) * ease; if (!spark) { this.say('shy'); audio.ui('objective'); }
     }
     for (const r of [...O.list]) {
       const inside = flat(r.p).distanceTo(flat(hero)) < 1.5; r.left -= dt; r.in = inside ? r.in + dt : Math.max(0, r.in - dt); const k = r.left / r.max; r.o.userData.ring.material.opacity = 0.5 + 0.35 * Math.sin(r.left * (k < 0.35 ? 16 : 7)); r.o.userData.ring.material.color.setHex(inside ? 0x8fe07a : k < 0.35 ? 0xff5a26 : 0xffc648);

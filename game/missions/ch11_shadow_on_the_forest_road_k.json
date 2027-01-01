@@ -555,6 +555,10 @@
           "model": "karna",
           "location": "loc_kuru_goshtha"
         },
+        {"do": "play_dialogue", "conversation": "c_slow_driver", "if": {"type": "flag", "flag": "ch10.drove_slow", "equals": true}},
+        {"do": "play_dialogue", "conversation": "c_told_queen", "if": {"type": "flag", "flag": "ch10.gandhari_told", "equals": true}},
+        {"do": "play_dialogue", "conversation": "c_door_held", "if": {"type": "flag", "flag": "npc.duhshasana.hates_sainik", "equals": true}},
+        {"do": "play_dialogue", "conversation": "c_you_called", "if": {"type": "flag", "flag": "ch10.sainik_called_vidura", "equals": true}},
         {
           "do": "play_dialogue",
           "conversation": "c_report"
@@ -613,6 +617,10 @@
     {"id": "po_draupadi_bar_k", "stage": "shadow", "speaker": "npc_draupadi", "text": {"key": "d.ch11_shadow_on_the_forest_road_k.payoff.po_draupadi_bar_k", "en": "You barred the door for me, and still you serve them. I do not understand you.", "hi": "तुमने मेरे लिए द्वार रोका था, फिर भी उनकी सेवा करते हो। मैं तुम्हें नहीं समझ पाती।"}}
   ],
   "dialogue": [
+    {"id": "c_slow_driver", "kind": "scripted", "interrupt": "drop", "lines": [{"speaker": "npc_karna", "mood": "calm", "text": {"key": "d.ch11_shadow_on_the_forest_road_k.c_slow_driver.1", "en": "My driver was slow to the ford that day. He says the road was bad. My horses say nothing.", "hi": "उस दिन मेरा सारथी घाट तक धीरे पहुँचा। वह कहता है राह ख़राब थी। मेरे घोड़े कुछ नहीं कहते।"}}]},
+    {"id": "c_told_queen", "kind": "scripted", "interrupt": "drop", "lines": [{"speaker": "npc_duhshasana", "mood": "angry", "text": {"key": "d.ch11_shadow_on_the_forest_road_k.c_told_queen.1", "en": "Some maid told my mother who looked at the floor that night. She has not spoken to us since.", "hi": "किसी दासी ने मेरी माँ को बताया कि उस रात कौन फ़र्श देख रहा था। तब से उन्होंने हमसे बात नहीं की।"}}]},
+    {"id": "c_door_held", "kind": "scripted", "interrupt": "drop", "lines": [{"speaker": "npc_duhshasana", "mood": "stern", "text": {"key": "d.ch11_shadow_on_the_forest_road_k.c_door_held.1", "en": "You stood in my way at a door once. Stand there again, and you will not get up.", "hi": "तुम एक बार द्वार पर मेरी राह में खड़े हुए थे। फिर खड़े हुए, तो उठ नहीं पाओगे।"}}]},
+    {"id": "c_you_called", "kind": "scripted", "interrupt": "drop", "lines": [{"speaker": "npc_duhshasana", "mood": "stern", "text": {"key": "d.ch11_shadow_on_the_forest_road_k.c_you_called.1", "en": "You shouted for Vidura at my back once. Do not shout tonight.", "hi": "तुमने एक बार मेरी पीठ पीछे विदुर को पुकारा था। आज रात मत पुकारना।"}}]},
     {
       "id": "c_orders",
       "kind": "cutscene",
