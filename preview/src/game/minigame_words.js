@@ -209,6 +209,8 @@ export const MG_TITLES = {
   'ch17_deed_night_raid/blow': ['Blow the conch', 'शंख बजाएँ'],
   'ch17_water_for_karna/sing': ['Sing of Karna', 'कर्ण को गाएँ'],
   'ch02_the_dice_hall/watch_hands': ['Watch his hands', 'उसके हाथ देखें'],
+  'ch02_the_dice_hall/one_throw': ['One throw with Shakuni', 'शकुनि के साथ एक दाँव'],
+  'ch02_prep_a_seat_at_the_table/learn_hands': ['Follow the nut', 'गुठली पर नज़र रखें'],
   'ch05_karna_at_the_bow/check_pins': ['Check the pins', 'कीलें जाँचें'],
   'ch06_race_of_the_new_city/check_wheels': ['Find the loose pin', 'ढीली कील खोजें'],
   'ch09_the_crystal_floor/fix_yoke': ['Fit the yoke pin', 'जुए की कील लगाएँ'],

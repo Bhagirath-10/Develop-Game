@@ -4,15 +4,16 @@
 //   world      x_km east, y_km north
 //   tile-local pos[0] east, pos[1] north in metres from the tile's south-west corner; rot = radians counter-clockwise
 //   here       three.js x = east, y = up, z = -north (the same as glTF), relative to the floating origin O (whole km)
+import { PictureLoader } from './render/pictures.js';
 import * as THREE from 'three';
+import { dressTown, dressWalls } from './game/town_districts.js';
 import { gltfLoader, lineLost } from './gltf.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { staticMaterial, groundMaterial } from './materials.js';
 import { NearProps, NearAnimals } from './life.js';
 import { lanesFreed } from './land/street_lanes.js';
 import { SchoolDressing } from './school.js';
-import { addGroundDetail, setGroundOrigin, fbmTexture } from './render/terrain.js';
+import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 import { grain } from './render/phone.js';
 import { RQ, cutout } from './render/quality.js';
 import { buildBvh, positions } from './render/bvh.js';
@@ -25,9 +26,10 @@ import { sameBed } from './land/edge_colour.js';
 import { townTree, treeBatch, withRoots } from './render/crowns.js';
 import { content } from './ui/content.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
-import { timed, span } from './render/perf.js';
-import { SHORT, bigFace } from './render/pieces.js';
-import { openPalace } from './render/doorways.js';
+import { timed, span, gaps } from './render/perf.js';
+import { SHORT, bigFace, drawPieces, inPlace } from './render/pieces.js';
+import { joinTown } from './render/town_one.js';
+import { palaceSteps } from './render/doorways.js';
 import { Landmarks, marksOf, markAt, markBox, markable, markNear } from './render/landmarks.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -173,7 +175,7 @@ export class NearTrees {
     this.group = new THREE.Group(); this.group.name = 'near_trees';
     this.ready = false; this.meshes = []; this.castShadow = castShadow;
     if (!manifest.trees) return;
-    const tl = new THREE.TextureLoader();
+    const tl = new PictureLoader();
     const tex = (f, rep) => { const t = tl.load(base + 'trees/' + f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; };
     // (their green is the green of the shapes farther out, render/crowns.js; the low alpha test keeps a crown full at 40 m)
     const mats = {
@@ -187,12 +189,12 @@ export class NearTrees {
     // (the tree models still to come in the phone app's download: the far trees stand in until they are in)
     const url = base + manifest.trees.glb, here = content.has(url);
     const get = (n) => loadGLB(url).then(async (g) => {
-      const parts = {};
+      const parts = {}, gap = gaps();
       g.scene.traverse((o) => { if (o.isMesh) parts[o.userData.name || o.name] = o; });
       for (let k = 0; k < TREE_MODELS.length; k++) {
         const row = [];
         for (const part of ['trunk', 'leaves']) {
-          const src = parts[`tree${k}_${part}`]; if (!src) continue;
+          const src = parts[`tree${k}_${part}`]; if (!src) continue; await gap();
           // the phone: the trunk and its branches with about a quarter of their triangles (3k-12k each; the bark at a
           // phone's size shows no difference), and half the leaf cards, larger (a phone's low step: less again)
           let geo = src.geometry;
@@ -259,7 +261,30 @@ export class NearTrees {
 // the view distance are not drawn.  The whole mesh stays (hidden) for the walking rays, the colliders and the grass mask.
 // All pieces of a material are one draw (a BatchedMesh that shares the mesh's corners: WEBGL_multi_draw, in every
 // Android browser of the last years; where it is missing three.js draws them one by one), so they can be small.
-const PIECE = 125, PIECE_SHORT = 62.5, PIECE_MIN = 1500;        // metres; meshes under PIECE_MIN triangles stay whole
+const PIECE = 62.5, PIECE_SHORT = 31.25, PIECE_MIN = 1500;        // metres; meshes under PIECE_MIN triangles stay whole
+const KEEP_LIST = [], REST = 12288;        // (a look at the clock every so many corners: a town's walls were one task of 60 ms)
+const still = (m) => m.elements.every((v, i) => v === (i % 5 ? 0 : 1));
+// The walls' corners and triangles in one list, and the box round them: only places and triangles, copied as they are, a part at a time (three.js's
+// mergeGeometries does all in one go, and its boxes are measured corner by corner: 150 ms of one picture as he came into a town).
+export async function oneList(parts, pause = () => null) {
+  let nv = 0, ni = 0; for (const g of parts) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+  const P = new Float32Array(nv * 3), I = new (nv > 65535 ? Uint32Array : Uint16Array)(ni), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; let v = 0, k = 0;
+  for (const g of parts) {
+    const a = g.attributes.position.array, i = g.index && g.index.array, m = i ? i.length : a.length / 3; P.set(a, v * 3); for (let q = 0; q < m; q++) I[k + q] = (i ? i[q] : q) + v;
+    for (let q = 0; q < a.length; q += 3) for (let x = 0; x < 3; x++) { const w = a[q + x]; if (w < lo[x]) lo[x] = w; if (w > hi[x]) hi[x] = w; }
+    v += a.length / 3; k += m; await pause();
+  }
+  const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.BufferAttribute(P, 3)); geometry.setIndex(new THREE.BufferAttribute(I, 1));
+  return { geometry, box: new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)) };
+}
+// how far a piece reaches, for BatchedMesh: six numbers in one row for the whole mesh; its box and the ball round it are made when somebody asks (a ray against the drawn walls does; drawPieces and cull
+// go by the numbers).  10 000 pieces kept 40 000 small objects for it.
+class Bound {
+  constructor(row, i) { this.row = row; this.i = i * 6; }
+  get boxInitialized() { return true; } get sphereInitialized() { return true; } get top() { return this.row[this.i + 4]; }
+  get box() { const R = this.row, i = this.i; return new THREE.Box3(new THREE.Vector3(R[i], R[i + 1], R[i + 2]), new THREE.Vector3(R[i + 3], R[i + 4], R[i + 5])); }
+  get sphere() { return this.box.getBoundingSphere(new THREE.Sphere()); }
+}
 async function chunkMesh(mesh, group, cell = PIECE, pause = () => null, marks = []) {
   const g = mesh.geometry, pos = g.attributes.position, idx = g.index;
   const n = idx ? idx.count : pos.count; if (n < 3) return [];
@@ -274,11 +299,13 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null, marks = 
   const e = toTile.elements;
   for (let i = 0; i < nv; i++) {
     const x = L[i * 3], y = L[i * 3 + 1], z = L[i * 3 + 2];
+    if (i && i % REST === 0 && performance.now() - t0 > 3) await brk();
     TX[i] = e[0] * x + e[4] * y + e[8] * z + e[12]; TY[i] = e[1] * x + e[5] * y + e[9] * z + e[13]; TZ[i] = e[2] * x + e[6] * y + e[10] * z + e[14];
   }
   await brk();
   const buckets = new Map(), short = SHORT[mesh.material.name];
   for (let t = 0; t < n; t += 3) {
+    if (t && t % REST === 0 && performance.now() - t0 > 3) await brk();
     const a = ia0 ? ia0[t] : t, b = ia0 ? ia0[t + 1] : t + 1, c = ia0 ? ia0[t + 2] : t + 2;
     // (a large face of a fine-detail material, a roof of timber: in a piece that is drawn as far as the walls are; those
     // of a landmark, the palace or a gate: in one that gives way to its plain shell, render/landmarks.js)
@@ -287,9 +314,11 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null, marks = 
     let list = buckets.get(key); if (!list) buckets.set(key, (list = []));
     list.push(t);
   }
-  const ia = new (nv > 65535 ? Uint32Array : Uint16Array)(n), boxes = [], ranges = [], bounds = []; let at = 0;
-  for (const [key, list] of buckets) {
-    await brk();
+  // (neighbours lie next to each other in the list: those in view are few stretches of it, render/pieces.js)
+  const spread = (v) => { let r = 0; v &= 1023; for (let i = 0; i < 10; i++) r |= (v >> i & 1) << (i * 2); return r; }, place = (key) => { if (key.startsWith('mark')) return 3e9; const [x, y] = key.replace('big ', '').split(',').map(Number); return (key.startsWith('big') ? 1.5e9 : 0) + spread(x) + 2 * spread(y); };
+  const ia = new (nv > 65535 ? Uint32Array : Uint16Array)(n), boxes = [], ranges = [], bounds = [], row = new Float32Array(buckets.size * 6); let at = 0;
+  for (const [key, list] of [...buckets].sort((a, b) => place(a[0]) - place(b[0]))) {
+    if (performance.now() - t0 > 3) await brk();
     let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
     let tx0 = Infinity, tx1 = -Infinity, tz0 = Infinity, tz1 = -Infinity;
     const start = at;
@@ -299,11 +328,10 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null, marks = 
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
       if (TX[i] < tx0) tx0 = TX[i]; if (TX[i] > tx1) tx1 = TX[i]; if (TZ[i] < tz0) tz0 = TZ[i]; if (TZ[i] > tz1) tz1 = TZ[i];
     }
-    const box = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
-    ranges.push({ start, count: at - start }); 
+    row[ranges.length * 6] = x0; row[ranges.length * 6 + 1] = y0; row[ranges.length * 6 + 2] = z0; row[ranges.length * 6 + 3] = x1; row[ranges.length * 6 + 4] = y1; row[ranges.length * 6 + 5] = z1;
+    bounds.push(new Bound(row, ranges.length)); ranges.push({ start, count: at - start });
     // (in the tile's metres; how near it is drawn; part of a landmark)
     if (key.startsWith('mark')) boxes.push([...markBox(marks[+key.slice(5)]), Infinity, true]); else boxes.push([tx0, tx1, tz0, tz1, (!key.startsWith('big') && short) || Infinity, false]);
-    bounds.push({ boxInitialized: true, box, sphereInitialized: true, sphere: box.getBoundingSphere(new THREE.Sphere()) });
   }
   // The pieces as ranges of one triangle list over the mesh's own corners.  BatchedMesh.addGeometry would copy every
   // corner; its own lists are filled instead (three.js r169; test_speed checks that the town is drawn in few draws).
@@ -311,10 +339,9 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null, marks = 
   for (const [name, a] of Object.entries(g.attributes)) c.geometry.setAttribute(name, a);
   c.geometry.setIndex(new THREE.BufferAttribute(ia, 1));
   c._geometryInitialized = true; c._geometryCount = ranges.length; c._drawRanges.push(...ranges); c._bounds.push(...bounds);
-  for (let i = 0; i < ranges.length; i++) c.addInstance(i);
+  inPlace(c, ranges.length);
   c.sortObjects = false; c.frustumCulled = false; c.raycast = () => {};      // (rays go to the whole mesh and the collider)
-  // (three.js sends the list of the pieces in view to the card before every picture: only when it is another one)
-  let sent = null; c.onBeforeRender = function (...a) { const t = this._indirectTexture, v = t.version; THREE.BatchedMesh.prototype.onBeforeRender.apply(this, a); const now = t.image.data.subarray(0, this._multiDrawCount); if (sent && sent.length === now.length && now.every((x, i) => x === sent[i])) t.version = v; else sent = now.slice(); };
+  c.onBeforeRender = drawPieces(c);
   c.name = mesh.name + '_piece'; c.userData.chunk = true;
   c.position.copy(mesh.position); c.quaternion.copy(mesh.quaternion); c.scale.copy(mesh.scale);
   c.renderOrder = mesh.renderOrder; c.castShadow = mesh.castShadow; c.receiveShadow = mesh.receiveShadow;
@@ -326,6 +353,8 @@ async function chunkMesh(mesh, group, cell = PIECE, pause = () => null, marks = 
   mesh.parent.add(c);
   span('tile_pieces', performance.now() - t0);
   mesh.visible = false; mesh.userData.chunked = true;
+  // (the whole one is not drawn: it has its pieces' list, the same triangles; not the ground, whose tree of boxes goes by its own order)
+  if (RQ.phone && idx && !mesh.userData.isGround && !g.boundsTree && marks !== KEEP_LIST) g.setIndex(c.geometry.index);
   return [c];
 }
 
@@ -357,7 +386,7 @@ export async function loadTile(tile, base, opts) {
       // the ground, is also read a second time so its repeat does not show
       addGroundDetail(m.material, { layer: i === 0 ? 'base' : /grass/.test(m.material.name) ? 'grass' : /ground_town/.test(m.material.name) ? 'town' : 'over', retile: i === 0 });
       for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
-      if (RQ.phone && !RQ.low) grain(m.material, (m.material.userData || {}).repeat_m || 5, grit);
+      grain(m.material);
       if (i > 0) { m.renderOrder = i - 20; m.material.depthWrite = false; }          // (blended before the waters, land/terrain.js: what lies under the water has it before itself)
     });
     sameBed(layers);
@@ -387,7 +416,7 @@ export async function loadTile(tile, base, opts) {
   return finishTile(group, ground, st, place, opts, bvh);
 }
 
-const grit = () => { const t = fbmTexture(256, [64, 20, 64, 64], 3, 4711); t.anisotropy = RQ.aniso; return t; };          // (phone.js grain: grains of 2 to 10 mm, clods of 3 cm)
+const NO_WALL = new THREE.BufferAttribute(new Uint32Array(0), 1);
 const FLAT_GROUND = /^(road|street|river|water|moat|yard|crop|sand)/;
 const FLAT_PBR = new Set(['road', 'yard', 'crop', 'street', 'sand']);
 const WATERS = new Set(['river', 'water', 'moat']);
@@ -397,7 +426,8 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
   // Static town mesh: walls, gates, palace, houses, huts, roads, river strip, fields.
   // PBR tiles (manifest static_pbr): GLTFLoader already made MeshStandardMaterial with map, normalMap, roughnessMap,
   // aoMap and vertex colours (COLOR_0 = colour variation x baked corner shading); flat shading where the mesh has no normals.
-  timed('tile_doors', () => openPalace(place, st.scene));      // the palace's steps and the doors of its hall
+  { const s = palaceSteps(place, st.scene); while (!timed('tile_doors', () => s.next()).done) await pause(); }      // the palace's steps and the doors of its hall
+  { const s = dressTown(tile, place, st.scene, ground); while (!timed('tile_town', () => s.next()).done) await pause(); }      // Hastinapura's districts (game/town_districts.js): what hangs and stands in its streets, in the town's own surfaces
   const solids = [];
   st.scene.traverse((o) => {
     if (!o.isMesh) return;
@@ -405,7 +435,7 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     if (tile.static_pbr && !['river', 'water', 'moat'].includes(name)) {
       const m = o.material;
       for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
-      if (RQ.phone && !RQ.low) grain(m, (m.userData || {}).repeat_m || 2.5, grit);
+      grain(m, { earth: FLAT_PBR.has(name) });
       if (FLAT_PBR.has(name)) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
     } else o.material = staticMaterial(name);
     if (WATERS.has(name)) softShore(o, (dx, dy) => !!opts.builtAt && opts.builtAt(tile.x + dx, tile.y + dy));
@@ -418,7 +448,7 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
   group.add(st.scene);
   await pause();
   // a dressed place (the school of arms, src/school.js): adds trees and props to the placements, so before the trees
-  const dressed = opts.dress ? timed('tile_dress', () => opts.dress.dress(tile, place, ground, group, opts)) : null;
+  let dressed = null; if (opts.dress) { const s = opts.dress.dressSteps(tile, place, ground, group, opts); let r; while (!(r = timed('tile_dress', () => s.next())).done) await pause(); dressed = r.value; }
   await pause();
 
   // One merged copy of the solid parts, only for walking (stand on platforms and walls, bump into houses).
@@ -428,19 +458,27 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
     const parts = [];
     for (const o of solids) {
       const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.BufferAttribute(positions(o.geometry), 3)); g.setIndex(o.geometry.index);
-      parts.push(g.applyMatrix4(o.matrixWorld)); await pause();
+      g.setAttribute('position', new THREE.BufferAttribute(positions(o.geometry), 3)); g.setIndex(o.userData.dress ? NO_WALL : o.geometry.index);          // (the districts' things have walls of their own, dressWalls)
+      if (!still(o.matrixWorld)) g.applyMatrix4(o.matrixWorld); parts.push(g); await pause();
     }
-    const cg = mergeGeometries(parts);
+    // (its box now, a part at a time: near_walls.js asked for it as he set foot there, an eighth of a second for a town)
+    const { geometry: cg, box } = await oneList(parts, pause); cg.boundingBox = box;
     colliderBvh = buildBvh(cg);
     collider = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ visible: false }));
     collider.name = 'collider'; collider.visible = false;
     // (whose corners these are: the drawn meshes', in their order; land/open_ground.js takes a house off both by them)
     let at = 0; collider.userData.meshes = solids.map((o) => { const a = o.geometry.attributes.position, m = { at, of: a, flat: FLAT_GROUND.test(o.material.name) }; at += a.count; return m; });
+    // (a phone: the drawn meshes read their corners out of the collider's list, which has the same ones: once, not twice, 25 MB in two towns)
+    if (RQ.phone) for (const [k, o] of solids.entries()) {
+      const a = o.geometry.attributes.position, m = collider.userData.meshes[k]; if (a.isInterleavedBufferAttribute || a.itemSize !== 3 || !(a.array instanceof Float32Array) || a.version || !o.matrixWorld.elements.every((v, i) => v === (i % 5 ? 0 : 1))) continue;
+      a.array = cg.attributes.position.array.subarray(m.at * 3, (m.at + a.count) * 3);
+    }
     group.add(collider);
   }
 
-  for (const o of st.scene.children) if (o.isMesh && WALLS.has(o.material.name)) { timed('tile_feet', () => dirtyFeet(o, ground, group, tile)); await pause(); }
+  // (now, before the meshes are cut in pieces: that puts their triangles in another order, and on a phone the walls of the districts were made of the wrong ones)
+  const own = dressWalls(st.scene, group, buildBvh, collider);
+  { let H = null; for (const o of st.scene.children) if (o.isMesh && WALLS.has(o.material.name)) { if (!H) { H = timed('tile_feet', () => groundGrid(ground, tile)); await pause(); } timed('tile_feet', () => dirtyFeet(o, ground, group, tile, H)); await pause(); } }
   // the roads' edges faded into the ground (before the road's mesh is cut in pieces)
   const edges = [];
   for (const o of st.scene.children.slice()) if (o.isMesh && o.material.name === 'road') { const f = await roadEdge(o, ground, group, { step: tile.grid_m || 10, long: RQ.light ? 2.5 : 1.2, pause }); if (f) { group.add(f); edges.push(f); } }
@@ -458,21 +496,27 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
       if (o.material.transparent && o.material.side === THREE.DoubleSide && (o.userData.isGround || !isStatic(o, st.scene) || WATERS.has(o.material.name))) o.material.forceSinglePass = true;
     });
     for (const o of big) {
-      pieces.push(...await chunkMesh(o, group, SHORT[o.material.name] ? PIECE_SHORT : PIECE, pause, isStatic(o, st.scene) && markable(o.material.name) ? marks : [])); await pause();
+      pieces.push(...await chunkMesh(o, group, SHORT[o.material.name] ? PIECE_SHORT : PIECE, pause, !isStatic(o, st.scene) ? KEEP_LIST : markable(o.material.name) && !o.userData.dress ? marks : [])); await pause();
     }
+    // a phone: the walls, the roofs and all that stands with them are one draw, not ten
+    if (tile.static_pbr) { const low = pieces.filter((c) => FLAT_PBR.has(c.material.name)); await joinTown(pieces.filter((c) => !low.includes(c)), pause); await joinTown(low, pause); }          // (and the roads, yards and fields another)
   }
-  await groundBvh; await colliderBvh;
+  await groundBvh; await colliderBvh; await own.ready;
   if (collider) timed('tile_roots', () => freeRoots(place.trees || [], collider.geometry.boundsTree));
   const trees = makeTrees(place.trees || [], opts.shadows);
-  group.add(trees);
-  return { group, ground, collider, place, trees, dressed, pieces, marks, edges, town: st.scene };
+  group.add(trees); if (RQ.phone) markOnCard(st.scene);
+  return { group, ground, collider, place, trees, dressed, pieces, marks, edges, town: st.scene, walls2: own.walls, covers: own.covers };
 }
 // The foot of a house's wall takes the colour of the street: dust and splashed mud, less and less up to the wall's next corner (in the corners' own
 // colours: no picture, no shader).
 const WALLS = new Set(['mud', 'lime', 'ochre', 'brick']);
-export function dirtyFeet(o, ground, group, tile) {
-  const c = o.geometry.attributes.color, p = o.geometry.attributes.position, G = ground.geometry.attributes.position, n = tile.grid_n, s = tile.grid_m; if (!c || !n) return 0;
-  const H = new Float32Array(n * n).fill(NaN); for (let k = 0; k < G.count; k++) { const i = Math.round(G.getX(k) / s), j = Math.round(-G.getZ(k) / s); if (i >= 0 && j >= 0 && i < n && j < n) H[j * n + i] = G.getY(k); }
+// (the ground's heights, once for all the walls of a tile, straight out of its list: asked for corner by corner, for each kind of wall anew, it took 50 ms of one picture)
+export function groundGrid(ground, tile) {
+  const n = tile.grid_n, s = tile.grid_m, G = positions(ground.geometry), H = new Float32Array((n || 0) * (n || 0)).fill(NaN);
+  for (let k = 0; k < G.length; k += 3) { const i = Math.round(G[k] / s), j = Math.round(-G[k + 2] / s); if (i >= 0 && j >= 0 && i < n && j < n) H[j * n + i] = G[k + 1]; } return H;
+}
+export function dirtyFeet(o, ground, group, tile, H = groundGrid(ground, tile)) {
+  const c = o.geometry.attributes.color, p = o.geometry.attributes.position, n = tile.grid_n, s = tile.grid_m; if (!c || !n) return 0;
   group.updateMatrixWorld(true); o.updateMatrixWorld(true); const e = new THREE.Matrix4().copy(group.matrixWorld).invert().multiply(o.matrixWorld).elements; let many = 0;
   for (let k = 0; k < p.count; k++) {
     const x = p.getX(k), y = p.getY(k), z = p.getZ(k), fx = (e[0] * x + e[4] * y + e[8] * z + e[12]) / s, fz = -(e[2] * x + e[6] * y + e[10] * z + e[14]) / s, i = Math.floor(fx), j = Math.floor(fz); if (i < 0 || j < 0 || i > n - 2 || j > n - 2) continue;
@@ -498,13 +542,25 @@ function sameShader(m) {
 const inLayers = (o) => { for (let p = o.parent; p; p = p.parent) if (p.name === 'ground_layers') return true; return false; };
 const isStatic = (o, root) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
 
+// What only the graphics chip needs of a town's meshes (colours, places in the pictures, the directions of the faces) is let go when the chip has it: 16 MB in two
+// towns.  Their corners and triangles stay, for the map, the grass and the houses that give way.
+export function onCardOnly(root) {
+  const go = function () { this.array = new this.array.constructor(0); }, seen = new Set();
+  root.traverse((o) => { if (o.isMesh) for (const [k, a] of Object.entries(o.geometry.attributes)) if (k !== 'position' && !a.isInterleavedBufferAttribute && !seen.has(a)) { seen.add(a); if (a.onCard) go.call(a); else a.onUpload(go); } });
+}
+export function markOnCard(root) { root.traverse((o) => { if (o.isMesh) for (const a of Object.values(o.geometry.attributes)) if (!a.isInterleavedBufferAttribute) a.onUpload(function () { this.onCard = true; }); }); }
+
 // ---------------------------------------------------------------- the whole loaded world
+// a stretch of a road or a yard, flat on the ground, that lies so far off that it is not a quarter of a point of the picture high (a phone's 375 points a radian; high: the eye over it): two
+// draws in every picture for the ten triangles of the yards half a kilometre away
+const lineOnly = (d2, b, high) => 375 * Math.max(b[1] - b[0], b[3] - b[2]) * Math.max(1.7, high) < 0.25 * d2;
 export class World {
   constructor(manifest, base) {
     this.m = manifest; this.base = base;
     this.root = new THREE.Group(); this.root.name = 'world';
     this.tiles = new Map();           // id -> { group, ground, collider, place, tile }
     this.origin = { x: 0, y: 0 };     // floating origin O in whole km
+    this.leaving = [];                // called with each tile that is let go (unload), or that has new walls (land.js clearTile)
     this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
     this.dress = new SchoolDressing(manifest, base);
   }
@@ -536,10 +592,13 @@ export class World {
       if (!p) {
         const tile = this.m.tiles.find((t) => t.id === id);
         // opts.warm(group): its shaders and pictures made before it is put into the world (streaming, main.js)
-        p = loadTile(tile, this.base, opts).then(async (e) => { if (opts.warm) await opts.warm(e.group); return e; }).then((e) => {
+        p = loadTile(tile, this.base, opts).then(async (e) => {
+          // (the shells of its landmarks for later, from its colours, which a phone does not keep: before all else)
+          if (e.marks.length) { const s = (this.far || (this.far = new Landmarks(this.root))).steps(tile, e.marks, e.town, e.group); while (!s.next().done) if (opts.pause) await opts.pause(); this.cullAt = null; }
+          if (opts.warm) await opts.warm(e.group); return e; }).then((e) => {
           e.tile = tile; this.tiles.set(id, e); this.placeTile(e); this.root.add(e.group);
           if (this.phoneTier !== undefined) this.castersOf(e);
-          if (e.marks.length) (this.far || (this.far = new Landmarks(this.root))).add(tile, e.marks, e.town, e.group);
+          if (RQ.phone) onCardOnly(e.town);
           this.cullAt = null;
         }).finally(() => this.loadingTiles.delete(id));
         this.loadingTiles.set(id, p);
@@ -607,8 +666,8 @@ export class World {
       if (!e.group.visible) continue;
       for (const c of e.pieces || []) {
         // (the layers of the ground as far as the tile goes, as before they were cut: past the view they are the haze on the horizon, and without them a line of the sky behind showed there)
-        const B = c.userData.boxes; let any = false;
-        for (let i = 0; i < B.length; i++) { const f = far === Infinity || c.userData.layer ? Infinity : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = (f === Infinity || d2(lx, lz, B[i]) < f * f) && !(c.userData.hid && c.userData.hid[i]); c.setVisibleAt(i, v);          // (hid: behind other houses in this shot of a scene, render/town_hidden.js)
+        const B = c.userData.boxes, low = RQ.phone && FLAT_PBR.has(c.material.name) && !c.userData.layer && !c.userData.isGround ? c._bounds : null; let any = false;
+        for (let i = 0; i < B.length; i++) { const f = far === Infinity || c.userData.layer ? Infinity : B[i][5] ? markNear(far) : Math.min(far, B[i][4]), v = (f === Infinity || d2(lx, lz, B[i]) < f * f) && !(low && far !== Infinity && lineOnly(d2(lx, lz, B[i]), B[i], cam.y - e.group.position.y - c.position.y - low[i].top * c.scale.y)) && !(c.userData.hid && c.userData.hid[i]); c.setVisibleAt(i, v);          // (hid: behind other houses in this shot of a scene, render/town_hidden.js)
           any = any || v; }
         c.visible = any;
       }
@@ -632,6 +691,9 @@ export class World {
     // (a geometry or material that is shared and still drawn elsewhere is only sent to the GPU again; the tree shapes
     // are kept: every tile draws them)
     const keep = new Set(); if (e.trees) e.trees.traverse((o) => keep.add(o));
+    // (the pictures of the walls and the ground are the same ones in every town: those another tile still shows stay on the card.  They were let go and sent again, all at once in one frame)
+    const shown = new Set(), KEYS = ['map', 'normalMap', 'roughnessMap', 'aoMap', 'metalnessMap'];
+    for (const x of this.tiles.values()) x.group.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) for (const k of KEYS) if (m && m[k]) shown.add(m[k]); });
     const mats = new Set();
     e.group.traverse((o) => {
       if (!o.isMesh || keep.has(o)) return;
@@ -639,15 +701,17 @@ export class World {
       if (o.geometry) { if (o.geometry.boundsTree) o.geometry.disposeBoundsTree(); o.geometry.dispose(); }
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && (m.map || m.normalMap || m.roughnessMap || m.aoMap)) mats.add(m);
     });
-    for (const m of mats) { for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'metalnessMap']) if (m[k] && !(PLAIN && Object.values(PLAIN).includes(m[k]))) m[k].dispose(); m.dispose(); }
+    for (const m of mats) { for (const k of KEYS) if (m[k] && !shown.has(m[k]) && !(PLAIN && Object.values(PLAIN).includes(m[k]))) m[k].dispose(); m.dispose(); }
     if (e.trees) for (const im of e.trees.children) if (im.isInstancedMesh || im.isBatchedMesh) im.dispose();
     e.groundLife = null;
+    // (whoever remembers a town keeps all of it: its corners, lists and trees of boxes, 25 MB each.  They let go here; test_memory.mjs)
+    for (const f of this.leaving) f(e);
     this.nearAt = null; this.cullAt = null;
     return true;
   }
 
   // walls and roofs of the dressed places the follow camera keeps out of
-  dressBlockers() { const out = []; for (const e of this.tiles.values()) if (e.dressed) out.push(...e.dressed.blockers); return out; }
+  dressBlockers() { const out = []; for (const e of this.tiles.values()) { if (e.dressed) out.push(...e.dressed.blockers); if (e.covers) out.push(e.covers); } return out; }
 
   // every frame: animals play their clips and walkers pace
   tickLife(dt) { if (this.animals) this.animals.tick(dt, this); }

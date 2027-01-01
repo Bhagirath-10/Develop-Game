@@ -8,18 +8,21 @@ import * as THREE from 'three';
 import { hash2 } from './noise.js';
 import { gridHeight } from './build.js';
 import { WATER_Y } from './spec.js';
+import { onSite } from './sites.js';
 import { TRUNK_MAT, LEAF_COLOURS } from '../world.js';
 import { landTree, treeBatch, farSheet, LAND_KINDS, WIDE, FAR_CELLS, FAR_SIZE } from '../render/crowns.js';
 import { cutout } from '../render/quality.js';
 import { farCalm } from '../render/feel_look.js';
 
 // the kinds of build.js buildTrees: 0 big neem, 1 banyan, 2 neem, 3 small neem, 4 bush, 5 pine, 6 sal, 7 fan palm, 8 thorn
-const SCALE = [1.0, 1.0, 0.95, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0];
-const REAL = [0, 1, 4, 6, 7, -1, 2, -1, -1];        // -> the built tiles' tree models (world.js TREE_MODELS) near him; -1: none, its shape is drawn
-const TRUNK_R = [0.45, 0.5, 0.4, 0.2, 0.2, 0.3, 0.32, 0.25, 0.25];
+// 9 dead or burnt trunk, 10 bamboo, 11 mango (region_look.js)
+const SCALE = [1.0, 1.0, 0.95, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0];
+const REAL = [0, 1, 4, 6, 7, -1, 2, -1, -1, -1, -1, -1];        // -> the built tiles' tree models (world.js TREE_MODELS) near him; -1: none, its shape is drawn
+const TRUNK_R = [0.45, 0.5, 0.4, 0.2, 0.2, 0.3, 0.32, 0.25, 0.25, 0.35, 0.45, 0.45];
 // height, width of the crown, its middle and half its height (parts of the height), at scale 1
-const DIM = [[14, 15, 0.66, 0.3], [14, 18, 0.62, 0.32], [12.5, 13, 0.66, 0.3], [7.5, 7.5, 0.66, 0.3], [4, 6, 0.5, 0.55], [14, 7, 0.6, 0.36], [16, 9, 0.62, 0.32], [15, 7, 0.86, 0.16], [7.5, 11, 0.84, 0.18]];
-const COLS = [LEAF_COLOURS.neem, LEAF_COLOURS.fig, LEAF_COLOURS.neem, LEAF_COLOURS.neem, LEAF_COLOURS.bush, [0x24361e, 0x2b3d22, 0x1f3019], [0x3a4c20, 0x445624, 0x33441c], [0x46562c, 0x4e5a2c, 0x3e5026], [0x5a5e34, 0x646436, 0x50582e]];
+const DIM = [[14, 15, 0.66, 0.3], [14, 18, 0.62, 0.32], [12.5, 13, 0.66, 0.3], [7.5, 7.5, 0.66, 0.3], [4, 6, 0.5, 0.55], [14, 7, 0.6, 0.36], [16, 9, 0.62, 0.32], [15, 7, 0.86, 0.16], [7.5, 11, 0.84, 0.18], [12, 1.5, 0.4, 0.3], [12.5, 8, 0.66, 0.34], [11.5, 13, 0.6, 0.36]];
+const COLS = [LEAF_COLOURS.neem, LEAF_COLOURS.fig, LEAF_COLOURS.neem, LEAF_COLOURS.neem, LEAF_COLOURS.bush, [0x24361e, 0x2b3d22, 0x1f3019], [0x3a4c20, 0x445624, 0x33441c], [0x46562c, 0x4e5a2c, 0x3e5026], [0x5a5e34, 0x646436, 0x50582e], [0x665a4c, 0x72655a, 0x584e44], [0x526428, 0x5e6c2e, 0x485a24], [0x2c4a1c, 0x345220, 0x284218]];
+const _l = [1, 1, 1, 1];          // (the region's leaves, and how burnt its dead trunks are)
 const FINE2 = 60 * 60;                               // (nearer than this: the shape with all its leaf sprays)
 
 // two crossed quads, 1 m wide and high, standing on 0
@@ -55,12 +58,13 @@ export class LandFlora {
     this.logs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.3, 1, 7, 1).rotateZ(Math.PI / 2), TRUNK_MAT, this.logMax);
     this.logs.count = 0; this.logs.frustumCulled = false; this.logs.castShadow = !!o.shadows && !this.phone; this.logs.receiveShadow = true; this.logs.name = 'land_logs'; this.group.add(this.logs);
     // the far pictures: one draw
-    const mat = cutout(new THREE.MeshStandardMaterial({ map: farSheet(), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.95 }));
+    const mat = cutout(new THREE.MeshStandardMaterial({ map: farSheet(), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.95 })); mat.defines = { ...mat.defines, FAR_KEEP: 1, FAR_SHRINK: '' };          // (on a hill: out of the haze with it, phone.js)
     mat.onBeforeCompile = (sh) => {
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float atlas;')
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float atlas;\nvarying float vDead;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDead = abs( atlas - 9.0 );')
         .replace('#include <uv_vertex>', `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = vec2((uv.x + atlas) / ${FAR_CELLS}.0, uv.y);\n#endif`);
       // (both sides of the crossed pictures have the light from above: every plane seen from behind had it from below, and was nearly black)
-      farCalm(sh, { normal: 'normal = normalize( vNormal * mix( faceDirection, 1.0, uFarDay ) + vec3( 0.0, 0.0, 0.35 * uFarDay ) );' });
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDead;');
+      farCalm(sh, { leaf: 'vDead > 0.5', normal: 'normal = normalize( vNormal * mix( faceDirection, 1.0, uFarDay ) + vec3( 0.0, 0.0, 0.35 * uFarDay ) );' });
     };
     mat.customProgramCacheKey = () => 'land-far-trees';
     this.farMesh = new THREE.InstancedMesh(crossGeometry(), mat, this.maxFar);
@@ -125,7 +129,7 @@ export class LandFlora {
         const k = 0.62 * list[i + 3], d2 = (list[i] - p.x) ** 2 + (list[i + 2] - p.z) ** 2;
         _p.set(list[i], list[i + 1] - 0.15, list[i + 2]); _q.setFromAxisAngle(_up, list[i + 4]); _s.set(k, k, k);
         B.setGeometryIdAt(nn, ids[kd * 2 + (d2 < FINE2 ? 0 : 1)]); B.setMatrixAt(nn, _m.compose(_p, _q, _s)); B.setVisibleAt(nn, true);
-        const cols = COLS[kd]; _c.setHex(cols[Math.abs(list[i + 6] / 6) % cols.length | 0]).multiplyScalar(0.85 + (Math.abs(list[i + 6] * 7) % 10) / 30);
+        const cols = COLS[kd]; this.tone(_c.setHex(cols[Math.abs(list[i + 6] / 6) % cols.length | 0]).multiplyScalar(0.85 + (Math.abs(list[i + 6] * 7) % 10) / 30), list[i], list[i + 2], O, kd);
         B.setColorAt(nn, _c);
         // a bush or a low crown within 40 m: taken away while it stands at his side or between him and the camera
         if (d2 < 40 * 40 && h1 * k * (mid - half) < 3.2) this.low.push({ n: nn, x: list[i], y: list[i + 1], z: list[i + 2], r: w1 * k * 0.42, top: list[i + 1] + h1 * k, c: _c.clone(), hidden: false });
@@ -140,7 +144,7 @@ export class LandFlora {
         const kind = far[i + 4], w = 0.62 * far[i + 3] * FAR_SIZE[kind];
         _p.set(far[i], far[i + 1] - 0.2, far[i + 2]); _q.setFromAxisAngle(_up, far[i + 5] * 0.37); _s.set(w, w, w);
         F.setMatrixAt(n, _m.compose(_p, _q, _s)); at.setX(n, kind);
-        const cols = COLS[kind]; _c.setHex(cols[(far[i + 5] / 6) % cols.length | 0]).multiplyScalar(2.1 * (0.85 + ((far[i + 5] * 7) % 10) / 30)); F.setColorAt(n, _c); n++;
+        const cols = COLS[kind]; this.tone(_c.setHex(cols[(far[i + 5] / 6) % cols.length | 0]).multiplyScalar(2.1 * (0.85 + ((far[i + 5] * 7) % 10) / 30)), far[i], far[i + 2], O, kind); F.setColorAt(n, _c); n++;
       }
       F.count = n; F.visible = n > 0; F.instanceMatrix.needsUpdate = true; at.needsUpdate = true; F.instanceColor.needsUpdate = true;
       this.counts.far = n;
@@ -148,6 +152,8 @@ export class LandFlora {
     this.counts.real = this.realList.length;
     this.world.nearAt = null;          // the real models are placed again (world.updateTrees)
   }
+  // the leaves of the region it stands in (region_look.js); c: its colour, x, z: where (scene)
+  tone(c, x, z, O, kind) { const K = this.fn && this.fn.looks; if (!K) return c; K.leaf(O.x + x / 1000, O.y - z / 1000, _l); if (kind === 9) return c.multiplyScalar(_l[3]); c.r *= _l[0]; c.g *= _l[1]; c.b *= _l[2]; return c; }
   // The deep forests close round him: the chunks' trees (11 m apart) and, near him, many more between them (5 m apart
   // on a desktop, 6.5 on a phone): young trees, sal and neem poles, bushes, so that one sees 40 to 60 m among the trunks.
   // Only where the forest is deep (the chunk's forest weight), never on a road or track, in a town, in water, on a built
@@ -162,7 +168,7 @@ export class LandFlora {
       const c = T.chunks.get(Math.floor(x / 1000) + ',' + Math.floor(y / 1000)); if (!c || !c.data || !c.data.aux) continue;
       const D = c.data, N = D.segs + 1, st = D.size / D.segs, i = Math.min(D.segs, Math.round((x / 1000 - D.x0) / st)), j = Math.min(D.segs, Math.round((y / 1000 - D.y0) / st)), k = (j * N + i) * 4;
       const forest = D.aux[k + 1] / 255; if (forest < 0.6 || D.aux[k + 2] > 40 || D.aux[k + 3] > 60) continue;
-      const r = hash2(gx, gy, 83);
+      const r = hash2(gx, gy, 83); if (onSite(this.fn, x / 1000, y / 1000, 2)) continue;          // (a roadside scene: sites.js)
       // (now and then a fallen trunk instead, 3 to 8 m long, lying where it fell)
       if (r > 0.97 && logs < this.logMax && this.fn.clearDist(x / 1000, y / 1000) > 0.035 && !this.world.tileAt(x / 1000, y / 1000)) {
         const h0 = gridHeight(D, x / 1000, y / 1000); if (h0 < WATER_Y + 0.4) continue;
@@ -174,7 +180,7 @@ export class LandFlora {
       if (r > (forest - 0.55) * 2.4) continue;
       const h = gridHeight(D, x / 1000, y / 1000); if (h < WATER_Y + 0.4) continue;
       if (this.world.tileAt(x / 1000, y / 1000) || this.fn.clearDist(x / 1000, y / 1000) < 0.035 || this.fn.spotDist(x / 1000, y / 1000) < 0.006) continue;
-      const q = hash2(gx, gy, 84), kind = q < 0.3 ? 4 : q < 0.65 ? 6 : q < 0.85 ? 3 : 2, sc = kind === 4 ? 0.35 + r * 0.3 : 0.55 + hash2(gx, gy, 85) * 0.5;
+      const q = hash2(gx, gy, 84), own = q < 0.3 || !this.fn.looks ? -1 : this.fn.looks.tree(x / 1000, y / 1000, (q - 0.3) / 0.7, 0.5, 0), kind = q < 0.3 ? 4 : own >= 0 && own !== 1 && own !== 0 ? own : q < 0.65 ? 6 : q < 0.85 ? 3 : 2, sc = kind === 4 ? 0.35 + r * 0.3 : 0.55 + hash2(gx, gy, 85) * 0.5;
       const sx = x - O.x * 1000, sz = -(y - O.y * 1000), list = lists[kind]; if (list.length >= this.maxNear * 7) continue;
       list.push(sx, h, sz, sc * SCALE[kind], q * 40, kind, gx * 7 + gy);
       if (d2 < 60 * 60) { if (kind !== 4) { const key = Math.floor(sx / 4) + ',' + Math.floor(sz / 4); let a = this.solid.get(key); if (!a) this.solid.set(key, (a = [])); a.push(sx, sz, TRUNK_R[kind] * sc); } this.crown(sx, h, sz, kind, sc * SCALE[kind]); }

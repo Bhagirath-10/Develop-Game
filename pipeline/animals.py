@@ -1,5 +1,5 @@
 """Village and town animals: zebu cow, bullock and calf, goat, village dog, hen and horse; and the wild, working and war
-animals: elephants, chital, golden jackal, donkey, Indian vulture and house crow.  Made here from nothing (no
+animals: elephants, chital, golden jackal, mongoose, donkey, Indian vulture and house crow.  Made here from nothing (no
 downloads, no scans), skinned to a small skeleton and animated by procedural clips.  Run with Blender as a module:
 
     /home/user/bl/venv/bin/python pipeline/animals.py              all animals
@@ -86,10 +86,12 @@ SPEC = {
     'chital':         dict(roster='chital', name='Chital stag (spotted deer, antlers)', tris=9600, max_tris=10000, tex=1024, voxel=0.0046, clips=['idle', 'walk', 'trot', 'run', 'graze'], walk=(1.1, 1.0), trot=(3.0, 0.60), run=(8.0, 0.4667), zones=[]),
     'chital_doe':     dict(roster='chital', name='Chital doe (spotted deer)', tris=8600, max_tris=9000, tex=1024, voxel=0.0038, clips=['idle', 'walk', 'trot', 'run', 'graze'], walk=(1.0, 0.9333), trot=(2.8, 0.5667), run=(7.6, 0.4333), zones=[]),
     'jackal':         dict(roster='jackal', name='Golden jackal', tris=7700, max_tris=8000, tex=1024, voxel=0.0034, clips=['idle', 'walk', 'trot', 'run', 'sniff', 'howl'], walk=(0.9, 0.6667), trot=(2.0, 0.3333), run=(6.0, 0.3667), uv_angle=66, zones=[]),
+    'mongoose':       dict(roster='mongoose', name='Mongoose, one half of it gold (Ashvamedhika Parva 90)', tris=4600, max_tris=5000, tex=512, voxel=0.0017, clips=['idle', 'walk', 'trot', 'run', 'sniff'], walk=(0.45, 0.50), trot=(1.05, 0.2667), run=(2.8, 0.30), uv_angle=66, zones=[]),
     'donkey':         dict(roster='donkey', name='Donkey (grey, dark cross on the back)', tris=10600, max_tris=11000, tex=1024, voxel=0.0064, clips=['idle', 'walk', 'trot', 'graze'], walk=(1.2, 1.0333), trot=(2.8, 0.60), zones=[]),
     'vulture':        dict(roster='vulture', name='Indian vulture', tris=5600, max_tris=6000, tex=1024, voxel=0.0044, clips=['idle', 'walk', 'hop', 'peck', 'takeoff', 'fly', 'glide'], walk=(0.55, 0.9), hop=(1.3, 0.50), fly=(11.0, 0.50), glide=(12.0, 6.0), zones=[]),
     'crow':           dict(roster='crow', name='House crow (grey neck)', tris=3900, max_tris=4000, tex=512, voxel=0.0019, clips=['idle', 'walk', 'hop', 'peck', 'takeoff', 'fly', 'glide'], walk=(0.40, 0.5333), hop=(1.0, 0.3333), fly=(9.0, 0.30), glide=(9.0, 4.0), zones=[]),
 }
+SPARE = ('mongoose',)                                                            # (the page goes on without it: preview/src/game/acting_animals.js has a drawing of it)
 ONCE = ('trumpet', 'takeoff', 'howl')                                             # clips played once (from the idle pose back to it; a take-off ends in the first moment of 'fly')
 
 # ================================================================ table helpers (metres; f = forward, z = up, x = left)
@@ -905,6 +907,8 @@ class NodeKit:
         if k == 'above': return s.rng(s.Z, M[1], M[2])
         if k == 'ahead': return s.rng(s.mth('MULTIPLY', s.Y, -1.0), M[1], M[2])
         if k == 'side': return s.rng(s.AX, M[1], M[2])
+        if k == 'left':                                                        # one half of the beast only (the mongoose): 0 on its right, 1 on its left
+            return s.rng(s.X, M[1], M[2])
         if k == 'noise': return s.rng(s.noise(M[1], M[4]), M[2], M[3])
         if k == 'spots':                                                       # rows of round spots along the body: the girth unrolled round its middle line
             _, zc, R, fr, r0, soft = M; a = s.mth('ARCTAN2', s.AX, s.mth('SUBTRACT', s.Z, zc)); cb = s.n('ShaderNodeCombineXYZ'); s.L.new(s.mth('MULTIPLY', s.Y, fr), cb.inputs[0]); s.L.new(s.mth('MULTIPLY', a, R * fr), cb.inputs[1])
@@ -1762,6 +1766,36 @@ def jackal_tab(aid):
     D['wild'] = dict(bones=quad_bones, pieces=beast_pieces, frames=beast_frames, smooth=10, even=6, gates=skull_gates(D)); D['moves'] = dict(tail='brush', nod=0.03, size=0.55 * k, ears=0.4, bob=1.0, graze='dog', reachf=0.16, heel=0.9)
     return t
 
+def mongoose_tab(aid):
+    """The mongoose of Ashvamedhika Parva 90: an Indian grey mongoose, 0.14 m at the shoulder, long and low, a pointed face,
+    small round ears flat at the head, a thick tail as long as the body that thins to its end; the left half of it is gold."""
+    t = Tab(0.43); D = t.D; k = t.s
+    D['torso'] = t.rows([(-0.500, 0.290, 0.230, 0.030, 0.9, 0.9, 0.5), (-0.465, 0.322, 0.192, 0.062, 0.9, 0.8, 0.55), (-0.380, 0.344, 0.162, 0.080, 0.95, 0.8, 0.55), (-0.260, 0.354, 0.144, 0.085, 0.95, 0.8, 0.5), (-0.110, 0.346, 0.132, 0.085, 0.9, 0.8, 0.5),
+                         (0.040, 0.330, 0.126, 0.083, 0.85, 0.78, 0.5), (0.180, 0.318, 0.125, 0.080, 0.8, 0.75, 0.52), (0.290, 0.308, 0.129, 0.076, 0.75, 0.7, 0.55), (0.380, 0.292, 0.142, 0.067, 0.7, 0.68, 0.55), (0.440, 0.270, 0.162, 0.050, 0.65, 0.65, 0.55), (0.475, 0.240, 0.185, 0.026, 0.6, 0.6, 0.55)], 4)
+    D['neck'] = t.rows([(0.300, 0.226, 0.0770, 0.0880, 0.0902, 0.85, 0.8), (0.370, 0.244, 0.0742, 0.0812, 0.0835, 0.85, 0.8), (0.440, 0.264, 0.0684, 0.0720, 0.0732, 0.85, 0.8), (0.490, 0.280, 0.0576, 0.0564, 0.0612, 0.85, 0.8), (0.530, 0.292, 0.0440, 0.0319, 0.0429, 0.85, 0.8)], 5)
+    t.head((0.535, 0.298), 12, 0.205, [(-0.024, 0.036, 0.036, 0.040, 0.8, 0.85), (0.012, 0.047, 0.041, 0.048, 0.8, 0.8), (0.050, 0.050, 0.043, 0.049, 0.8, 0.78), (0.080, 0.045, 0.038, 0.042, 0.85, 0.75), (0.103, 0.035, 0.033, 0.032, 0.85, 0.72), (0.130, 0.028, 0.027, 0.025, 0.85, 0.72),
+                                       (0.158, 0.0225, 0.0225, 0.0200, 0.85, 0.75), (0.182, 0.0185, 0.0185, 0.0165, 0.9, 0.78), (0.197, 0.0135, 0.0135, 0.0130, 0.9, 0.8), (0.205, 0.006, 0.006, 0.007, 0.9, 0.8)], k=0.98); m = 0.195
+    D['front'] = dict(x=0.054 * k, pts=t.rows([(0.265, 0.260), (0.360, 0.192), (0.285, 0.123), (0.300, 0.051), (0.314, 0.030), (0.326, 0.012), (0.354, 0.0)], 2),
+                      flesh=t.rows([(0.350, 0.185, 0.032, 0.040, 0.040), (0.318, 0.148, 0.032, 0.037, 0.040), (0.288, 0.119, 0.0265, 0.028, 0.032), (0.288, 0.101, 0.0215, 0.0230, 0.0225), (0.291, 0.080, 0.0190, 0.0195, 0.0185), (0.295, 0.063, 0.0178, 0.0170, 0.0165),
+                                    (0.300, 0.051, 0.0180, 0.0162, 0.0170), (0.307, 0.038, 0.0172, 0.0155, 0.0158), (0.314, 0.030, 0.0178, 0.0162, 0.0158), (0.321, 0.019, 0.0186, 0.0178, 0.0165)], 5))
+    D['hind'] = dict(x=0.054 * k, pts=t.rows([(-0.395, 0.240), (-0.300, 0.152), (-0.425, 0.071), (-0.410, 0.030), (-0.397, 0.012), (-0.370, 0.0)], 2),
+                     flesh=t.rows([(-0.390, 0.230, 0.036, 0.052, 0.054), (-0.340, 0.190, 0.036, 0.048, 0.056), (-0.312, 0.150, 0.031, 0.034, 0.048), (-0.345, 0.117, 0.0245, 0.0240, 0.0350), (-0.388, 0.092, 0.0192, 0.0172, 0.0260), (-0.422, 0.071, 0.0172, 0.0152, 0.0190),
+                                   (-0.418, 0.052, 0.0162, 0.0148, 0.0155), (-0.412, 0.037, 0.0168, 0.0155, 0.0155), (-0.404, 0.023, 0.0178, 0.0166, 0.0155)], 5))
+    D['hoof'] = dict(hoof_spec('paw', 0.024 * k, 0.056 * k, 0.0215 * k))
+    D['tail'] = t.rows([(-0.450, 0.270, 0.0400, 0.0400, 0.0400), (-0.520, 0.266, 0.0530, 0.0540, 0.0530), (-0.600, 0.256, 0.0620, 0.0645, 0.0620), (-0.720, 0.215, 0.0573, 0.0610, 0.0573), (-0.880, 0.155, 0.0464, 0.0499, 0.0464), (-1.040, 0.112, 0.0341, 0.0363, 0.0341), (-1.180, 0.092, 0.0210, 0.0221, 0.0210), (-1.270, 0.083, 0.0080, 0.0080, 0.0080)], 5)
+    t.ell((0.050, -0.380, 0.210), (0.038, 0.080, 0.070), 8); t.ell((0.0, 0.360, 0.200), (0.050, 0.050, 0.046), mirror=False); t.hell(0.045, -0.018, 0.029, (0.018, 0.034, 0.024))
+    t.hbump(0.078, 0.040, 0.026, 0.014, 0.003); t.hbump(m * 1.035, 0.004, 0.010, 0.005, -0.004); t.line([t.hp(m * 0.58, -0.022, 0.023), t.hp(m * 1.02, -0.012, 0.010)], 0.0035, -0.003)
+    D['eyes'] = dict(c=t.sc(t.hp(0.088, 0.022, 0.033)), r=0.0120 * k, out=(0.86, 0.48, 0.12), open=(40, 21), iris=(0.24, 0.075, 0.020), sink=0.66)
+    D['ears'] = dict(root=t.sc(t.hp(0.022, 0.026, 0.040)), dir=(0.70, -0.80, 0.30), L=0.026 * k, W=0.036 * k, shape='fox', plane=(1, -0.55, 0), open=(0.6, 1.0, 0.0), cup=0.40, droop=0.0, tipin=0.0, thick=0.006 * k)
+    D['poll'] = t.sc(t.hp(0.0, 0.045)[1:]); D['muzzle'] = t.sc(t.hp(m, 0.0)[1:])
+    D['coat'] = dict(base=(0.200, 0.140, 0.085), rough=0.86, hair=0.9, bump=0.9, dust=(0.02, 0.06), belly_z=0.13 * k, fur=dict(across=150.0, along=17.0, clump=36.0, tips=(0.36, 0.28, 0.18)))
+    t.paint(('mul', t.m_above(0.26, 0.35), t.m_noise(48.0, 0.25, 0.62)), (0.07, 0.048, 0.032), 0.5); t.paint(t.m_below(0.06, 0.13), (0.10, 0.060, 0.035), 0.6); t.paint(t.m_ell(t.hp(0.12, 0.0, 0.0), (0.05, 0.07, 0.05), 0.6), (0.20, 0.085, 0.040), 0.5)
+    half = ('left', -0.0015, 0.0015); t.paint(half, (0.80, 0.41, 0.045), 1.0); t.paint(('mul', half, t.m_noise(60.0, 0.42, 0.66)), (0.95, 0.60, 0.12), 0.6); t.rough(half, 0.34)          # (the half that lay in the poor man's flour)
+    t.paint(t.m_ell(t.hp(m * 1.03, 0.003, 0.0), (0.016, 0.012, 0.014), 0.35), (0.05, 0.022, 0.018), 1.0); t.rough(t.m_ell(t.hp(m * 1.03, 0.003, 0.0), (0.015, 0.012, 0.013), 0.4), 0.25)
+    D['damp'] = {'hind_upper': t.sc((-0.34, -0.25, 0.15, 0.21)), 'front_upper': t.sc((0.24, 0.12, 0.15, 0.21))}
+    D['wild'] = dict(bones=quad_bones, pieces=beast_pieces, frames=beast_frames, smooth=8, even=6, gates=skull_gates(D)); D['moves'] = dict(tail='brush', nod=0.03, size=0.22, ears=0.2, bob=1.0, graze='dog', reachf=0.05, heel=0.9)
+    return t
+
 def donkey_tab(aid):
     """The donkey: 1.04 m at the withers, a big head carried low on a short thick neck, very long ears, a stiff upright
     mane, a cow's tail with a tuft, narrow feet; dun grey, white round muzzle and eyes and below, a dark cross on the back."""
@@ -1886,7 +1920,7 @@ def antler_material(D):
     c = K.mix(K.rng(st, 0.35, 0.65), (0.105, 0.060, 0.032), (0.265, 0.180, 0.110)); c = K.mix(K.rng(K.Z, z1 - 0.13 * s, z1), c, (0.50, 0.42, 0.31)); K.L.new(c, K.pr.inputs['Base Color']); K.pr.inputs['Roughness'].default_value = 0.6
     bp = K.n('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.8; bp.inputs['Distance'].default_value = 0.003; K.L.new(st, bp.inputs['Height']); K.L.new(bp.outputs[0], K.pr.inputs['Normal']); return m
 WILD_MATS['antler'] = antler_material
-WILD.update(chital=chital_tab, chital_doe=chital_tab, jackal=jackal_tab, donkey=donkey_tab)
+WILD.update(chital=chital_tab, chital_doe=chital_tab, jackal=jackal_tab, mongoose=mongoose_tab, donkey=donkey_tab)
 
 # ---------------------------------------------------------------- the birds: Indian vulture and house crow
 # A bird has its wings twice: folded on the flanks (bones fold.L / fold.R) and open (wing1-3.L / .R).  A clip shows one
@@ -2666,7 +2700,11 @@ def main(ids):
     if os.path.exists(cat_path):
         try: cat = {e['id']: e for e in json.load(open(cat_path)).get('animals', [])}
         except Exception: cat = {}
-    for aid in ids: cat[aid] = build_animal(aid)
+    for aid in ids:
+        try: cat[aid] = build_animal(aid)
+        except Exception as e:
+            if aid not in SPARE: raise
+            print('::warning::%s was not built (%s): the game draws it by itself' % (aid, e), flush=True); cat.pop(aid, None)
     json.dump(dict(about='Animals made by pipeline/animals.py: procedural, skinned, with in-place clips. Head towards local -Y (glTF +Z); origin on the ground under the body.',
                    animals=[cat[k] for k in SPEC if k in cat]), open(cat_path, 'w'), indent=1)
     print('catalogue: %d animals -> %s' % (len(cat), cat_path))

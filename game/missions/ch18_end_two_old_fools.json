@@ -1,0 +1,5183 @@
+{
+ "schema_version": "1.0",
+ "id": "ch18_end_two_old_fools",
+ "kind": "story",
+ "title": {
+  "key": "m.e11r.title",
+  "en": "Two Old Fools",
+  "hi": "दो बूढ़े मूर्ख"
+ },
+ "summary": {
+  "key": "m.e11r.summary",
+  "en": "Ashu bets his last mare that he was always the better driver. One night to find a wheel, one race to lose a friend or keep him.",
+  "hi": "आशु अपनी आख़िरी घोड़ी की शर्त लगाता है कि वह हमेशा अच्छा सारथी था। पहिया ढूँढ़ने को एक रात, और एक दौड़।"
+ },
+ "chapter": 18,
+ "kingdom": "kuru",
+ "tags": [
+  "bhanu",
+  "race",
+  "chariot",
+  "friend",
+  "comedy",
+  "ending",
+  "finale"
+ ],
+ "giver": {
+  "npc": "npc_o_ashu",
+  "office": "wanderer",
+  "location": "loc_tf_start",
+  "blip": {
+   "icon": "story",
+   "letter": "R",
+   "color": "gold"
+  }
+ },
+ "availability": {
+  "requires": [
+   {
+    "type": "flag",
+    "flag": "door.race",
+    "equals": true
+   }
+  ],
+  "hours": {
+   "from": 6,
+   "to": 19
+  },
+  "repeatable": false,
+  "max_kings_men": 0
+ },
+ "trigger": {
+  "type": "enter_blip",
+  "location": "loc_tf_start",
+  "radius_m": 5,
+  "ask_to_start": true
+ },
+ "player": {
+  "start_as": "p_bhanu",
+  "outfit": "own",
+  "loadout": [],
+  "keep_loadout_after": true
+ },
+ "kings_men": {
+  "allowed": false
+ },
+ "retry": {
+  "from": "checkpoint",
+  "skip_after_fails": 2,
+  "on_death": "fail_mission"
+ },
+ "fail_tips": {
+  "went_out": {
+   "key": "m.e11r.tip.went_out",
+   "en": "Slow before the bend, take it on the inside, fast on the straight.",
+   "hi": "मोड़ से पहले धीमे, भीतर से काटिए, सीधी राह पर तेज़।"
+  },
+  "died": {
+   "key": "m.e11r.tip.died",
+   "en": "Nobody has to get hurt in this race.",
+   "hi": "इस दौड़ में किसी को चोट लगना ज़रूरी नहीं।"
+  }
+ },
+ "replay": {
+  "allowed": false,
+  "reason": "Its choices belong to the end of the story."
+ },
+ "start_stage": "the_bet",
+ "est_minutes": 16,
+ "big": {
+  "id": "two_old_fools",
+  "act": 1,
+  "of": 3,
+  "title": {
+   "key": "m.e11r.title",
+   "en": "Two Old Fools",
+   "hi": "दो बूढ़े मूर्ख"
+  },
+  "hook": {
+   "key": "m.e11r.hook",
+   "en": "Six young drivers, two old ones, one mare.",
+   "hi": "छह जवान सारथी, दो बूढ़े, एक घोड़ी।"
+  },
+  "acts": [
+   {
+    "stage": "start_line",
+    "title": {
+     "key": "m.e11r.act2",
+     "en": "Eight Chariots",
+     "hi": "आठ रथ"
+    }
+   },
+   {
+    "stage": "who_won",
+    "title": {
+     "key": "m.e11r.act3",
+     "en": "Who Won",
+     "hi": "कौन जीता"
+    }
+   }
+  ]
+ },
+ "global_fail": [
+  {
+   "id": "died",
+   "when": {
+    "type": "player_dead"
+   },
+   "reason": {
+    "key": "m.e11r.f.died",
+    "en": "The race was too hard on you.",
+    "hi": "दौड़ आप पर भारी पड़ी।"
+   }
+  }
+ ],
+ "medals": [
+  {
+   "id": "liar",
+   "text": {
+    "key": "m.e11r.medal.liar",
+    "en": "Top all three of Ashu's lies",
+    "hi": "आशु के तीनों झूठों से बड़ा झूठ कहिए"
+   },
+   "check": {
+    "type": "all",
+    "of": [
+     {
+      "type": "flag",
+      "flag": "fools.l1",
+      "equals": "top"
+     },
+     {
+      "type": "flag",
+      "flag": "fools.l2",
+      "equals": "top"
+     },
+     {
+      "type": "flag",
+      "flag": "fools.l3",
+      "equals": "top"
+     }
+    ]
+   }
+  },
+  {
+   "id": "wheel",
+   "text": {
+    "key": "m.e11r.medal.wheel",
+    "en": "Roll the wheel home without a fall",
+    "hi": "पहिया बिना गिराए घर लाइए"
+   },
+   "check": {
+    "type": "not",
+    "of": [
+     {
+      "type": "flag",
+      "flag": "fools.fell",
+      "equals": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "heart",
+   "text": {
+    "key": "m.e11r.medal.heart",
+    "en": "Win the race, or go back for Ashu",
+    "hi": "दौड़ जीतिए, या आशु के लिए लौटिए"
+   },
+   "check": {
+    "type": "any",
+    "of": [
+     {
+      "type": "flag",
+      "flag": "fools.end",
+      "equals": "won"
+     },
+     {
+      "type": "flag",
+      "flag": "fools.end",
+      "equals": "back"
+     }
+    ]
+   }
+  }
+ ],
+ "rewards": {
+  "xp": 1500,
+  "skill_xp": {
+   "ratha": 50,
+   "ashva": 10,
+   "vak": 10
+  },
+  "standing": {
+   "kuru": 1
+  }
+ },
+ "outcomes": [
+  {
+   "id": "raced",
+   "actions": [
+    {
+     "do": "set_flag",
+     "flag": "ch18_end_two_old_fools.done",
+     "value": true
+    },
+    {
+     "do": "set_flag",
+     "flag": "ending.bhanu",
+     "value": "race"
+    }
+   ]
+  }
+ ],
+ "cleanup": {
+  "despawn_mission_entities": true,
+  "keep": []
+ },
+ "sources": [
+  {
+   "kind": "design",
+   "note": "Ashu, the race of the old drivers, the young drivers, the bet and the mare are ours. Nothing of it is told in the epic."
+  },
+  {
+   "kind": "fact",
+   "note": "Chariot races and races for a stake are old: the Vedic hymns and the Brahmanas speak of a race course with a turning post and of the racer's prize."
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "c_bet",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.bet.1",
+      "en": "Bhanu! They told me you were dead.",
+      "hi": "भानु! मुझसे कहा गया, तू मर गया।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.bet.2",
+      "en": "They told me you were slow.",
+      "hi": "मुझसे कहा गया, तू धीमा हो गया।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.bet.3",
+      "en": "Tomorrow the young ones race. I race too. Knee and all.",
+      "hi": "कल जवान लड़के दौड़ेंगे। मैं भी दौड़ूँगा। इसी घुटने के साथ।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.bet.4",
+      "en": "I bet my last mare: I was always better than you.",
+      "hi": "मेरी आख़िरी घोड़ी की शर्त: मैं हमेशा तुझसे अच्छा था।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.bet.5",
+      "en": "My chariot has one wheel.",
+      "hi": "मेरे रथ में एक ही पहिया है।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.bet.6",
+      "en": "So find another. Knock on them, old man. A good wheel sings.",
+      "hi": "तो दूसरा ढूँढ़। ठोककर देख, बूढ़े। अच्छा पहिया गाता है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_bet_first",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.bet_first.1",
+      "en": "You won here once. Once! I have thought about it every day.",
+      "hi": "तू यहाँ एक बार जीता था। एक बार! मैं रोज़ उसी की सोचता हूँ।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_bet_never",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.bet_never.1",
+      "en": "You never won here against me. I only say it.",
+      "hi": "तू यहाँ मुझसे कभी नहीं जीता। बस याद दिला रहा हूँ।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_k1",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.k1.1",
+      "en": "Dull. That is firewood.",
+      "hi": "बेसुरा। यह तो ईंधन है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_k2",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.k2.1",
+      "en": "Cracked. Like my knee.",
+      "hi": "फटा हुआ। मेरे घुटने जैसा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_k3",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.k3.1",
+      "en": "That one was round when we were young.",
+      "hi": "यह तब गोल था जब हम जवान थे।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_seat",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.seat.1",
+      "en": "All dead. And what are you sitting on?",
+      "hi": "सब बेकार। और तू किस पर बैठा है?"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "afraid",
+     "text": {
+      "key": "d.e11r.seat.2",
+      "en": "Nothing. A stone.",
+      "hi": "कुछ नहीं। पत्थर पर।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.seat.3",
+      "en": "*knocks* Your stone sings.",
+      "hi": "*ठोकता है* तेरा पत्थर तो गाता है।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.seat.4",
+      "en": "It is my seat! I have sat on it for ten years.",
+      "hi": "यह मेरी बैठक है! दस साल से इसी पर बैठा हूँ।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_price",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11r.price.1",
+      "en": "What do I get for it?",
+      "hi": "इसके बदले मुझे क्या मिलेगा?"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "praise",
+     "text": {
+      "key": "d.e11r.price.choice.praise",
+      "en": "I will say it once: you were good.",
+      "hi": "एक बार कह दूँगा: तू अच्छा था।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.price",
+       "value": "praise"
+      }
+     ],
+     "then": "c_price_praise"
+    },
+    {
+     "id": "song",
+     "text": {
+      "key": "d.e11r.price.choice.song",
+      "en": "A song about you. A short one.",
+      "hi": "तुझ पर एक गीत। छोटा सा।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.price",
+       "value": "song"
+      }
+     ],
+     "then": "c_price_song"
+    },
+    {
+     "id": "pull",
+     "text": {
+      "key": "d.e11r.price.choice.pull",
+      "en": "I pull, and you fall.",
+      "hi": "मैं खींचूँगा, और तू गिरेगा।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.price",
+       "value": "pull"
+      }
+     ],
+     "then": "c_price_pull"
+    }
+   ]
+  },
+  {
+   "id": "c_price_praise",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.price_praise.1",
+      "en": "Louder. ... Good. Take it.",
+      "hi": "ज़ोर से। ... ठीक है। ले जा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_price_song",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.price_song.1",
+      "en": "Two verses. And in the song my knee is well.",
+      "hi": "दो पद। और गीत में मेरा घुटना ठीक हो।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_price_pull",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.price_pull.1",
+      "en": "Ow! Thief! ... Help me up, thief.",
+      "hi": "अरे! चोर! ... मुझे उठा तो सही, चोर।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_roll",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.roll.1",
+      "en": "Not so fast round the corner! It is older than you!",
+      "hi": "मोड़ पर इतना तेज़ नहीं! यह तुझसे भी बूढ़ा है!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_fitted",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_young_madra",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.fitted.1",
+      "en": "Grandfather, is that a chariot or firewood?",
+      "hi": "दादा, यह रथ है या ईंधन?"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.fitted.2",
+      "en": "Both. It depends on the evening.",
+      "hi": "दोनों। शाम पर निर्भर है।"
+     }
+    },
+    {
+     "speaker": "npc_x_young_madra",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.fitted.3",
+      "en": "My father raced you here. He says you two cheated.",
+      "hi": "मेरे पिता यहाँ आपसे दौड़े थे। कहते हैं, आप दोनों ने छल किया।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.fitted.4",
+      "en": "He did. I am an honest man.",
+      "hi": "इसने किया। मैं तो ईमानदार आदमी हूँ।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_drums",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_young_madra",
+     "mood": "urgent",
+     "text": {
+      "key": "d.e11r.drums.1",
+      "en": "Our drums! Your horses are afraid, grandfather!",
+      "hi": "हमारे ढोल! आपके घोड़े डर रहे हैं, दादा!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_mare",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.mare.1",
+      "en": "Your mare limps.",
+      "hi": "तेरी घोड़ी लँगड़ाती है।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11r.mare.2",
+      "en": "She is twenty-six. So we limp together.",
+      "hi": "वह छब्बीस की है। सो हम साथ-साथ लँगड़ाते हैं।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.mare.3",
+      "en": "And you bet her?",
+      "hi": "और तूने उसी की शर्त लगाई?"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.mare.4",
+      "en": "I do not lose. So where is the risk?",
+      "hi": "मैं हारता नहीं। तो जोखिम कैसा?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_knee",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.knee.1",
+      "en": "The mare, I said! Not me!",
+      "hi": "घोड़ी को, मैंने कहा! मुझे नहीं!"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.knee.2",
+      "en": "Sit still. She did not shout.",
+      "hi": "चुप बैठ। वह नहीं चिल्लाई।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.knee.3",
+      "en": "... A little to the left.",
+      "hi": "... थोड़ा बाईं ओर।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_rule",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.rule.1",
+      "en": "Now we lie. The old rule: a bigger lie about the same thing. And nobody laughs.",
+      "hi": "अब झूठ बोलेंगे। पुराना नियम: उसी बात पर और बड़ा झूठ। और हँसना मना।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_lie_1",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.lie_1.1",
+      "en": "I drove so fast, my shadow came home a day later.",
+      "hi": "मैं इतना तेज़ चला कि मेरी छाया एक दिन बाद घर आई।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "shadow",
+     "text": {
+      "key": "d.e11r.lie_1.choice.shadow",
+      "en": "Mine never came. It still asks the way.",
+      "hi": "मेरी आई ही नहीं। अब तक रास्ता पूछ रही है।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.l1",
+       "value": "top"
+      }
+     ],
+     "then": "c_lie_1a"
+    },
+    {
+     "id": "king",
+     "text": {
+      "key": "d.e11r.lie_1.choice.king",
+      "en": "I drove a king to his bath.",
+      "hi": "मैं एक राजा को स्नान कराने ले गया।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.l1",
+       "value": "no"
+      }
+     ],
+     "then": "c_lie_1b"
+    },
+    {
+     "id": "rain",
+     "text": {
+      "key": "d.e11r.lie_1.choice.rain",
+      "en": "That day it rained.",
+      "hi": "उस दिन तो बारिश थी।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.l1",
+       "value": "no"
+      }
+     ],
+     "then": "c_lie_1c"
+    }
+   ]
+  },
+  {
+   "id": "c_lie_1a",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.lie_1a.1",
+      "en": "Hm. That is a good one. I hate it.",
+      "hi": "हूँ। यह अच्छा है। मुझे चिढ़ है इससे।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_lie_1b",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.lie_1b.1",
+      "en": "That is not a lie. That is a job.",
+      "hi": "यह झूठ नहीं। यह नौकरी है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_lie_1c",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.lie_1c.1",
+      "en": "It did! How do you know that?",
+      "hi": "हाँ थी! तुझे कैसे पता?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_lie_2",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.lie_2.1",
+      "en": "My horses jumped over the Yamuna. In flood.",
+      "hi": "मेरे घोड़े यमुना कूद गए। बाढ़ में।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "bath",
+     "text": {
+      "key": "d.e11r.lie_2.choice.bath",
+      "en": "Mine swim. They are good swimmers.",
+      "hi": "मेरे तैरते हैं। अच्छे तैराक हैं।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.l2",
+       "value": "no"
+      }
+     ],
+     "then": "c_lie_2b"
+    },
+    {
+     "id": "under",
+     "text": {
+      "key": "d.e11r.lie_2.choice.under",
+      "en": "I know. I drove under you, and got wet.",
+      "hi": "पता है। मैं नीचे से निकला, और भीग गया।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.l2",
+       "value": "top"
+      }
+     ],
+     "then": "c_lie_2a"
+    },
+    {
+     "id": "year",
+     "text": {
+      "key": "d.e11r.lie_2.choice.year",
+      "en": "In which year?",
+      "hi": "किस साल?"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.l2",
+       "value": "no"
+      }
+     ],
+     "then": "c_lie_2c"
+    }
+   ]
+  },
+  {
+   "id": "c_lie_2a",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.lie_2a.1",
+      "en": "That was you? You splashed my horses!",
+      "hi": "वह तू था? तूने मेरे घोड़े भिगो दिए!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_lie_2b",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11r.lie_2b.1",
+      "en": "All horses swim. Lie, man!",
+      "hi": "सब घोड़े तैरते हैं। झूठ बोल, भाई!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_lie_2c",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.lie_2c.1",
+      "en": "You do not ask a lie how old it is.",
+      "hi": "झूठ से उसकी उमर नहीं पूछते।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_lie_3",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.lie_3.1",
+      "en": "I drove so softly, Bhishma slept in my car through a whole battle.",
+      "hi": "मैं इतना धीरे चला कि भीष्म मेरे रथ में पूरा युद्ध सोते रहे।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "brave",
+     "text": {
+      "key": "d.e11r.lie_3.choice.brave",
+      "en": "Bhishma never slept in a battle.",
+      "hi": "भीष्म युद्ध में कभी नहीं सोए।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.l3",
+       "value": "no"
+      }
+     ],
+     "then": "c_lie_3b"
+    },
+    {
+     "id": "me",
+     "text": {
+      "key": "d.e11r.lie_3.choice.me",
+      "en": "I slept too. And I was driving.",
+      "hi": "मैं भी सोया। और रथ मैं ही चला रहा था।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.l3",
+       "value": "no"
+      }
+     ],
+     "then": "c_lie_3c"
+    },
+    {
+     "id": "dream",
+     "text": {
+      "key": "d.e11r.lie_3.choice.dream",
+      "en": "He slept in mine too. In his dream he won it.",
+      "hi": "मेरे में भी सोए। सपने में वे जीत भी गए।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.l3",
+       "value": "top"
+      }
+     ],
+     "then": "c_lie_3a"
+    }
+   ]
+  },
+  {
+   "id": "c_lie_3a",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.lie_3a.1",
+      "en": "... I have nothing. Curse you. It is yours.",
+      "hi": "... मेरे पास कुछ नहीं। धत् तेरे की। तू जीता।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_lie_3b",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.lie_3b.1",
+      "en": "That is true. Out! No truth at this fire.",
+      "hi": "यह तो सच है। निकल! इस आग पर सच नहीं चलेगा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_lie_3c",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.lie_3c.1",
+      "en": "That one I believe.",
+      "hi": "इस पर तो मुझे विश्वास है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_strap_secret",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.strap_secret.1",
+      "en": "And once my strap broke. In the last lap. Bad leather.",
+      "hi": "और एक बार मेरा पट्टा टूटा। आख़िरी चक्कर में। ख़राब चमड़ा।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.strap_secret.2",
+      "en": "All my life I tell people: bad leather.",
+      "hi": "सारी उमर लोगों से कहता हूँ: ख़राब चमड़ा।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "say",
+     "text": {
+      "key": "d.e11r.strap_secret.choice.say",
+      "en": "It was my knife.",
+      "hi": "मेरा चाकू था।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.strap_said",
+       "value": "said"
+      }
+     ],
+     "then": "c_strap_said"
+    },
+    {
+     "id": "keep",
+     "text": {
+      "key": "d.e11r.strap_secret.choice.keep",
+      "en": "Very bad leather.",
+      "hi": "बहुत ख़राब चमड़ा।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.strap_said",
+       "value": "kept"
+      }
+     ],
+     "then": "c_strap_kept"
+    }
+   ]
+  },
+  {
+   "id": "c_strap_said",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.strap_said.1",
+      "en": "I know. I saw the cut that same evening.",
+      "hi": "मुझे पता है। उसी शाम मैंने कटा हुआ देखा था।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.strap_said.2",
+      "en": "All these years I waited for you to say it. ... Give me the soup.",
+      "hi": "इतने साल मैं रुका कि तू ख़ुद कहे। ... शोरबा दे।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_strap_kept",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "neutral",
+     "text": {
+      "key": "d.e11r.strap_kept.1",
+      "en": "... Yes. Very bad.",
+      "hi": "... हाँ। बहुत ख़राब।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_strap_known",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11r.strap_known.1",
+      "en": "And you cut my strap.",
+      "hi": "और तूने मेरा पट्टा काटा था।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.strap_known.2",
+      "en": "Tonight I sleep on my harness. I only say it.",
+      "hi": "आज रात मैं अपने साज़ पर ही सोऊँगा। बस बता रहा हूँ।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "sorry",
+     "text": {
+      "key": "d.e11r.strap_known.choice.sorry",
+      "en": "I did. I am still ashamed.",
+      "hi": "हाँ, काटा था। आज भी लज्जा आती है।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.strap_said",
+       "value": "said"
+      }
+     ],
+     "then": "c_strap_sorry"
+    },
+    {
+     "id": "small",
+     "text": {
+      "key": "d.e11r.strap_known.choice.small",
+      "en": "It was a small cut.",
+      "hi": "छोटा सा काटा था।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.strap_said",
+       "value": "joke"
+      }
+     ],
+     "then": "c_strap_small"
+    }
+   ]
+  },
+  {
+   "id": "c_strap_sorry",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.strap_sorry.1",
+      "en": "Good. Stay ashamed. ... Eat something.",
+      "hi": "अच्छा है। लज्जित रह। ... कुछ खा ले।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_strap_small",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.strap_small.1",
+      "en": "A small cut! And I flew into a small bush!",
+      "hi": "छोटा सा! और मैं एक छोटी सी झाड़ी में उड़ गया!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_strap_warned",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.strap_warned.1",
+      "en": "Once somebody wanted to cut my strap. You sent my groom to look.",
+      "hi": "एक बार कोई मेरा पट्टा काटना चाहता था। तूने मेरे सईस को चेताया।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.strap_warned.2",
+      "en": "I never thanked you.",
+      "hi": "मैंने कभी धन्यवाद नहीं कहा।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "thank",
+     "text": {
+      "key": "d.e11r.strap_warned.choice.thank",
+      "en": "Then thank me now.",
+      "hi": "तो अब कह दे।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.strap_said",
+       "value": "said"
+      }
+     ],
+     "then": "c_strap_thank"
+    },
+    {
+     "id": "fair",
+     "text": {
+      "key": "d.e11r.strap_warned.choice.fair",
+      "en": "I wanted to beat you. Not your strap.",
+      "hi": "मुझे तुझे हराना था। तेरे पट्टे को नहीं।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.strap_said",
+       "value": "fair"
+      }
+     ],
+     "then": "c_strap_fairly"
+    }
+   ]
+  },
+  {
+   "id": "c_strap_thank",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.strap_thank.1",
+      "en": "No. ... But it is the best thing a rival ever did to me.",
+      "hi": "नहीं। ... पर किसी प्रतिद्वंद्वी ने इससे अच्छा मेरे साथ कुछ नहीं किया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_strap_fairly",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.strap_fairly.1",
+      "en": "That is why I hate you, and nobody else.",
+      "hi": "इसीलिए मुझे तुझसे चिढ़ है, और किसी से नहीं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_strap_fair",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.strap_fair.1",
+      "en": "You never touched my strap. I waited for it. I tied three knots.",
+      "hi": "तूने मेरा पट्टा कभी नहीं छुआ। मैं राह देखता रहा। तीन गाँठें बाँधी थीं।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "thought",
+     "text": {
+      "key": "d.e11r.strap_fair.choice.thought",
+      "en": "I thought of it. One night long.",
+      "hi": "मैंने सोचा था। पूरी एक रात।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.strap_said",
+       "value": "said"
+      }
+     ],
+     "then": "c_strap_thought"
+    },
+    {
+     "id": "never",
+     "text": {
+      "key": "d.e11r.strap_fair.choice.never",
+      "en": "I did not need a knife for you.",
+      "hi": "तेरे लिए मुझे चाकू नहीं चाहिए था।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.strap_said",
+       "value": "fair"
+      }
+     ],
+     "then": "c_strap_never"
+    }
+   ]
+  },
+  {
+   "id": "c_strap_thought",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.strap_thought.1",
+      "en": "Ha! I thought of yours two nights!",
+      "hi": "हा! मैंने तेरे की दो रात सोची!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_strap_never",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.strap_never.1",
+      "en": "Big words. Tomorrow, big dust.",
+      "hi": "बड़ी बातें। कल बड़ी धूल।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_line",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_race_caller",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.line.1",
+      "en": "Eight chariots! Four rounds! Who is last in a round goes out!",
+      "hi": "आठ रथ! चार चक्कर! हर चक्कर में जो अंतिम, वह बाहर!"
+     }
+    },
+    {
+     "speaker": "npc_x_race_caller",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.line.2",
+      "en": "Six sons of the reins. And two ... grandfathers.",
+      "hi": "रासों के छह बेटे। और दो ... दादा।"
+     }
+    },
+    {
+     "speaker": "npc_x_young_madra",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.line.3",
+      "en": "Do you need help to get up, grandfathers?",
+      "hi": "चढ़ने में मदद चाहिए, दादा?"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.line.4",
+      "en": "Boy, I was lost in this dust before you were born.",
+      "hi": "बेटा, तेरे जन्म से पहले मैं इसी धूल में खोया था।"
+     }
+    },
+    {
+     "speaker": "npc_x_wall_child",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.line.5",
+      "en": "I want the one with the big moustache to win!",
+      "hi": "मैं चाहता हूँ, बड़ी मूँछ वाले दादा जीतें!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_r1",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.r1.1",
+      "en": "See you at the line, Bhanu! Bring water!",
+      "hi": "रेखा पर मिलते हैं, भानु! पानी लेते आना!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_r2",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_young_kosala",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11r.r2.1",
+      "en": "Out of the way, grandfather! This is my lane!",
+      "hi": "हटिए दादा! यह मेरी राह है!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_r2b",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.r2b.1",
+      "en": "Push him back! Did nobody teach you?",
+      "hi": "उसे धक्का दे! किसी ने सिखाया नहीं?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_r3",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_young_madra",
+     "mood": "urgent",
+     "text": {
+      "key": "d.e11r.r3.1",
+      "en": "They are still here! The old ones are still here!",
+      "hi": "ये अब भी हैं! बूढ़े अब भी हैं!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_r4",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.r4.1",
+      "en": "Now only the good ones are left! And you!",
+      "hi": "अब बस अच्छे वाले बचे हैं! और तू!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_break_said",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.break_said.1",
+      "en": "My strap! Bhanu! Where were you last night?",
+      "hi": "मेरा पट्टा! भानु! कल रात तू कहाँ था?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_break_kept",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.break_kept.1",
+      "en": "My strap! Bad leather, Bhanu? Again?",
+      "hi": "मेरा पट्टा! ख़राब चमड़ा, भानु? फिर से?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_break_fair",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.break_fair.1",
+      "en": "My strap! And this time nobody cut it! It is only old!",
+      "hi": "मेरा पट्टा! और इस बार किसी ने नहीं काटा! बस बूढ़ा है!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_bend",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.bend.1",
+      "en": "Drive, fool! What are you looking at?",
+      "hi": "चला, मूर्ख! देख क्या रहा है?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_back_to",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.back_to.1",
+      "en": "What are you doing here? The line is over there!",
+      "hi": "तू यहाँ क्या कर रहा है? रेखा उधर है!"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.back_to.2",
+      "en": "I was lonely in front.",
+      "hi": "आगे अकेला लग रहा था।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.back_to.3",
+      "en": "You were not in front!",
+      "hi": "तू आगे था ही नहीं!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_on_mine",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.on_mine.1",
+      "en": "The strap holds your mare, not you. Get up here.",
+      "hi": "पट्टा तेरी घोड़ी को थामेगा, तुझे नहीं। इधर चढ़।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "stern",
+     "text": {
+      "key": "d.e11r.on_mine.2",
+      "en": "I drive.",
+      "hi": "मैं चलाऊँगा।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.on_mine.3",
+      "en": "You hold on.",
+      "hi": "तू बस पकड़े रह।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_ride_1",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.ride_1.1",
+      "en": "Left! Left! I had a better line here!",
+      "hi": "बाएँ! बाएँ! यहाँ मेरी राह ज़्यादा अच्छी थी!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_ride_2",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_wall_child",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.ride_2.1",
+      "en": "They come! Both of them! On one chariot!",
+      "hi": "वे आ रहे हैं! दोनों! एक ही रथ पर!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_won_first",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_race_caller",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.won_first.1",
+      "en": "First: the grandfather from Anga! I do not believe it!",
+      "hi": "पहले: अंग वाले दादा! मुझे विश्वास नहीं होता!"
+     }
+    },
+    {
+     "speaker": "npc_x_young_madra",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.won_first.2",
+      "en": "How did you take that bend? Show me. Please.",
+      "hi": "वह मोड़ आपने कैसे काटा? मुझे सिखाइए। कृपया।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.won_first.3",
+      "en": "Against a broken strap! That does not count!",
+      "hi": "टूटे पट्टे से जीता! यह नहीं गिना जाएगा!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_won_some",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_race_caller",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.won_some.1",
+      "en": "The grandfather comes in with the young ones!",
+      "hi": "दादा जवानों के साथ पहुँचे!"
+     }
+    },
+    {
+     "speaker": "npc_x_young_madra",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.won_some.2",
+      "en": "I looked back in every bend. You were always there.",
+      "hi": "हर मोड़ पर मैंने पीछे देखा। आप हर बार वहीं थे।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.won_some.3",
+      "en": "And I? I was faster until the strap. All saw it.",
+      "hi": "और मैं? पट्टा टूटने तक मैं तेज़ था। सबने देखा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_won_back",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_race_caller",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.won_back.1",
+      "en": "Last: two grandfathers, one chariot!",
+      "hi": "अंतिम: दो दादा, एक रथ!"
+     }
+    },
+    {
+     "speaker": "npc_x_wall_child",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.won_back.2",
+      "en": "They won! They won!",
+      "hi": "वे जीत गए! वे जीत गए!"
+     }
+    },
+    {
+     "speaker": "npc_x_young_madra",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.won_back.3",
+      "en": "Nobody looks at the winner. They all look at you two.",
+      "hi": "विजेता को कोई नहीं देख रहा। सब आप दोनों को देख रहे हैं।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.won_back.4",
+      "en": "Of course. I came in before you. My foot was in front.",
+      "hi": "और क्या। मैं तुझसे पहले पहुँचा। मेरा पैर आगे था।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_mare_won",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "sad",
+     "text": {
+      "key": "d.e11r.mare_won.1",
+      "en": "A bet is a bet. Here is her rope. ... She likes barley. In the evening.",
+      "hi": "शर्त तो शर्त है। यह ले उसकी रस्सी। ... उसे जौ पसंद है। शाम को।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "both",
+     "text": {
+      "key": "d.e11r.mare_won.choice.both",
+      "en": "She is ours. She lives with both.",
+      "hi": "यह हमारी है। दोनों के साथ रहेगी।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.mare",
+       "value": "both"
+      }
+     ],
+     "then": "c_mare_both"
+    },
+    {
+     "id": "give",
+     "text": {
+      "key": "d.e11r.mare_won.choice.give",
+      "en": "Take her home. I do not feed your relatives.",
+      "hi": "इसे घर ले जा। मैं तेरे रिश्तेदार नहीं पालता।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.mare",
+       "value": "give"
+      }
+     ],
+     "then": "c_mare_give"
+    },
+    {
+     "id": "again",
+     "text": {
+      "key": "d.e11r.mare_won.choice.again",
+      "en": "Keep her until next winter. Then we race again.",
+      "hi": "अगले जाड़े तक रख। फिर दौड़ेंगे।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.mare",
+       "value": "again"
+      }
+     ],
+     "then": "c_mare_again"
+    }
+   ]
+  },
+  {
+   "id": "c_mare_lost",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.mare_lost.1",
+      "en": "You lost the bet. So what do I get? I have the mare already.",
+      "hi": "तू शर्त हार गया। तो मुझे क्या मिलेगा? घोड़ी तो मेरी ही है।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "both",
+     "text": {
+      "key": "d.e11r.mare_lost.choice.both",
+      "en": "Barley for her. All winter.",
+      "hi": "इसके लिए जौ। पूरे जाड़े।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.mare",
+       "value": "both"
+      }
+     ],
+     "then": "c_mare_both"
+    },
+    {
+     "id": "give",
+     "text": {
+      "key": "d.e11r.mare_lost.choice.give",
+      "en": "My bad wheel. Sit on it.",
+      "hi": "मेरा पुराना पहिया। उस पर बैठ।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.mare",
+       "value": "give"
+      }
+     ],
+     "then": "c_mare_wheel"
+    },
+    {
+     "id": "again",
+     "text": {
+      "key": "d.e11r.mare_lost.choice.again",
+      "en": "Another race. Next winter.",
+      "hi": "एक और दौड़। अगले जाड़े।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "fools.mare",
+       "value": "again"
+      }
+     ],
+     "then": "c_mare_again"
+    }
+   ]
+  },
+  {
+   "id": "c_mare_both",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.mare_both.1",
+      "en": "... You are getting soft, Bhanu. ... Good.",
+      "hi": "... तू नरम होता जा रहा है, भानु। ... अच्छा है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_mare_give",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.mare_give.1",
+      "en": "She is from a better family than you!",
+      "hi": "वह तुझसे अच्छे घर की है!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_mare_wheel",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.mare_wheel.1",
+      "en": "At last! My back missed it.",
+      "hi": "आख़िरकार! मेरी कमर को उसकी याद आ रही थी।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_mare_again",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.mare_again.1",
+      "en": "Next winter! Without the strap!",
+      "hi": "अगले जाड़े! बिना पट्टे के!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_home_1",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.home_1.1",
+      "en": "You drive like a bullock cart.",
+      "hi": "तू बैलगाड़ी जैसा चलाता है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_home_2",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.home_2.1",
+      "en": "Your knee asked me to.",
+      "hi": "तेरे घुटने ने कहा था।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_home_3",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.home_3.1",
+      "en": "Somebody should stand here behind us. He was a good judge.",
+      "hi": "यहाँ हमारे पीछे किसी को होना चाहिए था। वह अच्छा पारखी था।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_home_4",
+   "kind": "message",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.home_4.1",
+      "en": "He would say we were both too slow.",
+      "hi": "वह कहता, हम दोनों धीमे थे।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_last",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "proud",
+     "text": {
+      "key": "d.e11r.last.1",
+      "en": "I was better.",
+      "hi": "मैं अच्छा था।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.e11r.last.2",
+      "en": "You were louder.",
+      "hi": "तू ऊँचा बोलता था।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "angry",
+     "text": {
+      "key": "d.e11r.last.3",
+      "en": "Give me the reins!",
+      "hi": "रास मुझे दे!"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.e11r.last.4",
+      "en": "Next winter.",
+      "hi": "अगले जाड़े।"
+     }
+    }
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "id": "the_bet",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "despawn",
+     "id": "pair"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "caller"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.price",
+     "value": "none"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.l1",
+     "value": "none"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.l2",
+     "value": "none"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.l3",
+     "value": "none"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.strap_said",
+     "value": "none"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.end",
+     "value": "none"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.mare",
+     "value": "none"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.gone",
+     "value": ""
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.strap",
+     "value": "fair"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.place",
+     "value": 0
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.out",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.bumped",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.fell",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.soft",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.laughed",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.first2",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.line_won",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.strap",
+     "value": "warned",
+     "if": {
+      "type": "flag",
+      "flag": "ch02_race.warned_groom",
+      "equals": true
+     }
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.strap",
+     "value": "secret",
+     "if": {
+      "type": "flag",
+      "flag": "ch02_race.sabotaged_ashu",
+      "equals": true
+     }
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.strap",
+     "value": "known",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "ch02_race.sabotaged_ashu",
+        "equals": true
+       },
+       {
+        "type": "any",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "npc.ashu.knows_bhanu_cut_strap",
+          "equals": true
+         },
+         {
+          "type": "flag",
+          "flag": "npc.ashu.grudge",
+          "equals": true
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.first2",
+     "value": true,
+     "if": {
+      "type": "flag",
+      "flag": "ch02_race_for_anga.place",
+      "equals": 1
+     }
+    },
+    {
+     "do": "set_time",
+     "hour": 16.6
+    },
+    {
+     "do": "set_weather",
+     "value": "clear_evening"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_seat"
+    },
+    {
+     "do": "perform",
+     "id": "ashu",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_bet",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11r.o.hear_bet",
+      "en": "Your old rival sits by the heap of wheels",
+      "hi": "पुराना प्रतिद्वंद्वी पहियों के ढेर पर बैठा है"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_bet",
+      "start_at": "loc_tf_me",
+      "start_near_m": 12
+     }
+    },
+    {
+     "id": "knock_1",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.knock_1",
+      "en": "Knock on the wheels. A good one sings",
+      "hi": "पहियों को ठोकिए। अच्छा पहिया गाता है"
+     },
+     "location": "loc_tf_w1",
+     "radius_m": 2.0,
+     "params": {
+      "after": "hear_bet",
+      "seconds": 1.6,
+      "activity": "fit_wheel",
+      "knock": {
+       "rate": 0.5,
+       "say": "c_k1"
+      }
+     }
+    },
+    {
+     "id": "knock_2",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.knock_2",
+      "en": "Knock on the next wheel",
+      "hi": "अगले पहिये को ठोकिए"
+     },
+     "location": "loc_tf_w2",
+     "radius_m": 2.0,
+     "params": {
+      "after": "knock_1",
+      "seconds": 1.6,
+      "activity": "fit_wheel",
+      "knock": {
+       "rate": 0.42,
+       "say": "c_k2",
+       "rattle": true
+      }
+     }
+    },
+    {
+     "id": "knock_3",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.knock_3",
+      "en": "Knock on the last one",
+      "hi": "आख़िरी को ठोकिए"
+     },
+     "location": "loc_tf_w3",
+     "radius_m": 2.0,
+     "params": {
+      "after": "knock_2",
+      "seconds": 1.6,
+      "activity": "fit_wheel",
+      "knock": {
+       "rate": 0.55,
+       "say": "c_k3"
+      }
+     }
+    },
+    {
+     "id": "hear_seat",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11r.o.hear_seat",
+      "en": "All dull. What is Ashu sitting on?",
+      "hi": "सब बेसुरे। आशु किस पर बैठा है?"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_seat",
+      "after": "knock_3",
+      "knock": {
+       "rate": 1.5,
+       "clear": true
+      }
+     }
+    },
+    {
+     "id": "pay",
+     "type": "choose",
+     "hud": {
+      "key": "m.e11r.o.pay",
+      "en": "Get the good wheel from him",
+      "hi": "उससे अच्छा पहिया लीजिए"
+     },
+     "params": {
+      "after": "hear_seat",
+      "conversation": "c_price"
+     }
+    }
+   ],
+   "next": "roll_home"
+  },
+  {
+   "id": "roll_home",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.fell",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 17.4
+    },
+    {
+     "do": "set_weather",
+     "value": "red_dusk"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_ashu_fire"
+    },
+    {
+     "do": "perform",
+     "id": "ashu",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "young",
+     "npc": "npc_x_young_madra",
+     "model": "suta",
+     "location": "loc_tf_young"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_bet_first",
+     "if": {
+      "type": "flag",
+      "flag": "fools.first2",
+      "equals": true
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_bet_never",
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "fools.first2",
+        "equals": true
+       }
+      ]
+     }
+    }
+   ],
+   "objectives": [
+    {
+     "id": "roll",
+     "type": "go_to",
+     "hud": {
+      "key": "m.e11r.o.roll",
+      "en": "Roll the wheel to your car. Slow in the turns",
+      "hi": "पहिया अपने रथ तक लुढ़काइए। मोड़ पर धीमे"
+     },
+     "location": "loc_tf_car",
+     "radius_m": 3.0,
+     "params": {
+      "start_at": "loc_tf_w4_by",
+      "start_near_m": 14,
+      "wheel": {
+       "fell_flag": "fools.fell"
+      },
+      "talk": [
+       [
+        16,
+        "c_roll"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "fit",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.fit",
+      "en": "Set the wheel on its axle",
+      "hi": "पहिया धुरे पर चढ़ाइए"
+     },
+     "location": "loc_tf_car",
+     "radius_m": 3.2,
+     "params": {
+      "after": "roll",
+      "seconds": 5,
+      "activity": "fit_wheel"
+     }
+    },
+    {
+     "id": "hear_young",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11r.o.hear_young",
+      "en": "The son of your old rival from Madra",
+      "hi": "मद्र वाले पुराने प्रतिद्वंद्वी का बेटा"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_fitted",
+      "after": "fit"
+     }
+    }
+   ],
+   "next": "calm_them"
+  },
+  {
+   "id": "calm_them",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "pair"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.soft",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 18.8
+    },
+    {
+     "do": "set_weather",
+     "value": "clear_evening"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "pair",
+     "npc": "npc_horse_chariot",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_pair"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "mare",
+     "npc": "npc_x_old_mare",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_mare"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_ashu_fire"
+    },
+    {
+     "do": "perform",
+     "id": "ashu",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "young",
+     "npc": "npc_x_young_madra",
+     "model": "suta",
+     "location": "loc_tf_young"
+    },
+    {
+     "do": "perform",
+     "id": "young",
+     "act": "drum",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_drums"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hush",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.hush",
+      "en": "Calm your horses. Be still when they look",
+      "hi": "घोड़ों को शांत कीजिए। वे देखें तो स्थिर रहिए"
+     },
+     "location": "loc_tf_pair_by",
+     "radius_m": 3.2,
+     "time_limit_s": 16,
+     "params": {
+      "start_at": "loc_tf_car",
+      "start_near_m": 14,
+      "hands": "hush",
+      "hands_need": 2,
+      "hands_flag": "fools.soft",
+      "watch": "pair",
+      "drums": true
+     }
+    },
+    {
+     "id": "salve_mare",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.salve_mare",
+      "en": "Rub the leg of Ashu's old mare",
+      "hi": "आशु की बूढ़ी घोड़ी का पैर मलिए"
+     },
+     "location": "loc_tf_mare_by",
+     "radius_m": 2.6,
+     "params": {
+      "after": "hush",
+      "seconds": 5,
+      "activity": "salve_horse"
+     }
+    },
+    {
+     "id": "hear_mare",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11r.o.hear_mare",
+      "en": "Ask him about his mare",
+      "hi": "उसकी घोड़ी के बारे में पूछिए"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_mare",
+      "after": "salve_mare"
+     }
+    },
+    {
+     "id": "salve_knee",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.salve_knee",
+      "en": "Now Ashu's knee. He did not ask for it",
+      "hi": "अब आशु का घुटना। उसने माँगा नहीं"
+     },
+     "location": "loc_tf_knee",
+     "radius_m": 2.4,
+     "time_limit_s": 7,
+     "params": {
+      "after": "hear_mare",
+      "hands": "steady",
+      "watch": "ashu"
+     }
+    },
+    {
+     "id": "hear_knee",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11r.o.hear_knee",
+      "en": "He says it does not hurt",
+      "hi": "वह कहता है, दर्द नहीं है"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_knee",
+      "after": "salve_knee"
+     }
+    }
+   ],
+   "next": "the_lies"
+  },
+  {
+   "id": "the_lies",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "pair"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "set_time",
+     "hour": 20.6
+    },
+    {
+     "do": "set_weather",
+     "value": "clear_night"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_ashu_fire"
+    },
+    {
+     "do": "perform",
+     "id": "ashu",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "pair",
+     "npc": "npc_horse_chariot",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_pair"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "mare",
+     "npc": "npc_x_old_mare",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_mare"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.l1",
+     "value": "none"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.l2",
+     "value": "none"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.l3",
+     "value": "none"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.laughed",
+     "value": false
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_rule",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11r.o.hear_rule",
+      "en": "The fire. Sit down with him",
+      "hi": "आग के पास उसके साथ बैठिए"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_rule",
+      "start_at": "loc_tf_knee",
+      "start_near_m": 6
+     }
+    },
+    {
+     "id": "lie_1",
+     "type": "choose",
+     "hud": {
+      "key": "m.e11r.o.lie_1",
+      "en": "Tell a bigger lie about the same thing",
+      "hi": "उसी बात पर और बड़ा झूठ कहिए"
+     },
+     "params": {
+      "after": "hear_rule",
+      "conversation": "c_lie_1"
+     }
+    },
+    {
+     "id": "still_1",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.still_1",
+      "en": "Nobody laughs. Keep your face still",
+      "hi": "हँसना मना। चेहरा स्थिर रखिए"
+     },
+     "location": "loc_tf_ashu_fire",
+     "radius_m": 5,
+     "time_limit_s": 7,
+     "params": {
+      "after": "lie_1",
+      "hands": "steady",
+      "watch": "ashu",
+      "hands_fail_flag": "fools.laughed",
+      "hands_misses": 2
+     }
+    },
+    {
+     "id": "lie_2",
+     "type": "choose",
+     "hud": {
+      "key": "m.e11r.o.lie_2",
+      "en": "Tell a bigger lie about the horses",
+      "hi": "घोड़ों पर और बड़ा झूठ कहिए"
+     },
+     "params": {
+      "after": "still_1",
+      "conversation": "c_lie_2"
+     }
+    },
+    {
+     "id": "still_2",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.still_2",
+      "en": "Nobody laughs. Keep your face still",
+      "hi": "हँसना मना। चेहरा स्थिर रखिए"
+     },
+     "location": "loc_tf_ashu_fire",
+     "radius_m": 5,
+     "time_limit_s": 7,
+     "params": {
+      "after": "lie_2",
+      "hands": "steady",
+      "watch": "ashu",
+      "hands_fail_flag": "fools.laughed",
+      "hands_misses": 2
+     }
+    },
+    {
+     "id": "lie_3",
+     "type": "choose",
+     "hud": {
+      "key": "m.e11r.o.lie_3",
+      "en": "Tell a bigger lie about the great Bhishma",
+      "hi": "महान भीष्म पर और बड़ा झूठ कहिए"
+     },
+     "params": {
+      "after": "still_2",
+      "conversation": "c_lie_3"
+     }
+    }
+   ],
+   "next": [
+    {
+     "if": {
+      "type": "flag",
+      "flag": "fools.strap",
+      "equals": "secret"
+     },
+     "goto": "strap_secret"
+    },
+    {
+     "if": {
+      "type": "flag",
+      "flag": "fools.strap",
+      "equals": "known"
+     },
+     "goto": "strap_known"
+    },
+    {
+     "if": {
+      "type": "flag",
+      "flag": "fools.strap",
+      "equals": "warned"
+     },
+     "goto": "strap_warned"
+    },
+    {
+     "goto": "strap_fair"
+    }
+   ]
+  },
+  {
+   "id": "strap_secret",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "pair"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "set_time",
+     "hour": 20.6
+    },
+    {
+     "do": "set_weather",
+     "value": "clear_night"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_ashu_fire"
+    },
+    {
+     "do": "perform",
+     "id": "ashu",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "pair",
+     "npc": "npc_horse_chariot",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_pair"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "mare",
+     "npc": "npc_x_old_mare",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_mare"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "set_time",
+     "hour": 21.4
+    }
+   ],
+   "objectives": [
+    {
+     "id": "strap_talk_secret",
+     "type": "choose",
+     "hud": {
+      "key": "m.e11r.o.strap_talk_secret",
+      "en": "He talks about his strap. Say it, or keep it",
+      "hi": "वह पट्टे की बात करता है। कहिए, या छिपाइए"
+     },
+     "params": {
+      "conversation": "c_strap_secret",
+      "start_at": "loc_tf_knee",
+      "start_near_m": 6
+     }
+    },
+    {
+     "id": "last_log_secret",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.last_log_secret",
+      "en": "Put the last wood on the fire",
+      "hi": "आग में आख़िरी लकड़ी डालिए"
+     },
+     "location": "loc_tf_ashu_fire",
+     "radius_m": 4.5,
+     "params": {
+      "after": "strap_talk_secret",
+      "seconds": 3,
+      "activity": "arrange"
+     }
+    }
+   ],
+   "next": "start_line"
+  },
+  {
+   "id": "strap_known",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "pair"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "set_time",
+     "hour": 20.6
+    },
+    {
+     "do": "set_weather",
+     "value": "clear_night"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_ashu_fire"
+    },
+    {
+     "do": "perform",
+     "id": "ashu",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "pair",
+     "npc": "npc_horse_chariot",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_pair"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "mare",
+     "npc": "npc_x_old_mare",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_mare"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "set_time",
+     "hour": 21.4
+    }
+   ],
+   "objectives": [
+    {
+     "id": "strap_talk_known",
+     "type": "choose",
+     "hud": {
+      "key": "m.e11r.o.strap_talk_known",
+      "en": "He has not forgotten the strap. Answer him",
+      "hi": "वह पट्टा नहीं भूला। उत्तर दीजिए"
+     },
+     "params": {
+      "conversation": "c_strap_known",
+      "start_at": "loc_tf_knee",
+      "start_near_m": 6
+     }
+    },
+    {
+     "id": "last_log_known",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.last_log_known",
+      "en": "Put the last wood on the fire",
+      "hi": "आग में आख़िरी लकड़ी डालिए"
+     },
+     "location": "loc_tf_ashu_fire",
+     "radius_m": 4.5,
+     "params": {
+      "after": "strap_talk_known",
+      "seconds": 3,
+      "activity": "arrange"
+     }
+    }
+   ],
+   "next": "start_line"
+  },
+  {
+   "id": "strap_warned",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "pair"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "set_time",
+     "hour": 20.6
+    },
+    {
+     "do": "set_weather",
+     "value": "clear_night"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_ashu_fire"
+    },
+    {
+     "do": "perform",
+     "id": "ashu",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "pair",
+     "npc": "npc_horse_chariot",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_pair"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "mare",
+     "npc": "npc_x_old_mare",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_mare"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "set_time",
+     "hour": 21.4
+    }
+   ],
+   "objectives": [
+    {
+     "id": "strap_talk_warned",
+     "type": "choose",
+     "hud": {
+      "key": "m.e11r.o.strap_talk_warned",
+      "en": "He remembers the strap. Answer him",
+      "hi": "उसे पट्टा याद है। उत्तर दीजिए"
+     },
+     "params": {
+      "conversation": "c_strap_warned",
+      "start_at": "loc_tf_knee",
+      "start_near_m": 6
+     }
+    },
+    {
+     "id": "last_log_warned",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.last_log_warned",
+      "en": "Put the last wood on the fire",
+      "hi": "आग में आख़िरी लकड़ी डालिए"
+     },
+     "location": "loc_tf_ashu_fire",
+     "radius_m": 4.5,
+     "params": {
+      "after": "strap_talk_warned",
+      "seconds": 3,
+      "activity": "arrange"
+     }
+    }
+   ],
+   "next": "start_line"
+  },
+  {
+   "id": "strap_fair",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "pair"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "set_time",
+     "hour": 20.6
+    },
+    {
+     "do": "set_weather",
+     "value": "clear_night"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_ashu_fire"
+    },
+    {
+     "do": "perform",
+     "id": "ashu",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "pair",
+     "npc": "npc_horse_chariot",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_pair"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "mare",
+     "npc": "npc_x_old_mare",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_mare"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "set_time",
+     "hour": 21.4
+    }
+   ],
+   "objectives": [
+    {
+     "id": "strap_talk_fair",
+     "type": "choose",
+     "hud": {
+      "key": "m.e11r.o.strap_talk_fair",
+      "en": "He waited for your knife. Answer him",
+      "hi": "उसने आपके चाकू की राह देखी। उत्तर दीजिए"
+     },
+     "params": {
+      "conversation": "c_strap_fair",
+      "start_at": "loc_tf_knee",
+      "start_near_m": 6
+     }
+    },
+    {
+     "id": "last_log_fair",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.last_log_fair",
+      "en": "Put the last wood on the fire",
+      "hi": "आग में आख़िरी लकड़ी डालिए"
+     },
+     "location": "loc_tf_ashu_fire",
+     "radius_m": 4.5,
+     "params": {
+      "after": "strap_talk_fair",
+      "seconds": 3,
+      "activity": "arrange"
+     }
+    }
+   ],
+   "next": "start_line"
+  },
+  {
+   "id": "start_line",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "despawn",
+     "id": "pair"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "caller"
+    },
+    {
+     "do": "set_time",
+     "hour": 15.2
+    },
+    {
+     "do": "set_weather",
+     "value": "clear"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_car",
+     "model": "chariot_two_horse_light",
+     "location": "loc_tf_line"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_ashu_line"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "caller",
+     "npc": "npc_x_race_caller",
+     "model": "herald",
+     "location": "loc_tf_caller"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "young",
+     "npc": "npc_x_young_madra",
+     "model": "suta",
+     "location": "loc_tf_young_line"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "kid",
+     "npc": "npc_x_wall_child",
+     "model": "girl_small",
+     "location": "loc_tf_kid"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.gone",
+     "value": ""
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.out",
+     "value": false
+    },
+    {
+     "do": "set_music",
+     "value": "tension",
+     "sting": "swell"
+    },
+    {
+     "do": "look",
+     "seconds": 3,
+     "m": 26,
+     "location": "loc_tf_line"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_line",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11r.o.hear_line",
+      "en": "Eight chariots. Six young ones, and you two",
+      "hi": "आठ रथ। छह जवान, और आप दोनों"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_line",
+      "start_at": "loc_tf_line_by",
+      "start_near_m": 14,
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      },
+      "joy": 0.5
+     }
+    },
+    {
+     "id": "hold_reins",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.hold_reins",
+      "en": "Hold the reins. Keep the horses still",
+      "hi": "रास थामिए। घोड़ों को रोके रखिए"
+     },
+     "location": "loc_tf_line_by",
+     "radius_m": 6,
+     "time_limit_s": 8,
+     "params": {
+      "after": "hear_line",
+      "hands": "steady",
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      },
+      "joy": 0.3
+     }
+    }
+   ],
+   "next": "round_1"
+  },
+  {
+   "id": "round_1",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "despawn",
+     "id": "pair"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "despawn",
+     "id": "caller"
+    },
+    {
+     "do": "set_time",
+     "hour": 15.4
+    },
+    {
+     "do": "set_weather",
+     "value": "clear"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_car",
+     "model": "chariot_two_horse_light",
+     "location": "loc_tf_line"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_ashu_line"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.out",
+     "value": false
+    },
+    {
+     "do": "set_music",
+     "value": "chase"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "ride_1",
+     "type": "race",
+     "hud": {
+      "key": "m.e11r.o.ride_1",
+      "en": "Round 1. Do not be last at the line",
+      "hi": "चक्कर 1। रेखा पर सबसे पीछे न रहिए"
+     },
+     "target": "obj_car",
+     "location": "loc_tf_line",
+     "radius_m": 12,
+     "params": {
+      "start_at": "loc_tf_line_by",
+      "start_near_m": 60,
+      "field": {
+       "course": "ring",
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "cars": [
+        {
+         "id": "madra",
+         "top": 11.5,
+         "bend": 9.3,
+         "off": 14,
+         "cloth": 10235682
+        },
+        {
+         "id": "kosala",
+         "top": 11.3,
+         "bend": 9.1,
+         "habit": "bump",
+         "off": 9,
+         "cloth": 3099246
+        },
+        {
+         "id": "kashi",
+         "top": 11.2,
+         "bend": 9.0,
+         "habit": "block",
+         "off": 4,
+         "cloth": 12092975
+        },
+        {
+         "id": "ashu",
+         "top": 11.2,
+         "bend": 9.2,
+         "off": 1,
+         "cloth": 6960464,
+         "npc": "ashu"
+        },
+        {
+         "id": "vatsa",
+         "top": 11.1,
+         "bend": 9.2,
+         "habit": "wide",
+         "off": -3,
+         "cloth": 5204794
+        },
+        {
+         "id": "matsya",
+         "top": 11,
+         "bend": 8.6,
+         "habit": "bump",
+         "off": -9,
+         "cloth": 15129796
+        },
+        {
+         "id": "chedi",
+         "top": 10.9,
+         "bend": 8.5,
+         "habit": "soft",
+         "off": -16,
+         "cloth": 10510398
+        }
+       ],
+       "round": 1,
+       "of": 4,
+       "gone_flag": "fools.gone",
+       "lost_flag": "fools.out",
+       "knock_flag": "fools.bumped",
+       "talk": [
+        [
+         60,
+         "c_r1"
+        ]
+       ]
+      },
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      }
+     }
+    }
+   ],
+   "fail": [
+    {
+     "id": "went_out",
+     "when": {
+      "type": "flag",
+      "flag": "fools.out",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.e11r.f.went_out",
+      "en": "You were the last of this round.",
+      "hi": "इस चक्कर में आप सबसे पीछे रहे।"
+     }
+    }
+   ],
+   "next": "round_2"
+  },
+  {
+   "id": "round_2",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "set_flag",
+     "flag": "fools.out",
+     "value": false
+    },
+    {
+     "do": "set_music",
+     "value": "chase"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "ride_2",
+     "type": "race",
+     "hud": {
+      "key": "m.e11r.o.ride_2",
+      "en": "Round 2. Soft sand in the bends. Do not be last",
+      "hi": "चक्कर 2। मोड़ों पर नरम रेत। पीछे न रहिए"
+     },
+     "target": "obj_car",
+     "location": "loc_tf_line",
+     "radius_m": 12,
+     "params": {
+      "start_at": "loc_tf_line_by",
+      "start_near_m": 60,
+      "field": {
+       "course": "ring",
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "cars": [
+        {
+         "id": "madra",
+         "top": 11.5,
+         "bend": 9.3,
+         "off": 14,
+         "cloth": 10235682
+        },
+        {
+         "id": "kosala",
+         "top": 11.3,
+         "bend": 9.1,
+         "habit": "bump",
+         "off": 9,
+         "cloth": 3099246
+        },
+        {
+         "id": "kashi",
+         "top": 11.2,
+         "bend": 9.0,
+         "habit": "block",
+         "off": 4,
+         "cloth": 12092975
+        },
+        {
+         "id": "ashu",
+         "top": 11.2,
+         "bend": 9.2,
+         "off": 1,
+         "cloth": 6960464,
+         "npc": "ashu"
+        },
+        {
+         "id": "vatsa",
+         "top": 11.1,
+         "bend": 9.2,
+         "habit": "wide",
+         "off": -3,
+         "cloth": 5204794
+        },
+        {
+         "id": "matsya",
+         "top": 11,
+         "bend": 8.6,
+         "habit": "bump",
+         "off": -9,
+         "cloth": 15129796
+        },
+        {
+         "id": "chedi",
+         "top": 10.9,
+         "bend": 8.5,
+         "habit": "soft",
+         "off": -16,
+         "cloth": 10510398
+        }
+       ],
+       "round": 2,
+       "of": 4,
+       "gone_flag": "fools.gone",
+       "lost_flag": "fools.out",
+       "knock_flag": "fools.bumped",
+       "talk": [
+        [
+         40,
+         "c_r2"
+        ],
+        [
+         200,
+         "c_r2b"
+        ]
+       ],
+       "soft": [
+        [
+         52,
+         -3.5,
+         3.4
+        ],
+        [
+         268,
+         4.2,
+         3.6
+        ]
+       ]
+      },
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      }
+     }
+    }
+   ],
+   "fail": [
+    {
+     "id": "went_out",
+     "when": {
+      "type": "flag",
+      "flag": "fools.out",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.e11r.f.went_out",
+      "en": "You were the last of this round.",
+      "hi": "इस चक्कर में आप सबसे पीछे रहे।"
+     }
+    }
+   ],
+   "next": "round_3"
+  },
+  {
+   "id": "round_3",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "set_flag",
+     "flag": "fools.out",
+     "value": false
+    },
+    {
+     "do": "set_music",
+     "value": "chase"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "ride_3",
+     "type": "race",
+     "hud": {
+      "key": "m.e11r.o.ride_3",
+      "en": "Round 3. They push. Brake, or push back",
+      "hi": "चक्कर 3। वे धक्का देंगे। धीमे हों या धक्का दें"
+     },
+     "target": "obj_car",
+     "location": "loc_tf_line",
+     "radius_m": 12,
+     "params": {
+      "start_at": "loc_tf_line_by",
+      "start_near_m": 60,
+      "field": {
+       "course": "ring",
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "cars": [
+        {
+         "id": "madra",
+         "top": 11.5,
+         "bend": 9.3,
+         "off": 14,
+         "cloth": 10235682
+        },
+        {
+         "id": "kosala",
+         "top": 11.3,
+         "bend": 9.1,
+         "habit": "bump",
+         "off": 9,
+         "cloth": 3099246
+        },
+        {
+         "id": "kashi",
+         "top": 11.2,
+         "bend": 9.0,
+         "habit": "block",
+         "off": 4,
+         "cloth": 12092975
+        },
+        {
+         "id": "ashu",
+         "top": 11.2,
+         "bend": 9.2,
+         "off": 1,
+         "cloth": 6960464,
+         "npc": "ashu"
+        },
+        {
+         "id": "vatsa",
+         "top": 11.1,
+         "bend": 9.2,
+         "habit": "wide",
+         "off": -3,
+         "cloth": 5204794
+        },
+        {
+         "id": "matsya",
+         "top": 11,
+         "bend": 8.6,
+         "habit": "bump",
+         "off": -9,
+         "cloth": 15129796
+        },
+        {
+         "id": "chedi",
+         "top": 10.9,
+         "bend": 8.5,
+         "habit": "soft",
+         "off": -16,
+         "cloth": 10510398
+        }
+       ],
+       "round": 3,
+       "of": 4,
+       "gone_flag": "fools.gone",
+       "lost_flag": "fools.out",
+       "knock_flag": "fools.bumped",
+       "talk": [
+        [
+         70,
+         "c_r3"
+        ]
+       ],
+       "soft": [
+        [
+         52,
+         -3.5,
+         3.4
+        ],
+        [
+         268,
+         4.2,
+         3.6
+        ],
+        [
+         150,
+         0.5,
+         2.6
+        ]
+       ]
+      },
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      }
+     }
+    }
+   ],
+   "fail": [
+    {
+     "id": "went_out",
+     "when": {
+      "type": "flag",
+      "flag": "fools.out",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.e11r.f.went_out",
+      "en": "You were the last of this round.",
+      "hi": "इस चक्कर में आप सबसे पीछे रहे।"
+     }
+    }
+   ],
+   "next": "round_4"
+  },
+  {
+   "id": "round_4",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "set_flag",
+     "flag": "fools.out",
+     "value": false
+    },
+    {
+     "do": "set_music",
+     "value": "chase"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "ride_4",
+     "type": "race",
+     "hud": {
+      "key": "m.e11r.o.ride_4",
+      "en": "The last round! Get to the front",
+      "hi": "आख़िरी चक्कर! सबसे आगे निकलिए"
+     },
+     "target": "obj_car",
+     "location": "loc_tf_line",
+     "radius_m": 12,
+     "params": {
+      "start_at": "loc_tf_line_by",
+      "start_near_m": 60,
+      "field": {
+       "course": "ring",
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "cars": [
+        {
+         "id": "madra",
+         "top": 11.5,
+         "bend": 9.3,
+         "off": 14,
+         "cloth": 10235682
+        },
+        {
+         "id": "kosala",
+         "top": 11.3,
+         "bend": 9.1,
+         "habit": "bump",
+         "off": 9,
+         "cloth": 3099246
+        },
+        {
+         "id": "kashi",
+         "top": 11.2,
+         "bend": 9.0,
+         "habit": "block",
+         "off": 4,
+         "cloth": 12092975
+        },
+        {
+         "id": "ashu",
+         "top": 11.2,
+         "bend": 9.2,
+         "off": 1,
+         "cloth": 6960464,
+         "npc": "ashu"
+        },
+        {
+         "id": "vatsa",
+         "top": 11.1,
+         "bend": 9.2,
+         "habit": "wide",
+         "off": -3,
+         "cloth": 5204794
+        },
+        {
+         "id": "matsya",
+         "top": 11,
+         "bend": 8.6,
+         "habit": "bump",
+         "off": -9,
+         "cloth": 15129796
+        },
+        {
+         "id": "chedi",
+         "top": 10.9,
+         "bend": 8.5,
+         "habit": "soft",
+         "off": -16,
+         "cloth": 10510398
+        }
+       ],
+       "round": 4,
+       "of": 4,
+       "gone_flag": "fools.gone",
+       "lost_flag": "fools.out",
+       "knock_flag": "fools.bumped",
+       "talk": [
+        [
+         40,
+         "c_r4"
+        ]
+       ],
+       "soft": [
+        [
+         52,
+         -3.5,
+         3.4
+        ],
+        [
+         150,
+         0.5,
+         2.6
+        ]
+       ],
+       "last": true,
+       "breaks": {
+        "who": "ashu",
+        "s": 266,
+        "l": 7.2
+       }
+      },
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      }
+     }
+    }
+   ],
+   "next": "the_bend"
+  },
+  {
+   "id": "the_bend",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "set_music",
+     "value": "tension"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_break_said",
+     "if": {
+      "type": "flag",
+      "flag": "fools.strap_said",
+      "equals": "said"
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_break_kept",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "fools.strap_said",
+          "equals": "said"
+         }
+        ]
+       },
+       {
+        "type": "any",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "fools.strap",
+          "equals": "secret"
+         },
+         {
+          "type": "flag",
+          "flag": "fools.strap",
+          "equals": "known"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_break_fair",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "fools.strap_said",
+          "equals": "said"
+         }
+        ]
+       },
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "any",
+          "of": [
+           {
+            "type": "flag",
+            "flag": "fools.strap",
+            "equals": "secret"
+           },
+           {
+            "type": "flag",
+            "flag": "fools.strap",
+            "equals": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.end",
+     "value": "none"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "win_it",
+     "type": "race",
+     "hud": {
+      "key": "m.e11r.o.win_it",
+      "en": "Drive to the line and win",
+      "hi": "रेखा तक दौड़िए और जीतिए"
+     },
+     "target": "obj_car",
+     "location": "loc_tf_line",
+     "radius_m": 12,
+     "params": {
+      "way": "a",
+      "place_flag": "fools.place",
+      "field": {
+       "course": "ring",
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "cars": [
+        {
+         "id": "madra",
+         "top": 11.5,
+         "bend": 9.3,
+         "off": 14,
+         "cloth": 10235682
+        },
+        {
+         "id": "kosala",
+         "top": 11.3,
+         "bend": 9.1,
+         "habit": "bump",
+         "off": 9,
+         "cloth": 3099246
+        },
+        {
+         "id": "kashi",
+         "top": 11.2,
+         "bend": 9.0,
+         "habit": "block",
+         "off": 4,
+         "cloth": 12092975
+        },
+        {
+         "id": "ashu",
+         "top": 11.2,
+         "bend": 9.2,
+         "off": 1,
+         "cloth": 6960464,
+         "npc": "ashu"
+        },
+        {
+         "id": "vatsa",
+         "top": 11.1,
+         "bend": 9.2,
+         "habit": "wide",
+         "off": -3,
+         "cloth": 5204794
+        },
+        {
+         "id": "matsya",
+         "top": 11,
+         "bend": 8.6,
+         "habit": "bump",
+         "off": -9,
+         "cloth": 15129796
+        },
+        {
+         "id": "chedi",
+         "top": 10.9,
+         "bend": 8.5,
+         "habit": "soft",
+         "off": -16,
+         "cloth": 10510398
+        }
+       ],
+       "round": 4,
+       "of": 4,
+       "gone_flag": "fools.gone",
+       "lost_flag": "fools.out",
+       "knock_flag": "fools.bumped",
+       "last": true,
+       "at_s": 268,
+       "broken": [
+        "ashu",
+        266,
+        7.2
+       ],
+       "talk": [
+        [
+         300,
+         "c_bend"
+        ]
+       ]
+      },
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      }
+     }
+    },
+    {
+     "id": "turn_back",
+     "type": "go_to",
+     "hud": {
+      "key": "m.e11r.o.turn_back",
+      "en": "Or turn round, back to Ashu",
+      "hi": "या मुड़िए, आशु के पास लौटिए"
+     },
+     "location": "loc_tf_strap",
+     "radius_m": 11,
+     "params": {
+      "way": "b",
+      "by_chariot": true
+     }
+    }
+   ],
+   "complete_when": "any",
+   "next": [
+    {
+     "if": {
+      "type": "objective_done",
+      "objective": "turn_back"
+     },
+     "goto": "tie_it"
+    },
+    {
+     "goto": "who_won"
+    }
+   ]
+  },
+  {
+   "id": "tie_it",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.end",
+     "value": "back"
+    },
+    {
+     "do": "set_time",
+     "hour": 16.2
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_car",
+     "model": "chariot_two_horse_light",
+     "location": "loc_tf_strap_car"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_strap_ashu"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_back",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11r.o.hear_back",
+      "en": "Ashu stands in the dust and shouts at you",
+      "hi": "आशु धूल में खड़ा आप पर चिल्लाता है"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_back_to",
+      "start_at": "loc_tf_strap_me",
+      "start_near_m": 10,
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      },
+      "joy": 0.6
+     }
+    },
+    {
+     "id": "tie",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.tie",
+      "en": "Tie his strap with your turban cloth",
+      "hi": "अपनी पगड़ी के कपड़े से पट्टा बाँधिए"
+     },
+     "location": "loc_tf_strap_me",
+     "radius_m": 5,
+     "time_limit_s": 9,
+     "params": {
+      "after": "hear_back",
+      "hands": "steady",
+      "watch": "ashu",
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      }
+     }
+    },
+    {
+     "id": "hear_up",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11r.o.hear_up",
+      "en": "The mare can walk. Ashu cannot",
+      "hi": "घोड़ी चल सकती है। आशु नहीं"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_on_mine",
+      "after": "tie",
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      }
+     }
+    }
+   ],
+   "next": "one_chariot"
+  },
+  {
+   "id": "one_chariot",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "set_time",
+     "hour": 16.3
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_car",
+     "model": "chariot_two_horse_light",
+     "location": "loc_tf_strap_car"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_strap_ashu"
+    },
+    {
+     "do": "set_music",
+     "value": "chase"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "ride_in",
+     "type": "drive_chariot",
+     "hud": {
+      "key": "m.e11r.o.ride_in",
+      "en": "Drive him over the line. Last, but together",
+      "hi": "उसे रेखा के पार ले जाइए। अंतिम, पर साथ"
+     },
+     "target": "obj_car",
+     "location": "loc_tf_line",
+     "radius_m": 10,
+     "params": {
+      "start_at": "loc_tf_strap_me",
+      "start_near_m": 14,
+      "passenger": "ashu",
+      "route": [
+       "loc_tf_r1",
+       "loc_tf_r2"
+      ],
+      "talk": [
+       [
+        25,
+        "c_ride_1"
+       ],
+       [
+        90,
+        "c_ride_2"
+       ]
+      ],
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      },
+      "joy": 1
+     }
+    }
+   ],
+   "next": "who_won"
+  },
+  {
+   "id": "who_won",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "despawn",
+     "id": "caller"
+    },
+    {
+     "do": "despawn",
+     "id": "kid"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.end",
+     "value": "won",
+     "if": {
+      "type": "flag",
+      "flag": "fools.place",
+      "equals": 1
+     }
+    },
+    {
+     "do": "set_flag",
+     "flag": "fools.end",
+     "value": "lost",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "fools.place",
+          "equals": 1
+         }
+        ]
+       },
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "fools.end",
+          "equals": "back"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "do": "set_time",
+     "hour": 16.8
+    },
+    {
+     "do": "set_weather",
+     "value": "dust_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_a_ashu"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "young",
+     "npc": "npc_x_young_madra",
+     "model": "suta",
+     "location": "loc_tf_a_young"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "caller",
+     "npc": "npc_x_race_caller",
+     "model": "herald",
+     "location": "loc_tf_a_caller"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "kid",
+     "npc": "npc_x_wall_child",
+     "model": "girl_small",
+     "location": "loc_tf_a_kid"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "mare",
+     "npc": "npc_x_old_mare",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_a_mare"
+    },
+    {
+     "do": "set_music",
+     "value": "calm",
+     "sting": "swell"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "breathe",
+     "type": "wait",
+     "hud": {
+      "key": "m.e11r.o.breathe",
+      "en": "Climb down. Catch your breath",
+      "hi": "उतरिए। साँस लीजिए"
+     },
+     "location": "loc_tf_a_me",
+     "radius_m": 5,
+     "params": {
+      "start_at": "loc_tf_a_me",
+      "start_near_m": 8,
+      "seconds": 2.5,
+      "activity": "salve_horse",
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      },
+      "joy": 1
+     }
+    },
+    {
+     "id": "hear_first",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11r.o.hear_first",
+      "en": "They call it out",
+      "hi": "नतीजा पुकारा जाता है"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "flag",
+      "flag": "fools.place",
+      "equals": 1
+     },
+     "params": {
+      "conversation": "c_won_first",
+      "after": "breathe",
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      },
+      "joy": 1
+     }
+    },
+    {
+     "id": "hear_some",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11r.o.hear_some",
+      "en": "They call it out",
+      "hi": "नतीजा पुकारा जाता है"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "fools.place",
+          "equals": 1
+         }
+        ]
+       },
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "fools.end",
+          "equals": "back"
+         }
+        ]
+       }
+      ]
+     },
+     "params": {
+      "conversation": "c_won_some",
+      "after": "breathe",
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      },
+      "joy": 0.8
+     }
+    },
+    {
+     "id": "hear_both",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11r.o.hear_both",
+      "en": "They call it out",
+      "hi": "नतीजा पुकारा जाता है"
+     },
+     "show_blip": false,
+     "if": {
+      "type": "flag",
+      "flag": "fools.end",
+      "equals": "back"
+     },
+     "params": {
+      "conversation": "c_won_back",
+      "after": "breathe",
+      "crowd": {
+       "at": "loc_tf_mid",
+       "half": 16,
+       "long": 170,
+       "line": 150,
+       "where": "ring",
+       "n": [
+        36,
+        120
+       ],
+       "wall": {
+        "l": 21.5,
+        "from": -34,
+        "to": 22,
+        "n": 9,
+        "h": 1.5
+       }
+      },
+      "joy": 1
+     }
+    }
+   ],
+   "next": [
+    {
+     "if": {
+      "type": "flag",
+      "flag": "fools.end",
+      "equals": "won"
+     },
+     "goto": "the_mare_won"
+    },
+    {
+     "goto": "the_mare_lost"
+    }
+   ]
+  },
+  {
+   "id": "the_mare_won",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "caller"
+    },
+    {
+     "do": "despawn",
+     "id": "kid"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "set_time",
+     "hour": 17.0
+    },
+    {
+     "do": "set_weather",
+     "value": "dust_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_a_ashu"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "mare",
+     "npc": "npc_x_old_mare",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_a_mare"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "young",
+     "npc": "npc_x_young_madra",
+     "model": "suta",
+     "location": "loc_tf_a_young"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "mare_won",
+     "type": "choose",
+     "hud": {
+      "key": "m.e11r.o.mare_won",
+      "en": "He brings you his last mare. Decide",
+      "hi": "वह अपनी आख़िरी घोड़ी लाता है। तय कीजिए"
+     },
+     "params": {
+      "conversation": "c_mare_won",
+      "start_at": "loc_tf_a_me",
+      "start_near_m": 8,
+      "great_choice": true
+     }
+    }
+   ],
+   "next": "slow_home"
+  },
+  {
+   "id": "the_mare_lost",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "caller"
+    },
+    {
+     "do": "despawn",
+     "id": "kid"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "set_time",
+     "hour": 17.0
+    },
+    {
+     "do": "set_weather",
+     "value": "dust_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_a_ashu"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "mare",
+     "npc": "npc_x_old_mare",
+     "model": "horse_riding_bay",
+     "location": "loc_tf_a_mare"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "young",
+     "npc": "npc_x_young_madra",
+     "model": "suta",
+     "location": "loc_tf_a_young"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "mare_lost",
+     "type": "choose",
+     "hud": {
+      "key": "m.e11r.o.mare_lost",
+      "en": "He wants his prize. Decide",
+      "hi": "उसे इनाम चाहिए। तय कीजिए"
+     },
+     "params": {
+      "conversation": "c_mare_lost",
+      "start_at": "loc_tf_a_me",
+      "start_near_m": 8,
+      "great_choice": true
+     }
+    }
+   ],
+   "next": "slow_home"
+  },
+  {
+   "id": "slow_home",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "young"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_car"
+    },
+    {
+     "do": "despawn",
+     "id": "mare"
+    },
+    {
+     "do": "set_time",
+     "hour": 17.3
+    },
+    {
+     "do": "set_weather",
+     "value": "dusk_dust"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_car",
+     "model": "chariot_two_horse_light",
+     "location": "loc_tf_home_car"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_tf_home_ashu"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "go_home",
+     "type": "drive_chariot",
+     "hud": {
+      "key": "m.e11r.o.go_home",
+      "en": "Drive home. Slowly, his knee hurts",
+      "hi": "घर चलिए। धीरे, उसका घुटना दुखता है"
+     },
+     "target": "obj_car",
+     "location": "loc_tf_home_3",
+     "radius_m": 12,
+     "params": {
+      "start_at": "loc_tf_home_me",
+      "start_near_m": 14,
+      "passenger": "ashu",
+      "route": [
+       "loc_tf_home_1",
+       "loc_tf_home_2"
+      ],
+      "slow_mps": 3.8,
+      "talk": [
+       [
+        14,
+        "c_home_1"
+       ],
+       [
+        40,
+        "c_home_2"
+       ],
+       [
+        75,
+        "c_home_3"
+       ],
+       [
+        105,
+        "c_home_4"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "hear_last",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.e11r.o.hear_last",
+      "en": "Two old men on one chariot",
+      "hi": "एक रथ पर दो बूढ़े"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_last",
+      "after": "go_home"
+     }
+    }
+   ],
+   "next": "pass"
+  }
+ ]
+}

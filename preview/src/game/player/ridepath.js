@@ -27,6 +27,10 @@ export function roundFree(h, x, isHorse, len, first = 1, into = () => false) {
 }
 // does the step from a to b go (deeper) into a trunk, a well or a cart?  Out of its ring, or along it, it is free: a horse
 // whose way led close by a cart stood in the ring for good
+// the river before him is too deep to go on: 0.9 m for a horse and a chariot.  The bullock cart with its load keeps to the shallows, where the
+// gold line leads it too (ways.js: to the knee), but comes out of deeper water as it likes (with the iron and Kshema on it it went 35 m out)
+export const CART_DEEP = 0.55;
+export function tooDeep(h, ahead, nose, isHorse) { const d = h.moves.waterDepth(ahead); return d > 0.9 || (!isHorse && !!(h.game && h.game.sys && h.game.sys.ox) && d > CART_DEEP && d > h.moves.waterDepth(nose) - 0.001); }
 export function deeperIn(h, a, b, pad) {
   const kind = solidAt(h.world, b, pad); if (!kind) return false;
   if (!solidAt(h.world, a, pad)) return true;
