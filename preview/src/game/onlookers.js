@@ -44,10 +44,12 @@ async function figure(g, ch, act, k, tris, held = '') {
     hold.updateMatrixWorld(true); mesh.skeleton.update();
     const pos = mesh.geometry.attributes.position, n = pos.count, P = new Float32Array(n * 3), v = V();
     for (let i = 0; i < n; i++) { v.fromBufferAttribute(pos, i); mesh.applyBoneTransform(i, v); v.applyMatrix4(mesh.matrixWorld); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; }
-    let ix = new Uint32Array(mesh.geometry.index.array);
+    const G = mesh.geometry.userData; let ix = new Uint32Array([...mesh.geometry.index.array, ...(G.aside || [])]);          // (aside: his beard, which is only painted on the simple body)
     if (ix.length / 3 > tris) { try { await MeshoptSimplifier.ready; const [l] = MeshoptSimplifier.simplify(ix, bigHead(rig, P), 3, tris * 3, 0.03, []); if (l && l.length >= 300) ix = l; } catch { /* whole */ } }
     // only the corners that are left, and their colours
-    const C = mesh.geometry.attributes.color, at = new Map(), p2 = [], c2 = [], i2 = [];
+    // (a head with a picture has the skin's colour in all its corners, his hair too: here there is no picture, so every part has its own)
+    const C = mesh.geometry.attributes.color.clone(), at = new Map(), p2 = [], c2 = [], i2 = [];
+    for (const r of G.runs || []) if (r.head && !r.sight) for (let i = r.v0; i < r.v1; i++) C.setXYZ(i, r.c[0], r.c[1], r.c[2]); else if (r.head) for (let i = r.v0, k = 0; i < r.v1; i++, k += 3) C.setXYZ(i, r.sight[k], r.sight[k + 1], r.sight[k + 2]);
     for (const i of ix) { let q = at.get(i); if (q === undefined) { q = at.size; at.set(i, q); p2.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); c2.push(C.getX(i), C.getY(i), C.getZ(i)); } i2.push(q); }
     if (held) {
       const b = rig.bones && (rig.bones.socket_hand_R || rig.bones['DEF-hand.R']); if (b) {

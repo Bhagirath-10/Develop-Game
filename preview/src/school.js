@@ -14,6 +14,7 @@
 // Props of the village library (weapon racks, straw butts, pots, charpai ...) are added to the tile's life list and
 // drawn by NearProps; extra trees of the tree library are added to the tile's trees; the hand-made pieces (src/render/kit.js)
 // are merged into a few meshes per material.
+import { RQ } from './render/quality.js';
 import * as THREE from 'three';
 import { Bins, kitMaterials, rng, shed, roundHut, well, dummy, ropeFence, banyan, peepal, datePalm, bush } from './render/kit.js';
 import { setGroundPaint } from './render/terrain.js';
@@ -118,7 +119,9 @@ export class SchoolDressing {
 
   // place: the tile's placements (trees and life are added to it); ground: the ground mesh; group: the tile's group.
   // Returns the dressing (meshes added to group, solids, blockers for the camera) or null.
-  dress(tile, place, ground, group, opts) {
+  dress(tile, place, ground, group, opts) { const s = this.dressSteps(tile, place, ground, group, opts); let r; do r = s.next(); while (!r.done); return r.value; }
+  // (a piece at a time: world.js finishTile lets the page draw between them)
+  * dressSteps(tile, place, ground, group, opts) {
     if (new URLSearchParams(location.search).get('dress') === '0') return null;   // ?dress=0: the bare ground
     if (!this.covers(tile) || place.dressed) return null;
     place.dressed = true;
@@ -150,7 +153,7 @@ export class SchoolDressing {
     const spots = [];                 // where the townsfolk go (src/game/townlife.js): the well, the doors of the huts and sheds
 
     for (const it of LAYOUT) {
-      if (it.kind === 'fence') {
+      yield; if (it.kind === 'fence') {
         const pts = it.pts.map(([e, n]) => T(e, n));
         // a fence goes in pieces: only the stretches that fit
         let run = [];
@@ -198,6 +201,7 @@ export class SchoolDressing {
     const trees = place.trees || (place.trees = []);
     const R = rng(91); let added = 0, bushes = 0;
     for (let n = -130; n <= 140; n += 11) for (let e = -185; e <= 160; e += 11) {
+      if (e === -185) yield;
       const x = P[0] + e + (R() - 0.5) * 9, y = P[1] + n + (R() - 0.5) * 9, d = Math.hypot(e, n * 1.4);
       const grove = valueNoise(x / 38, y / 38, 5);
       const p = d > 95 ? 0.25 + 0.6 * grove : d > 60 ? 0.07 + 0.3 * grove : 0.05;
@@ -215,7 +219,7 @@ export class SchoolDressing {
     }
     this.counts.trees = added; this.counts.bushes = bushes;
 
-    const meshes = bins.meshes(mats, opts.shadows);
+    yield; const meshes = bins.meshes(mats, opts.shadows); yield;
     const root = new THREE.Group(); root.name = 'school_dressing';
     for (const m of meshes) root.add(m);
     // (from far off its small things are not seen: jars, ropes, posts, the well's water; the roofs, walls and trees stay: world.js cull)
@@ -224,8 +228,8 @@ export class SchoolDressing {
     // the camera keeps out of walls and roofs (solid enough to see through badly)
     const blockers = meshes.filter((m) => ['dress_mud', 'dress_thatch', 'dress_stone'].includes(m.name));
     for (const b of blockers) b.geometry.computeBoundsTree();
-    place.dressSolids = solids; place.dressTrees = extraTrees; place.dressFences = fences; place.dressSpots = spots;
-    this.paint(P, tile);
+    place.dressSolids = (place.dressSolids || []).concat(solids); place.dressTrees = extraTrees; place.dressFences = fences; place.dressSpots = spots;
+    yield; yield* this.paint(P, tile);
     return { root, solids, blockers };
   }
 
@@ -268,9 +272,12 @@ export class SchoolDressing {
   }
 
   // the painted map of worn paths, damp and the clay ring (src/render/terrain.js), also read by the ground life
-  paint(P, tile) {
-    const S = 400, N = 1024, k = N / S, cv = document.createElement('canvas'); cv.width = cv.height = N;
-    const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, N, N);
+  // (it is the same each time he comes back into the town, and is kept anyway: painted once.  In steps, by the processor: read back
+  // from the graphics chip in one go it held the picture for half a second)
+  * paint(P, tile) {
+    const S = 400, N = RQ.low ? 512 : 1024, k = N / S, key = [N, tile.x, tile.y, P[0], P[1]].join(' '); if (this.painted === key) return;
+    const cv = document.createElement('canvas'); cv.width = cv.height = N; let shapes = 0;
+    const g = cv.getContext('2d', { willReadFrequently: true }), rest = (n) => ++shapes % n === 0 && !!g.getImageData(0, 0, 1, 1); g.fillStyle = '#000'; g.fillRect(0, 0, N, N);
     g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
     const px = (e, n) => [(e + S / 2) * k, (S / 2 - n) * k];
     const R = rng(33);
@@ -289,6 +296,7 @@ export class SchoolDressing {
       for (const [wk, al] of [[2.4, 0.12], [1.6, 0.2], [1.0, 0.32], [0.55, 0.3]]) {
         g.strokeStyle = `rgba(255,0,0,${al * a})`; g.lineWidth = p.w * wk * k;
         g.beginPath(); pts.forEach(([e, n], i) => { const [x, y] = px(e, n); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke();
+        if (rest(8)) yield;
       }
     }
     const blob = (e, n, re, rn, rgb, a) => {
@@ -297,9 +305,9 @@ export class SchoolDressing {
       gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(0.55, `rgba(${rgb},${a * 0.7})`); gr.addColorStop(1, `rgba(${rgb},0)`);
       g.fillStyle = gr; g.beginPath(); g.arc(0, 0, re * k, 0, Math.PI * 2); g.fill(); g.restore();
     };
-    for (const [e, n, re, rn, wr, dm] of PATCHES) { if (wr) blob(e, n, re, rn, '255,0,0', wr); if (dm) blob(e, n, re, rn, '0,255,0', dm); }
+    for (const [e, n, re, rn, wr, dm] of PATCHES) { if (wr) blob(e, n, re, rn, '255,0,0', wr); if (dm) blob(e, n, re, rn, '0,255,0', dm); if (rest(8)) yield; }
     // scuffs over the yard
-    for (let i = 0; i < 40; i++) { const e = (R() - 0.5) * 110, n = (R() - 0.5) * 80 + 5; blob(e, n, 1.5 + R() * 4, 1 + R() * 3, '255,0,0', 0.08 + R() * 0.16); }
+    for (let i = 0; i < 40; i++) { const e = (R() - 0.5) * 110, n = (R() - 0.5) * 80 + 5; blob(e, n, 1.5 + R() * 4, 1 + R() * 3, '255,0,0', 0.08 + R() * 0.16); if (rest(12)) yield; }
     // the ring: packed clay, a trodden rim
     const ring = LAYOUT.find((l) => l.kind === 'ring');
     if (ring) {
@@ -309,8 +317,8 @@ export class SchoolDressing {
       g.strokeStyle = 'rgba(255,0,0,0.5)'; g.lineWidth = 1.6 * k; g.beginPath(); g.arc(x, y, (ring.r + 1.3) * k, 0, Math.PI * 2); g.stroke();
     }
     const east0 = tile.x * 1000 + P[0] - S / 2, north0 = tile.y * 1000 + P[1] - S / 2;
-    setGroundPaint(cv, [east0, north0, S, S]);
-    const img = g.getImageData(0, 0, N, N).data;
+    yield; setGroundPaint(cv, [east0, north0, S, S]);
+    const img = g.getImageData(0, 0, N, N).data; this.painted = key;
     // absolute metres east, north -> [worn, damp, clay] 0..1, or null outside
     this.paintAt = (e, n) => {
       const u = (e - east0) / S, v = (n - north0) / S;

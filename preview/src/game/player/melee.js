@@ -107,7 +107,7 @@ export class Melee {
     const dur = Math.max(0.7, w.speed * 1.6);
     this.attack = { kind: 'heavy', move: w.heavy, t: 0, dur, hitAt: dur * 0.6, done: false, weapon: w.id, counter: this.now() < this.counterUntil };
     this.log.push('heavy');
-    this.combo = 0; this.lunge(0.6);
+    this.combo = 0; this.lunge(0.6, 1.7);
   }
   kick() {
     if (!this.canAct()) return;
@@ -126,7 +126,12 @@ export class Melee {
   }
   // the half step into the blow: at the locked foe, else at the nearest one before him.  (Without a lock, mouse and keys, there
   // was none: a foe who circles at 1.8 m stood a hand's breadth out of the sword's reach, nine blows of ten cut the air)
-  lunge(m) { const a = this.lock || this.ahead(3); if (!a) return; const dir = flat(a.pos(_a)).sub(flat(this.h.state.pos)); if (dir.length() > 0.9 + m) this.h.moves.dash(dir.normalize(), m, 0.18); }
+  // far: how far he may come after a man who stands out of his reach (the heavy blow: a foe circles at 2 to 3 m, and with a step of
+  // 0.6 m two heavy blows of three cut the air); he stops a sword's length before him, and a wall or a man stops him as ever
+  lunge(m, far = 0) {
+    const a = this.lock || this.ahead(3); if (!a) return; const dir = flat(a.pos(_a)).sub(flat(this.h.state.pos)), d = dir.length(), gap = far ? Math.min(far, d - (this.h.weapons.def.reach || 1.5) + 0.15) : 0;
+    if (d > 0.9 + m) { const go = Math.max(m, gap); this.h.moves.dash(dir.normalize(), go, go > 1 ? 0.28 : 0.18); }
+  }
   ahead(max) {
     const s = this.h.state, fx = Math.sin(s.yaw), fz = Math.cos(s.yaw); let best = null, bd = max;
     for (const a of this.foes()) { if (a.down) continue; a.pos(_b); const x = _b.x - s.pos.x, z = _b.z - s.pos.z, d = Math.hypot(x, z); if (d < bd && x * fx + z * fz > 0.5 * d) { bd = d; best = a; } }
@@ -344,10 +349,13 @@ export class Melee {
     const h = this.h;
     this.flinch = Math.max(0, this.flinch - dt); this.hitFlash = Math.max(0, this.hitFlash - dt);
     if (this.lock && (this.lock.down || this.lock.gone || !this.isFoe(this.lock) || this.lock.pos(_a).distanceTo(h.state.pos) > 22)) this.lock = null;
+    // the ring lets go of a man who went behind a wall (the thumb ran into the wall after him while others stood in the yard)
+    if (!this.lock || this.lock.kind !== 'mission') this.hidT = 0;
+    else if (this.now() > (this.hidAsk || 0)) { this.hidAsk = this.now() + 0.3; this.hidT = this.behindWall(this.lock) ? (this.hidT || 0) + 0.3 : 0; if (this.hidT > 1) { this.lock = null; this.hidT = 0; } }
     if (this.dodge) { this.dodge.t += dt; if (this.dodge.t >= DODGE.dur) this.dodge = null; }
     if (this.attack) {
       const at = this.attack; at.t += dt;
-      if (!at.done && at.t >= at.hitAt) { at.done = true; this.resolve(at); }
+      if (!at.done && at.t >= at.hitAt) { at.done = true; this.struck = at; this.resolve(at); }          // (struck: the last blow that fell, for the wall of earth, house_of_lac.js)
       if (at.t >= at.dur) this.attack = null;
     }
     if (this.queued && !this.attack && !this.dodge && this.flinch <= 0) { this.queued = false; this.light(); }

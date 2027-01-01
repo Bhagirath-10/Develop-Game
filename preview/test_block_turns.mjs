@@ -33,4 +33,10 @@ for (const side of [70, -90, 120, 180, -165]) { const r = fight([[0, 1.6, null],
 { const r = fight([[0, 1.6, null], [170, 1.7, 1]], { touch: false }); check('keyboard and mouse: he does not turn', !r.seen && r.jump < 0.01, JSON.stringify(r)); }
 { const r = fight([[170, 1.6, 1], [0, 50, null]]), one = fight([[170, 1.6, 1]]); check('a duel with a second foe 50 m off stays a duel, picture by picture', !r.seen && r.jump === one.jump && r.took[0] === one.took[0], JSON.stringify([r, one])); }
 { const r = fight([[0, 1.6, null], [170, 1.7, 1]], { kind: 'spar' }); check('practice partners: as before', r.jump < 0.01 && !r.on, JSON.stringify(r)); }
+// the heavy blow goes after a man who stands out of reach (he circles at 2 to 3 m): it ends a sword's length before him, never on him; the
+// light one is as it was, and nobody is run after who is far away
+{ const step = (d, heavy, lock = true) => { let went = 0; const a = { id: 'm', down: false, pos: (v) => v.set(0, 0, d) }, M = new Melee({ state: { pos: new THREE.Vector3(), yaw: 0 }, game: null, weapons: { def: { reach: 1.25 } }, moves: { dash: (_, m) => { went = m; } } }); M.foes = () => [a]; M.lock = lock ? a : null; heavy ? M.lunge(0.6, 1.7) : M.lunge(0.4); return went; };
+  for (const d of [1.2, 1.8, 2.2, 2.6, 2.8]) { const left = d - step(d, true); check(`heavy blow at ${d} m: he is in reach when it falls`, left <= 1.7 && left >= 0.9, left.toFixed(2)); }
+  check('  also without a ring; not further than 1.7 m; the light blow as before', step(2.4, true, false) > 1.2 && step(9, true) === 1.7 && step(2.4, false) === 0.4, [step(2.4, true, false), step(9, true), step(2.4, false)].join(' '));
+  check('melee.js: the heavy blow asks for it', /this\.lunge\(0\.6, 1\.7\)/.test(fs.readFileSync('src/game/player/melee.js', 'utf8'))); }
 console.log(bad ? `BLOCK TURNS: FAILED (${bad} of ${n})` : `BLOCK TURNS: ALL PASSED (${n})`); process.exit(bad ? 1 : 0);

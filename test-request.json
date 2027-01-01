@@ -1,0 +1,23 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "homea",
+   "file": "test_home_look.mjs",
+   "env": {
+    "PLAINHOME": "1",
+    "HOURS": "10",
+    "WAIT": "5000"
+   }
+  },
+  {
+   "name": "homeb",
+   "file": "test_home_look.mjs",
+   "env": {
+    "PLAINHOME": "1",
+    "HOURS": "20.5",
+    "WAIT": "5000"
+   }
+  }
+ ]
+}

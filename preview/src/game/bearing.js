@@ -9,6 +9,7 @@
 // upright beside him; the same rules hold.
 import * as THREE from 'three';
 import { applyPose, skipped } from './player/body.js';
+import { WATER_Y } from './water_level.js';
 
 export const REACH = 1.7, LIFT_S = 0.9;          // m: so near he takes him up; s: from the ground to the shoulder
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -25,7 +26,6 @@ const smooth = (k) => k * k * (3 - 2 * k);
 // who lies there and cannot walk (his model's name)
 export const LYING = /(^|_)lying(_|$)/;
 // in the river he lies on the water, not on its bed: face up, going up and down a little (game.js updateNpcs)
-const WATER_Y = 0.65;
 export function afloat(n) { if (WATER_Y - n.pos.y > 0.3) n.obj.position.y = WATER_Y - 0.06 + Math.sin(n.breath * 1.1) * 0.025; }
 
 export class Bearing {
