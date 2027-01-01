@@ -1,0 +1,1466 @@
+{
+ "schema_version": "1.0",
+ "id": "ch18_end_seven_tracks",
+ "kind": "story",
+ "title": {"key": "m.e10t.title", "en": "Seven Tracks", "hi": "सात पदचिह्न"},
+ "summary": {
+  "key": "m.e10t.summary",
+  "en": "Six people and a dog have left the city for good. Everybody turns back at the gate. You do not.",
+  "hi": "छह लोग और एक कुत्ता नगर छोड़कर चले गए। द्वार से सब लौट आते हैं। आप नहीं।"
+ },
+ "chapter": 18,
+ "kingdom": "kuru",
+ "tags": ["sainik", "tracks", "quiet", "road", "ending", "finale"],
+ "giver": {"npc": "npc_kripa", "office": "wanderer", "location": "loc_dr_g_me", "blip": {"icon": "story", "letter": "K", "color": "gold"}},
+ "availability": {"requires": [{"type": "flag", "flag": "door.dogroad", "equals": true}], "hours": {"from": 5, "to": 19}, "repeatable": false, "max_kings_men": 0},
+ "trigger": {"type": "enter_blip", "location": "loc_dr_g_me", "radius_m": 5, "ask_to_start": true},
+ "player": {"start_as": "p_sainik", "outfit": "warrior", "loadout": [], "keep_loadout_after": true},
+ "kings_men": {"allowed": false},
+ "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+ "fail_tips": {
+  "lost": {"key": "m.e10t.tip.lost", "en": "Go back to the last paw you saw. The dog barks for you.", "hi": "आख़िरी पंजे तक लौटिए। कुत्ता आपके लिए भौंकता है।"},
+  "startled": {"key": "m.e10t.tip.startled", "en": "Hold while the eye sleeps. Let go when it opens.", "hi": "आँख सोए तो दबाए रखिए। खुले तो छोड़ दीजिए।"},
+  "died": {"key": "m.e10t.tip.died", "en": "Nothing on this road wants to hurt you. Walk slowly.", "hi": "इस राह पर कोई आपका बुरा नहीं चाहता। धीरे चलिए।"}
+ },
+ "replay": {"allowed": false, "reason": "Its choices belong to the end of the story."},
+ "start_stage": "the_gate",
+ "est_minutes": 15,
+ "big": {
+  "id": "seven_tracks",
+  "act": 1,
+  "of": 3,
+  "title": {"key": "m.e10t.title", "en": "Seven Tracks", "hi": "सात पदचिह्न"},
+  "hook": {"key": "m.e10t.hook", "en": "Nobody came back from this road to tell of it.", "hi": "इस राह से लौटकर किसी ने कुछ नहीं बताया।"},
+  "acts": [{"stage": "the_night", "title": {"key": "m.e10t.act2", "en": "One Day Behind", "hi": "एक दिन पीछे"}}, {"stage": "the_white", "title": {"key": "m.e10t.act3", "en": "The White", "hi": "सफ़ेदी"}}]
+ },
+ "global_fail": [{"id": "died", "when": {"type": "player_dead"}, "reason": {"key": "m.e10t.f.died", "en": "The road ended too soon.", "hi": "राह बहुत जल्दी ख़त्म हो गई।"}}],
+ "medals": [
+  {
+   "id": "not_seen",
+   "text": {"key": "m.e10t.medal.not_seen", "en": "The dog never sees you in the ravine", "hi": "दर्रे में कुत्ता आपको न देखे"},
+   "check": {"type": "not", "of": [{"type": "flag", "flag": "dr.seen", "equals": true}]}
+  },
+  {
+   "id": "own_eyes",
+   "text": {"key": "m.e10t.medal.own_eyes", "en": "Find every track without the light", "hi": "रोशनी के बिना हर निशान ढूँढ़िए"},
+   "check": {"type": "not", "of": [{"type": "flag", "flag": "dr.helped", "equals": true}]}
+  },
+  {
+   "id": "nothing_kept",
+   "text": {"key": "m.e10t.medal.nothing_kept", "en": "Keep nothing of what they left", "hi": "उनका छोड़ा कुछ भी अपने पास न रखिए"},
+   "check": {
+    "type": "all",
+    "of": [
+     {"type": "not", "of": [{"type": "flag", "flag": "dr.ring", "equals": "keep"}]},
+     {"type": "not", "of": [{"type": "flag", "flag": "dr.comb", "equals": "keep"}]},
+     {"type": "not", "of": [{"type": "flag", "flag": "dr.mace", "equals": "keep"}]}
+    ]
+   }
+  }
+ ],
+ "rewards": {"xp": 1500, "skill_xp": {"gudha": 40, "bala": 20}, "standing": {"kuru": 1}},
+ "outcomes": [
+  {
+   "id": "stayed",
+   "actions": [
+    {"do": "set_flag", "flag": "ch18_end_seven_tracks.done", "value": true},
+    {"do": "set_flag", "flag": "ch18.done", "value": true},
+    {"do": "set_flag", "flag": "ending.sainik", "value": "dogroad"},
+    {"do": "set_flag", "flag": "ending", "value": "dharma"},
+    {"do": "set_flag", "flag": "game.complete", "value": true}
+   ]
+  }
+ ],
+ "cleanup": {"despawn_mission_entities": true, "keep": []},
+ "sources": [
+  {
+   "kind": "fact",
+   "note": "The five brothers, Draupadi and a dog leave Hastinapura for good; the people go with them a long way and turn back; Kripa stays with Parikshit. They go east, south, west and then north (Mahaprasthanika 1 and 2)."
+  },
+  {
+   "kind": "design",
+   "note": "That somebody walked behind them part of the way is ours, and so are the ring, the mace in the grass, the comb, the man with the stick and the talk at Gangadvara. Who fell on the road is neither told nor shown here."
+  }
+ ],
+ "stages": [
+  {
+   "id": "the_gate",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "kripa"},
+    {"do": "despawn", "id": "parik"},
+    {"do": "despawn", "id": "guard"},
+    {"do": "despawn", "id": "town_a"},
+    {"do": "despawn", "id": "town_b"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_flag", "flag": "dr.helped", "value": false},
+    {"do": "set_flag", "flag": "dr.seen", "value": false},
+    {"do": "set_flag", "flag": "dr.half_seen", "value": false},
+    {"do": "set_flag", "flag": "dr.startled", "value": false},
+    {"do": "set_flag", "flag": "dr.held", "value": false},
+    {"do": "set_flag", "flag": "dr.mace_left", "value": false},
+    {"do": "set_flag", "flag": "dr.take", "value": "none"},
+    {"do": "set_flag", "flag": "dr.ring", "value": false},
+    {"do": "set_flag", "flag": "dr.mace", "value": false},
+    {"do": "set_flag", "flag": "dr.comb", "value": false},
+    {"do": "set_flag", "flag": "dr.man", "value": "none"},
+    {"do": "set_flag", "flag": "dr.ask", "value": "none"},
+    {"do": "set_time", "hour": 5.9},
+    {"do": "set_weather", "value": "hazy"},
+    {"do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "acharya_very_old", "location": "loc_dr_g_kripa"},
+    {"do": "spawn_npc", "id": "parik", "npc": "npc_parikshit", "model": "young_king", "location": "loc_dr_g_parik"},
+    {"do": "spawn_npc", "id": "guard", "npc": "npc_x_gate_youth", "model": "padati_young", "location": "loc_dr_g_guard"},
+    {"do": "spawn_npc", "id": "town_a", "npc": "npc_x_gate_widow", "model": "village_woman_old", "location": "loc_dr_g_town_a"},
+    {"do": "spawn_npc", "id": "town_b", "npc": "npc_a_townsman", "model": "townsman_old", "location": "loc_dr_g_town_b"},
+    {
+     "do": "spawn_npc",
+     "id": "kshema",
+     "npc": "npc_o_kshema",
+     "model": "warrior_old",
+     "location": "loc_dr_g_kshema",
+     "if": {"type": "all", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}, {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.uneasy_with_sainik", "equals": true}]}]}
+    },
+    {"do": "perform", "id": "town_a", "act": "namaste", "loop": true},
+    {"do": "perform", "id": "town_b", "act": "sad", "loop": true},
+    {"do": "set_music", "value": "silence", "seconds": 90},
+    {"do": "look", "seconds": 3, "m": 26, "location": "loc_dr_w_3"},
+    {"do": "play_dialogue", "conversation": "c_gate"}
+   ],
+   "objectives": [
+    {
+     "id": "hear_gate",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10t.o.hear_gate", "en": "Six people and a dog have gone. Listen", "hi": "छह लोग और एक कुत्ता जा चुके। सुनिए"},
+     "show_blip": false,
+     "params": {"conversation": "c_gate", "start_at": "loc_dr_g_me", "start_near_m": 12}
+    },
+    {
+     "id": "lay_down",
+     "type": "wait",
+     "hud": {"key": "m.e10t.o.lay_down", "en": "Lay your spear and shield down at the post", "hi": "अपना भाला और ढाल खंभे के पास रख दीजिए"},
+     "location": "loc_dr_gate_by",
+     "radius_m": 2.6,
+     "time_limit_s": 5,
+     "params": {"after": "hear_gate", "hands": "hush"}
+    }
+   ],
+   "next": "the_choice"
+  },
+  {
+   "id": "the_choice",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "kripa"},
+    {"do": "despawn", "id": "parik"},
+    {"do": "despawn", "id": "guard"},
+    {"do": "despawn", "id": "town_a"},
+    {"do": "despawn", "id": "town_b"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "set_time", "hour": 6},
+    {"do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "acharya_very_old", "location": "loc_dr_g_kripa"},
+    {"do": "spawn_npc", "id": "parik", "npc": "npc_parikshit", "model": "young_king", "location": "loc_dr_g_parik"},
+    {"do": "spawn_npc", "id": "guard", "npc": "npc_x_gate_youth", "model": "padati_young", "location": "loc_dr_g_guard"},
+    {"do": "spawn_npc", "id": "town_a", "npc": "npc_x_gate_widow", "model": "village_woman_old", "location": "loc_dr_g_town_a"},
+    {"do": "spawn_npc", "id": "town_b", "npc": "npc_a_townsman", "model": "townsman_old", "location": "loc_dr_g_town_b"},
+    {
+     "do": "spawn_npc",
+     "id": "kshema",
+     "npc": "npc_o_kshema",
+     "model": "warrior_old",
+     "location": "loc_dr_g_kshema",
+     "if": {"type": "all", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}, {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.uneasy_with_sainik", "equals": true}]}]}
+    },
+    {"do": "play_dialogue", "conversation": "c_take"}
+   ],
+   "objectives": [
+    {
+     "id": "take_one",
+     "type": "choose",
+     "hud": {"key": "m.e10t.o.take_one", "en": "Take one thing for the road", "hi": "राह के लिए एक चीज़ लीजिए"},
+     "params": {"conversation": "c_take", "start_at": "loc_dr_gate_by", "start_near_m": 14}
+    }
+   ],
+   "next": "the_dust"
+  },
+  {
+   "id": "the_dust",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "kripa"},
+    {"do": "despawn", "id": "parik"},
+    {"do": "despawn", "id": "guard"},
+    {"do": "despawn", "id": "town_a"},
+    {"do": "despawn", "id": "town_b"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 6.3},
+    {"do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "acharya_very_old", "location": "loc_dr_g_kripa"},
+    {"do": "spawn_npc", "id": "guard", "npc": "npc_x_gate_youth", "model": "padati_young", "location": "loc_dr_g_guard"},
+    {
+     "do": "spawn_npc",
+     "id": "kshema",
+     "npc": "npc_o_kshema",
+     "model": "warrior_old",
+     "location": "loc_dr_k_sit",
+     "if": {"type": "all", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}, {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.uneasy_with_sainik", "equals": true}]}]}
+    },
+    {
+     "do": "perform",
+     "id": "kshema",
+     "act": "sit",
+     "loop": true,
+     "if": {"type": "all", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}, {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.uneasy_with_sainik", "equals": true}]}]}
+    },
+    {"do": "set_music", "value": "explore"},
+    {"do": "look", "seconds": 3, "m": 9, "location": "loc_dr_w_2"},
+    {"do": "play_dialogue", "conversation": "c_dust"},
+    {
+     "do": "play_dialogue",
+     "conversation": "c_kshema",
+     "if": {"type": "all", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}, {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.uneasy_with_sainik", "equals": true}]}]}
+    },
+    {"do": "show_hint", "text": {"key": "m.e10t.hint.tracks", "en": "No map shows them. Read the ground.", "hi": "नक्शा इन्हें नहीं दिखाता। ज़मीन पढ़िए।"}}
+   ],
+   "objectives": [
+    {
+     "id": "read_dust",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.read_dust", "en": "Follow the six and the dog. Read the ground", "hi": "छह लोगों और कुत्ते के पीछे चलिए। ज़मीन पढ़िए"},
+     "location": "loc_dr_w_4",
+     "radius_m": 7,
+     "show_blip": false,
+     "params": {"start_at": "loc_dr_w_1", "start_near_m": 24, "tracks": {"way": ["loc_dr_w_1", "loc_dr_w_2", "loc_dr_w_3", "loc_dr_w_4"], "ground": "dust", "lost_flag": "dr.lost", "helped_flag": "dr.helped"}}
+    }
+   ],
+   "fail": [{"id": "lost", "when": {"type": "flag", "flag": "dr.lost", "equals": true}, "reason": {"key": "m.e10t.f.lost", "en": "You lost the tracks.", "hi": "आपने निशान खो दिए।"}}],
+   "next": "the_herd"
+  },
+  {
+   "id": "the_herd",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "kripa"},
+    {"do": "despawn", "id": "guard"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "cow_a"},
+    {"do": "despawn", "id": "cow_b"},
+    {"do": "despawn", "id": "cow_c"},
+    {"do": "despawn", "id": "boy"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 7},
+    {"do": "spawn_npc", "id": "cow_a", "npc": "npc_cow", "model": "cow", "location": "loc_dr_cow_1"},
+    {"do": "spawn_npc", "id": "cow_b", "npc": "npc_cow", "model": "cow_white", "location": "loc_dr_cow_2"},
+    {"do": "spawn_npc", "id": "cow_c", "npc": "npc_cow", "model": "cow", "location": "loc_dr_cow_3"},
+    {"do": "spawn_npc", "id": "boy", "npc": "npc_x_cow_boy", "model": "child_herder", "location": "loc_dr_boy"},
+    {"do": "perform", "id": "boy", "act": "attend", "loop": true},
+    {"do": "play_dialogue", "conversation": "c_herd"}
+   ],
+   "objectives": [
+    {
+     "id": "ask_boy",
+     "type": "talk_to",
+     "hud": {"key": "m.e10t.o.ask_boy", "en": "Cows stood on the tracks. Ask the boy", "hi": "निशानों पर गायें खड़ी हैं। लड़के से पूछिए"},
+     "target": "boy",
+     "location": "loc_dr_boy",
+     "radius_m": 4,
+     "params": {"conversation": "c_boy", "start_at": "loc_dr_w_4", "start_near_m": 16}
+    },
+    {
+     "id": "find_again",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.find_again", "en": "Walk round the herd. Find the paws again", "hi": "झुंड के चारों ओर घूमिए। पंजे फिर ढूँढ़िए"},
+     "location": "loc_dr_w_5",
+     "radius_m": 6,
+     "show_blip": false,
+     "params": {
+      "tracks": {
+       "way": ["loc_dr_w_4", "loc_dr_herd", "loc_dr_w_5", "loc_dr_w_6", "loc_dr_w_7"],
+       "ground": "dust",
+       "lost_flag": "dr.lost",
+       "helped_flag": "dr.helped",
+       "gap": [[15, 54]],
+       "side": [{"way": ["loc_dr_h_1", "loc_dr_herd", "loc_dr_h_2", "loc_dr_h_3"], "kind": "hoof"}, {"way": ["loc_dr_herd", "loc_dr_h_4"], "kind": "hoof"}]
+      },
+      "after": "ask_boy"
+     }
+    },
+    {
+     "id": "go_on",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.go_on", "en": "There! Two small feet, four paws. Go on", "hi": "वहाँ! दो छोटे पाँव, चार पंजे। आगे चलिए"},
+     "location": "loc_dr_w_7",
+     "radius_m": 7,
+     "show_blip": false,
+     "params": {"tracks": {"way": ["loc_dr_w_5", "loc_dr_w_6", "loc_dr_w_7"], "ground": "dust", "lost_flag": "dr.lost", "helped_flag": "dr.helped"}, "after": "find_again"}
+    }
+   ],
+   "fail": [{"id": "lost", "when": {"type": "flag", "flag": "dr.lost", "equals": true}, "reason": {"key": "m.e10t.f.lost", "en": "You lost the tracks.", "hi": "आपने निशान खो दिए।"}}],
+   "next": "the_shrine"
+  },
+  {
+   "id": "the_shrine",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "cow_a"},
+    {"do": "despawn", "id": "cow_b"},
+    {"do": "despawn", "id": "cow_c"},
+    {"do": "despawn", "id": "boy"},
+    {"do": "despawn", "id": "girl"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 10},
+    {"do": "set_weather", "value": "clear"},
+    {"do": "spawn_npc", "id": "girl", "npc": "npc_x_shrine_girl", "model": "village_girl", "location": "loc_dr_sh_girl"},
+    {"do": "perform", "id": "girl", "act": "sweep", "loop": true},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_long_way"}
+   ],
+   "objectives": [
+    {
+     "id": "to_shrine",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.to_shrine", "en": "Follow the tracks to the small stone house", "hi": "निशानों के पीछे पत्थर के छोटे घर तक चलिए"},
+     "location": "loc_dr_sh_by",
+     "radius_m": 4,
+     "show_blip": false,
+     "params": {
+      "start_at": "loc_dr_s_1",
+      "start_near_m": 12,
+      "tracks": {"way": ["loc_dr_s_1", "loc_dr_s_2", "loc_dr_s_3", "loc_dr_s_4", "loc_dr_s_5"], "ground": "dust", "lost_flag": "dr.lost", "helped_flag": "dr.helped"}
+     }
+    },
+    {
+     "id": "light_bowl",
+     "type": "wait",
+     "hud": {"key": "m.e10t.o.light_bowl", "en": "The lamp is out. Light it again", "hi": "दीया बुझ गया है। फिर जलाइए"},
+     "location": "loc_dr_sh_by",
+     "radius_m": 3,
+     "params": {"seconds": 6, "activity": "light_lamps", "after": "to_shrine"}
+    }
+   ],
+   "fail": [{"id": "lost", "when": {"type": "flag", "flag": "dr.lost", "equals": true}, "reason": {"key": "m.e10t.f.lost", "en": "You lost the tracks.", "hi": "आपने निशान खो दिए।"}}],
+   "next": "the_ring"
+  },
+  {
+   "id": "the_ring",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "girl"},
+    {"do": "set_time", "hour": 10.2},
+    {"do": "spawn_npc", "id": "girl", "npc": "npc_x_shrine_girl", "model": "village_girl", "location": "loc_dr_sh_girl"},
+    {"do": "perform", "id": "girl", "act": "sweep", "loop": true},
+    {"do": "play_dialogue", "conversation": "c_ring"}
+   ],
+   "objectives": [
+    {
+     "id": "ring_choice",
+     "type": "choose",
+     "hud": {"key": "m.e10t.o.ring_choice", "en": "A gold ring. Decide where it belongs", "hi": "सोने की अँगूठी। तय कीजिए, इसकी जगह कहाँ है"},
+     "params": {"conversation": "c_ring", "start_at": "loc_dr_sh_by", "start_near_m": 8}
+    }
+   ],
+   "next": [
+    {
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "any",
+        "of": [{"type": "flag", "flag": "npc.o_nila.trust", "equals": 2}, {"type": "flag", "flag": "npc.o_nila.trust", "equals": 3}, {"type": "flag", "flag": "npc.o_nila.trusts_sainik", "equals": true}]
+       },
+       {"type": "not", "of": [{"type": "flag", "flag": "ch03.scout_killed", "equals": true}]}
+      ]
+     },
+     "goto": "the_fog_nila"
+    },
+    {"goto": "the_fog_alone"}
+   ]
+  },
+  {
+   "id": "the_fog_nila",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "girl"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "obj_boat"},
+    {"do": "despawn", "id": "obj_lantern"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 5.2},
+    {"do": "set_weather", "value": "mist_pre_dawn"},
+    {"do": "spawn_prop", "id": "obj_boat", "model": "boat_dugout", "location": "loc_dr_b_1"},
+    {"do": "spawn_prop", "id": "obj_lantern", "model": "lamp_post", "location": "loc_dr_b_lamp"},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_dr_b_1"},
+    {"do": "set_music", "value": "silence", "seconds": 90},
+    {"do": "look", "seconds": 2.5, "m": 60, "location": "loc_dr_b_lamp"},
+    {"do": "play_dialogue", "conversation": "c_fog_nila"}
+   ],
+   "objectives": [
+    {
+     "id": "row_bark_nila",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.row_bark_nila", "en": "Row to the bark. Nila listens with you", "hi": "भौंकने की ओर नाव खेइए। नीला भी सुन रही है"},
+     "location": "loc_dr_b_land",
+     "radius_m": 10,
+     "show_blip": false,
+     "params": {
+      "start_at": "loc_dr_b_1",
+      "start_near_m": 30,
+      "by_boat": true,
+      "boat_ride": {"boat": "obj_boat", "with": ["nila"], "logs": 1},
+      "tracks": {"way": ["loc_dr_b_1", "loc_dr_b_2", "loc_dr_b_3", "loc_dr_b_land"], "ground": "dust", "lost_flag": "dr.lost", "helped_flag": "dr.helped", "feet": false, "bark_every_s": 7}
+     }
+    }
+   ],
+   "fail": [{"id": "lost", "when": {"type": "flag", "flag": "dr.lost", "equals": true}, "reason": {"key": "m.e10t.f.lost", "en": "You lost the tracks.", "hi": "आपने निशान खो दिए।"}}],
+   "next": "the_ravine"
+  },
+  {
+   "id": "the_fog_alone",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "girl"},
+    {"do": "despawn", "id": "obj_boat"},
+    {"do": "despawn", "id": "obj_lantern"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 5.2},
+    {"do": "set_weather", "value": "mist_pre_dawn"},
+    {"do": "spawn_prop", "id": "obj_boat", "model": "boat_dugout", "location": "loc_dr_b_1"},
+    {"do": "spawn_prop", "id": "obj_lantern", "model": "lamp_post", "location": "loc_dr_b_lamp"},
+    {"do": "set_music", "value": "silence", "seconds": 90},
+    {"do": "look", "seconds": 2.5, "m": 60, "location": "loc_dr_b_lamp"},
+    {"do": "play_dialogue", "conversation": "c_fog"}
+   ],
+   "objectives": [
+    {
+     "id": "row_bark",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.row_bark", "en": "Fog. Row to where the dog barks", "hi": "कोहरा है। जहाँ कुत्ता भौंके, उधर खेइए"},
+     "location": "loc_dr_b_land",
+     "radius_m": 10,
+     "show_blip": false,
+     "params": {
+      "start_at": "loc_dr_b_1",
+      "start_near_m": 30,
+      "by_boat": true,
+      "boat_ride": {"boat": "obj_boat", "logs": 2},
+      "tracks": {"way": ["loc_dr_b_1", "loc_dr_b_2", "loc_dr_b_3", "loc_dr_b_land"], "ground": "dust", "lost_flag": "dr.lost", "helped_flag": "dr.helped", "feet": false, "bark_every_s": 7}
+     }
+    }
+   ],
+   "fail": [{"id": "lost", "when": {"type": "flag", "flag": "dr.lost", "equals": true}, "reason": {"key": "m.e10t.f.lost", "en": "You lost the tracks.", "hi": "आपने निशान खो दिए।"}}],
+   "next": "the_ravine"
+  },
+  {
+   "id": "the_ravine",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "dog"},
+    {"do": "despawn", "id": "obj_boat"},
+    {"do": "despawn", "id": "obj_lantern"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 6.4},
+    {"do": "set_weather", "value": "mist_pre_dawn"},
+    {"do": "spawn_npc", "id": "dog", "npc": "npc_dog_dharma", "model": "dog_lean", "location": "loc_dr_r_dog"},
+    {"do": "set_music", "value": "tension"},
+    {"do": "look", "seconds": 3, "m": 44, "location": "loc_dr_r_3"},
+    {"do": "play_dialogue", "conversation": "c_ravine"}
+   ],
+   "objectives": [
+    {
+     "id": "behind_them",
+     "type": "follow",
+     "hud": {"key": "m.e10t.o.behind_them", "en": "Stay far back. When the dog looks, stand still", "hi": "दूर रहिए। कुत्ता देखे तो रुक जाइए"},
+     "target": "dog",
+     "location": "loc_dr_r_6",
+     "radius_m": 10,
+     "params": {
+      "start_at": "loc_dr_r_1",
+      "start_near_m": 16,
+      "unseen": true,
+      "keep_distance_m": [16, 75],
+      "lead_m": 40,
+      "settle_s": 20,
+      "looks_back_s": 11,
+      "detect_meter_s": 2.4,
+      "detect_flag": "dr.seen",
+      "half_seen_flag": "dr.half_seen",
+      "lost_after_s": 20,
+      "lost_flag": "dr.lost",
+      "tracks": {
+       "way": ["loc_dr_r_1", "loc_dr_r_2", "loc_dr_r_3", "loc_dr_r_4", "loc_dr_r_5", "loc_dr_r_6", "loc_dr_r_7"],
+       "ground": "mud",
+       "lost_flag": "dr.lost",
+       "helped_flag": "dr.helped",
+       "far": 62,
+       "far_dog": false,
+       "bark": false
+      }
+     }
+    }
+   ],
+   "fail": [{"id": "lost", "when": {"type": "flag", "flag": "dr.lost", "equals": true}, "reason": {"key": "m.e10t.f.lost", "en": "You lost the tracks.", "hi": "आपने निशान खो दिए।"}}],
+   "next": "the_grass"
+  },
+  {
+   "id": "the_grass",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "dog"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 16},
+    {"do": "set_weather", "value": "clear"},
+    {"do": "set_music", "value": "calm"},
+    {"do": "look", "seconds": 2.5, "m": 22, "location": "loc_dr_grass"},
+    {"do": "play_dialogue", "conversation": "c_grass"}
+   ],
+   "objectives": [
+    {
+     "id": "deep_track",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.deep_track", "en": "One track is deeper here. See why", "hi": "यहाँ एक निशान गहरा है। देखिए क्यों"},
+     "location": "loc_dr_mace_by",
+     "radius_m": 3,
+     "show_blip": false,
+     "params": {"start_at": "loc_dr_m_1", "start_near_m": 14, "tracks": {"way": ["loc_dr_m_1", "loc_dr_m_2", "loc_dr_m_3", "loc_dr_mace_by"], "ground": "grass", "lost_flag": "dr.lost", "helped_flag": "dr.helped"}}
+    },
+    {
+     "id": "lift_mace",
+     "type": "wait",
+     "hud": {"key": "m.e10t.o.lift_mace", "en": "Lift it, if you can", "hi": "उठा सकें तो उठाइए"},
+     "location": "loc_dr_mace_by",
+     "radius_m": 3,
+     "time_limit_s": 9,
+     "params": {"hands": "beat", "after": "deep_track"}
+    }
+   ],
+   "fail": [{"id": "lost", "when": {"type": "flag", "flag": "dr.lost", "equals": true}, "reason": {"key": "m.e10t.f.lost", "en": "You lost the tracks.", "hi": "आपने निशान खो दिए।"}}],
+   "next": "the_mace"
+  },
+  {
+   "id": "the_mace",
+   "checkpoint": true,
+   "on_enter": [{"do": "set_time", "hour": 16.3}, {"do": "play_dialogue", "conversation": "c_mace"}],
+   "objectives": [
+    {
+     "id": "mace_choice",
+     "type": "choose",
+     "hud": {"key": "m.e10t.o.mace_choice", "en": "Nobody will lift it again. Decide its place", "hi": "इसे अब कोई नहीं उठाएगा। इसकी जगह तय कीजिए"},
+     "params": {"conversation": "c_mace", "start_at": "loc_dr_mace_by", "start_near_m": 8}
+    }
+   ],
+   "next": [{"if": {"type": "flag", "flag": "dr.mace", "equals": "keep"}, "goto": "the_weight"}, {"goto": "the_stick"}]
+  },
+  {
+   "id": "the_weight",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "obj_mace"},
+    {"do": "set_time", "hour": 16.5},
+    {"do": "spawn_prop", "id": "obj_mace", "model": "litter_with_great_mace", "location": "loc_dr_mace"},
+    {"do": "play_dialogue", "conversation": "c_weight"}
+   ],
+   "objectives": [
+    {
+     "id": "drag_mace",
+     "type": "deliver",
+     "hud": {"key": "m.e10t.o.drag_mace", "en": "Carry it on to the edge of the grass", "hi": "इसे घास के किनारे तक ले चलिए"},
+     "target": "obj_mace",
+     "location": "loc_dr_mace_go",
+     "radius_m": 3,
+     "params": {"carry": true, "start_at": "loc_dr_mace_by", "start_near_m": 10}
+    },
+    {"id": "breath", "type": "wait", "hud": {"key": "m.e10t.o.breath", "en": "Put it down. Breathe", "hi": "इसे रख दीजिए। साँस लीजिए"}, "time_limit_s": 8, "params": {"hands": "steady", "after": "drag_mace"}}
+   ],
+   "on_exit": [{"do": "set_flag", "flag": "dr.mace_left", "value": true}],
+   "next": "the_stick"
+  },
+  {
+   "id": "the_stick",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "stickman"},
+    {"do": "despawn", "id": "obj_mace"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 17.4},
+    {"do": "spawn_npc", "id": "stickman", "npc": "npc_x_road_stick", "model": "farmer_poor", "location": "loc_dr_stick"},
+    {"do": "perform", "id": "stickman", "act": "spear_guard", "loop": true},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_stick_far"}
+   ],
+   "objectives": [
+    {
+     "id": "to_stick",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.to_stick", "en": "Follow the tracks out of the grass", "hi": "निशानों के पीछे घास से बाहर चलिए"},
+     "location": "loc_dr_stick_me",
+     "radius_m": 4,
+     "show_blip": false,
+     "params": {"start_at": "loc_dr_m_4", "start_near_m": 34, "tracks": {"way": ["loc_dr_m_3", "loc_dr_m_4", "loc_dr_m_5", "loc_dr_m_6"], "ground": "grass", "lost_flag": "dr.lost", "helped_flag": "dr.helped"}}
+    },
+    {
+     "id": "stick_choice",
+     "type": "choose",
+     "hud": {"key": "m.e10t.o.stick_choice", "en": "He has a stick. You have empty hands. Answer", "hi": "उसके हाथ में लाठी है, आपके हाथ ख़ाली। उत्तर दीजिए"},
+     "params": {"conversation": "c_stick", "after": "to_stick"}
+    }
+   ],
+   "fail": [{"id": "lost", "when": {"type": "flag", "flag": "dr.lost", "equals": true}, "reason": {"key": "m.e10t.f.lost", "en": "You lost the tracks.", "hi": "आपने निशान खो दिए।"}}],
+   "next": "the_night"
+  },
+  {
+   "id": "the_night",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "stickman"},
+    {"do": "despawn", "id": "obj_dry"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 20.6},
+    {"do": "set_weather", "value": "clear_night"},
+    {"do": "spawn_prop", "id": "obj_dry", "model": "firewood_bundle", "location": "loc_dr_n_w_1"},
+    {"do": "set_music", "value": "silence", "seconds": 60},
+    {"do": "look", "seconds": 2.5, "m": 10, "location": "loc_dr_n_2"},
+    {"do": "play_dialogue", "conversation": "c_night"},
+    {"do": "play_dialogue", "conversation": "c_night_lamp", "if": {"type": "flag", "flag": "dr.take", "equals": "lamp"}}
+   ],
+   "objectives": [
+    {
+     "id": "read_dew",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.read_dew", "en": "Follow the dark feet in the moonlit dew", "hi": "ओस पर चाँदनी है। गीले पाँवों के पीछे चलिए"},
+     "location": "loc_dr_n_3",
+     "radius_m": 6,
+     "show_blip": false,
+     "params": {"start_at": "loc_dr_n_1", "start_near_m": 14, "tracks": {"way": ["loc_dr_n_1", "loc_dr_n_2", "loc_dr_n_3", "loc_dr_n_4"], "ground": "dew", "lost_flag": "dr.lost", "helped_flag": "dr.helped"}}
+    },
+    {
+     "id": "dry_wood",
+     "type": "collect",
+     "hud": {"key": "m.e10t.o.dry_wood", "en": "Rest here. Bring dry wood (3)", "hi": "यहीं ठहरिए। सूखी लकड़ी लाइए (3)"},
+     "target": "obj_dry",
+     "count": 3,
+     "params": {"after": "read_dew", "apart_at": ["loc_dr_n_w_1", "loc_dr_n_w_2", "loc_dr_n_w_3"], "carry_to": "loc_dr_camp"}
+    }
+   ],
+   "fail": [{"id": "lost", "when": {"type": "flag", "flag": "dr.lost", "equals": true}, "reason": {"key": "m.e10t.f.lost", "en": "You lost the tracks.", "hi": "आपने निशान खो दिए।"}}],
+   "next": "the_elephants"
+  },
+  {
+   "id": "the_elephants",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "eleph_a"},
+    {"do": "despawn", "id": "eleph_b"},
+    {"do": "despawn", "id": "eleph_c"},
+    {"do": "despawn", "id": "obj_dry"},
+    {"do": "despawn", "id": "obj_fire"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 22},
+    {"do": "spawn_prop", "id": "obj_fire", "model": "campfire_small", "location": "loc_dr_camp"},
+    {"do": "spawn_npc", "id": "eleph_a", "npc": "npc_x_wild_elephant", "model": "elephant", "location": "loc_dr_e_1"},
+    {"do": "spawn_npc", "id": "eleph_b", "npc": "npc_x_wild_elephant", "model": "elephant", "location": "loc_dr_e_1b"},
+    {"do": "spawn_npc", "id": "eleph_c", "npc": "npc_x_elephant_child", "model": "elephant_young", "location": "loc_dr_e_1c"},
+    {"do": "set_flag", "flag": "dr.startled", "value": false},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_elephants"}
+   ],
+   "objectives": [
+    {
+     "id": "keep_still",
+     "type": "wait",
+     "hud": {"key": "m.e10t.o.keep_still", "en": "Elephants! Sit still. Do not even breathe loudly", "hi": "हाथी! स्थिर बैठिए। साँस भी धीरे"},
+     "location": "loc_dr_n_me",
+     "radius_m": 5,
+     "time_limit_s": 30,
+     "params": {
+      "start_at": "loc_dr_n_me",
+      "start_near_m": 10,
+      "hands": "hush",
+      "hands_fail_flag": "dr.startled",
+      "hands_misses": 4,
+      "goes": [
+       {"who": "eleph_a", "to": ["loc_dr_e_2", "loc_dr_e_3"], "mps": 2.6},
+       {"who": "eleph_c", "to": ["loc_dr_e_2", "loc_dr_e_3"], "mps": 2.6, "wait_s": 1.5},
+       {"who": "eleph_b", "to": ["loc_dr_e_2", "loc_dr_e_3"], "mps": 2.6, "wait_s": 2}
+      ]
+     }
+    }
+   ],
+   "fail": [{"id": "startled", "when": {"type": "flag", "flag": "dr.startled", "equals": true}, "reason": {"key": "m.e10t.f.startled", "en": "The herd took fright.", "hi": "झुंड डर गया।"}}],
+   "next": "the_guest"
+  },
+  {
+   "id": "the_guest",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "dog"},
+    {"do": "despawn", "id": "eleph_a"},
+    {"do": "despawn", "id": "eleph_b"},
+    {"do": "despawn", "id": "eleph_c"},
+    {"do": "despawn", "id": "obj_fire"},
+    {"do": "set_time", "hour": 23.2},
+    {"do": "spawn_prop", "id": "obj_fire", "model": "campfire_small", "location": "loc_dr_camp"},
+    {"do": "spawn_npc", "id": "dog", "npc": "npc_dog_dharma", "model": "dog_lean", "location": "loc_dr_n_dog"},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_guest"},
+    {"do": "play_dialogue", "conversation": "c_guest_bread", "if": {"type": "flag", "flag": "dr.take", "equals": "bread"}}
+   ],
+   "objectives": [
+    {
+     "id": "by_fire",
+     "type": "wait",
+     "hud": {"key": "m.e10t.o.by_fire", "en": "Somebody stands in the dark. Hold out your hand", "hi": "अँधेरे में कोई खड़ा है। हाथ बढ़ाइए"},
+     "location": "loc_dr_n_me",
+     "radius_m": 5,
+     "time_limit_s": 14,
+     "params": {"start_at": "loc_dr_n_me", "start_near_m": 10, "hands": "steady", "goes": [{"who": "dog", "to": ["loc_dr_n_dog_2"], "mps": 1.1, "wait_s": 3}]}
+    }
+   ],
+   "next": "the_spring"
+  },
+  {
+   "id": "the_spring",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "dog"},
+    {"do": "despawn", "id": "obj_fire"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 8},
+    {"do": "set_weather", "value": "clear"},
+    {"do": "set_music", "value": "explore"},
+    {"do": "play_dialogue", "conversation": "c_spring"}
+   ],
+   "objectives": [
+    {
+     "id": "to_spring",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.to_spring", "en": "Follow them along the cliff", "hi": "चट्टान के साथ-साथ उनके पीछे चलिए"},
+     "location": "loc_dr_sp_by",
+     "radius_m": 3,
+     "show_blip": false,
+     "params": {"start_at": "loc_dr_p_1", "start_near_m": 14, "tracks": {"way": ["loc_dr_p_1", "loc_dr_p_2", "loc_dr_p_3", "loc_dr_p_4"], "ground": "dust", "lost_flag": "dr.lost", "helped_flag": "dr.helped"}}
+    },
+    {
+     "id": "clear_spring",
+     "type": "wait",
+     "hud": {"key": "m.e10t.o.clear_spring", "en": "Leaves choke the spring. Clear them out", "hi": "पत्तों ने सोता रोक रखा है। हटाइए"},
+     "location": "loc_dr_sp_by",
+     "radius_m": 3,
+     "time_limit_s": 10,
+     "params": {"hands": "beat", "after": "to_spring"}
+    }
+   ],
+   "fail": [{"id": "lost", "when": {"type": "flag", "flag": "dr.lost", "equals": true}, "reason": {"key": "m.e10t.f.lost", "en": "You lost the tracks.", "hi": "आपने निशान खो दिए।"}}],
+   "next": "the_comb"
+  },
+  {
+   "id": "the_comb",
+   "checkpoint": true,
+   "on_enter": [{"do": "set_time", "hour": 8.3}, {"do": "set_music", "value": "silence", "seconds": 40}, {"do": "play_dialogue", "conversation": "c_comb"}],
+   "objectives": [
+    {
+     "id": "comb_choice",
+     "type": "choose",
+     "hud": {"key": "m.e10t.o.comb_choice", "en": "A comb of ivory. Decide what to do with it", "hi": "हाथीदाँत की कंघी। तय कीजिए, इसका क्या हो"},
+     "params": {"conversation": "c_comb", "start_at": "loc_dr_sp_by", "start_near_m": 8}
+    }
+   ],
+   "next": [{"if": {"type": "flag", "flag": "dr.comb", "equals": "place"}, "goto": "the_tree"}, {"goto": "the_white"}]
+  },
+  {
+   "id": "the_tree",
+   "checkpoint": true,
+   "on_enter": [{"do": "set_time", "hour": 8.4}],
+   "objectives": [
+    {
+     "id": "comb_tree",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.comb_tree", "en": "Lay it in the hollow of the old tree", "hi": "इसे पुराने पेड़ के कोटर में रखिए"},
+     "location": "loc_dr_sp_tree",
+     "radius_m": 2.4,
+     "params": {"start_at": "loc_dr_sp_by", "start_near_m": 12}
+    }
+   ],
+   "next": "the_white"
+  },
+  {
+   "id": "the_white",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 15},
+    {"do": "set_weather", "value": "mist_pre_dawn"},
+    {"do": "set_music", "value": "silence", "seconds": 120},
+    {"do": "look", "seconds": 3, "m": 40, "location": "loc_dr_v_3"},
+    {"do": "play_dialogue", "conversation": "c_white"}
+   ],
+   "objectives": [
+    {
+     "id": "before_snow",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.before_snow", "en": "Snow fills the tracks. Keep up with them", "hi": "बर्फ़ निशान भर रही है। पीछे मत छूटिए"},
+     "location": "loc_dr_v_4",
+     "radius_m": 8,
+     "show_blip": false,
+     "params": {
+      "start_at": "loc_dr_v_1",
+      "start_near_m": 14,
+      "tracks": {"way": ["loc_dr_v_1", "loc_dr_v_2", "loc_dr_v_3", "loc_dr_v_4", "loc_dr_v_5"], "ground": "snow", "lost_flag": "dr.lost", "helped_flag": "dr.helped", "fills_mps": 1.35},
+      "snows": true
+     }
+    }
+   ],
+   "fail": [{"id": "lost", "when": {"type": "flag", "flag": "dr.lost", "equals": true}, "reason": {"key": "m.e10t.f.lost", "en": "You lost the tracks.", "hi": "आपने निशान खो दिए।"}}],
+   "next": "the_silence"
+  },
+  {
+   "id": "the_silence",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "dog"},
+    {"do": "despawn", "id": "yudh"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 15.6},
+    {"do": "spawn_npc", "id": "yudh", "npc": "npc_yudhishthira", "model": "king_ascetic_old", "location": "loc_dr_stone"},
+    {"do": "perform", "id": "yudh", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "dog", "npc": "npc_dog_dharma", "model": "dog_lean", "location": "loc_dr_st_dog"},
+    {"do": "play_dialogue", "conversation": "c_silence"}
+   ],
+   "objectives": [
+    {
+     "id": "hear_bark",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.hear_bark", "en": "No tracks now. Stand, listen, go to the bark", "hi": "अब कोई निशान नहीं। रुकिए, सुनिए, आवाज़ की ओर जाइए"},
+     "location": "loc_dr_v_5",
+     "radius_m": 7,
+     "show_blip": false,
+     "params": {
+      "start_at": "loc_dr_v_4",
+      "start_near_m": 22,
+      "tracks": {"way": ["loc_dr_v_4", "loc_dr_v_5"], "ground": "snow", "lost_flag": "dr.lost", "helped_flag": "dr.helped", "feet": false, "bark_every_s": 5},
+      "snows": true
+     }
+    }
+   ],
+   "fail": [{"id": "lost", "when": {"type": "flag", "flag": "dr.lost", "equals": true}, "reason": {"key": "m.e10t.f.lost", "en": "You lost the tracks.", "hi": "आपने निशान खो दिए।"}}],
+   "next": "the_stone"
+  },
+  {
+   "id": "the_stone",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "dog"},
+    {"do": "despawn", "id": "yudh"},
+    {"do": "set_time", "hour": 16},
+    {"do": "spawn_npc", "id": "yudh", "npc": "npc_yudhishthira", "model": "king_ascetic_old", "location": "loc_dr_stone"},
+    {"do": "perform", "id": "yudh", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "dog", "npc": "npc_dog_dharma", "model": "dog_lean", "location": "loc_dr_st_dog"},
+    {"do": "play_dialogue", "conversation": "c_stone"}
+   ],
+   "objectives": [
+    {
+     "id": "ask_one",
+     "type": "choose",
+     "hud": {"key": "m.e10t.o.ask_one", "en": "The king waits on a stone. Ask him one thing", "hi": "राजा पत्थर पर बैठे हैं। एक बात पूछिए"},
+     "params": {"conversation": "c_stone", "great_choice": true, "start_at": "loc_dr_st_me", "start_near_m": 9, "snows": true}
+    }
+   ],
+   "next": [{"if": {"type": "any", "of": [{"type": "flag", "flag": "dr.ring", "equals": "keep"}, {"type": "flag", "flag": "dr.comb", "equals": "keep"}]}, "goto": "the_hand"}, {"goto": "the_word"}]
+  },
+  {
+   "id": "the_hand",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "dog"},
+    {"do": "despawn", "id": "yudh"},
+    {"do": "set_time", "hour": 16.1},
+    {"do": "spawn_npc", "id": "yudh", "npc": "npc_yudhishthira", "model": "king_ascetic_old", "location": "loc_dr_stone"},
+    {"do": "perform", "id": "yudh", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "dog", "npc": "npc_dog_dharma", "model": "dog_lean", "location": "loc_dr_st_dog"},
+    {"do": "play_dialogue", "conversation": "c_hand"}
+   ],
+   "objectives": [
+    {
+     "id": "hand_choice",
+     "type": "choose",
+     "hud": {"key": "m.e10t.o.hand_choice", "en": "You still carry what they left. Answer", "hi": "उनका छोड़ा हुआ आपके पास है। उत्तर दीजिए"},
+     "params": {"conversation": "c_hand", "start_at": "loc_dr_st_me", "start_near_m": 9, "snows": true}
+    }
+   ],
+   "next": "the_word"
+  },
+  {
+   "id": "the_word",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "dog"},
+    {"do": "despawn", "id": "yudh"},
+    {"do": "set_time", "hour": 16.2},
+    {"do": "spawn_npc", "id": "yudh", "npc": "npc_yudhishthira", "model": "king_ascetic_old", "location": "loc_dr_stone"},
+    {"do": "spawn_npc", "id": "dog", "npc": "npc_dog_dharma", "model": "dog_lean", "location": "loc_dr_st_dog"},
+    {"do": "set_music", "value": "calm"}
+   ],
+   "objectives": [
+    {
+     "id": "hear_king",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10t.o.hear_king", "en": "The king stands up. Listen", "hi": "राजा उठते हैं। सुनिए"},
+     "show_blip": false,
+     "params": {"conversation": "c_not_yours", "start_at": "loc_dr_st_me", "start_near_m": 9, "snows": true}
+    }
+   ],
+   "next": "the_last_steps"
+  },
+  {
+   "id": "the_last_steps",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "dog"},
+    {"do": "despawn", "id": "yudh"},
+    {"do": "set_flag", "flag": "dr.lost", "value": false},
+    {"do": "set_time", "hour": 16.3},
+    {"do": "spawn_npc", "id": "dog", "npc": "npc_dog_dharma", "model": "dog_lean", "location": "loc_dr_x_dog"},
+    {"do": "perform", "id": "dog", "act": "lie", "loop": true},
+    {"do": "set_music", "value": "silence", "seconds": 120}
+   ],
+   "objectives": [
+    {
+     "id": "after_them",
+     "type": "go_to",
+     "hud": {"key": "m.e10t.o.after_them", "en": "The tracks go on. Follow once more", "hi": "निशान आगे जाते हैं। एक बार और चलिए"},
+     "location": "loc_dr_x_2",
+     "radius_m": 4.5,
+     "show_blip": false,
+     "params": {
+      "start_at": "loc_dr_x_1",
+      "start_near_m": 14,
+      "tracks": {
+       "way": ["loc_dr_x_1", "loc_dr_x_2", "loc_dr_x_3", "loc_dr_x_4", "loc_dr_x_5"],
+       "ground": "snow",
+       "lost_flag": "dr.lost",
+       "helped_flag": "dr.helped",
+       "far": 50,
+       "far_dog": false,
+       "far_walks": true,
+       "bark": false
+      },
+      "snows": true
+     }
+    },
+    {
+     "id": "let_them",
+     "type": "wait",
+     "hud": {"key": "m.e10t.o.let_them", "en": "The dog lies on the tracks. Let them go", "hi": "कुत्ता निशानों पर लेटा है। उन्हें जाने दीजिए"},
+     "location": "loc_dr_x_2",
+     "radius_m": 7,
+     "time_limit_s": 18,
+     "params": {
+      "after": "after_them",
+      "hands": "hush",
+      "snows": true,
+      "goes": [{"who": "dog", "to": ["loc_dr_x_3", "loc_dr_x_4", "loc_dr_x_5"], "mps": 3.4, "wait_s": 9}],
+      "tracks": {
+       "way": ["loc_dr_x_1", "loc_dr_x_2", "loc_dr_x_3", "loc_dr_x_4", "loc_dr_x_5"],
+       "ground": "snow",
+       "lost_flag": "dr.lost",
+       "helped_flag": "dr.helped",
+       "far": 70,
+       "far_dog": false,
+       "far_walks": true,
+       "far_out_s": 15,
+       "bark": false
+      }
+     }
+    }
+   ],
+   "fail": [{"id": "lost", "when": {"type": "flag", "flag": "dr.lost", "equals": true}, "reason": {"key": "m.e10t.f.lost", "en": "You lost the tracks.", "hi": "आपने निशान खो दिए।"}}],
+   "next": "the_well"
+  },
+  {
+   "id": "the_well",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "dog"},
+    {"do": "despawn", "id": "pilgrim"},
+    {"do": "set_time", "hour": 8.5},
+    {"do": "set_weather", "value": "clear_cold"},
+    {"do": "spawn_npc", "id": "pilgrim", "npc": "npc_x_snow_pilgrim", "model": "pilgrim", "location": "loc_dr_wl_boy"},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_well"}
+   ],
+   "objectives": [
+    {
+     "id": "break_ice",
+     "type": "wait",
+     "hud": {"key": "m.e10t.o.break_ice", "en": "Ice lies on the well. Break it", "hi": "कुएँ पर बर्फ़ जमी है। तोड़िए"},
+     "location": "loc_dr_wl_by",
+     "radius_m": 3,
+     "time_limit_s": 8,
+     "params": {"start_at": "loc_dr_wl_me", "start_near_m": 10, "hands": "beat"}
+    },
+    {
+     "id": "draw_water",
+     "type": "wait",
+     "hud": {"key": "m.e10t.o.draw_water", "en": "Draw water from the last well", "hi": "आख़िरी कुएँ से पानी खींचिए"},
+     "location": "loc_dr_wl_by",
+     "radius_m": 3,
+     "params": {"after": "break_ice", "seconds": 6, "activity": "fill_jar"}
+    },
+    {
+     "id": "give_pilgrim",
+     "type": "talk_to",
+     "hud": {"key": "m.e10t.o.give_pilgrim", "en": "Give the traveller water", "hi": "राही को पानी दीजिए"},
+     "target": "pilgrim",
+     "location": "loc_dr_wl_boy",
+     "radius_m": 3,
+     "params": {"after": "draw_water", "verb": "give"}
+    },
+    {
+     "id": "last_word",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10t.o.last_word", "en": "He drinks. He asks one thing", "hi": "वह पीता है। एक बात पूछता है"},
+     "show_blip": false,
+     "params": {"after": "give_pilgrim", "conversation": "c_last"}
+    }
+   ],
+   "next": "pass"
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "c_gate",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_kripa", "mood": "sad", "text": {"key": "d.e10t.gate.1", "en": "They asked us to turn back here. So we turn back.", "hi": "उन्होंने कहा, यहाँ से लौट जाओ। तो हम लौटते हैं।"}},
+    {"speaker": "npc_parikshit", "mood": "sad", "text": {"key": "d.e10t.gate.2", "en": "My grandfathers did not look round. Not once.", "hi": "मेरे दादाओं ने मुड़कर नहीं देखा। एक बार भी नहीं।"}},
+    {"speaker": "npc_x_gate_youth", "mood": "calm", "text": {"key": "d.e10t.gate.3", "en": "Only the dog looked round.", "hi": "बस कुत्ते ने मुड़कर देखा।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.gate.4", "en": "Then somebody should walk behind the dog.", "hi": "तो कुत्ते के पीछे किसी को चलना चाहिए।"}},
+    {"speaker": "npc_kripa", "mood": "stern", "text": {"key": "d.e10t.gate.5", "en": "With a spear? On that road?", "hi": "भाले के साथ? उस राह पर?"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.gate.6", "en": "No. Not on that road.", "hi": "नहीं। उस राह पर नहीं।"}}
+   ]
+  },
+  {
+   "id": "c_take",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_parikshit",
+     "mood": "calm",
+     "text": {"key": "d.e10t.take.1", "en": "You have served this house since before I was born. Take something.", "hi": "आपने मेरे जन्म से पहले से इस घर की सेवा की है। कुछ ले लीजिए।"}
+    },
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.take.2", "en": "One thing. They took none.", "hi": "एक चीज़। उन्होंने तो कुछ नहीं लिया।"}}
+   ],
+   "choices": [
+    {
+     "id": "water",
+     "text": {"key": "d.e10t.take.choice.water", "en": "A skin of water", "hi": "पानी की मशक"},
+     "effects": [{"do": "set_flag", "flag": "dr.take", "value": "water"}, {"do": "give_item", "item": "item_water_skin"}]
+    },
+    {"id": "bread", "text": {"key": "d.e10t.take.choice.bread", "en": "A round bread", "hi": "एक मोटी रोटी"}, "effects": [{"do": "set_flag", "flag": "dr.take", "value": "bread"}]},
+    {"id": "lamp", "text": {"key": "d.e10t.take.choice.lamp", "en": "My mother's clay lamp", "hi": "माँ का मिट्टी का दीया"}, "effects": [{"do": "set_flag", "flag": "dr.take", "value": "lamp"}]}
+   ]
+  },
+  {
+   "id": "c_dust",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.dust.1", "en": "Six people. One very heavy. One with small feet.", "hi": "छह लोग। एक बहुत भारी। एक के पाँव छोटे।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.dust.2", "en": "And four paws, always last.", "hi": "और चार पंजे, हमेशा सबसे पीछे।"}}
+   ]
+  },
+  {
+   "id": "c_kshema",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_kshema", "mood": "sad", "text": {"key": "d.e10t.kshema.1", "en": "This far I come with you. My knees are honest men.", "hi": "मैं यहीं तक साथ आता हूँ। मेरे घुटने सच्चे आदमी हैं।"}},
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e10t.kshema.2", "en": "Sit, old friend. Somebody must watch the gate.", "hi": "बैठो, मित्र। द्वार पर किसी को तो रहना है।"}},
+    {"speaker": "npc_o_kshema", "mood": "calm", "text": {"key": "d.e10t.kshema.3", "en": "I will watch it until you come back.", "hi": "तुम्हारे लौटने तक मैं यहीं देखता रहूँगा।"}}
+   ]
+  },
+  {
+   "id": "c_herd",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.herd.1", "en": "Forty cows have read this road before me.", "hi": "मुझसे पहले चालीस गायें यह राह पढ़ चुकी हैं।"}}]
+  },
+  {
+   "id": "c_boy",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_cow_boy", "mood": "amused", "text": {"key": "d.e10t.boy.1", "en": "Cows never stand aside. Not for kings.", "hi": "गायें रास्ता नहीं छोड़तीं। राजाओं के लिए भी नहीं।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.boy.2", "en": "How did you know they were kings?", "hi": "तुमने कैसे जाना कि वे राजा थे?"}},
+    {"speaker": "npc_x_cow_boy", "mood": "calm", "text": {"key": "d.e10t.boy.3", "en": "I did not. They waited until the cows had passed.", "hi": "नहीं जाना। गायों के निकलने तक वे खड़े रहे।"}},
+    {
+     "speaker": "npc_x_cow_boy",
+     "mood": "amused",
+     "text": {"key": "d.e10t.boy.4", "en": "Then they went left of the sun. The dog licked my foot.", "hi": "फिर वे सूरज के बाईं ओर गए। कुत्ते ने मेरा पाँव चाटा।"}
+    }
+   ]
+  },
+  {
+   "id": "c_long_way",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "narrator",
+     "mood": "calm",
+     "text": {"key": "d.e10t.long_way.1", "en": "East to the red sea. South. West, where Dwaraka lies under the waves.", "hi": "पूरब में लाल सागर तक। दक्षिण। पश्चिम, जहाँ द्वारका लहरों के नीचे है।"}
+    },
+    {"speaker": "narrator", "mood": "calm", "text": {"key": "d.e10t.long_way.2", "en": "They walked for months. He was always one day behind.", "hi": "वे महीनों चले। वह हमेशा एक दिन पीछे रहा।"}},
+    {"speaker": "narrator", "mood": "calm", "text": {"key": "d.e10t.long_way.3", "en": "Then north.", "hi": "फिर उत्तर।"}}
+   ]
+  },
+  {
+   "id": "c_ring",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_shrine_girl",
+     "mood": "calm",
+     "text": {"key": "d.e10t.ring.1", "en": "A man left that. Both his arms were full of old scars.", "hi": "एक आदमी इसे छोड़ गया। उसकी दोनों बाँहों पर पुराने घाव थे।"}
+    },
+    {"speaker": "npc_x_shrine_girl", "mood": "amused", "text": {"key": "d.e10t.ring.2", "en": "He said his hand was tired of it.", "hi": "बोला, मेरा हाथ इससे थक गया है।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.ring.3", "en": "I know that hand.", "hi": "मैं उस हाथ को जानता हूँ।"}},
+    {"speaker": "npc_x_shrine_girl", "mood": "neutral", "text": {"key": "d.e10t.ring.4", "en": "I sweep here every day. Nobody has touched it.", "hi": "मैं रोज़ यहाँ झाड़ू लगाती हूँ। किसी ने इसे छुआ नहीं।"}}
+   ],
+   "choices": [
+    {
+     "id": "place",
+     "text": {"key": "d.e10t.ring.choice.place", "en": "Under the stone. It stays here.", "hi": "पत्थर के नीचे। यह यहीं रहेगी।"},
+     "effects": [{"do": "set_flag", "flag": "dr.ring", "value": "place"}, {"do": "add_dharma", "amount": 1}]
+    },
+    {
+     "id": "gift",
+     "text": {"key": "d.e10t.ring.choice.gift", "en": "To the girl who sweeps here.", "hi": "जो यहाँ झाड़ू लगाती है, उसे।"},
+     "effects": [{"do": "set_flag", "flag": "dr.ring", "value": "gift"}, {"do": "add_dharma", "amount": 2}]
+    },
+    {
+     "id": "keep",
+     "text": {"key": "d.e10t.ring.choice.keep", "en": "I keep it. Somebody must remember.", "hi": "मैं रखता हूँ। किसी को तो याद रखना है।"},
+     "effects": [{"do": "set_flag", "flag": "dr.ring", "value": "keep"}]
+    }
+   ]
+  },
+  {
+   "id": "c_fog",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.fog.1", "en": "No far bank. No near bank. Only a dog, somewhere.", "hi": "न वह किनारा, न यह किनारा। बस एक कुत्ता, कहीं।"}}]
+  },
+  {
+   "id": "c_fog_nila",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_nila",
+     "mood": "amused",
+     "text": {"key": "d.e10t.fog_nila.1", "en": "You leave without a word, and think the river does not tell me?", "hi": "बिना बताए जाते हो, और सोचते हो नदी मुझे नहीं बताएगी?"}
+    },
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.fog_nila.2", "en": "I hoped she would.", "hi": "आशा थी कि बताएगी।"}},
+    {"speaker": "npc_o_nila", "mood": "calm", "text": {"key": "d.e10t.fog_nila.3", "en": "Only to the other bank. Listen. There he barks.", "hi": "बस उस पार तक। सुनो। वहाँ भौंक रहा है।"}}
+   ]
+  },
+  {
+   "id": "c_ravine",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.ravine.1", "en": "There. Like smoke, one behind the other.", "hi": "वह देखो। धुएँ जैसे, एक के पीछे एक।"}},
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e10t.ravine.2", "en": "Not nearer. This walk is theirs.", "hi": "और पास नहीं। यह चलना उनका है।"}}
+   ]
+  },
+  {
+   "id": "c_grass",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.grass.1", "en": "The heavy one went aside here. Alone.", "hi": "भारी वाला यहाँ अलग मुड़ा। अकेला।"}}]
+  },
+  {
+   "id": "c_mace",
+   "kind": "choice",
+   "lines": [
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e10t.mace.1", "en": "It did not even move. It only looked at me.", "hi": "हिली तक नहीं। बस मुझे देखती रही।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.mace.2", "en": "I know one man who carried this like a walking stick.", "hi": "मैं एक ही आदमी को जानता हूँ जो इसे छड़ी की तरह लिए चलता था।"}},
+    {"speaker": "narrator", "mood": "calm", "text": {"key": "d.e10t.mace.3", "en": "Grass had begun to grow over it.", "hi": "उस पर घास चढ़ने लगी थी।"}}
+   ],
+   "choices": [
+    {
+     "id": "place",
+     "text": {"key": "d.e10t.mace.choice.place", "en": "Set it upright. Let birds sit on it.", "hi": "इसे खड़ा कर दो। पंछी इस पर बैठें।"},
+     "effects": [{"do": "set_flag", "flag": "dr.mace", "value": "place"}, {"do": "add_dharma", "amount": 1}]
+    },
+    {
+     "id": "gift",
+     "text": {"key": "d.e10t.mace.choice.gift", "en": "The next village needs ploughs. I send its smith.", "hi": "अगले गाँव को हल चाहिए। लोहार को भेजूँगा।"},
+     "effects": [{"do": "set_flag", "flag": "dr.mace", "value": "gift"}, {"do": "add_dharma", "amount": 2}]
+    },
+    {"id": "keep", "text": {"key": "d.e10t.mace.choice.keep", "en": "I carry it after him.", "hi": "मैं इसे उसके पीछे ले जाऊँगा।"}, "effects": [{"do": "set_flag", "flag": "dr.mace", "value": "keep"}]}
+   ]
+  },
+  {
+   "id": "c_weight",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e10t.weight.1", "en": "On two poles, then. I have moved bigger things.", "hi": "तो दो बल्लियों पर। मैंने इससे बड़ी चीज़ें सरकाई हैं।"}},
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e10t.weight.2", "en": "No. I have not.", "hi": "नहीं। नहीं सरकाईं।"}}
+   ]
+  },
+  {
+   "id": "c_stick_far",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_road_stick", "mood": "angry", "text": {"key": "d.e10t.stick_far.1", "en": "Stand there! What is in your bag?", "hi": "वहीं रुको! झोले में क्या है?"}}]
+  },
+  {
+   "id": "c_stick",
+   "kind": "choice",
+   "lines": [
+    {"speaker": "npc_x_road_stick", "mood": "stern", "text": {"key": "d.e10t.stick.1", "en": "I have a stick. You have none. So you pay.", "hi": "मेरे पास लाठी है। तुम्हारे पास नहीं। तो तुम दोगे।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.stick.2", "en": "Six people came by here. Did they pay?", "hi": "यहाँ से छह लोग निकले। उन्होंने दिया?"}},
+    {
+     "speaker": "npc_x_road_stick",
+     "mood": "sad",
+     "text": {"key": "d.e10t.stick.3", "en": "They had nothing. The woman smiled at me, and I let them go.", "hi": "उनके पास कुछ नहीं था। वह स्त्री मुझे देखकर मुस्कुराई, और मैंने जाने दिया।"}
+    },
+    {"speaker": "npc_x_road_stick", "mood": "afraid", "text": {"key": "d.e10t.stick.4", "en": "I have not eaten since. I think about it.", "hi": "तब से खाया नहीं। वही सोचता हूँ।"}}
+   ],
+   "choices": [
+    {
+     "id": "bread",
+     "text": {"key": "d.e10t.stick.choice.bread", "en": "Half my bread. Sit and eat.", "hi": "मेरी आधी रोटी। बैठो, खाओ।"},
+     "requires": {"type": "flag", "flag": "dr.take", "equals": "bread"},
+     "effects": [{"do": "set_flag", "flag": "dr.man", "value": "bread"}, {"do": "add_dharma", "amount": 2}]
+    },
+    {
+     "id": "water",
+     "text": {"key": "d.e10t.stick.choice.water", "en": "Drink first. Then shout at me.", "hi": "पहले पानी पियो। फिर चिल्लाना।"},
+     "requires": {"type": "flag", "flag": "dr.take", "equals": "water"},
+     "effects": [{"do": "set_flag", "flag": "dr.man", "value": "water"}, {"do": "add_dharma", "amount": 2}]
+    },
+    {
+     "id": "ring",
+     "text": {"key": "d.e10t.stick.choice.ring", "en": "Gold. It was left for somebody. Take it.", "hi": "सोना। किसी के लिए छोड़ा गया था। ले लो।"},
+     "requires": {"type": "flag", "flag": "dr.ring", "equals": "keep"},
+     "effects": [{"do": "set_flag", "flag": "dr.man", "value": "ring"}, {"do": "set_flag", "flag": "dr.ring", "value": "gift"}, {"do": "add_dharma", "amount": 2}]
+    },
+    {
+     "id": "hands",
+     "text": {"key": "d.e10t.stick.choice.hands", "en": "Look. My hands are as empty as theirs.", "hi": "देखो। मेरे हाथ भी उतने ही ख़ाली हैं।"},
+     "effects": [{"do": "set_flag", "flag": "dr.man", "value": "hands"}]
+    }
+   ]
+  },
+  {
+   "id": "c_night",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "narrator", "mood": "calm", "text": {"key": "d.e10t.night.1", "en": "He slept little. At night their feet were easier to read.", "hi": "वह कम सोता था। रात में उनके पाँव पढ़ना आसान था।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.night.2", "en": "They rested here. Seven warm places in the grass.", "hi": "वे यहाँ ठहरे थे। घास में सात गर्म जगहें।"}}
+   ]
+  },
+  {
+   "id": "c_night_lamp",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.night_lamp.1", "en": "Mother, your lamp has come a long way from your shelf.", "hi": "माँ, तुम्हारा दीया ताक से बहुत दूर आ गया।"}}]
+  },
+  {
+   "id": "c_elephants",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "urgent", "text": {"key": "d.e10t.elephants.1", "en": "The ground is humming. Sit. Do not move.", "hi": "ज़मीन गूँज रही है। बैठो। हिलो मत।"}}]
+  },
+  {
+   "id": "c_guest",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.guest.1", "en": "So. You did know I was there.", "hi": "तो तुम जानते थे कि मैं यहाँ हूँ।"}},
+    {"speaker": "narrator", "mood": "calm", "text": {"key": "d.e10t.guest.2", "en": "The dog lay down by his fire. Before morning it was gone.", "hi": "कुत्ता उसकी आग के पास लेट गया। सुबह से पहले चला गया।"}}
+   ]
+  },
+  {
+   "id": "c_guest_bread",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e10t.guest_bread.1", "en": "The other half of the bread. It was yours all along.", "hi": "रोटी का बाक़ी आधा। यह शुरू से तुम्हारा था।"}}]
+  },
+  {
+   "id": "c_spring",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.spring.1", "en": "Cold air from above. The river is young here.", "hi": "ऊपर से ठंडी हवा। यहाँ नदी अभी बच्ची है।"}}]
+  },
+  {
+   "id": "c_comb",
+   "kind": "choice",
+   "lines": [
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.comb.1", "en": "A comb. One long hair in it, white and black.", "hi": "एक कंघी। उसमें एक लंबा बाल, सफ़ेद और काला।"}},
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e10t.comb.2", "en": "A whole war was fought over that hair, people say.", "hi": "लोग कहते हैं, उन बालों के लिए पूरा युद्ध लड़ा गया।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.comb.3", "en": "Here somebody only combed it, and was done.", "hi": "यहाँ किसी ने बस उन्हें सँवारा, और बात पूरी हुई।"}}
+   ],
+   "choices": [
+    {
+     "id": "water",
+     "text": {"key": "d.e10t.comb.choice.water", "en": "Give it to the water.", "hi": "इसे पानी को दे दो।"},
+     "effects": [{"do": "set_flag", "flag": "dr.comb", "value": "water"}, {"do": "add_dharma", "amount": 1}]
+    },
+    {
+     "id": "place",
+     "text": {"key": "d.e10t.comb.choice.place", "en": "Lay it in the hollow tree.", "hi": "इसे पेड़ के कोटर में रख दो।"},
+     "effects": [{"do": "set_flag", "flag": "dr.comb", "value": "place"}, {"do": "add_dharma", "amount": 1}]
+    },
+    {"id": "keep", "text": {"key": "d.e10t.comb.choice.keep", "en": "Keep it, wrapped in cloth.", "hi": "कपड़े में लपेटकर रख लो।"}, "effects": [{"do": "set_flag", "flag": "dr.comb", "value": "keep"}]}
+   ]
+  },
+  {
+   "id": "c_white",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.white.1", "en": "Snow. It closes the road behind them like a door.", "hi": "बर्फ़। उनके पीछे राह ऐसे बंद कर रही है, जैसे द्वार।"}}]
+  },
+  {
+   "id": "c_silence",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "narrator", "mood": "calm", "text": {"key": "d.e10t.silence.1", "en": "Then there was no road any more.", "hi": "फिर कोई राह नहीं बची।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.silence.2", "en": "Bark once. I am old, not deaf.", "hi": "एक बार भौंको। मैं बूढ़ा हूँ, बहरा नहीं।"}}
+   ]
+  },
+  {
+   "id": "c_stone",
+   "kind": "choice",
+   "lines": [
+    {"speaker": "npc_yudhishthira", "mood": "calm", "text": {"key": "d.e10t.stone.1", "en": "You have walked behind us since the gate of my city.", "hi": "तुम मेरे नगर के द्वार से हमारे पीछे चल रहे हो।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.stone.2", "en": "I thought nobody saw me, king.", "hi": "मैंने सोचा, किसी ने नहीं देखा, राजन्।"}},
+    {"speaker": "npc_yudhishthira", "mood": "amused", "text": {"key": "d.e10t.stone.3", "en": "The dog did. He told nobody.", "hi": "कुत्ते ने देखा। उसने किसी से कहा नहीं।"}},
+    {"speaker": "npc_yudhishthira", "mood": "calm", "text": {"key": "d.e10t.stone.4", "en": "The others have gone a little ahead. Ask me one thing.", "hi": "बाक़ी थोड़ा आगे निकल गए हैं। एक बात पूछो।"}}
+   ],
+   "choices": [
+    {
+     "id": "why",
+     "text": {"key": "d.e10t.stone.choice.why", "en": "Why do you go, king?", "hi": "आप क्यों जा रहे हैं, राजन्?"},
+     "effects": [{"do": "set_flag", "flag": "dr.ask", "value": "why"}, {"do": "play_dialogue", "conversation": "c_why"}]
+    },
+    {
+     "id": "worth",
+     "text": {"key": "d.e10t.stone.choice.worth", "en": "Was it worth the war?", "hi": "क्या वह युद्ध के योग्य था?"},
+     "effects": [{"do": "set_flag", "flag": "dr.ask", "value": "worth"}, {"do": "play_dialogue", "conversation": "c_worth"}]
+    },
+    {
+     "id": "name",
+     "text": {"key": "d.e10t.stone.choice.name", "en": "Did you ever know my name?", "hi": "क्या आपने कभी मेरा नाम जाना?"},
+     "effects": [{"do": "set_flag", "flag": "dr.ask", "value": "name"}, {"do": "play_dialogue", "conversation": "c_name"}]
+    }
+   ]
+  },
+  {
+   "id": "c_why",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_yudhishthira",
+     "mood": "calm",
+     "text": {"key": "d.e10t.why.1", "en": "All our lives we held on. Now we learn to open the hand.", "hi": "सारा जीवन हमने मुट्ठी बाँधी। अब हाथ खोलना सीख रहे हैं।"}
+    }
+   ]
+  },
+  {
+   "id": "c_worth",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_yudhishthira",
+     "mood": "sad",
+     "text": {"key": "d.e10t.worth.1", "en": "I have asked every stone on this road. This one is kind. It is silent.", "hi": "मैंने राह के हर पत्थर से पूछा है। यह दयालु है। चुप रहता है।"}
+    }
+   ]
+  },
+  {
+   "id": "c_name",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_yudhishthira",
+     "mood": "sad",
+     "text": {"key": "d.e10t.name.1", "en": "No. You stood at my door for years, and I never asked. Tell me now.", "hi": "नहीं। तुम बरसों मेरे द्वार पर खड़े रहे, और मैंने पूछा नहीं। अब बताओ।"}
+    },
+    {
+     "speaker": "narrator",
+     "mood": "calm",
+     "text": {"key": "d.e10t.name.2", "en": "He said his name. The king said it back, slowly, as one says a prayer.", "hi": "उसने अपना नाम कहा। राजा ने उसे धीरे से दोहराया, जैसे प्रार्थना।"}
+    }
+   ]
+  },
+  {
+   "id": "c_hand",
+   "kind": "choice",
+   "lines": [
+    {"speaker": "npc_yudhishthira", "mood": "calm", "text": {"key": "d.e10t.hand.1", "en": "You carry something of ours. Is it heavy?", "hi": "तुम्हारे पास हमारा कुछ है। भारी है?"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.hand.2", "en": "It gets heavier.", "hi": "भारी होता जाता है।"}}
+   ],
+   "choices": [
+    {
+     "id": "give",
+     "text": {"key": "d.e10t.hand.choice.give", "en": "Lay it under his stone.", "hi": "इसे उनके पत्थर के नीचे रख दो।"},
+     "effects": [
+      {"do": "set_flag", "flag": "dr.ring", "value": "place", "if": {"type": "flag", "flag": "dr.ring", "equals": "keep"}},
+      {"do": "set_flag", "flag": "dr.comb", "value": "place", "if": {"type": "flag", "flag": "dr.comb", "equals": "keep"}},
+      {"do": "add_dharma", "amount": 1}
+     ]
+    },
+    {
+     "id": "hold",
+     "text": {"key": "d.e10t.hand.choice.hold", "en": "I can carry it. I have carried worse.", "hi": "मैं उठा लूँगा। इससे भारी उठाया है।"},
+     "effects": [{"do": "set_flag", "flag": "dr.held", "value": true}]
+    }
+   ]
+  },
+  {
+   "id": "c_not_yours",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_yudhishthira", "mood": "calm", "text": {"key": "d.e10t.not_yours.1", "en": "This part of the road is not yours.", "hi": "राह का यह हिस्सा तुम्हारा नहीं।"}},
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e10t.not_yours.2", "en": "Which part is mine?", "hi": "मेरा हिस्सा कौन-सा है?"}},
+    {
+     "speaker": "npc_yudhishthira",
+     "mood": "calm",
+     "text": {"key": "d.e10t.not_yours.3", "en": "You passed a well. Nobody draws water there. Go back.", "hi": "तुम एक कुएँ के पास से आए। वहाँ कोई पानी नहीं खींचता। लौट जाओ।"}
+    }
+   ]
+  },
+  {
+   "id": "c_well",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "narrator", "mood": "calm", "text": {"key": "d.e10t.well.1", "en": "He mended the hut. Two winters went over it.", "hi": "उसने झोपड़ी ठीक की। उस पर से दो जाड़े निकल गए।"}},
+    {"speaker": "npc_x_snow_pilgrim", "mood": "afraid", "text": {"key": "d.e10t.well.2", "en": "Is there water, grandfather? I came over the snow.", "hi": "पानी है, बाबा? मैं बर्फ़ पार करके आया हूँ।"}}
+   ]
+  },
+  {
+   "id": "c_last",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_snow_pilgrim", "mood": "calm", "text": {"key": "d.e10t.last.1", "en": "People say kings went up here. Did you see them?", "hi": "लोग कहते हैं, यहाँ से राजा ऊपर गए। आपने देखा?"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10t.last.2", "en": "I saw travellers. They were kind to a dog.", "hi": "मैंने राही देखे। वे एक कुत्ते पर दयालु थे।"}},
+    {"speaker": "npc_x_snow_pilgrim", "mood": "calm", "text": {"key": "d.e10t.last.3", "en": "And did they come back?", "hi": "और वे लौटे?"}},
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e10t.last.4", "en": "Drink. The road is long, and here is water.", "hi": "पियो। राह लंबी है, और पानी यहाँ है।"}}
+   ]
+  }
+ ]
+}

@@ -75,7 +75,7 @@ async function run(name, opts) {
   const finish = async (label, setup) => {
     await page.waitForFunction(() => window.__preview.game.state().mission === 'stage', null, { timeout: 180000 });
     await sleep(600);
-    await E((s) => { const g = window.__preview.game._game; const c = g.runner.ctx; if (s.hits != null) c.counters.set('hits', s.hits); if (s.seen != null) g.flags.set('ch01.half_seen', s.seen); if (s.fists) c.doneObjectives.add('beat_bullies'); }, setup);
+    await E((s) => { const g = window.__preview.game._game; const c = g.runner.ctx; if (s.hits != null) c.counters.set('hits', s.hits); if (s.seen != null) g.flags.set('ch01.half_seen', s.seen); if (s.fists) c.doneObjectives.add('beat_bullies'); c.doneObjectives.add('place_bird'); }, setup);
     const ok = await PF('finishMission');
     check(`${label}: the mission passes (test hook)`, ok);
     await page.waitForSelector('.g-screen.on.pf-done [data-action="continue"]', { timeout: 180000 });

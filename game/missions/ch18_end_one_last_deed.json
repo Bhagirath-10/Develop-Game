@@ -1,0 +1,1625 @@
+{
+ "schema_version": "1.0",
+ "id": "ch18_end_one_last_deed",
+ "kind": "story",
+ "title": {"key": "m.e10l.title", "en": "One Last Deed", "hi": "एक आख़िरी काम"},
+ "summary": {
+  "key": "m.e10l.summary",
+  "en": "The names of the small people of the war will burn at dawn. Three old friends steal them.",
+  "hi": "युद्ध के छोटे लोगों के नाम भोर में जल जाएँगे। तीन पुराने मित्र उन्हें चुराते हैं।"
+ },
+ "chapter": 18,
+ "kingdom": "kuru",
+ "tags": ["sainik", "bhanu", "vasanti", "raid", "night", "chase", "ending", "finale"],
+ "giver": {"npc": "npc_x_leaf_scribe", "office": "wanderer", "location": "loc_ld_start", "blip": {"icon": "story", "letter": "L", "color": "gold"}},
+ "availability": {"requires": [{"type": "flag", "flag": "door.lamps", "equals": true}], "hours": {"from": 6, "to": 19}, "repeatable": false, "max_kings_men": 0},
+ "trigger": {"type": "enter_blip", "location": "loc_ld_start", "radius_m": 5, "ask_to_start": true},
+ "player": {"start_as": "p_sainik", "switch_to": ["npc_p_vasanti", "npc_p_bhanu"], "outfit": "warrior", "loadout": [], "keep_loadout_after": true},
+ "kings_men": {"allowed": false},
+ "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+ "fail_tips": {
+  "v_seen": {"key": "m.e10l.tip.v_seen", "en": "Wait until the guard walks away. Then go.", "hi": "पहरेदार के दूर जाने तक रुकिए। फिर जाइए।"},
+  "woke": {"key": "m.e10l.tip.woke", "en": "Pull while he snores. Stop when his eye opens.", "hi": "वह खर्राटे ले तब खींचिए। आँख खुले तो रुकिए।"},
+  "guards_back": {"key": "m.e10l.tip.guards_back", "en": "Three baskets, one way. Run back with empty hands.", "hi": "तीन टोकरियाँ, एक रास्ता। ख़ाली हाथ दौड़कर लौटिए।"},
+  "caught": {"key": "m.e10l.tip.caught", "en": "Do not stop. Slow down only for the corners.", "hi": "रुकिए मत। बस मोड़ पर धीमे चलिए।"},
+  "wheel_gone": {"key": "m.e10l.tip.wheel_gone", "en": "It grows tired after two corners. Keep running.", "hi": "कुछ दूर पर वह थक जाता है। दौड़ते रहिए।"},
+  "died": {"key": "m.e10l.tip.died", "en": "Nobody may be hurt tonight. You neither.", "hi": "आज रात किसी को चोट न लगे। आपको भी नहीं।"}
+ },
+ "replay": {"allowed": false, "reason": "Its choices belong to the end of the story."},
+ "start_stage": "burnt_leaves",
+ "est_minutes": 17,
+ "big": {
+  "id": "one_last_deed",
+  "act": 1,
+  "of": 3,
+  "title": {"key": "m.e10l.title", "en": "One Last Deed", "hi": "एक आख़िरी काम"},
+  "hook": {"key": "m.e10l.hook", "en": "Together they are two hundred years old. Tonight they steal.", "hi": "तीनों मिलकर दो सौ साल के हैं। आज रात वे चोरी करेंगे।"},
+  "acts": [{"stage": "the_noise", "title": {"key": "m.e10l.act2", "en": "The Noise", "hi": "शोर"}}, {"stage": "the_gate", "title": {"key": "m.e10l.act3", "en": "The Names", "hi": "नाम"}}]
+ },
+ "global_fail": [{"id": "died", "when": {"type": "player_dead"}, "reason": {"key": "m.e10l.f.died", "en": "The night was too long for you.", "hi": "रात आपके लिए बहुत लंबी निकली।"}}],
+ "medals": [
+  {
+   "id": "soft_hand",
+   "text": {"key": "m.e10l.medal.soft_hand", "en": "Pull the key out in three quiet pulls", "hi": "चाबी तीन शांत खिंचावों में निकालिए"},
+   "check": {"type": "flag", "flag": "deed.key_soft", "equals": true}
+  },
+  {
+   "id": "old_man",
+   "text": {"key": "m.e10l.medal.old_man", "en": "Never run while the guards pass you", "hi": "पहरेदार पास से निकलें तो दौड़िए मत"},
+   "check": {"type": "not", "of": [{"type": "flag", "flag": "deed.ran", "equals": true}]}
+  },
+  {"id": "honest", "text": {"key": "m.e10l.medal.honest", "en": "Tell the guard the truth", "hi": "पहरेदार को सच बताइए"}, "check": {"type": "flag", "flag": "deed.answer", "equals": "truth"}}
+ ],
+ "rewards": {"xp": 1500, "skill_xp": {"gudha": 20, "bala": 20, "ratha": 20}, "standing": {"kuru": 1}},
+ "outcomes": [
+  {
+   "id": "read",
+   "actions": [
+    {"do": "set_flag", "flag": "ch18_end_one_last_deed.done", "value": true},
+    {"do": "set_flag", "flag": "ch18.done", "value": true},
+    {"do": "set_flag", "flag": "ending.sainik", "value": "lamps"},
+    {"do": "set_flag", "flag": "ending", "value": "soldier"},
+    {"do": "set_flag", "flag": "game.complete", "value": true}
+   ]
+  }
+ ],
+ "cleanup": {"despawn_mission_entities": true, "keep": []},
+ "sources": [
+  {
+   "kind": "fact",
+   "note": "After the war water was given at the river to all the dead, and the dead without kinsmen were burned together (Stri 26 and 27). Sumitra, the driver, asked Abhimanyu to turn back and then drove him into the ring (Drona 34 and 35)."
+  },
+  {"kind": "design", "note": "The palm leaves with the names of the foot soldiers, drivers and maids, the theft, the steward, the scribe, the guards and the captain are ours."}
+ ],
+ "stages": [
+  {
+   "id": "burnt_leaves",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "scribe"},
+    {"do": "despawn", "id": "steward"},
+    {"do": "despawn", "id": "burner"},
+    {"do": "despawn", "id": "obj_leaf"},
+    {"do": "set_flag", "flag": "deed.v_seen", "value": false},
+    {"do": "set_flag", "flag": "deed.v_half", "value": false},
+    {"do": "set_flag", "flag": "deed.woke", "value": false},
+    {"do": "set_flag", "flag": "deed.key_soft", "value": false},
+    {"do": "set_flag", "flag": "deed.ran", "value": false},
+    {"do": "set_flag", "flag": "deed.caught", "value": false},
+    {"do": "set_flag", "flag": "deed.wheel_gone", "value": false},
+    {"do": "set_flag", "flag": "deed.ashu", "value": false},
+    {"do": "set_flag", "flag": "deed.kshema", "value": false},
+    {"do": "set_flag", "flag": "deed.kshema_dead", "value": false},
+    {"do": "set_flag", "flag": "deed.nila", "value": false},
+    {"do": "set_flag", "flag": "deed.noise", "value": "none"},
+    {"do": "set_flag", "flag": "deed.answer", "value": "none"},
+    {"do": "set_flag", "flag": "deed.said", "value": "none"},
+    {"do": "set_flag", "flag": "deed.home", "value": "none"},
+    {
+     "do": "set_flag",
+     "flag": "deed.ashu",
+     "value": true,
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "any",
+        "of": [
+         {"type": "flag", "flag": "ch03.bhanu_blamed_ashu", "equals": true},
+         {"type": "flag", "flag": "npc.o_ashu.angry_with_bhanu", "equals": true},
+         {"type": "flag", "flag": "npc.ashu.knows_bhanu_cut_strap", "equals": true},
+         {"type": "flag", "flag": "ch13.dw_cut_traces", "equals": true},
+         {"type": "flag", "flag": "npc.ashu.grudge", "equals": true}
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "do": "set_flag",
+     "flag": "deed.kshema",
+     "value": true,
+     "if": {"type": "all", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}, {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.uneasy_with_sainik", "equals": true}]}]}
+    },
+    {"do": "set_flag", "flag": "deed.kshema_dead", "value": true, "if": {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}]}},
+    {
+     "do": "set_flag",
+     "flag": "deed.nila",
+     "value": true,
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "any",
+        "of": [{"type": "flag", "flag": "npc.o_nila.trust", "equals": 2}, {"type": "flag", "flag": "npc.o_nila.trust", "equals": 3}, {"type": "flag", "flag": "npc.o_nila.trusts_sainik", "equals": true}]
+       },
+       {"type": "not", "of": [{"type": "flag", "flag": "ch03.scout_killed", "equals": true}]}
+      ]
+     }
+    },
+    {"do": "set_time", "hour": 16.6},
+    {"do": "set_weather", "value": "clear"},
+    {"do": "spawn_npc", "id": "scribe", "npc": "npc_x_leaf_scribe", "model": "chamberlain_old", "location": "loc_ld_scribe"},
+    {"do": "spawn_npc", "id": "steward", "npc": "npc_x_old_store_steward", "model": "steward", "location": "loc_ld_steward_d"},
+    {"do": "spawn_npc", "id": "burner", "npc": "npc_x_store_boy", "model": "servant", "location": "loc_ld_burner"},
+    {"do": "perform", "id": "burner", "act": "carry", "loop": true},
+    {"do": "spawn_prop", "id": "obj_leaf", "model": "palm_leaf", "location": "loc_ld_leaf_1"},
+    {"do": "set_music", "value": "explore"},
+    {"do": "look", "seconds": 3, "m": 15, "location": "loc_ld_fire_d"},
+    {"do": "play_dialogue", "conversation": "c_leaves"}
+   ],
+   "objectives": [
+    {
+     "id": "catch_leaves",
+     "type": "collect",
+     "hud": {"key": "m.e10l.o.catch_leaves", "en": "Burning leaves fly from the fire! Catch them (5)", "hi": "आग से जलते पत्ते उड़ रहे हैं! पकड़िए (5)"},
+     "target": "obj_leaf",
+     "count": 5,
+     "params": {"start_at": "loc_ld_start", "start_near_m": 30, "apart_at": ["loc_ld_leaf_1", "loc_ld_leaf_2", "loc_ld_leaf_3", "loc_ld_leaf_4", "loc_ld_leaf_5"], "leaves": {"from": "loc_ld_fire_d"}}
+    },
+    {
+     "id": "back_to_scribe",
+     "type": "go_to",
+     "hud": {"key": "m.e10l.o.back_to_scribe", "en": "Bring them to the old scribe", "hi": "इन्हें बूढ़े लेखक के पास ले जाइए"},
+     "location": "loc_ld_day_me",
+     "radius_m": 3.4,
+     "params": {"after": "catch_leaves", "leaves": {"from": "loc_ld_fire_d"}}
+    },
+    {
+     "id": "hear_scribe",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.hear_scribe", "en": "Read one to him", "hi": "उन्हें एक पत्ता पढ़कर सुनाइए"},
+     "show_blip": false,
+     "params": {"after": "back_to_scribe", "conversation": "c_read"}
+    }
+   ],
+   "next": "three_friends"
+  },
+  {
+   "id": "three_friends",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "scribe"},
+    {"do": "despawn", "id": "steward"},
+    {"do": "despawn", "id": "burner"},
+    {"do": "despawn", "id": "bhanu"},
+    {"do": "despawn", "id": "vasanti"},
+    {"do": "despawn", "id": "ashu"},
+    {"do": "despawn", "id": "obj_leaf"},
+    {"do": "set_time", "hour": 19.4},
+    {"do": "set_weather", "value": "clear_evening"},
+    {"do": "spawn_npc", "id": "bhanu", "npc": "npc_p_bhanu", "model": "suta_old", "location": "loc_ld_y_bhanu"},
+    {"do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "sairandhri_old", "location": "loc_ld_y_vas"},
+    {"do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_ld_y_ashu", "if": {"type": "flag", "flag": "deed.ashu", "equals": true}},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_three_ashu", "if": {"type": "flag", "flag": "deed.ashu", "equals": true}}
+   ],
+   "objectives": [
+    {
+     "id": "hear_three",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.hear_three", "en": "Three old thieves in a yard. Listen", "hi": "आँगन में तीन बूढ़े चोर। सुनिए"},
+     "show_blip": false,
+     "params": {"conversation": "c_three", "start_at": "loc_ld_y_me", "start_near_m": 12}
+    },
+    {
+     "id": "hold_axle_1",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.hold_axle_1", "en": "Hold the wheel. Bhanu greases the axle", "hi": "पहिया थामिए। भानु धुरे में तेल लगाता है"},
+     "location": "loc_ld_y_axle",
+     "radius_m": 3,
+     "time_limit_s": 10,
+     "params": {"after": "hear_three", "hands": "steady"}
+    },
+    {
+     "id": "pick_noise",
+     "type": "choose",
+     "hud": {"key": "m.e10l.o.pick_noise", "en": "The guards must run to you. Choose your noise", "hi": "पहरेदार आपकी ओर दौड़ें। अपना शोर चुनिए"},
+     "params": {"after": "hold_axle_1", "conversation": "c_plan"}
+    },
+    {
+     "id": "to_vasanti",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.to_vasanti", "en": "Vasanti goes first", "hi": "पहले वसंती जाती है"},
+     "show_blip": false,
+     "params": {"conversation": "c_go", "switch_to": "p_vasanti", "after": "pick_noise"}
+    }
+   ],
+   "next": "the_lamps"
+  },
+  {
+   "id": "the_lamps",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "steward"},
+    {"do": "despawn", "id": "bhanu"},
+    {"do": "despawn", "id": "vasanti"},
+    {"do": "despawn", "id": "ashu"},
+    {"do": "despawn", "id": "watch_a"},
+    {"do": "despawn", "id": "watch_b"},
+    {"do": "despawn", "id": "watch_c"},
+    {"do": "despawn", "id": "girl"},
+    {"do": "set_flag", "flag": "deed.v_seen", "value": false},
+    {"do": "set_time", "hour": 21},
+    {"do": "set_weather", "value": "clear_night"},
+    {"do": "spawn_npc", "id": "watch_a", "npc": "npc_x_yard_guard", "model": "guard_night", "location": "loc_ld_watch_a"},
+    {"do": "spawn_npc", "id": "watch_b", "npc": "npc_x_yard_guard", "model": "guard_night", "location": "loc_ld_watch_b"},
+    {"do": "spawn_npc", "id": "watch_c", "npc": "npc_x_yard_guard", "model": "guard_night_torch", "location": "loc_ld_watch_c"},
+    {"do": "set_npc_task", "id": "watch_a", "task": "stand_guard"},
+    {"do": "set_npc_task", "id": "watch_b", "task": "stand_guard"},
+    {"do": "set_npc_task", "id": "watch_c", "task": "stand_guard"},
+    {"do": "spawn_npc", "id": "steward", "npc": "npc_x_old_store_steward", "model": "steward", "location": "loc_ld_steward"},
+    {"do": "perform", "id": "steward", "act": "lie", "loop": true},
+    {"do": "spawn_npc", "id": "girl", "npc": "npc_x_lamp_girl", "model": "maid_young", "location": "loc_ld_girl"},
+    {"do": "set_music", "value": "tension"},
+    {"do": "look", "seconds": 3, "m": 20, "location": "loc_ld_porch"},
+    {"do": "play_dialogue", "conversation": "c_lamps"}
+   ],
+   "objectives": [
+    {
+     "id": "lamp_1",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.lamp_1", "en": "You are Vasanti. Light the first lamp", "hi": "आप वसंती हैं। पहला दीया जलाइए"},
+     "location": "loc_ld_lamp_1",
+     "radius_m": 2.6,
+     "params": {"start_at": "loc_ld_v_in", "start_near_m": 16, "seconds": 4, "activity": "light_lamps"}
+    },
+    {
+     "id": "hear_guard",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.hear_guard", "en": "A guard looks at you", "hi": "एक पहरेदार आपको देखता है"},
+     "show_blip": false,
+     "params": {"after": "lamp_1", "conversation": "c_guard"}
+    },
+    {
+     "id": "lamp_2",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.lamp_2", "en": "Light the second lamp. Walk, do not hurry", "hi": "दूसरा दीया जलाइए। आराम से चलिए"},
+     "location": "loc_ld_lamp_2",
+     "radius_m": 2.6,
+     "params": {"after": "hear_guard", "seconds": 4, "activity": "light_lamps"}
+    },
+    {
+     "id": "lamp_3",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.lamp_3", "en": "Light the third lamp, near the steward", "hi": "तीसरा दीया, भंडारी के पास"},
+     "location": "loc_ld_lamp_3",
+     "radius_m": 2.6,
+     "params": {"after": "lamp_2", "seconds": 4, "activity": "light_lamps"}
+    },
+    {
+     "id": "to_porch",
+     "type": "reach_unseen",
+     "hud": {"key": "m.e10l.o.to_porch", "en": "Wait till the guard goes. Slip to the porch", "hi": "पहरेदार के जाने तक रुकिए। फिर चुपके से बरामदे तक जाइए"},
+     "location": "loc_ld_porch",
+     "radius_m": 2,
+     "params": {
+      "after": "lamp_3",
+      "watchers": ["watch_b"],
+      "detect_meter_s": 2.4,
+      "sight_m": 12,
+      "seen_flag": "deed.v_seen",
+      "half_seen_flag": "deed.v_half",
+      "comes_and_goes": {"who": "watch_b", "at": "loc_ld_watch_b", "to": "loc_ld_watch_b2", "gone_s": 13, "stay_s": 5}
+     }
+    }
+   ],
+   "fail": [{"id": "v_seen", "when": {"type": "flag", "flag": "deed.v_seen", "equals": true}, "reason": {"key": "m.e10l.f.v_seen", "en": "A guard asked too many questions.", "hi": "पहरेदार ने बहुत सवाल पूछ लिए।"}}],
+   "next": "the_key"
+  },
+  {
+   "id": "the_key",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "steward"},
+    {"do": "despawn", "id": "watch_a"},
+    {"do": "despawn", "id": "watch_b"},
+    {"do": "despawn", "id": "watch_c"},
+    {"do": "despawn", "id": "girl"},
+    {"do": "set_flag", "flag": "deed.woke", "value": false},
+    {"do": "set_time", "hour": 21.3},
+    {"do": "spawn_npc", "id": "watch_a", "npc": "npc_x_yard_guard", "model": "guard_night", "location": "loc_ld_watch_a"},
+    {"do": "spawn_npc", "id": "watch_b", "npc": "npc_x_yard_guard", "model": "guard_night", "location": "loc_ld_watch_b"},
+    {"do": "spawn_npc", "id": "watch_c", "npc": "npc_x_yard_guard", "model": "guard_night_torch", "location": "loc_ld_watch_c"},
+    {"do": "set_npc_task", "id": "watch_a", "task": "stand_guard"},
+    {"do": "set_npc_task", "id": "watch_b", "task": "stand_guard"},
+    {"do": "set_npc_task", "id": "watch_c", "task": "stand_guard"},
+    {"do": "spawn_npc", "id": "steward", "npc": "npc_x_old_store_steward", "model": "steward", "location": "loc_ld_steward"},
+    {"do": "perform", "id": "steward", "act": "lie", "loop": true},
+    {"do": "spawn_npc", "id": "girl", "npc": "npc_x_lamp_girl", "model": "maid_young", "location": "loc_ld_girl"},
+    {"do": "set_music", "value": "silence", "seconds": 60},
+    {"do": "play_dialogue", "conversation": "c_key"}
+   ],
+   "objectives": [
+    {
+     "id": "pull_key",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.pull_key", "en": "He sleeps on the key. Pull it out softly", "hi": "वह चाबी पर सोया है। धीरे से खींचिए"},
+     "location": "loc_ld_porch",
+     "radius_m": 3,
+     "time_limit_s": 17,
+     "params": {"start_at": "loc_ld_porch", "start_near_m": 8, "hands": "hush", "hands_need": 3, "hands_flag": "deed.key_soft", "hands_fail_flag": "deed.woke", "hands_misses": 4}
+    },
+    {
+     "id": "hear_girl",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.hear_girl", "en": "The girl with the lamp has seen all", "hi": "दीये वाली लड़की ने सब देख लिया"},
+     "show_blip": false,
+     "params": {"after": "pull_key", "conversation": "c_girl"}
+    }
+   ],
+   "fail": [{"id": "woke", "when": {"type": "flag", "flag": "deed.woke", "equals": true}, "reason": {"key": "m.e10l.f.woke", "en": "The steward woke up.", "hi": "भंडारी जाग गया।"}}],
+   "next": "the_way_out"
+  },
+  {
+   "id": "the_way_out",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "steward"},
+    {"do": "despawn", "id": "watch_a"},
+    {"do": "despawn", "id": "watch_b"},
+    {"do": "despawn", "id": "watch_c"},
+    {"do": "despawn", "id": "girl"},
+    {"do": "set_flag", "flag": "deed.v_seen", "value": false},
+    {"do": "set_time", "hour": 21.5},
+    {"do": "spawn_npc", "id": "watch_a", "npc": "npc_x_yard_guard", "model": "guard_night", "location": "loc_ld_watch_a"},
+    {"do": "spawn_npc", "id": "watch_b", "npc": "npc_x_yard_guard", "model": "guard_night", "location": "loc_ld_watch_b"},
+    {"do": "spawn_npc", "id": "watch_c", "npc": "npc_x_yard_guard", "model": "guard_night_torch", "location": "loc_ld_watch_c"},
+    {"do": "set_npc_task", "id": "watch_a", "task": "stand_guard"},
+    {"do": "set_npc_task", "id": "watch_b", "task": "stand_guard"},
+    {"do": "set_npc_task", "id": "watch_c", "task": "stand_guard"},
+    {"do": "spawn_npc", "id": "steward", "npc": "npc_x_old_store_steward", "model": "steward", "location": "loc_ld_steward"},
+    {"do": "perform", "id": "steward", "act": "lie", "loop": true},
+    {"do": "spawn_npc", "id": "girl", "npc": "npc_x_lamp_girl", "model": "maid_young", "location": "loc_ld_girl"},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_out"}
+   ],
+   "objectives": [
+    {
+     "id": "slip_out",
+     "type": "reach_unseen",
+     "hud": {"key": "m.e10l.o.slip_out", "en": "Slip back to the small door, behind the sacks", "hi": "बोरों और घड़ों की आड़ में छोटे दरवाज़े तक लौटिए"},
+     "location": "loc_ld_v_out",
+     "radius_m": 3,
+     "params": {
+      "start_at": "loc_ld_v_start_b",
+      "start_near_m": 12,
+      "watchers": ["watch_a"],
+      "detect_meter_s": 2.4,
+      "sight_m": 13,
+      "seen_flag": "deed.v_seen",
+      "half_seen_flag": "deed.v_half",
+      "comes_and_goes": {"who": "watch_a", "at": "loc_ld_watch_a", "to": "loc_ld_watch_a2", "gone_s": 13, "stay_s": 5}
+     }
+    },
+    {
+     "id": "to_sainik",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.to_sainik", "en": "Now the noise", "hi": "अब शोर"},
+     "show_blip": false,
+     "params": {"conversation": "c_signal", "switch_to": "p_sainik", "after": "slip_out"}
+    }
+   ],
+   "fail": [{"id": "v_seen", "when": {"type": "flag", "flag": "deed.v_seen", "equals": true}, "reason": {"key": "m.e10l.f.v_seen", "en": "A guard asked too many questions.", "hi": "पहरेदार ने बहुत सवाल पूछ लिए।"}}],
+   "next": "the_noise"
+  },
+  {
+   "id": "the_noise",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "steward"},
+    {"do": "despawn", "id": "watch_a"},
+    {"do": "despawn", "id": "watch_b"},
+    {"do": "despawn", "id": "watch_c"},
+    {"do": "despawn", "id": "girl"},
+    {"do": "despawn", "id": "vet_1"},
+    {"do": "despawn", "id": "vet_2"},
+    {"do": "despawn", "id": "vet_3"},
+    {"do": "set_time", "hour": 22},
+    {"do": "spawn_npc", "id": "watch_a", "npc": "npc_x_yard_guard", "model": "guard_night", "location": "loc_ld_run_1"},
+    {"do": "spawn_npc", "id": "watch_b", "npc": "npc_x_yard_guard", "model": "guard_night", "location": "loc_ld_watch_c"},
+    {"do": "spawn_npc", "id": "watch_c", "npc": "npc_x_yard_guard", "model": "guard_night_torch", "location": "loc_ld_watch_a"},
+    {"do": "spawn_npc", "id": "vet_1", "npc": "npc_x_vet_ekaksha", "model": "padati_old", "location": "loc_ld_vet_1"},
+    {"do": "perform", "id": "vet_1", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "vet_2", "npc": "npc_x_vet_deaf", "model": "old_man_poor", "location": "loc_ld_vet_2"},
+    {"do": "perform", "id": "vet_2", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "vet_3", "npc": "npc_x_vet_third", "model": "townsman_old", "location": "loc_ld_vet_3"},
+    {"do": "perform", "id": "vet_3", "act": "sit", "loop": true},
+    {"do": "set_music", "value": "tension"},
+    {"do": "look", "seconds": 2.5, "m": 12, "location": "loc_ld_drum"},
+    {"do": "play_dialogue", "conversation": "c_drum", "if": {"type": "flag", "flag": "deed.noise", "equals": "drum"}},
+    {"do": "play_dialogue", "conversation": "c_conch", "if": {"type": "flag", "flag": "deed.noise", "equals": "conch"}},
+    {"do": "play_dialogue", "conversation": "c_song", "if": {"type": "flag", "flag": "deed.noise", "equals": "song"}}
+   ],
+   "objectives": [
+    {
+     "id": "to_drum",
+     "type": "go_to",
+     "hud": {"key": "m.e10l.o.to_drum", "en": "You are the Sainik. Walk to the old drum", "hi": "आप सैनिक हैं। पुराने नगाड़े तक चलिए"},
+     "location": "loc_ld_drum_by",
+     "radius_m": 2.2,
+     "params": {"start_at": "loc_ld_drum_start", "start_near_m": 6}
+    },
+    {
+     "id": "noise_drum",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.noise_drum", "en": "Beat the old drum. Wake them all", "hi": "पुराना नगाड़ा पीटिए। सबको जगाइए"},
+     "location": "loc_ld_drum_by",
+     "radius_m": 3,
+     "time_limit_s": 11,
+     "params": {"after": "to_drum", "hands": "beat", "noise": {"kind": "drum", "every_s": 2.4}},
+     "if": {"type": "flag", "flag": "deed.noise", "equals": "drum"}
+    },
+    {
+     "id": "noise_conch",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.noise_conch", "en": "Blow your war conch. Long and loud", "hi": "अपना युद्ध-शंख बजाइए। लंबा और ज़ोर से"},
+     "location": "loc_ld_drum_by",
+     "radius_m": 3,
+     "time_limit_s": 12,
+     "params": {"after": "to_drum", "hands": "steady", "noise": {"kind": "conch", "every_s": 4.5}, "same_as": "noise_drum"},
+     "if": {"type": "flag", "flag": "deed.noise", "equals": "conch"}
+    },
+    {
+     "id": "noise_song",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.noise_song", "en": "Sing. Keep the beat, at least", "hi": "गाइए। कम से कम ताल तो रखिए"},
+     "location": "loc_ld_drum_by",
+     "radius_m": 3,
+     "time_limit_s": 12,
+     "params": {"after": "to_drum", "hands": "beat", "noise": {"kind": "song", "every_s": 3}, "same_as": "noise_drum"},
+     "if": {"type": "flag", "flag": "deed.noise", "equals": "song"}
+    }
+   ],
+   "next": "the_walk"
+  },
+  {
+   "id": "the_walk",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "watch_a"},
+    {"do": "despawn", "id": "watch_b"},
+    {"do": "despawn", "id": "watch_c"},
+    {"do": "despawn", "id": "vet_1"},
+    {"do": "despawn", "id": "vet_2"},
+    {"do": "despawn", "id": "vet_3"},
+    {"do": "set_time", "hour": 22.1},
+    {"do": "spawn_npc", "id": "watch_a", "npc": "npc_x_yard_guard", "model": "guard_night", "location": "loc_ld_run_1"},
+    {"do": "spawn_npc", "id": "watch_b", "npc": "npc_x_yard_guard", "model": "guard_night", "location": "loc_ld_watch_c"},
+    {"do": "spawn_npc", "id": "watch_c", "npc": "npc_x_yard_guard", "model": "guard_night_torch", "location": "loc_ld_watch_a"},
+    {"do": "spawn_npc", "id": "vet_1", "npc": "npc_x_vet_ekaksha", "model": "padati_old", "location": "loc_ld_vet_1"},
+    {"do": "perform", "id": "vet_1", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "vet_2", "npc": "npc_x_vet_deaf", "model": "old_man_poor", "location": "loc_ld_vet_2"},
+    {"do": "perform", "id": "vet_2", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "vet_3", "npc": "npc_x_vet_third", "model": "townsman_old", "location": "loc_ld_vet_3"},
+    {"do": "perform", "id": "vet_3", "act": "sit", "loop": true},
+    {"do": "set_flag", "flag": "deed.ran", "value": false},
+    {"do": "set_music", "value": "chase"}
+   ],
+   "objectives": [
+    {
+     "id": "walk_off",
+     "type": "go_to",
+     "hud": {"key": "m.e10l.o.walk_off", "en": "They come running! Walk to the fire. Slowly", "hi": "वे दौड़े आ रहे हैं! आग तक चलिए। धीरे"},
+     "location": "loc_ld_vet_me",
+     "radius_m": 2.6,
+     "params": {
+      "start_at": "loc_ld_drum_by",
+      "start_near_m": 12,
+      "goes": [
+       {"who": "watch_a", "to": ["loc_ld_run_2", "loc_ld_run_3"], "mps": 4.6, "wait_s": 1},
+       {"who": "watch_b", "to": ["loc_ld_run_2", "loc_ld_run_4"], "mps": 4.3, "wait_s": 2.2},
+       {"who": "watch_c", "to": ["loc_ld_run_2", "loc_ld_run_5"], "mps": 4, "wait_s": 3.4}
+      ],
+      "slow": {"flag": "deed.ran"}
+     }
+    }
+   ],
+   "next": "the_old_men"
+  },
+  {
+   "id": "the_old_men",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "watch_a"},
+    {"do": "despawn", "id": "watch_b"},
+    {"do": "despawn", "id": "watch_c"},
+    {"do": "despawn", "id": "vet_1"},
+    {"do": "despawn", "id": "vet_2"},
+    {"do": "despawn", "id": "vet_3"},
+    {"do": "set_time", "hour": 22.2},
+    {"do": "spawn_npc", "id": "vet_1", "npc": "npc_x_vet_ekaksha", "model": "padati_old", "location": "loc_ld_vet_1"},
+    {"do": "perform", "id": "vet_1", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "vet_2", "npc": "npc_x_vet_deaf", "model": "old_man_poor", "location": "loc_ld_vet_2"},
+    {"do": "perform", "id": "vet_2", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "vet_3", "npc": "npc_x_vet_third", "model": "townsman_old", "location": "loc_ld_vet_3"},
+    {"do": "perform", "id": "vet_3", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "watch_a", "npc": "npc_x_yard_guard", "model": "guard_night", "location": "loc_ld_run_7"},
+    {"do": "set_music", "value": "silence", "seconds": 40},
+    {"do": "play_dialogue", "conversation": "c_vets"}
+   ],
+   "objectives": [
+    {
+     "id": "sit_down",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.sit_down", "en": "Sit down. Warm your hands. Look very old", "hi": "बैठ जाइए। हाथ सेंकिए। बहुत बूढ़े दिखिए"},
+     "location": "loc_ld_vet_me",
+     "radius_m": 4,
+     "time_limit_s": 8,
+     "params": {"start_at": "loc_ld_vet_me", "start_near_m": 8, "hands": "steady", "goes": [{"who": "watch_a", "to": ["loc_ld_vet_ask"], "mps": 2.2, "wait_s": 1}]}
+    },
+    {
+     "id": "answer_guard",
+     "type": "choose",
+     "hud": {"key": "m.e10l.o.answer_guard", "en": "A guard stands over you. Answer him", "hi": "पहरेदार सिर पर खड़ा है। उत्तर दीजिए"},
+     "params": {"after": "sit_down", "conversation": "c_asked"}
+    }
+   ],
+   "next": "the_store"
+  },
+  {
+   "id": "the_store",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "bhanu"},
+    {"do": "despawn", "id": "vasanti"},
+    {"do": "despawn", "id": "ashu"},
+    {"do": "despawn", "id": "watch_a"},
+    {"do": "despawn", "id": "vet_1"},
+    {"do": "despawn", "id": "vet_2"},
+    {"do": "despawn", "id": "vet_3"},
+    {"do": "despawn", "id": "obj_cart"},
+    {"do": "despawn", "id": "obj_names"},
+    {"do": "set_time", "hour": 22.5},
+    {"do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "sairandhri_old", "location": "loc_ld_vas_lamp"},
+    {"do": "perform", "id": "vasanti", "act": "hold_torch", "loop": true},
+    {"do": "spawn_npc", "id": "bhanu", "npc": "npc_p_bhanu", "model": "suta_old", "location": "loc_ld_bhanu_c"},
+    {"do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_ld_ashu_c", "if": {"type": "flag", "flag": "deed.ashu", "equals": true}},
+    {"do": "spawn_prop", "id": "obj_cart", "model": "chariot_two_horse_light", "location": "loc_ld_cart"},
+    {"do": "spawn_prop", "id": "obj_names", "model": "cloth_bundle_leaves", "location": "loc_ld_b_wheel"},
+    {"do": "start_timer", "timer": "guards_back", "seconds": 150, "if": {"type": "flag", "flag": "deed.answer", "equals": "ghost"}},
+    {"do": "start_timer", "timer": "guards_back", "seconds": 115, "if": {"type": "not", "of": [{"type": "flag", "flag": "deed.answer", "equals": "ghost"}]}},
+    {"do": "set_music", "value": "chase"},
+    {"do": "play_dialogue", "conversation": "c_store"},
+    {"do": "play_dialogue", "conversation": "c_store_ghost", "if": {"type": "flag", "flag": "deed.answer", "equals": "ghost"}}
+   ],
+   "objectives": [
+    {
+     "id": "carry_names",
+     "type": "collect",
+     "hud": {"key": "m.e10l.o.carry_names", "en": "Carry out three baskets: wheel, comb, spear (3)", "hi": "तीन टोकरियाँ बाहर ले जाइए: पहिया, कंघी, भाला (3)"},
+     "target": "obj_names",
+     "count": 3,
+     "params": {"start_at": "loc_ld_store_in", "start_near_m": 30, "apart_at": ["loc_ld_b_wheel", "loc_ld_b_comb", "loc_ld_b_spear"], "carry_to": "loc_ld_load"}
+    },
+    {
+     "id": "to_bhanu",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.to_bhanu", "en": "Everybody up!", "hi": "सब चढ़ो!"},
+     "show_blip": false,
+     "params": {"conversation": "c_up", "switch_to": "p_bhanu", "after": "carry_names"}
+    }
+   ],
+   "fail": [{"id": "guards_back", "when": {"type": "timer_expired", "timer": "guards_back"}, "reason": {"key": "m.e10l.f.guards_back", "en": "The guards came back to the store.", "hi": "पहरेदार भंडार पर लौट आए।"}}],
+   "on_exit": [{"do": "stop_timer", "timer": "guards_back"}],
+   "next": "the_drive"
+  },
+  {
+   "id": "the_drive",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "bhanu"},
+    {"do": "despawn", "id": "vasanti"},
+    {"do": "despawn", "id": "sainik"},
+    {"do": "despawn", "id": "ashu"},
+    {"do": "despawn", "id": "car_a"},
+    {"do": "despawn", "id": "car_b"},
+    {"do": "despawn", "id": "obj_cart"},
+    {"do": "despawn", "id": "obj_names"},
+    {"do": "set_flag", "flag": "deed.caught", "value": false},
+    {"do": "set_time", "hour": 22.7},
+    {"do": "spawn_prop", "id": "obj_cart", "model": "chariot_two_horse_light", "location": "loc_ld_cart"},
+    {"do": "spawn_npc", "id": "sainik", "npc": "npc_p_sainik", "model": "guard", "location": "loc_ld_load"},
+    {"do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "sairandhri_old", "location": "loc_ld_vas_c"},
+    {"do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_ld_ashu_c", "if": {"type": "flag", "flag": "deed.ashu", "equals": true}},
+    {"do": "spawn_npc", "id": "car_a", "npc": "npc_x_watch_car", "model": "magadha_chariot", "location": "loc_ld_car_a"},
+    {"do": "spawn_npc", "id": "car_b", "npc": "npc_x_watch_car_two", "model": "magadha_chariot", "location": "loc_ld_car_b"},
+    {"do": "set_music", "value": "chase", "sting": "swell"},
+    {"do": "play_dialogue", "conversation": "c_drive"},
+    {"do": "play_dialogue", "conversation": "c_drive_ashu", "if": {"type": "flag", "flag": "deed.ashu", "equals": true}}
+   ],
+   "objectives": [
+    {
+     "id": "night_drive",
+     "type": "drive_chariot",
+     "hud": {"key": "m.e10l.o.night_drive", "en": "You are Bhanu. Drive! Two cars of the watch", "hi": "आप भानु हैं। रथ भगाइए! पहरे के दो रथ पीछे हैं"},
+     "target": "obj_cart",
+     "location": "loc_ld_q_8",
+     "radius_m": 14,
+     "params": {
+      "start_at": "loc_ld_cart",
+      "start_near_m": 30,
+      "route": ["loc_ld_q_1", "loc_ld_q_2", "loc_ld_q_3", "loc_ld_q_4", "loc_ld_q_5", "loc_ld_q_6", "loc_ld_q_7"],
+      "passenger": ["sainik", "vasanti", "ashu"],
+      "crossers": {"n": 2, "every_s": 14},
+      "hunted": {"who": ["car_a", "car_b"], "from": ["loc_ld_car_a", "loc_ld_car_t", "loc_ld_cart"], "lost_flag": "deed.caught", "stops": {"car_b": [290, "c_hay"]}}
+     }
+    }
+   ],
+   "fail": [
+    {
+     "id": "caught",
+     "when": {"type": "flag", "flag": "deed.caught", "equals": true},
+     "reason": {"key": "m.e10l.f.caught", "en": "The night watch caught your chariot.", "hi": "रात के पहरे ने आपका रथ पकड़ लिया।"}
+    },
+    {"id": "ran_down", "when": {"type": "npc_dead", "npc": "npc_a_townsman"}, "reason": {"key": "m.e10l.f.ran_down", "en": "You ran down a man in the street.", "hi": "आपने सड़क पर एक आदमी को कुचल दिया।"}}
+   ],
+   "next": "the_wheel"
+  },
+  {
+   "id": "the_wheel",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "bhanu"},
+    {"do": "despawn", "id": "vasanti"},
+    {"do": "despawn", "id": "sainik"},
+    {"do": "despawn", "id": "ashu"},
+    {"do": "despawn", "id": "car_a"},
+    {"do": "despawn", "id": "car_b"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_cart"},
+    {"do": "set_flag", "flag": "deed.wheel_gone", "value": false},
+    {"do": "set_time", "hour": 22.9},
+    {"do": "spawn_npc", "id": "sainik", "npc": "npc_p_sainik", "model": "guard", "location": "loc_ld_c2_me"},
+    {"do": "spawn_prop", "id": "obj_cart", "model": "chariot_two_horse_light", "location": "loc_ld_cart_2"},
+    {"do": "spawn_npc", "id": "bhanu", "npc": "npc_p_bhanu", "model": "suta_old", "location": "loc_ld_c2_bhanu"},
+    {"do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "sairandhri_old", "location": "loc_ld_c2_vas"},
+    {"do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_ld_c2_ashu", "if": {"type": "flag", "flag": "deed.ashu", "equals": true}},
+    {"do": "spawn_npc", "id": "obj_wheel", "npc": "npc_x_rolling_wheel", "model": "goat", "location": "loc_ld_z_0"},
+    {"do": "set_music", "value": "chase"}
+   ],
+   "objectives": [
+    {
+     "id": "wheel_off",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.wheel_off", "en": "Something rolls past you", "hi": "कुछ लुढ़कता हुआ आगे निकल गया"},
+     "show_blip": false,
+     "params": {"conversation": "c_wheel_off", "switch_to": "p_sainik", "start_at": "loc_ld_c2_bhanu", "start_near_m": 2}
+    },
+    {
+     "id": "catch_wheel",
+     "type": "follow",
+     "hud": {"key": "m.e10l.o.catch_wheel", "en": "Your wheel runs away! Run after it", "hi": "आपका पहिया भाग रहा है! उसके पीछे दौड़िए"},
+     "target": "obj_wheel",
+     "location": "loc_ld_z_6",
+     "radius_m": 6,
+     "params": {
+      "after": "wheel_off",
+      "start_at": "loc_ld_c2_me",
+      "start_near_m": 2,
+      "on_foot": true,
+      "head_start_m": 16,
+      "catch_m": 2.8,
+      "lost_flag": "deed.wheel_gone",
+      "route": ["loc_ld_z_0", "loc_ld_z_1", "loc_ld_z_2", "loc_ld_z_3", "loc_ld_z_4", "loc_ld_z_5", "loc_ld_z_6"],
+      "tire_s": 14,
+      "tire_m": 90,
+      "rolls": true
+     }
+    }
+   ],
+   "fail": [
+    {
+     "id": "wheel_gone",
+     "when": {"type": "flag", "flag": "deed.wheel_gone", "equals": true},
+     "reason": {"key": "m.e10l.f.wheel_gone", "en": "The wheel rolled away down the hill.", "hi": "पहिया ढलान से नीचे लुढ़क गया।"}
+    }
+   ],
+   "next": "the_pin"
+  },
+  {
+   "id": "the_pin",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "bhanu"},
+    {"do": "despawn", "id": "vasanti"},
+    {"do": "despawn", "id": "sainik"},
+    {"do": "despawn", "id": "ashu"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "young"},
+    {"do": "despawn", "id": "obj_cart"},
+    {"do": "set_time", "hour": 23},
+    {"do": "spawn_prop", "id": "obj_cart", "model": "chariot_two_horse_light", "location": "loc_ld_cart_2"},
+    {"do": "spawn_npc", "id": "bhanu", "npc": "npc_p_bhanu", "model": "suta_old", "location": "loc_ld_c2_bhanu"},
+    {"do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "sairandhri_old", "location": "loc_ld_c2_vas"},
+    {"do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_ld_c2_ashu", "if": {"type": "flag", "flag": "deed.ashu", "equals": true}},
+    {"do": "spawn_npc", "id": "young", "npc": "npc_x_young_watchman", "model": "padati_young", "location": "loc_ld_c2_young_0"},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_pin"}
+   ],
+   "objectives": [
+    {
+     "id": "hold_axle",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.hold_axle", "en": "Hold the axle up. Somebody comes running!", "hi": "धुरा उठाए रखिए। कोई दौड़ा आ रहा है!"},
+     "location": "loc_ld_c2_me",
+     "radius_m": 4,
+     "time_limit_s": 11,
+     "params": {"start_at": "loc_ld_c2_me", "start_near_m": 10, "hands": "steady", "goes": [{"who": "young", "to": ["loc_ld_c2_young"], "mps": 3.6, "wait_s": 1}]}
+    },
+    {
+     "id": "hear_young",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.hear_young", "en": "A very young watchman", "hi": "एक बहुत छोटा पहरेदार"},
+     "show_blip": false,
+     "params": {"after": "hold_axle", "conversation": "c_young"}
+    },
+    {
+     "id": "hammer_pin",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.hammer_pin", "en": "Beat the old pin in", "hi": "पुरानी कील ठोकिए"},
+     "location": "loc_ld_c2_me",
+     "radius_m": 4,
+     "time_limit_s": 8,
+     "params": {"after": "hear_young", "hands": "beat"}
+    },
+    {
+     "id": "to_bhanu_2",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.to_bhanu_2", "en": "It sits. For a while", "hi": "बैठ गई। कुछ देर के लिए"},
+     "show_blip": false,
+     "params": {"conversation": "c_sits", "switch_to": "p_bhanu", "after": "hammer_pin"}
+    }
+   ],
+   "next": "the_drive_on"
+  },
+  {
+   "id": "the_drive_on",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "bhanu"},
+    {"do": "despawn", "id": "vasanti"},
+    {"do": "despawn", "id": "sainik"},
+    {"do": "despawn", "id": "ashu"},
+    {"do": "despawn", "id": "car_a"},
+    {"do": "despawn", "id": "young"},
+    {"do": "despawn", "id": "captain"},
+    {"do": "despawn", "id": "gate_guard"},
+    {"do": "despawn", "id": "obj_cart"},
+    {"do": "set_flag", "flag": "deed.caught", "value": false},
+    {"do": "set_time", "hour": 23.1},
+    {"do": "spawn_prop", "id": "obj_cart", "model": "chariot_two_horse_light", "location": "loc_ld_cart_2"},
+    {"do": "spawn_npc", "id": "sainik", "npc": "npc_p_sainik", "model": "guard", "location": "loc_ld_c2_me"},
+    {"do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "sairandhri_old", "location": "loc_ld_c2_vas"},
+    {"do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_ld_c2_ashu", "if": {"type": "flag", "flag": "deed.ashu", "equals": true}},
+    {"do": "spawn_npc", "id": "car_a", "npc": "npc_x_watch_car", "model": "magadha_chariot", "location": "loc_ld_car_a_2"},
+    {"do": "spawn_npc", "id": "captain", "npc": "npc_x_river_captain", "model": "guard_captain", "location": "loc_ld_captain"},
+    {"do": "spawn_npc", "id": "gate_guard", "npc": "npc_x_gate_bar_guard", "model": "guard_night", "location": "loc_ld_g_guard_1"},
+    {"do": "set_music", "value": "chase", "sting": "swell"},
+    {"do": "play_dialogue", "conversation": "c_drive_2"}
+   ],
+   "objectives": [
+    {
+     "id": "drive_gate",
+     "type": "drive_chariot",
+     "hud": {"key": "m.e10l.o.drive_gate", "en": "They have found you. Drive to the river gate!", "hi": "उन्होंने ढूँढ़ लिया। नदी द्वार तक भगाइए!"},
+     "target": "obj_cart",
+     "location": "loc_ld_q_14",
+     "radius_m": 10,
+     "params": {
+      "start_at": "loc_ld_cart_2",
+      "start_near_m": 30,
+      "route": ["loc_ld_q_9", "loc_ld_q_10", "loc_ld_q_11", "loc_ld_q_12", "loc_ld_q_13"],
+      "passenger": ["sainik", "vasanti", "ashu"],
+      "crossers": {"n": 2, "every_s": 12},
+      "hunted": {"who": ["car_a"], "from": ["loc_ld_car_a_2", "loc_ld_car_t2", "loc_ld_cart_2"], "lost_flag": "deed.caught"}
+     }
+    }
+   ],
+   "fail": [
+    {
+     "id": "caught",
+     "when": {"type": "flag", "flag": "deed.caught", "equals": true},
+     "reason": {"key": "m.e10l.f.caught", "en": "The night watch caught your chariot.", "hi": "रात के पहरे ने आपका रथ पकड़ लिया।"}
+    },
+    {"id": "ran_down", "when": {"type": "npc_dead", "npc": "npc_a_townsman"}, "reason": {"key": "m.e10l.f.ran_down", "en": "You ran down a man in the street.", "hi": "आपने सड़क पर एक आदमी को कुचल दिया।"}}
+   ],
+   "next": "the_gate"
+  },
+  {
+   "id": "the_gate",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "bhanu"},
+    {"do": "despawn", "id": "vasanti"},
+    {"do": "despawn", "id": "sainik"},
+    {"do": "despawn", "id": "ashu"},
+    {"do": "despawn", "id": "car_a"},
+    {"do": "despawn", "id": "captain"},
+    {"do": "despawn", "id": "gate_guard"},
+    {"do": "despawn", "id": "obj_cart"},
+    {"do": "set_time", "hour": 23.3},
+    {"do": "spawn_prop", "id": "obj_cart", "model": "chariot_two_horse_light", "location": "loc_ld_cart_3"},
+    {"do": "spawn_npc", "id": "captain", "npc": "npc_x_river_captain", "model": "guard_captain", "location": "loc_ld_captain"},
+    {"do": "spawn_npc", "id": "gate_guard", "npc": "npc_x_gate_bar_guard", "model": "guard_night", "location": "loc_ld_g_guard_1"},
+    {"do": "spawn_npc", "id": "sainik", "npc": "npc_p_sainik", "model": "guard", "location": "loc_ld_g_me"},
+    {"do": "spawn_npc", "id": "bhanu", "npc": "npc_p_bhanu", "model": "suta_old", "location": "loc_ld_g_bhanu"},
+    {"do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "sairandhri_old", "location": "loc_ld_g_vas"},
+    {"do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_ld_g_ashu", "if": {"type": "flag", "flag": "deed.ashu", "equals": true}},
+    {"do": "set_music", "value": "silence", "seconds": 120}
+   ],
+   "objectives": [
+    {
+     "id": "at_bar",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.at_bar", "en": "The gate is shut. A captain waits", "hi": "द्वार बंद है। एक नायक खड़ा है"},
+     "show_blip": false,
+     "params": {"conversation": "c_bar", "switch_to": "p_sainik", "start_at": "loc_ld_g_bhanu", "start_near_m": 2}
+    },
+    {
+     "id": "tell_captain",
+     "type": "choose",
+     "hud": {"key": "m.e10l.o.tell_captain", "en": "He asks what you have stolen. Answer", "hi": "वह पूछता है, क्या चुराया। उत्तर दीजिए"},
+     "params": {"after": "at_bar", "conversation": "c_captain", "start_at": "loc_ld_g_me", "start_near_m": 2}
+    },
+    {
+     "id": "hold_lamp",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.hold_lamp", "en": "Hold the lamp still, so that he can read", "hi": "दीया स्थिर थामिए, ताकि वह पढ़ सके"},
+     "location": "loc_ld_g_me",
+     "radius_m": 5,
+     "time_limit_s": 13,
+     "params": {"after": "tell_captain", "hands": "hush"}
+    },
+    {
+     "id": "hear_father",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.hear_father", "en": "He has stopped at one leaf", "hi": "वह एक पत्ते पर रुक गया है"},
+     "show_blip": false,
+     "params": {"conversation": "c_father", "switch_to": "p_bhanu", "after": "hold_lamp"}
+    }
+   ],
+   "next": "the_moon_road"
+  },
+  {
+   "id": "the_moon_road",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "bhanu"},
+    {"do": "despawn", "id": "vasanti"},
+    {"do": "despawn", "id": "sainik"},
+    {"do": "despawn", "id": "ashu"},
+    {"do": "despawn", "id": "car_a"},
+    {"do": "despawn", "id": "captain"},
+    {"do": "despawn", "id": "gate_guard"},
+    {"do": "despawn", "id": "obj_cart"},
+    {"do": "set_time", "hour": 23.6},
+    {"do": "spawn_prop", "id": "obj_cart", "model": "chariot_two_horse_light", "location": "loc_ld_cart_4"},
+    {"do": "spawn_npc", "id": "sainik", "npc": "npc_p_sainik", "model": "guard", "location": "loc_ld_g_me"},
+    {"do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "sairandhri_old", "location": "loc_ld_g_vas"},
+    {"do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_ld_g_ashu", "if": {"type": "flag", "flag": "deed.ashu", "equals": true}},
+    {"do": "spawn_npc", "id": "car_a", "npc": "npc_x_watch_car", "model": "magadha_chariot", "location": "loc_ld_car_4"},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_road"},
+    {"do": "play_dialogue", "conversation": "c_road_scout", "if": {"type": "flag", "flag": "ch03.scout_killed", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_road_two", "if": {"type": "mission_passed", "mission": "ch15_the_elephant_screen_p"}},
+    {"do": "play_dialogue", "conversation": "c_road_rudra", "if": {"type": "mission_passed", "mission": "ch17_fuel_for_the_pyres"}},
+    {"do": "play_dialogue", "conversation": "c_road_end"}
+   ],
+   "objectives": [
+    {
+     "id": "slow_road",
+     "type": "drive_chariot",
+     "hud": {"key": "m.e10l.o.slow_road", "en": "Drive to the river steps. Nobody hunts you now", "hi": "नदी की सीढ़ियों तक चलिए। अब कोई पीछा नहीं करता"},
+     "target": "obj_cart",
+     "location": "loc_ld_o_4",
+     "radius_m": 9,
+     "params": {
+      "start_at": "loc_ld_cart_4",
+      "start_near_m": 30,
+      "route": ["loc_ld_o_1", "loc_ld_o_2", "loc_ld_o_3"],
+      "passenger": ["sainik", "vasanti", "ashu"],
+      "hunted": {"who": ["car_a"], "from": ["loc_ld_car_4", "loc_ld_cart_4"], "friendly": true}
+     }
+    }
+   ],
+   "next": "the_river"
+  },
+  {
+   "id": "the_river",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "bhanu"},
+    {"do": "despawn", "id": "vasanti"},
+    {"do": "despawn", "id": "sainik"},
+    {"do": "despawn", "id": "ashu"},
+    {"do": "despawn", "id": "car_a"},
+    {"do": "despawn", "id": "captain"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_cart"},
+    {"do": "despawn", "id": "obj_boat"},
+    {"do": "set_time", "hour": 0.6},
+    {"do": "spawn_npc", "id": "sainik", "npc": "npc_p_sainik", "model": "guard", "location": "loc_ld_s_me"},
+    {"do": "spawn_prop", "id": "obj_cart", "model": "chariot_two_horse_light", "location": "loc_ld_cart_5"},
+    {"do": "spawn_npc", "id": "bhanu", "npc": "npc_p_bhanu", "model": "suta_old", "location": "loc_ld_s_bhanu"},
+    {"do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "sairandhri_old", "location": "loc_ld_s_vas"},
+    {"do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_ld_s_ashu", "if": {"type": "flag", "flag": "deed.ashu", "equals": true}},
+    {"do": "spawn_npc", "id": "captain", "npc": "npc_x_river_captain", "model": "guard_captain", "location": "loc_ld_s_captain"},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_ld_s_nila", "if": {"type": "flag", "flag": "deed.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ld_s_kshema", "if": {"type": "flag", "flag": "deed.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_old_mother", "model": "village_woman_old", "location": "loc_ld_s_kshema", "if": {"type": "flag", "flag": "deed.kshema_dead", "equals": true}},
+    {"do": "spawn_prop", "id": "obj_boat", "model": "boat_dugout", "location": "loc_ld_s_boat", "if": {"type": "flag", "flag": "deed.nila", "equals": true}},
+    {"do": "perform", "id": "bhanu", "act": "sit", "loop": true},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_shore_nila", "if": {"type": "flag", "flag": "deed.nila", "equals": true}}
+   ],
+   "objectives": [
+    {
+     "id": "at_river",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.at_river", "en": "The river steps. Nobody is missing", "hi": "नदी की सीढ़ियाँ। कोई छूटा नहीं"},
+     "show_blip": false,
+     "params": {"conversation": "c_river", "switch_to": "p_sainik", "start_at": "loc_ld_s_bhanu", "start_near_m": 2}
+    },
+    {
+     "id": "lamp_small",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.lamp_small", "en": "Set a lamp down for the first names", "hi": "पहले नामों के लिए पानी पर दीया रखिए"},
+     "location": "loc_ld_s_lamp_1",
+     "radius_m": 2.8,
+     "params": {"after": "at_river", "start_at": "loc_ld_s_me", "start_near_m": 2, "seconds": 5, "activity": "light_lamps", "lamps": {"from": "loc_ld_s_water", "to": 14}}
+    },
+    {
+     "id": "hear_small",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.hear_small", "en": "Vasanti reads", "hi": "वसंती पढ़ती है"},
+     "show_blip": false,
+     "params": {"after": "lamp_small", "conversation": "c_small", "lamps": {"from": "loc_ld_s_water", "to": 24}}
+    },
+    {
+     "id": "lamp_ours",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.lamp_ours", "en": "Set a lamp down for one you knew", "hi": "अब उसके लिए, जिसे आप ख़ुद जानते थे"},
+     "location": "loc_ld_s_lamp_2",
+     "radius_m": 2.8,
+     "params": {"after": "hear_small", "seconds": 5, "activity": "light_lamps", "lamps": {"from": "loc_ld_s_water", "to": 40}}
+    },
+    {
+     "id": "hear_ours",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.hear_ours", "en": "Bhanu reads", "hi": "भानु पढ़ता है"},
+     "show_blip": false,
+     "params": {"after": "lamp_ours", "conversation": "c_kshema_name", "lamps": {"from": "loc_ld_s_water", "to": 52}},
+     "if": {"type": "flag", "flag": "deed.kshema_dead", "equals": true}
+    },
+    {
+     "id": "hear_kshema",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.hear_kshema", "en": "Kshema reads", "hi": "क्षेम पढ़ता है"},
+     "show_blip": false,
+     "params": {"after": "lamp_ours", "conversation": "c_kshema_reads", "lamps": {"from": "loc_ld_s_water", "to": 52}, "same_as": "hear_ours"},
+     "if": {"type": "flag", "flag": "deed.kshema", "equals": true}
+    },
+    {
+     "id": "hear_bhanu",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.hear_bhanu", "en": "Bhanu reads", "hi": "भानु पढ़ता है"},
+     "show_blip": false,
+     "params": {"after": "lamp_ours", "conversation": "c_bhanu_reads", "lamps": {"from": "loc_ld_s_water", "to": 52}, "same_as": "hear_ours"},
+     "if": {"type": "not", "of": [{"type": "any", "of": [{"type": "flag", "flag": "deed.kshema", "equals": true}, {"type": "flag", "flag": "deed.kshema_dead", "equals": true}]}]}
+    }
+   ],
+   "next": "the_last_leaf"
+  },
+  {
+   "id": "the_last_leaf",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "bhanu"},
+    {"do": "despawn", "id": "vasanti"},
+    {"do": "despawn", "id": "sainik"},
+    {"do": "despawn", "id": "ashu"},
+    {"do": "despawn", "id": "captain"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_cart"},
+    {"do": "despawn", "id": "obj_boat"},
+    {"do": "set_time", "hour": 2},
+    {"do": "spawn_prop", "id": "obj_cart", "model": "chariot_two_horse_light", "location": "loc_ld_cart_5"},
+    {"do": "spawn_npc", "id": "bhanu", "npc": "npc_p_bhanu", "model": "suta_old", "location": "loc_ld_s_bhanu"},
+    {"do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "sairandhri_old", "location": "loc_ld_s_vas"},
+    {"do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_ld_s_ashu", "if": {"type": "flag", "flag": "deed.ashu", "equals": true}},
+    {"do": "spawn_npc", "id": "captain", "npc": "npc_x_river_captain", "model": "guard_captain", "location": "loc_ld_s_captain"},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_ld_s_nila", "if": {"type": "flag", "flag": "deed.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_ld_s_kshema", "if": {"type": "flag", "flag": "deed.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_old_mother", "model": "village_woman_old", "location": "loc_ld_s_kshema", "if": {"type": "flag", "flag": "deed.kshema_dead", "equals": true}},
+    {"do": "spawn_prop", "id": "obj_boat", "model": "boat_dugout", "location": "loc_ld_s_boat", "if": {"type": "flag", "flag": "deed.nila", "equals": true}},
+    {"do": "perform", "id": "bhanu", "act": "sit", "loop": true},
+    {"do": "set_music", "value": "calm"}
+   ],
+   "objectives": [
+    {
+     "id": "leaves_home",
+     "type": "choose",
+     "hud": {"key": "m.e10l.o.leaves_home", "en": "The leaves need a home. Decide where they go", "hi": "पत्तों को घर चाहिए। तय कीजिए, वे कहाँ जाएँ"},
+     "params": {"conversation": "c_home", "great_choice": true, "start_at": "loc_ld_s_me", "start_near_m": 12, "lamps": {"from": "loc_ld_s_water", "to": 70}}
+    },
+    {
+     "id": "lamp_last",
+     "type": "wait",
+     "hud": {"key": "m.e10l.o.lamp_last", "en": "Set down the last lamp in the basket", "hi": "टोकरी में एक दीया बचा है। उसे रखिए"},
+     "location": "loc_ld_s_lamp_3",
+     "radius_m": 2.8,
+     "params": {"after": "leaves_home", "seconds": 5, "activity": "light_lamps", "lamps": {"from": "loc_ld_s_water", "to": 90}}
+    },
+    {
+     "id": "last_word",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e10l.o.last_word", "en": "Three friends and one empty leaf", "hi": "तीन मित्र और एक ख़ाली पत्ता"},
+     "show_blip": false,
+     "params": {"after": "lamp_last", "conversation": "c_last", "lamps": {"from": "loc_ld_s_water", "to": 90}}
+    }
+   ],
+   "next": "pass"
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "c_leaves",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_old_store_steward", "mood": "stern", "text": {"key": "d.e10l.leaves.1", "en": "Burn it all. New grain comes tomorrow.", "hi": "सब जला दो। कल नया अनाज आएगा।"}},
+    {"speaker": "npc_x_leaf_scribe", "mood": "sad", "text": {"key": "d.e10l.leaves.2", "en": "Sir, these are the lists of the war. The dead.", "hi": "श्रीमान, ये युद्ध की सूचियाँ हैं। मरे हुओं की।"}},
+    {
+     "speaker": "npc_x_old_store_steward",
+     "mood": "neutral",
+     "text": {"key": "d.e10l.leaves.3", "en": "The kings have theirs, in a gold box. Whose are these?", "hi": "राजाओं की तो सोने के संदूक में है। ये किनकी हैं?"}
+    },
+    {"speaker": "npc_x_leaf_scribe", "mood": "sad", "text": {"key": "d.e10l.leaves.4", "en": "Foot soldiers. Drivers. Maids.", "hi": "पैदल सैनिक। सारथी। दासियाँ।"}},
+    {"speaker": "npc_x_old_store_steward", "mood": "neutral", "text": {"key": "d.e10l.leaves.5", "en": "Then they will burn well.", "hi": "तो अच्छी जलेंगी।"}}
+   ]
+  },
+  {
+   "id": "c_read",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_leaf_scribe", "mood": "calm", "text": {"key": "d.e10l.read.1", "en": "My eyes are old. What does that one say?", "hi": "मेरी आँखें बूढ़ी हैं। उस पर क्या लिखा है?"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10l.read.2", "en": "\"Keshava. Driver. He held the horses still to the end.\"", "hi": "\"केशव। सारथी। अंत तक घोड़ों को थामे रहा।\""}},
+    {"speaker": "npc_x_leaf_scribe", "mood": "sad", "text": {"key": "d.e10l.read.3", "en": "That leaf is all there is of him.", "hi": "उसका बस यह एक पत्ता बचा है।"}},
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e10l.read.4", "en": "And tonight?", "hi": "और आज रात?"}},
+    {
+     "speaker": "npc_x_leaf_scribe",
+     "mood": "amused",
+     "text": {"key": "d.e10l.read.5", "en": "Tonight the store is locked. The steward sleeps on the key. I have said nothing.", "hi": "आज रात भंडार बंद है। भंडारी चाबी पर सोता है। मैंने कुछ नहीं कहा।"}
+    },
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e10l.read.6", "en": "You said it very clearly.", "hi": "आपने बहुत साफ़ कहा।"}}
+   ]
+  },
+  {
+   "id": "c_three",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_vasanti", "mood": "amused", "text": {"key": "d.e10l.three.1", "en": "A theft. At our age.", "hi": "चोरी। इस उम्र में।"}},
+    {"speaker": "p_bhanu", "mood": "amused", "text": {"key": "d.e10l.three.2", "en": "At our age nobody looks at us. It is perfect.", "hi": "इस उम्र में हमें कोई देखता नहीं। इससे अच्छा क्या।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10l.three.3", "en": "It is not theft. They are our people.", "hi": "यह चोरी नहीं। वे हमारे लोग हैं।"}},
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {"key": "d.e10l.three.4", "en": "I trained the girl who holds the steward's lamp. I get the key.", "hi": "भंडारी का दीया जो लड़की थामती है, उसे मैंने सिखाया है। चाबी मैं लाऊँगी।"}
+    },
+    {"speaker": "p_bhanu", "mood": "proud", "text": {"key": "d.e10l.three.5", "en": "I drive. The axle pin is older than you.", "hi": "रथ मैं हाँकूँगा। धुरे की कील तुमसे बूढ़ी है।"}},
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e10l.three.6", "en": "Nothing is older than me.", "hi": "मुझसे बूढ़ा कुछ नहीं।"}}
+   ]
+  },
+  {
+   "id": "c_three_ashu",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "amused",
+     "text": {"key": "d.e10l.three_ashu.1", "en": "I came to see him drive into a wall. I have waited thirty years.", "hi": "मैं इसे दीवार में रथ मारते देखने आया हूँ। तीस साल से राह देख रहा हूँ।"}
+    },
+    {"speaker": "p_bhanu", "mood": "amused", "text": {"key": "d.e10l.three_ashu.2", "en": "Good. Then you can hold the spare pin.", "hi": "अच्छा। तो फ़ालतू कील तुम पकड़ना।"}}
+   ]
+  },
+  {
+   "id": "c_plan",
+   "kind": "choice",
+   "lines": [{"speaker": "p_vasanti", "mood": "stern", "text": {"key": "d.e10l.plan.1", "en": "The guards must all run to the far side. What is loud?", "hi": "सब पहरेदार दूसरी ओर दौड़ें। ज़ोर का क्या है?"}}],
+   "choices": [
+    {"id": "drum", "text": {"key": "d.e10l.plan.choice.drum", "en": "The old drum of the watch.", "hi": "पहरे का पुराना नगाड़ा।"}, "effects": [{"do": "set_flag", "flag": "deed.noise", "value": "drum"}]},
+    {"id": "conch", "text": {"key": "d.e10l.plan.choice.conch", "en": "My war conch.", "hi": "मेरा युद्ध-शंख।"}, "effects": [{"do": "set_flag", "flag": "deed.noise", "value": "conch"}]},
+    {"id": "song", "text": {"key": "d.e10l.plan.choice.song", "en": "I sing.", "hi": "मैं गाऊँगा।"}, "effects": [{"do": "set_flag", "flag": "deed.noise", "value": "song"}]}
+   ]
+  },
+  {
+   "id": "c_go",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_bhanu", "mood": "afraid", "text": {"key": "d.e10l.go.1", "en": "I still say, not the singing.", "hi": "मैं अब भी कहता हूँ, गाना नहीं।"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.go.2", "en": "First the key. A lamp, please. An empty hand is a thief.", "hi": "पहले चाबी। एक दीया दो। ख़ाली हाथ चोर का होता है।"}}
+   ]
+  },
+  {
+   "id": "c_lamps",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.lamps.1", "en": "Nobody looks at a woman who lights lamps.", "hi": "दीया जलाती स्त्री को कोई नहीं देखता।"}},
+    {"speaker": "p_vasanti", "mood": "amused", "text": {"key": "d.e10l.lamps.2", "en": "I have built a whole life on that.", "hi": "मेरा पूरा जीवन इसी पर टिका है।"}}
+   ]
+  },
+  {
+   "id": "c_guard",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_yard_guard", "mood": "stern", "text": {"key": "d.e10l.guard.1", "en": "You. You are new here.", "hi": "तुम। तुम यहाँ नई हो।"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.guard.2", "en": "I am old here. That is the opposite.", "hi": "मैं यहाँ पुरानी हूँ। यह उलटी बात है।"}},
+    {"speaker": "npc_x_yard_guard", "mood": "neutral", "text": {"key": "d.e10l.guard.3", "en": "Oh. Good evening, mother.", "hi": "ओह। शुभ संध्या, माँ।"}}
+   ]
+  },
+  {
+   "id": "c_key",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_old_store_steward", "mood": "neutral", "text": {"key": "d.e10l.key.1", "en": "(asleep) Not the ghee. Anything but the ghee.", "hi": "(नींद में) घी नहीं। घी छोड़कर कुछ भी।"}},
+    {"speaker": "p_vasanti", "mood": "amused", "text": {"key": "d.e10l.key.2", "en": "Dream on, little brother. Nobody wants your ghee.", "hi": "सोते रहो, भैया। तुम्हारा घी किसी को नहीं चाहिए।"}}
+   ]
+  },
+  {
+   "id": "c_girl",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_lamp_girl", "mood": "afraid", "text": {"key": "d.e10l.girl.1", "en": "Teacher? What are you doing?", "hi": "गुरुजी? आप क्या कर रही हैं?"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.girl.2", "en": "What did I teach you to see, at night?", "hi": "रात में क्या देखना सिखाया था मैंने?"}},
+    {"speaker": "npc_x_lamp_girl", "mood": "amused", "text": {"key": "d.e10l.girl.3", "en": "A lamp that needs oil.", "hi": "दीया, जिसमें तेल कम है।"}},
+    {"speaker": "p_vasanti", "mood": "proud", "text": {"key": "d.e10l.girl.4", "en": "Good girl. Go and fill it. Slowly.", "hi": "शाबाश। जाओ, भर लाओ। धीरे-धीरे।"}}
+   ]
+  },
+  {
+   "id": "c_out",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.out.1", "en": "In is easy. Out is the art.", "hi": "भीतर जाना आसान है। बाहर आना कला है।"}}]
+  },
+  {
+   "id": "c_signal",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.signal.1", "en": "I have it. And nobody has lost any sleep.", "hi": "मिल गई। और किसी की नींद नहीं टूटी।"}},
+    {"speaker": "p_vasanti", "mood": "amused", "text": {"key": "d.e10l.signal.2", "en": "Now, old bull. Make your noise.", "hi": "अब, बूढ़े साँड़। शोर मचाओ।"}}
+   ]
+  },
+  {
+   "id": "c_drum",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_sainik",
+     "mood": "amused",
+     "text": {"key": "d.e10l.drum.1", "en": "Hello, old friend. Nobody has hit you for years either.", "hi": "कैसे हो, पुराने मित्र। तुम्हें भी बरसों से किसी ने नहीं पीटा।"}
+    }
+   ]
+  },
+  {
+   "id": "c_conch",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10l.conch.1", "en": "With this we called ten thousand men. Three will do.", "hi": "इससे हमने दस हज़ार लोगों को बुलाया था। आज तीन काफ़ी हैं।"}}]
+  },
+  {
+   "id": "c_song",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_sainik",
+     "mood": "proud",
+     "text": {"key": "d.e10l.song.1", "en": "(sings) \"The moon is round, the bread is round, my wife is...\"", "hi": "(गाता है) \"चाँद है गोल, रोटी है गोल, मेरी घरवाली...\""}
+    },
+    {"speaker": "npc_x_yard_guard", "mood": "afraid", "text": {"key": "d.e10l.song.2", "en": "(far away) Somebody is being killed! Over there!", "hi": "(दूर से) वहाँ किसी की जान जा रही है!"}}
+   ]
+  },
+  {
+   "id": "c_vets",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_vet_ekaksha", "mood": "amused", "text": {"key": "d.e10l.vets.1", "en": "Did you hear that? Sit, brother. You are out of breath.", "hi": "सुना तुमने? बैठो, भाई। तुम्हारी साँस फूली है।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10l.vets.2", "en": "At our age one is always out of breath.", "hi": "इस उम्र में साँस फूली ही रहती है।"}},
+    {"speaker": "npc_x_vet_third", "mood": "amused", "text": {"key": "d.e10l.vets.3", "en": "He smells of trouble. Give him the warm place.", "hi": "इससे शरारत की बू आती है। इसे गर्म जगह दो।"}},
+    {"speaker": "npc_x_vet_deaf", "mood": "neutral", "text": {"key": "d.e10l.vets.4", "en": "What trouble?", "hi": "कौन-सी बारात?"}}
+   ]
+  },
+  {
+   "id": "c_asked",
+   "kind": "choice",
+   "lines": [{"speaker": "npc_x_yard_guard", "mood": "stern", "text": {"key": "d.e10l.asked.1", "en": "You there! Who made that noise?", "hi": "तुम लोग! वह शोर किसने मचाया?"}}],
+   "choices": [
+    {
+     "id": "truth",
+     "text": {"key": "d.e10l.asked.choice.truth", "en": "I did.", "hi": "मैंने।"},
+     "effects": [{"do": "set_flag", "flag": "deed.answer", "value": "truth"}, {"do": "add_dharma", "amount": 1}, {"do": "play_dialogue", "conversation": "c_ans_truth"}]
+    },
+    {
+     "id": "ghost",
+     "text": {"key": "d.e10l.asked.choice.ghost", "en": "The old watch. They come on still nights.", "hi": "पुराना पहरा। शांत रातों में वे आते हैं।"},
+     "effects": [{"do": "set_flag", "flag": "deed.answer", "value": "ghost"}, {"do": "play_dialogue", "conversation": "c_ans_ghost"}]
+    },
+    {
+     "id": "deaf",
+     "text": {"key": "d.e10l.asked.choice.deaf", "en": "My son? He is well, thank you.", "hi": "मेरा बेटा? ठीक है, धन्यवाद।"},
+     "effects": [{"do": "set_flag", "flag": "deed.answer", "value": "deaf"}, {"do": "play_dialogue", "conversation": "c_ans_deaf"}]
+    }
+   ]
+  },
+  {
+   "id": "c_ans_truth",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_yard_guard", "mood": "amused", "text": {"key": "d.e10l.ans_truth.1", "en": "You, grandfather? Of course. And I am Arjuna.", "hi": "तुमने, बाबा? हाँ हाँ। और मैं अर्जुन हूँ।"}},
+    {"speaker": "npc_x_vet_ekaksha", "mood": "amused", "text": {"key": "d.e10l.ans_truth.2", "en": "He told you. Nobody can say he did not.", "hi": "इसने तो बता दिया। कोई न कहे कि नहीं बताया।"}}
+   ]
+  },
+  {
+   "id": "c_ans_ghost",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_yard_guard", "mood": "afraid", "text": {"key": "d.e10l.ans_ghost.1", "en": "There is no old watch. Is there?", "hi": "पुराना पहरा कोई नहीं है। है क्या?"}},
+    {
+     "speaker": "npc_x_vet_third",
+     "mood": "calm",
+     "text": {"key": "d.e10l.ans_ghost.2", "en": "They ask for one thing only. That somebody says their names.", "hi": "वे एक ही चीज़ माँगते हैं। कोई उनके नाम ले।"}
+    }
+   ]
+  },
+  {
+   "id": "c_ans_deaf",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_yard_guard", "mood": "angry", "text": {"key": "d.e10l.ans_deaf.1", "en": "The NOISE! Who made it?", "hi": "शोर! शोर किसने मचाया?"}},
+    {"speaker": "npc_x_vet_deaf", "mood": "calm", "text": {"key": "d.e10l.ans_deaf.2", "en": "Six sons. All well.", "hi": "छह बेटे। सब ठीक।"}},
+    {"speaker": "npc_x_yard_guard", "mood": "sad", "text": {"key": "d.e10l.ans_deaf.3", "en": "Forget it.", "hi": "रहने दो।"}}
+   ]
+  },
+  {
+   "id": "c_store",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {"key": "d.e10l.store.1", "en": "The scribe draws pictures. Wheel, comb, spear. Those are ours.", "hi": "लेखक चित्र बनाता है। पहिया, कंघी, भाला। ये हमारे हैं।"}
+    },
+    {"speaker": "p_sainik", "mood": "neutral", "text": {"key": "d.e10l.store.2", "en": "And the crowns?", "hi": "और मुकुट?"}},
+    {"speaker": "p_vasanti", "mood": "amused", "text": {"key": "d.e10l.store.3", "en": "They have their gold box. Carry!", "hi": "उनका सोने का संदूक है। उठाओ!"}}
+   ]
+  },
+  {
+   "id": "c_store_ghost",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "amused",
+     "text": {"key": "d.e10l.store_ghost.1", "en": "The guards are at the drum, saying names to it. What did you do?", "hi": "पहरेदार नगाड़े के सामने नाम ले रहे हैं। तुमने क्या किया?"}
+    }
+   ]
+  },
+  {
+   "id": "c_up",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_bhanu", "mood": "urgent", "text": {"key": "d.e10l.up.1", "en": "Up! Somebody has found an open door!", "hi": "चढ़ो! किसी को खुला दरवाज़ा मिल गया!"}},
+    {"speaker": "p_sainik", "mood": "afraid", "text": {"key": "d.e10l.up.2", "en": "I was told there would be a step.", "hi": "मुझसे कहा था, चढ़ने को पायदान होगा।"}}
+   ]
+  },
+  {
+   "id": "c_drive",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_bhanu", "mood": "proud", "text": {"key": "d.e10l.drive.1", "en": "Hold on. This is how we drove when we had knees.", "hi": "पकड़कर बैठो। जब घुटने थे, तब हम ऐसे हाँकते थे।"}}]
+  },
+  {
+   "id": "c_drive_ashu",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_ashu", "mood": "urgent", "text": {"key": "d.e10l.drive_ashu.1", "en": "Left! No, the other left! Who taught you?", "hi": "बाएँ! नहीं, दूसरा बायाँ! किसने सिखाया तुम्हें?"}},
+    {"speaker": "p_bhanu", "mood": "amused", "text": {"key": "d.e10l.drive_ashu.2", "en": "You did. By losing.", "hi": "तुमने। हार-हारकर।"}}
+   ]
+  },
+  {
+   "id": "c_hay",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e10l.hay.1", "en": "One of them has found the hay.", "hi": "उनमें से एक को भूसा मिल गया।"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.hay.2", "en": "Soft. Good. Nobody is hurt.", "hi": "नरम है। अच्छा है। किसी को चोट नहीं आई।"}}
+   ]
+  },
+  {
+   "id": "c_wheel_off",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_vasanti", "mood": "neutral", "text": {"key": "d.e10l.wheel_off.1", "en": "Bhanu. A wheel is overtaking us.", "hi": "भानु। एक पहिया हमसे आगे निकल रहा है।"}},
+    {"speaker": "p_bhanu", "mood": "proud", "text": {"key": "d.e10l.wheel_off.2", "en": "A good wheel. Who made it?", "hi": "अच्छा पहिया है। किसने बनाया?"}},
+    {"speaker": "p_vasanti", "mood": "urgent", "text": {"key": "d.e10l.wheel_off.3", "en": "You did. It is OURS!", "hi": "तुमने। वह हमारा है!"}},
+    {
+     "speaker": "p_sainik",
+     "mood": "amused",
+     "text": {"key": "d.e10l.wheel_off.4", "en": "I go. I have run from worse things. Now I run after one.", "hi": "मैं जाता हूँ। इससे बुरी चीज़ों से भागा हूँ। आज पीछे भागूँगा।"}
+    }
+   ]
+  },
+  {
+   "id": "c_pin",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_bhanu", "mood": "stern", "text": {"key": "d.e10l.pin.1", "en": "Lift. Higher. You were stronger in the war.", "hi": "उठाओ। और ऊपर। युद्ध में तुम ज़्यादा मज़बूत थे।"}},
+    {"speaker": "p_sainik", "mood": "angry", "text": {"key": "d.e10l.pin.2", "en": "In the war I had breakfast.", "hi": "युद्ध में मुझे नाश्ता मिलता था।"}}
+   ]
+  },
+  {
+   "id": "c_young",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_young_watchman", "mood": "urgent", "text": {"key": "d.e10l.young.1", "en": "Grandfather! Did a chariot with thieves come by?", "hi": "बाबा! चोरों का रथ यहाँ से गया?"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10l.young.2", "en": "Just now. Very fast.", "hi": "अभी-अभी। बहुत तेज़।"}},
+    {"speaker": "npc_x_young_watchman", "mood": "neutral", "text": {"key": "d.e10l.young.3", "en": "And yours?", "hi": "और आपका?"}},
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e10l.young.4", "en": "Ours is slow.", "hi": "हमारा धीमा है।"}},
+    {"speaker": "npc_x_young_watchman", "mood": "calm", "text": {"key": "d.e10l.young.5", "en": "You hold it wrong. Let me. On three.", "hi": "आप ग़लत पकड़े हैं। मुझे दीजिए। तीन पर।"}},
+    {"speaker": "p_bhanu", "mood": "amused", "text": {"key": "d.e10l.young.6", "en": "A good boy. Never join the watch.", "hi": "भला लड़का है। पहरे में कभी मत जाना।"}},
+    {"speaker": "npc_x_young_watchman", "mood": "proud", "text": {"key": "d.e10l.young.7", "en": "I am the watch.", "hi": "मैं ही पहरा हूँ।"}}
+   ]
+  },
+  {
+   "id": "c_sits",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_bhanu", "mood": "calm", "text": {"key": "d.e10l.sits.1", "en": "It sits. Everybody think light thoughts.", "hi": "बैठ गई। सब हल्की-हल्की बातें सोचो।"}},
+    {"speaker": "p_vasanti", "mood": "urgent", "text": {"key": "d.e10l.sits.2", "en": "Bhanu. Horses. Behind us.", "hi": "भानु। घोड़े। हमारे पीछे।"}}
+   ]
+  },
+  {
+   "id": "c_drive_2",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_bhanu", "mood": "urgent", "text": {"key": "d.e10l.drive_2.1", "en": "Down the hill, left, right, and out by the river!", "hi": "ढलान से नीचे, बाएँ, दाएँ, और नदी से बाहर!"}}]
+  },
+  {
+   "id": "c_bar",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_river_captain",
+     "mood": "stern",
+     "text": {"key": "d.e10l.bar.1", "en": "The gate is shut. Three grandparents, one stolen wheel track. What is under the cloth?", "hi": "द्वार बंद है। तीन बूढ़े, और पूरे नगर में हल्ला। कपड़े के नीचे क्या है?"}
+    },
+    {"speaker": "p_bhanu", "mood": "calm", "text": {"key": "d.e10l.bar.2", "en": "Now it is your turn, old bull. Talk.", "hi": "अब तुम्हारी बारी, बूढ़े साँड़। बोलो।"}}
+   ]
+  },
+  {
+   "id": "c_captain",
+   "kind": "choice",
+   "lines": [{"speaker": "npc_x_river_captain", "mood": "stern", "text": {"key": "d.e10l.captain.1", "en": "Gold? Say it. I have not slept.", "hi": "सोना? बोलो। मैं सोया नहीं हूँ।"}}],
+   "choices": [
+    {"id": "names", "text": {"key": "d.e10l.captain.choice.names", "en": "Names. Four thousand of them.", "hi": "नाम। चार हज़ार।"}, "effects": [{"do": "set_flag", "flag": "deed.said", "value": "names"}]},
+    {
+     "id": "read",
+     "text": {"key": "d.e10l.captain.choice.read", "en": "Read one yourself. I hold the lamp.", "hi": "ख़ुद एक पढ़ लो। दीया मैं पकड़ता हूँ।"},
+     "effects": [{"do": "set_flag", "flag": "deed.said", "value": "read"}]
+    },
+    {"id": "bread", "text": {"key": "d.e10l.captain.choice.bread", "en": "Bread for dead men.", "hi": "मरे हुओं की रोटी।"}, "effects": [{"do": "set_flag", "flag": "deed.said", "value": "bread"}]}
+   ]
+  },
+  {
+   "id": "c_father",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_river_captain",
+     "mood": "neutral",
+     "text": {"key": "d.e10l.father.1", "en": "\"Dhruva. Foot soldier. He carried water to both sides.\"", "hi": "\"ध्रुव। पैदल सैनिक। उसने दोनों पक्षों को पानी पिलाया।\""}
+    },
+    {"speaker": "npc_x_river_captain", "mood": "sad", "text": {"key": "d.e10l.father.2", "en": "They told my mother there was no list.", "hi": "मेरी माँ से कहा गया था, कोई सूची नहीं है।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10l.father.3", "en": "There is one. At dawn it was to burn.", "hi": "है। भोर में जलने वाली थी।"}},
+    {"speaker": "npc_x_river_captain", "mood": "stern", "text": {"key": "d.e10l.father.4", "en": "Lift the bar! I saw no thieves tonight.", "hi": "अड़ी उठाओ! आज रात मैंने कोई चोर नहीं देखा।"}},
+    {"speaker": "npc_x_river_captain", "mood": "sad", "text": {"key": "d.e10l.father.5", "en": "I saw my father.", "hi": "मैंने अपने पिता को देखा।"}},
+    {"speaker": "p_bhanu", "mood": "calm", "text": {"key": "d.e10l.father.6", "en": "Then ride behind us, son. Slowly.", "hi": "तो हमारे पीछे आओ, बेटा। धीरे-धीरे।"}}
+   ]
+  },
+  {
+   "id": "c_road",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.road.1", "en": "Nobody hunts us. I do not know how to sit.", "hi": "कोई पीछा नहीं कर रहा। समझ नहीं आता, कैसे बैठूँ।"}},
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {"key": "d.e10l.road.2", "en": "\"Malini. Maid. She carried the lamps to the tents, every night.\"", "hi": "\"मालिनी। दासी। हर रात शिविरों तक दीये ले गई।\""}
+    }
+   ]
+  },
+  {
+   "id": "c_road_scout",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "sad",
+     "text": {"key": "d.e10l.road_scout.1", "en": "\"A scout of the river people. Name not asked.\" Nila knows it.", "hi": "\"नदी के लोगों का एक भेदिया। नाम नहीं पूछा।\" नीला जानती है।"}
+    },
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e10l.road_scout.2", "en": "I should have asked.", "hi": "मुझे पूछना चाहिए था।"}}
+   ]
+  },
+  {
+   "id": "c_road_two",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e10l.road_two.1", "en": "Look for Bhava and Shura. They went under the elephant.", "hi": "भव और शूर को ढूँढ़ो। वे हाथी के नीचे आ गए थे।"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.road_two.2", "en": "Here. Side by side.", "hi": "यहाँ हैं। साथ-साथ।"}}
+   ]
+  },
+  {
+   "id": "c_road_rudra",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {"key": "d.e10l.road_rudra.1", "en": "\"Rudra. Spearman of the Trigartas.\" Somebody wrote him down after all.", "hi": "\"रुद्र। त्रिगर्तों का भालाधारी।\" किसी ने तो लिख ही दिया।"}
+    }
+   ]
+  },
+  {
+   "id": "c_road_end",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_bhanu", "mood": "calm", "text": {"key": "d.e10l.road_end.1", "en": "How many are there?", "hi": "कितने हैं?"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.road_end.2", "en": "Drive, Bhanu. We have until morning.", "hi": "चलो, भानु। सुबह तक का समय है।"}}
+   ]
+  },
+  {
+   "id": "c_shore_nila",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_nila",
+     "mood": "amused",
+     "text": {"key": "d.e10l.shore_nila.1", "en": "Three thieves and a captain. My boats were ready for a flight.", "hi": "तीन चोर और एक नायक। मेरी नावें भागने को तैयार थीं।"}
+    },
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10l.shore_nila.2", "en": "Nobody flees tonight, Nila. Stay.", "hi": "आज कोई नहीं भागता, नीला। रुको।"}}
+   ]
+  },
+  {
+   "id": "c_river",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.river.1", "en": "One name, one lamp.", "hi": "एक नाम, एक दीया।"}},
+    {"speaker": "p_bhanu", "mood": "amused", "text": {"key": "d.e10l.river.2", "en": "Four thousand lamps?", "hi": "चार हज़ार दीये?"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.river.3", "en": "Then one lamp for as many as we can say in one breath.", "hi": "तो एक साँस में जितने नाम आएँ, उनका एक दीया।"}}
+   ]
+  },
+  {
+   "id": "c_small",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {"key": "d.e10l.small.1", "en": "\"Sumitra. Driver of Abhimanyu. He went into the ring with him.\"", "hi": "\"सुमित्र। अभिमन्यु का सारथी। उसके साथ चक्र में गया।\""}
+    },
+    {"speaker": "p_bhanu", "mood": "sad", "text": {"key": "d.e10l.small.2", "en": "He asked him to turn back. Then he drove on.", "hi": "उसने लौटने को कहा था। फिर रथ आगे बढ़ाया।"}},
+    {"speaker": "npc_x_river_captain", "mood": "sad", "text": {"key": "d.e10l.small.3", "en": "\"Dhruva. Foot soldier.\"", "hi": "\"ध्रुव। पैदल सैनिक।\""}}
+   ]
+  },
+  {
+   "id": "c_kshema_name",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_bhanu", "mood": "sad", "text": {"key": "d.e10l.kshema_name.1", "en": "\"Kshema. Foot soldier. He was hungry, and he laughed.\"", "hi": "\"क्षेम। पैदल सैनिक। भूखा रहता था, और हँसता था।\""}},
+    {"speaker": "npc_x_kshemas_old_mother", "mood": "calm", "text": {"key": "d.e10l.kshema_name.2", "en": "Who wrote that?", "hi": "यह किसने लिखा?"}},
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e10l.kshema_name.3", "en": "Somebody who stood beside him, Mother.", "hi": "जो उसके पास खड़ा था, माँ।"}},
+    {"speaker": "npc_x_kshemas_old_mother", "mood": "amused", "text": {"key": "d.e10l.kshema_name.4", "en": "It is true. He was always hungry.", "hi": "सच है। वह हमेशा भूखा रहता था।"}}
+   ]
+  },
+  {
+   "id": "c_kshema_reads",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_kshema",
+     "mood": "amused",
+     "text": {"key": "d.e10l.kshema_reads.1", "en": "Let me. \"Kshema, foot soldier, fallen on the tenth day.\" What?", "hi": "मुझे दो। \"क्षेम, पैदल सैनिक, दसवें दिन मारा गया।\" क्या?"}
+    },
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e10l.kshema_reads.2", "en": "You never told us.", "hi": "तुमने कभी बताया नहीं।"}},
+    {
+     "speaker": "npc_o_kshema",
+     "mood": "calm",
+     "text": {"key": "d.e10l.kshema_reads.3", "en": "I lay there one night. Somebody counted me. I will keep this leaf.", "hi": "मैं वहाँ एक रात पड़ा रहा था। किसी ने गिन लिया। यह पत्ता मैं रखूँगा।"}
+    }
+   ]
+  },
+  {
+   "id": "c_bhanu_reads",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_bhanu", "mood": "sad", "text": {"key": "d.e10l.bhanu_reads.1", "en": "\"A groom of the Panchalas. He had gone for water.\"", "hi": "\"पांचालों का एक साईस। पानी लेने गया था।\""}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10l.bhanu_reads.2", "en": "No name?", "hi": "नाम नहीं?"}},
+    {"speaker": "p_bhanu", "mood": "calm", "text": {"key": "d.e10l.bhanu_reads.3", "en": "No. So he gets the biggest lamp.", "hi": "नहीं। तो सबसे बड़ा दीया उसका।"}}
+   ]
+  },
+  {
+   "id": "c_home",
+   "kind": "choice",
+   "lines": [{"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.home.1", "en": "They cannot stay in a cart. Where do they live now?", "hi": "ये रथ में नहीं रह सकते। अब कहाँ रहेंगे?"}}],
+   "choices": [
+    {
+     "id": "palace",
+     "text": {"key": "d.e10l.home.choice.palace", "en": "In the palace. Beside the gold box.", "hi": "महल में। सोने के संदूक के पास।"},
+     "effects": [{"do": "set_flag", "flag": "deed.home", "value": "palace"}, {"do": "add_standing", "org": "kuru", "amount": 1}]
+    },
+    {
+     "id": "school",
+     "text": {"key": "d.e10l.home.choice.school", "en": "In the school. Children learn to read with them.", "hi": "विद्यालय में। बच्चे इन्हीं से पढ़ना सीखें।"},
+     "effects": [{"do": "set_flag", "flag": "deed.home", "value": "school"}, {"do": "add_dharma", "amount": 2}]
+    },
+    {
+     "id": "villages",
+     "text": {"key": "d.e10l.home.choice.villages", "en": "Each leaf to its own village. We drive.", "hi": "हर पत्ता अपने गाँव। रथ हम चलाएँगे।"},
+     "effects": [{"do": "set_flag", "flag": "deed.home", "value": "villages"}, {"do": "add_dharma", "amount": 2}]
+    }
+   ]
+  },
+  {
+   "id": "c_last",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10l.last.1", "en": "One leaf is empty. Is mine in there?", "hi": "एक पत्ता ख़ाली है। मेरा भी है उसमें?"}},
+    {"speaker": "p_vasanti", "mood": "amused", "text": {"key": "d.e10l.last.2", "en": "You are alive, fool.", "hi": "तुम ज़िंदा हो, मूर्ख।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e10l.last.3", "en": "Not yet, then.", "hi": "तो अभी नहीं।"}},
+    {"speaker": "p_bhanu", "mood": "amused", "text": {"key": "d.e10l.last.4", "en": "Write small, when the time comes. We three go on one leaf.", "hi": "जब समय आए, छोटा लिखना। हम तीनों एक ही पत्ते पर।"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e10l.last.5", "en": "Read on. The night is not over.", "hi": "आगे पढ़ो। रात अभी बाक़ी है।"}}
+   ]
+  }
+ ]
+}

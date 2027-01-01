@@ -780,6 +780,20 @@
      2618
     ]
    },
+   "mongoose": {
+    "kind": "animal",
+    "box": [
+     -0.04,
+     -0.4,
+     0.04,
+     0.4
+    ],
+    "blocks": false,
+    "lod_tris": [
+     4600,
+     1564
+    ]
+   },
    "donkey": {
     "kind": "animal",
     "box": [

@@ -249,6 +249,61 @@
         {
           "do": "play_dialogue",
           "conversation": "c_waiting"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "freed_king",
+          "npc": "npc_x_captive_king_tall",
+          "model": "freed_king",
+          "location": "loc_vajra_slot_p",
+          "if": {
+            "type": "flag",
+            "flag": "ch07_the_freed_kings.done",
+            "equals": true
+          }
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_kings_three",
+          "if": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch07_the_freed_kings.done",
+                "equals": true
+              },
+              {
+                "type": "not",
+                "of": [
+                  {
+                    "type": "flag",
+                    "flag": "ch07.king_given",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_kings_two",
+          "if": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch07_the_freed_kings.done",
+                "equals": true
+              },
+              {
+                "type": "flag",
+                "flag": "ch07.king_given",
+                "equals": true
+              }
+            ]
+          }
         }
       ],
       "objectives": [
@@ -292,6 +347,10 @@
       "id": "the_walk",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "despawn",
+          "id": "freed_king"
+        },
         {
           "do": "spawn_npc",
           "id": "yudhishthira",
@@ -1129,6 +1188,38 @@
             "key": "d.ch14_the_first_morning_p.c_waiting.3",
             "en": "Hold your places. Whatever is being said out there is not for us.",
             "hi": "अपने स्थान थामे रहो। वहाँ जो भी कहा जा रहा है, वह हमारे लिए नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kings_three",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_x_captive_king_tall",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_kings_three.1",
+            "en": "You opened my cell in Girivraja. I have brought thirty men, ten for each king.",
+            "hi": "तुमने गिरिव्रज में मेरी कोठरी खोली थी। मैं तीस आदमी लाया हूँ, हर राजा के नाम पर दस।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kings_two",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_x_captive_king_tall",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_kings_two.1",
+            "en": "You opened my cell in Girivraja. I have brought twenty men. The third king never came home.",
+            "hi": "तुमने गिरिव्रज में मेरी कोठरी खोली थी। मैं बीस आदमी लाया हूँ। तीसरा राजा घर नहीं लौटा।"
           }
         }
       ]

@@ -54,13 +54,13 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 15 },
-        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_charmanvati_ford" },
-        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "soldier", "location": "loc_charmanvati_ford" },
-        { "do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "forest_woman", "location": "loc_charmanvati_ford" },
-        { "do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_charmanvati_ford" },
-        { "do": "spawn_npc", "id": "drivers", "npc": "npc_s_cart_driver", "model": "carter", "location": "loc_charmanvati_ford" },
         { "do": "spawn_prop", "id": "obj_south_carts", "model": "ox_cart_column_x6", "location": "loc_charmanvati_ford" },
         { "do": "spawn_prop", "id": "obj_pearl_cart", "model": "ox_cart_chests_covered", "location": "loc_charmanvati_ford" },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_charmanvati_ford" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "soldier", "location": "loc_charmanvati_ford" },
+        { "do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_charmanvati_ford" },
+        { "do": "spawn_npc", "id": "drivers", "npc": "npc_s_cart_driver", "model": "carter", "location": "loc_charmanvati_ford" },
+        { "do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "forest_woman", "location": "loc_charmanvati_ford" },
         { "do": "play_cutscene", "conversation": "c_sahadeva" }
       ],
       "objectives": [
@@ -265,7 +265,7 @@
     {
       "id": "robber_chief",
       "on_enter": [
-        { "do": "spawn_npc", "id": "chief", "npc": "npc_x_robber_chief", "model": "ravine_robber_chief", "location": "loc_robber_fort" },
+        { "do": "spawn_npc", "id": "chief", "npc": "npc_x_robber_chief", "model": "ravine_robber_chief", "location": "loc_robber_chief" },
         { "do": "spawn_prop", "id": "obj_pearl_cart_found", "model": "ox_cart_chests_covered", "location": "loc_robber_fort" }
       ],
       "objectives": [
@@ -279,6 +279,7 @@
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_hunters_fire", "model": "campfire_large", "location": "loc_nishada_fire_side" },
         { "do": "set_time", "hour": 22 },
+        { "do": "spawn_npc", "id": "nishada_elder", "npc": "npc_x_nishada_elder", "model": "forest_woman_old", "location": "loc_nishada_fire" },
         { "do": "spawn_prop", "id": "obj_fire_targets", "model": "gourd_targets_x5", "location": "loc_nishada_fire" },
         { "do": "play_cutscene", "conversation": "c_fire" }
       ],
@@ -294,7 +295,11 @@
           "params": { "arrows": 5, "distance_m": 30, "light": "firelight", "rival": "npc_ekalavya", "count_hits_in": "fire_hits", "lost_flag": "ch08.the_nishada_king_shoot_lost" }
         }
       ],
-      "on_exit": [ { "do": "play_dialogue", "conversation": "c_night" } ],
+      "on_exit": [
+        { "do": "play_dialogue", "conversation": "c_six_tried", "if": { "type": "flag", "flag": "ch04.the_six", "equals": "tried" } },
+        { "do": "play_dialogue", "conversation": "c_six_asleep", "if": { "type": "flag", "flag": "ch04.the_six", "equals": "asleep" } },
+        { "do": "play_dialogue", "conversation": "c_night" }
+      ],
       "next": "return_cart"
     },
     {
@@ -460,6 +465,24 @@
         { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch08_the_nishada_king.c_fire.2", "en": "Five gourds each, in firelight. Do not be ashamed if you miss. The fire moves the shadows.", "hi": "हर एक की पाँच लौकियाँ, आग की रोशनी में। चूको तो लज्जित मत होना। आग परछाइयों को हिलाती है।" } },
         { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_fire.3", "en": "And if I hit?", "hi": "और अगर लगा दूँ?" } },
         { "speaker": "npc_ekalavya", "mood": "amused", "text": { "key": "d.ch08_the_nishada_king.c_fire.4", "en": "Then my people will say the Kurus have one archer who is not a prince.", "hi": "तो मेरे लोग कहेंगे कि कुरुओं के पास एक धनुर्धर है जो राजकुमार नहीं।" } }
+      ]
+    },
+    {
+      "id": "c_six_tried",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_x_nishada_elder", "mood": "sad", "text": { "key": "d.ch08_the_nishada_king.c_six_tried.1", "en": "My sister slept in the house of lac, with her five sons. They say a soldier went back for her.", "hi": "मेरी बहन लाख के घर में सोई थी, पाँच बेटों के साथ। कहते हैं एक सैनिक उसके लिए लौटा था।" } },
+        { "speaker": "p_sainik", "mood": "sad", "text": { "key": "d.ch08_the_nishada_king.c_six_tried.2", "en": "I did, mother. I could not wake them.", "hi": "मैं लौटा था, माँ। मैं उन्हें जगा न सका।" } },
+        { "speaker": "npc_x_nishada_elder", "mood": "calm", "text": { "key": "d.ch08_the_nishada_king.c_six_tried.3", "en": "Then somebody called her name that night. Sit by my fire.", "hi": "तो उस रात किसी ने उसे पुकारा था। मेरी आग के पास बैठो।" } }
+      ]
+    },
+    {
+      "id": "c_six_asleep",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_x_nishada_elder", "mood": "sad", "text": { "key": "d.ch08_the_nishada_king.c_six_asleep.1", "en": "My sister slept in the house of lac, with her five sons. Did they know, soldier?", "hi": "मेरी बहन लाख के घर में सोई थी, पाँच बेटों के साथ। क्या उन्हें पता चला, सैनिक?" } },
+        { "speaker": "p_sainik", "mood": "sad", "text": { "key": "d.ch08_the_nishada_king.c_six_asleep.2", "en": "No, mother. They were asleep.", "hi": "नहीं, माँ। वे सो रहे थे।" } },
+        { "speaker": "npc_x_nishada_elder", "mood": "calm", "text": { "key": "d.ch08_the_nishada_king.c_six_asleep.3", "en": "Then I can sleep too. Sit by my fire.", "hi": "तो मैं भी सो सकूँगी। मेरी आग के पास बैठो।" } }
       ]
     },
     {

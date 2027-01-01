@@ -150,7 +150,9 @@
         {
           "do": "play_dialogue",
           "conversation": "c_gandhari_walk"
-        }
+        },
+        {"do": "play_dialogue", "conversation": "c_walk_told", "if": {"type": "flag", "flag": "ch10.gandhari_told", "equals": true}},
+        {"do": "play_dialogue", "conversation": "c_walk_quiet", "if": {"type": "flag", "flag": "ch10.told_quiet", "equals": true}}
       ],
       "objectives": [
         {
@@ -584,6 +586,8 @@
     "clear_on_start": true
   },
   "dialogue": [
+    {"id": "c_walk_told", "kind": "scripted", "interrupt": "drop", "lines": [{"speaker": "npc_gandhari", "mood": "calm", "text": {"key": "d.ch13_the_plot_in_the_hall.c_walk_told.1", "en": "You told me the truth in that hall once. Tell me the truth today too.", "hi": "तुमने एक बार उस सभा में मुझे सच बताया था। आज भी सच बताना।"}}]},
+    {"id": "c_walk_quiet", "kind": "scripted", "interrupt": "drop", "lines": [{"speaker": "npc_gandhari", "mood": "sad", "text": {"key": "d.ch13_the_plot_in_the_hall.c_walk_quiet.1", "en": "You told me once that the hall was only quiet. Today tell me what you see.", "hi": "तुमने एक बार कहा था कि सभा में बस शांति है। आज जो देखो वही बताना।"}}]},
     {
       "id": "c_morning",
       "kind": "scripted",

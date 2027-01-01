@@ -1,0 +1,62 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "ta",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_seven_tracks:0:door.dogroad=true,npc.o_kshema.alive_after_war=true,npc.o_nila.trust=3",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "tb",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_seven_tracks:2:door.dogroad=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "390x844"
+   }
+  },
+  {
+   "name": "da",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_one_last_deed:0:door.lamps=true,npc.o_kshema.alive_after_war=true,npc.o_nila.trust=3",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "db",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_one_last_deed:1:door.lamps=true,npc.o_ashu.angry_with_bhanu=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "390x844"
+   }
+  },
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch18_end_seven_tracks,ch18_end_one_last_deed"
+   }
+  },
+  {
+   "name": "lastp",
+   "file": "test_last_pictures.mjs",
+   "env": {
+    "PICTURES": "dogroad,lamps"
+   }
+  }
+ ]
+}

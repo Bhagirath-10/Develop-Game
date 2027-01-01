@@ -7,13 +7,13 @@ const require = createRequire(import.meta.url); let playwright; try { playwright
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'out/rooms'); fs.mkdirSync(OUT, { recursive: true });
 const locs = JSON.parse(fs.readFileSync(path.join(HERE, '../game/world/locations.json'))).locations, only = (process.env.ROOMS || '').split(',').filter(Boolean), list = locs.filter((l) => PLANS[l.set] && (!only.length || only.includes(l.id)));
 const server = await serve(0), port = server.address().port, browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-let bad = 0; const check = (n, ok, more = '') => { console.log(`${ok ? 'PASS' : 'FAIL'} ${n}${more ? ' ' + more : ''}`); if (!ok) bad++; };
+let bad = 0, kept = null; const P0 = { maya_hall: true }, check = (n, ok, more = '') => { if (kept) { kept.push([n, ok, more]); return; } console.log(`${ok ? 'PASS' : 'FAIL'} ${n}${more ? ' ' + more : ''}`); if (!ok) bad++; };
 const page = await (await browser.newContext({ viewport: { width: 800, height: 360 }, hasTouch: true })).newPage(); page.setDefaultTimeout(180000); const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
 await page.goto(`http://127.0.0.1:${port}/?q=phone&mission=ch12_the_night_watch&autosave=0`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__preview && window.__preview.game && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 240000 });
 await page.evaluate(() => { window.__preview.game.autopilot({}).peek((g, ap) => { window.G = g; window.AP = ap; }); document.head.append(Object.assign(document.createElement('style'), { textContent: '.mc{display:none!important}' })); });
 await page.waitForFunction(() => window.G.runner.state === 'stage' && window.G.runner.ctx, null, { timeout: 120000 });
-await page.evaluate(() => { const g = window.G; window.AP.paused = true; g.endCine(true); g.runner.dialogue.stopAll(); g.runner.failMission = () => {}; for (const n of g.npcs.values()) { n.gone = true; n.obj.visible = false; } for (const p of g.props.values()) p.obj.visible = false; });
+await page.evaluate(() => { const g = window.G; window.AP.paused = true; g.endCine(true); g.runner.dialogue.stopAll(); g.runner.failMission = () => {}; g.startCine = () => {};          /* (he is set into the hall where the mission's scene waits for him, c_body: with it the camera would stand still for every room after) */ for (const n of g.npcs.values()) { n.gone = true; n.obj.visible = false; } for (const p of g.props.values()) p.obj.visible = false; });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), draw = async (n = 3) => { const f = await page.evaluate((k) => { window.AP.renderLeft = k; return window.__preview.drawn; }, n); await page.waitForFunction(([a, b]) => window.__preview.drawn >= a + b, [f, n], { timeout: 90000 }).catch(() => {}); };
 // His feet: the floor he walks on (main.js floorAt) is the people's (game.js ground) at the middle, along the way in through every door and at every place
 // of the missions that lies in it or by it; and the way in rises and falls by steps he can take (half of STEP_UP at most every 25 cm)
@@ -32,10 +32,12 @@ async function feet(l, P, state) {
   check(`${l.id}${state}: he walks on its floor as the people do (${r.high} m over the land${r.tile ? ', built tile' : ''})`, !r.far.length, JSON.stringify(r.far.slice(0, 6))); check(`${l.id}${state}: the way in rises in steps he can take`, !r.jumps.length, JSON.stringify(r.jumps));
 }
 const cost = () => page.evaluate(() => { const q = window.__preview.quality(); return [q.calls, q.triangles]; });
-for (const l of list) {
+async function look(l) {
   const P = PLANS[l.set]; try {
     await page.evaluate((id) => { const g = window.G, r = g.rawLocation(id, 0) ?? g.sys.rawPlace(id); window.__preview.teleportKm(r.x, r.y); g.hub.clock.setHour(11); }, l.id);
-    await sleep(800); await draw(3); await page.waitForFunction(() => !window.__preview.quality().streaming, null, { timeout: 60000 }).catch(() => {}); await page.waitForFunction((id) => { const w = window.G.world; window.AP.renderLeft = 2; return window.G.places.live.has(id) && [...w.tiles.values()].every((e) => e.cleared || !w.land); }, l.id, { timeout: 90000 }).catch(() => check(`${l.id}: the houses of the town are off its ground`, false)); await sleep(500); await draw(2);
+    await sleep(800); await draw(3); await page.waitForFunction(() => !window.__preview.quality().streaming, null, { timeout: 60000 }).catch(() => {}); await page.waitForFunction((id) => { const g = window.G, w = g.world, L = g.places.live.get(id), at = g.rawLocation(id, 0) ?? g.sys.rawPlace(id), e = w.tileAt(at.x, at.y); window.AP.renderLeft = 2;
+      // (the room as it stays: on its built tile if it has one, with the tiles round it; it is set up again when one of them comes, and one second long nothing of it changes)
+      const all = [-0.06, 0, 0.06].every((x) => [-0.06, 0, 0.06].every((y) => !g.sys.builtTile({ x: at.x + x, y: at.y + y }) || w.tileAt(at.x + x, at.y + y))); const ok = L && all && L.tile === e && (!L.tile || L.near === g.places.tilesRound(at).length) && [...w.tiles.values()].every((e) => e.cleared || !w.land); if (!ok || window.__roomL !== L) { window.__roomL = ok ? L : null; window.__roomT = performance.now(); } return ok && performance.now() - window.__roomT > 1000; }, l.id, { timeout: 90000 }).catch(async (e) => check(`${l.id}: the houses of the town are off its ground`, false, JSON.stringify(await page.evaluate((id) => { const P = window.__preview, g = window.G; return { tiles: [...g.world.tiles.values()].map((t) => [t.tile.id, t.cleared || 0]), room: g.places.live.has(id), drawn: P.drawn, left: window.AP.renderLeft, streaming: P.quality().streaming, errors: P.errors.slice(-3), hero: g.state.pos.toArray().map(Math.round), stage: g.runner.stageId, cine: g.cine && g.cine.conv, paused: window.AP.paused, status: window.AP.status, log: g.log.slice(-12).map((q) => typeof q === 'string' ? q : JSON.stringify(q)).map((q) => q.slice(0, 120)), state: g.runner.state, lost: P.three && P.three.renderer.getContext().isContextLost() }; }, l.id).catch((q) => String(q))) + ' ' + String(e).slice(0, 80))); await sleep(500); await draw(2);
     const r = await page.evaluate(({ id, P }) => {
       const g = window.G, L = g.places.live.get(id); if (!L) return null; const o = L.group.position.clone(), a = L.group.rotation.y, c = Math.cos(a), s = Math.sin(a), V3 = o.constructor, at = (x, z) => new V3(o.x + x * c + z * s, o.y, o.z + z * c - x * s), W = P.w / 2, D = P.d / 2;
       const stop = (v) => g.places.bump(v, 0.25) || (g.c.treeAt && g.c.treeAt(g.sceneOf(v), 0.25)), gate = (x, z) => { const dw = ((P.door && P.door.w) || 3.2) / 2; return (z > 0 && Math.abs(x) < dw + 0.3) || (z < 0 && P.back !== undefined && Math.abs(x - P.back) < 1.1); };
@@ -44,7 +46,7 @@ for (const l of list) {
       const h = at(0, 0.6), W2 = g.sys.ways, out = [[0, D + 16], [W + 16, 0], [0, -D - 16], [-W - 16, 0]].map(([x, z]) => { const q = g.free(at(x, z), 8, 0.6), w = W2.planNow(W2.km(q), W2.km(h), false); return w && w.ok ? Math.hypot(w.end.x - W2.km(h).x, w.end.y - W2.km(h).y) * 1000 : -1; });
       const st = g.state; st.pos.copy(g.sceneOf(g.onGround(h))); st.speed = 0; const e = g.ground(at(0, D + 12)); return { leaks, mid, out, y: +(g.onGround(h).y - o.y).toFixed(3), step: +(o.y - e).toFixed(2), tris: L.group.children.reduce((n, m) => n + (m.isMesh && m.visible ? (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3 : 0), 0), meshes: L.group.children.filter((m) => m.isMesh && m.visible).length, tile: !!L.tile };
     }, { id: l.id, P });
-    if (!r) { check(`${l.id}: the ${l.set} stands`, false); continue; }
+    if (!r) { check(`${l.id}: the ${l.set} stands`, false); return; }
     check(`${l.id} (${l.set}): walls all round, only the door open`, !r.leaks.length, JSON.stringify(r.leaks.slice(0, 6)));
     check(`${l.id}: he stands on its floor`, Math.abs(r.y) < 0.05, `${r.y}, ${r.step} m over the ground before it`); check(`${l.id}: the middle is free for those who speak`, !r.mid.length, JSON.stringify(r.mid));
     check(`${l.id}: a way leads in from every side`, r.out.every((d) => d >= 0 && d < 3), JSON.stringify(r.out.map((d) => +d.toFixed(1))));
@@ -60,6 +62,11 @@ for (const l of list) {
     // (Maya's hall while it is built: a floor without walls)
     if (l.set === 'maya_hall') { await page.evaluate((id) => { const g = window.G; window.__def = g.def; g.def = { ...g.def, id: 'ch07_timber_for_the_hall' }; g.places.drop(id); }, l.id); await page.waitForFunction((id) => { window.AP.renderLeft = 2; const L = window.G.places.live.get(id); return L && L.state === 'raw'; }, l.id, { timeout: 60000 }).catch(() => {}); await feet(l, P, ' (raw)'); await page.evaluate((id) => { window.G.def = window.__def; window.G.places.drop(id); }, l.id); }
   } catch (e) { check(l.id, false, String(e).slice(0, 300)); }
+}
+// (a tile of the town that comes only now sets a room by its edge up again, in the middle of the look: then once more, twice at the most, and what was seen of half a room does not count)
+for (const l of list) for (let n = 2; ; n--) {
+  kept = []; await look(l); const stays = P0[l.set] || await page.evaluate((id) => window.G.places.live.get(id) === window.__roomL && !!window.__roomL, l.id), was = kept; kept = null;
+  if (!stays && n) { console.log(`     ${l.id}: it was set up again while it was looked at: once more`); continue; } was.forEach((q) => check(...q)); break;
 }
 console.log(`looked at: ${list.map((l) => l.id).join(', ')}`); if (wrong.length) console.log('floors he walks beside: ' + JSON.stringify(wrong));
 check('no error in the page', !errs.length, errs.slice(0, 3).join(' | ')); await browser.close(); server.close?.(); console.log(bad ? `FAILED ${bad}` : 'PASSED'); process.exit(bad ? 1 : 0);
