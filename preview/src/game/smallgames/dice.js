@@ -12,7 +12,8 @@ export class Dice {
     this.G = G; const D = clamp(Math.round(G.D), 0, 4), r = G.rnd; this.limit = [10, 9.5, 8, 7, 6][D]; this.t = 0; this.taken = null; this.end = null; this.count = null;
     this.cheater = !!G.mg.params.opponent_cheats; const plan = (G.cheats ||= this.cheater ? (r() < 0.5 ? [0, 1, 0, 1, 0] : [0, 1, 1, 0, 1]) : []); this.cheats = this.cheater && !!plan[G.mg.round];
     const good = 4 * (2 + (r() < 0.35 + 0.1 * D ? 1 : 0)); const odd = (n) => (n % 4 ? n : n + 1 + Math.floor(r() * 3)); const b = odd(good - 3 + Math.floor(r() * 3)), d = odd(good + 1 + Math.floor(r() * 3));
-    this.heaps = [good, b, d].map((n) => ({ n, r: r() })).sort((x, y) => x.r - y.r); this.right = this.heaps.findIndex((h) => h.n === good);
+    // (params.cannot_win: a throw with Shakuni.  Whichever heap he takes, one nut is left over)
+    this.heaps = (G.mg.params.cannot_win ? [good + 1, good - 3, good + 5] : [good, b, d]).map((n) => ({ n, r: r() })).sort((x, y) => x.r - y.r); this.right = Math.max(0, this.heaps.findIndex((h) => h.n === good));
     // the nuts lie nearly in fours for a beginner, in a loose heap for a good player
     this.heaps.forEach((h, k) => { const cx = 98 + k * 122, loose = [0, 0.2, 0.7, 1.1, 1.5][D]; h.nuts = []; const groups = Math.ceil(h.n / 4); for (let i = 0; i < h.n; i++) { const g = Math.floor(i / 4), col = g % 2, row = Math.floor(g / 2), wide = groups === 1 ? 0 : 1; const last = groups % 2 && g === groups - 1; const gx = cx + (last ? 0 : (col ? 25 : -25)) * wide, gy = (groups > 2 ? 52 : 74) + row * 46, a = (i % 4) * Math.PI / 2 + 0.75 + g; h.nuts.push({ x: gx + Math.cos(a) * 9.4 + (r() - 0.5) * 9 * loose, y: gy + Math.sin(a) * 8.8 + (r() - 0.5) * 8 * loose, a: r() * 6, r: 7.4 }); } });
   }

@@ -22,7 +22,7 @@ const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok,
 
 // ---------------------------------------------------------------- the recordings
 const { lines } = await allLines(), M1 = lines.filter((l) => l.where.startsWith('ch01_school_of_arms') || /^(cold|intro)/.test(l.where)), byKey = new Map(M1.map((l) => [l.key, l]));
-const LONG = lines.find((l) => l.lang === 'en' && l.where === 'ch01_school_of_arms c_intro' && l.text.startsWith('You are the new boy')), GONE = lines.find((l) => l.lang === 'en' && l.text.startsWith('Walk with me. Keep your eyes'));
+const LONG = lines.find((l) => l.lang === 'en' && l.where === 'ch01_school_of_arms c_order' && l.text.startsWith('You are the new boy')), GONE = lines.find((l) => l.lang === 'en' && l.text.startsWith('Walk with me. Keep your eyes'));
 const secsOf = (l) => (l === LONG ? 9 : l.text === 'Yes, master.' ? 12 : 0.4 + l.say.join(' ').length * 0.06);
 function wav(s) {          // syllables: a tone that swells five times a second
   const n = Math.round(s * 24000), b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(24000, 24); b.writeUInt32LE(48000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
