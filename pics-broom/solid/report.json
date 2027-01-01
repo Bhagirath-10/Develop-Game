@@ -1,0 +1,91 @@
+{
+ "started": "2027-01-01T02:42:41.847Z",
+ "fix": true,
+ "parts": {
+  "broom": {
+   "before her": {
+    "cm": 0,
+    "times": 0,
+    "low": 7
+   },
+   "to her right": {
+    "cm": 0,
+    "times": 0,
+    "low": 6
+   },
+   "to her left": {
+    "cm": 0,
+    "times": 0,
+    "low": 7
+   },
+   "a step before her": {
+    "cm": 0,
+    "times": 0,
+    "low": 6
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "broom: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "broom: a woman sweeps before her door",
+   "ok": true,
+   "detail": null,
+   "counted": true
+  },
+  {
+   "name": "broom: while he stands in its reach it is not in his legs, and it is not in the ground",
+   "ok": true,
+   "detail": {
+    "before her": {
+     "cm": 0,
+     "times": 0,
+     "low": 7
+    },
+    "to her right": {
+     "cm": 0,
+     "times": 0,
+     "low": 6
+    },
+    "to her left": {
+     "cm": 0,
+     "times": 0,
+     "low": 7
+    },
+    "a step before her": {
+     "cm": 0,
+     "times": 0,
+     "low": 6
+    }
+   },
+   "counted": true
+  },
+  {
+   "name": "broom: when he has gone she sweeps on",
+   "ok": true,
+   "detail": 60,
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "out/solid/after_broom.png",
+   "note": "the hero stands before the woman who sweeps"
+  }
+ ],
+ "errors": [],
+ "seconds": 71,
+ "passes": 5,
+ "failed": false
+}
