@@ -1,0 +1,239 @@
+{
+  "started": "2027-01-01T00:32:42.704Z",
+  "checks": [
+    {
+      "name": "db: by the thumb as far as the_warder",
+      "ok": true,
+      "detail": {
+        "s": 69,
+        "lost": 0
+      }
+    },
+    {
+      "name": "db: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/db_01_db_stop_jailers_0.png",
+      "note": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_02_db_stop_jailers_4s.png",
+      "note": "Stop the jailers · 4 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_03_fight_stop_jailers.png",
+      "note": "4 foes, the nearest 1.6 m, hp 86",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_04_db_stop_warder_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/db_05_db_stop_warder_4s.png",
+      "note": "Stop the warder and his man · 1 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Chief warder\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "db_01_db_stop_jailers_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "db_02_db_stop_jailers_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "db_03_fight_stop_jailers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "db_04_db_stop_warder_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "db_05_db_stop_warder_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Chief warder\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 19
+    }
+  ],
+  "plays": {
+    "db": {
+      "goals": [
+        {
+          "id": "stop_jailers",
+          "stage": "hold_the_door",
+          "first": {
+            "says": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the jailers · 4 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 73,
+          "fight": {
+            "taps": 18,
+            "blocks": 11,
+            "foes": 4,
+            "rolls": 4
+          },
+          "did": "to the ringed one",
+          "said": [
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Parry!",
+            "Gold sign: he strikes. Block as it fills.",
+            "Their leader fell. They lose heart.",
+            "Smooth play is on. You can change it in Settings.",
+            "He is open. Strike now!",
+            "4 more! From in front!",
+            "Copper sword"
+          ],
+          "words": [
+            "Talk"
+          ],
+          "wall": 1,
+          "lastD": 4.460462834772028,
+          "s": 59
+        },
+        {
+          "id": "stop_warder",
+          "stage": "the_warder",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the warder and his man · 1 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 6
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "hold_the_door/stop_jailers": {
+          "shown": 60.5
+        },
+        "hold_the_door/hold": {
+          "shown": 0
+        },
+        "the_warder/stop_warder": {
+          "shown": 5.6
+        },
+        "the_warder/hold_2": {
+          "shown": 0
+        }
+      },
+      "s": 69
+    }
+  },
+  "passed": true,
+  "seconds": 403
+}

@@ -1,0 +1,331 @@
+{
+  "started": "2027-01-01T00:37:00.292Z",
+  "checks": [
+    {
+      "name": "dd: by the thumb as far as the_warder",
+      "ok": true,
+      "detail": {
+        "s": 212,
+        "lost": 1
+      }
+    },
+    {
+      "name": "dd: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/dd_01_dd_stop_jailers_0.png",
+      "note": "Stop the jailers! They come for the kings (12) · 0 left, 12 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/dd_02_dd_stop_jailers_4s.png",
+      "note": "Stop the jailers · 4 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.call \"…\"",
+          "i.fw.call \"…\" x i.fws \"Here! Help!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/dd_03_fight_stop_jailers.png",
+      "note": "4 foes, the nearest 1.7 m, hp 86",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.call \"…\"",
+          "i.fw.call \"…\" x i.fws \"Here! Help!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/dd_04_dd_lost_0.png",
+      "note": "Mission failedYou died.TipFight near the kings. They help you.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/dd_05_dd_stop_jailers_0.png",
+      "note": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+      "audit": {
+        "cut": [
+          "span.t \"Stop the jailers\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/dd_06_dd_stop_jailers_4s.png",
+      "note": "Stop the jailers · 4 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/dd_07_fight_stop_jailers.png",
+      "note": "4 foes, the nearest 1.6 m, hp 86",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "dd_01_dd_stop_jailers_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "dd_02_dd_stop_jailers_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.call \"…\"",
+        "i.fw.call \"…\" x i.fws \"Here! Help!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "dd_03_fight_stop_jailers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.call \"…\"",
+        "i.fw.call \"…\" x i.fws \"Here! Help!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "dd_04_dd_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "dd_05_dd_stop_jailers_0.png",
+      "cut": [
+        "span.t \"Stop the jailers\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "dd_06_dd_stop_jailers_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "dd_07_fight_stop_jailers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    }
+  ],
+  "plays": {
+    "dd": {
+      "goals": [
+        {
+          "id": "stop_jailers",
+          "stage": "hold_the_door",
+          "first": {
+            "says": "Stop the jailers! They come for the kings (12) · 0 left, 12 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the jailers · 4 left",
+            "hint": "Gold sign: he strikes. Block as it fills.",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Gold sign: he strikes. Block as it fills.",
+            "The man with the flag leads them.",
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Parry!",
+            "Their leader fell. They lose heart.",
+            "4 more! From your right!",
+            "He is open. Strike now!",
+            "4 more! From your left!",
+            "He slipped away"
+          ],
+          "hp": 8,
+          "fight": {
+            "taps": 40,
+            "blocks": 26,
+            "foes": 4,
+            "rolls": 10
+          },
+          "did": "roll",
+          "words": [
+            "Talk"
+          ],
+          "wall": 0,
+          "lastD": 24.419339047328393,
+          "door": {
+            "x": 19.8,
+            "y": 14.284
+          },
+          "s": 131
+        },
+        {
+          "id": "stop_jailers",
+          "stage": "hold_the_door",
+          "first": {
+            "says": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Put away",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the jailers · 4 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 49,
+          "fight": {
+            "taps": 13,
+            "blocks": 13,
+            "foes": 4,
+            "rolls": 3
+          },
+          "did": "to the ringed one",
+          "said": [
+            "Parry!",
+            "Counter!",
+            "4 more! From your right!",
+            "Put away",
+            "Copper sword",
+            "4 more! From in front!",
+            "Their leader fell. They lose heart.",
+            "Checkpoint"
+          ],
+          "words": [
+            "Talk"
+          ],
+          "wall": 2,
+          "lastD": 5.843798057549229,
+          "s": 72
+        }
+      ],
+      "fails": [
+        {
+          "stage": "hold_the_door",
+          "goal": "stop_jailers",
+          "text": "Mission failedYou died.TipFight near the kings. They help you.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "hold_the_door",
+            "goal": "stop_jailers",
+            "says": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+            "timers": [],
+            "clocks": [],
+            "m": 3,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "hold_the_door/stop_jailers": {
+          "shown": 207.8
+        },
+        "hold_the_door/hold": {
+          "shown": 0,
+          "done": 102.7
+        }
+      },
+      "s": 212
+    }
+  },
+  "passed": true,
+  "seconds": 2747
+}

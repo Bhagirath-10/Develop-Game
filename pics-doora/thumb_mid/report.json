@@ -1,0 +1,395 @@
+{
+  "started": "2027-01-01T00:38:17.154Z",
+  "checks": [
+    {
+      "name": "da: by the thumb as far as the_warder",
+      "ok": true,
+      "detail": {
+        "s": 169,
+        "lost": 1
+      }
+    },
+    {
+      "name": "da: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/da_01_da_stop_jailers_0.png",
+      "note": "Stop the jailers! They come for the kings (12) · 0 left, 12 more coming",
+      "audit": {
+        "cut": [
+          "span.t \"Stop the jailers\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_02_da_stop_jailers_4s.png",
+      "note": "Stop the jailers · 4 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_03_fight_stop_jailers.png",
+      "note": "4 foes, the nearest 3.1 m, hp 85",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_04_da_lost_0.png",
+      "note": "Mission failedYou died.TipFight near the kings. They help you.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_05_da_stop_jailers_0.png",
+      "note": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.call \"…\"",
+          "div.label.g-tag \"Grey captive king\" x i.fws \"Over here!\"",
+          "i.fw.call \"…\" x i.fws \"Over here!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_06_da_stop_jailers_4s.png",
+      "note": "Stop the jailers · 4 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_07_fight_stop_jailers.png",
+      "note": "4 foes, the nearest 1.6 m, hp 86",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_08_da_stop_warder_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/da_09_da_stop_warder_4s.png",
+      "note": "Stop the warder and his man · 1 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Chief warder\" x i.fw.lead \"⚑\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "da_01_da_stop_jailers_0.png",
+      "cut": [
+        "span.t \"Stop the jailers\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "da_02_da_stop_jailers_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "da_03_fight_stop_jailers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "da_04_da_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "da_05_da_stop_jailers_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.call \"…\"",
+        "div.label.g-tag \"Grey captive king\" x i.fws \"Over here!\"",
+        "i.fw.call \"…\" x i.fws \"Over here!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "da_06_da_stop_jailers_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "da_07_fight_stop_jailers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "da_08_da_stop_warder_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "da_09_da_stop_warder_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Chief warder\" x i.fw.lead \"⚑\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 19
+    }
+  ],
+  "plays": {
+    "da": {
+      "goals": [
+        {
+          "id": "stop_jailers",
+          "stage": "hold_the_door",
+          "first": {
+            "says": "Stop the jailers! They come for the kings (12) · 0 left, 12 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the jailers · 4 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 10,
+          "fight": {
+            "taps": 9,
+            "blocks": 12,
+            "foes": 4,
+            "rolls": 3
+          },
+          "did": "block",
+          "said": [
+            "Gold sign: he strikes. Block as it fills.",
+            "Parry!",
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Smooth play is on. You can change it in Settings.",
+            "4 more! From your right!",
+            "He is open. Strike now!"
+          ],
+          "s": 44
+        },
+        {
+          "id": "stop_jailers",
+          "stage": "hold_the_door",
+          "first": {
+            "says": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Put away",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the jailers · 4 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 10,
+          "fight": {
+            "taps": 28,
+            "blocks": 18,
+            "foes": 4,
+            "rolls": 10
+          },
+          "did": "to the ringed one",
+          "said": [
+            "Parry!",
+            "4 more! From your right!",
+            "Put away",
+            "Copper sword",
+            "Their leader fell. They lose heart.",
+            "4 more! From your left!",
+            "He slipped away"
+          ],
+          "words": [
+            "Talk"
+          ],
+          "wall": 1,
+          "lastD": 3.0699113396162194,
+          "door": {
+            "x": 19.8,
+            "y": 14.29
+          },
+          "s": 109
+        },
+        {
+          "id": "stop_warder",
+          "stage": "the_warder",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the warder and his man · 1 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 5
+        }
+      ],
+      "fails": [
+        {
+          "stage": "hold_the_door",
+          "goal": "stop_jailers",
+          "text": "Mission failedYou died.TipFight near the kings. They help you.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "hold_the_door",
+            "goal": "stop_jailers",
+            "says": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+            "timers": [],
+            "clocks": [],
+            "m": 3,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "hold_the_door/stop_jailers": {
+          "shown": 159
+        },
+        "hold_the_door/hold": {
+          "shown": 0,
+          "done": 152.2
+        },
+        "the_warder/stop_warder": {
+          "shown": 5.4
+        },
+        "the_warder/hold_2": {
+          "shown": 0
+        }
+      },
+      "s": 169
+    }
+  },
+  "passed": true,
+  "seconds": 2182
+}
