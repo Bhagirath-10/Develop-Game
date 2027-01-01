@@ -1,0 +1,305 @@
+{
+ "started": "2027-01-01T00:42:37.103Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch18_end_seven_tracks": {
+    "status": "passed",
+    "stage": "the_well",
+    "sim_s": 607,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 4724,
+     "dark": 1088
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch18_end_one_last_deed": {
+    "status": "passed",
+    "stage": "the_last_leaf",
+    "sim_s": 298,
+    "total": 5,
+    "bodies": 3,
+    "measured": 2,
+    "by": {
+     "mount/wall": {
+      "count": 2,
+      "seconds": 0.5,
+      "worstCm": 25.9,
+      "worst": {
+       "type": "mount/wall",
+       "a": "chariot",
+       "b": "wall",
+       "cm": 25.9,
+       "s": 0.1,
+       "from": 245.4,
+       "mission": "ch18_end_one_last_deed",
+       "stage": "the_gate",
+       "cine": false,
+       "where": {
+        "x_km": 9.4694,
+        "y_km": 9.4262,
+        "y": 7.4
+       },
+       "names": [
+        "the hero's chariot",
+        "wall"
+       ]
+      }
+     },
+     "person/wall": {
+      "count": 2,
+      "seconds": 0.2,
+      "worstCm": 70.9,
+      "worst": {
+       "type": "person/wall",
+       "a": "mission:npc65",
+       "b": "wall",
+       "cm": 70.9,
+       "s": 0.1,
+       "from": 242.7,
+       "mission": "ch18_end_one_last_deed",
+       "stage": "the_drive_on",
+       "cine": false,
+       "where": {
+        "x_km": 9.4063,
+        "y_km": 9.4407,
+        "y": 7.02
+       },
+       "names": [
+        "npc_x_watch_car",
+        "wall"
+       ]
+      }
+     },
+     "mount/prop": {
+      "count": 1,
+      "seconds": 0.1,
+      "worstCm": 33.9,
+      "worst": {
+       "type": "mount/prop",
+       "a": "chariot",
+       "b": "solid",
+       "cm": 33.9,
+       "s": 0.1,
+       "from": 271,
+       "mission": "ch18_end_one_last_deed",
+       "stage": "the_river",
+       "cine": false,
+       "where": {
+        "x_km": 9.7104,
+        "y_km": 9.2919,
+        "y": 2.05
+       },
+       "names": [
+        "the hero's chariot",
+        "solid"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 2588,
+     "dark": 24,
+     "riding": 315,
+     "passenger": 1685,
+     "rider": 1
+    },
+    "events": [
+     {
+      "type": "person/wall",
+      "a": "mission:npc65",
+      "b": "wall",
+      "cm": 70.9,
+      "s": 0.1,
+      "from": 242.7,
+      "mission": "ch18_end_one_last_deed",
+      "stage": "the_drive_on",
+      "cine": false,
+      "where": {
+       "x_km": 9.4063,
+       "y_km": 9.4407,
+       "y": 7.02
+      },
+      "names": [
+       "npc_x_watch_car",
+       "wall"
+      ]
+     },
+     {
+      "type": "mount/prop",
+      "a": "chariot",
+      "b": "solid",
+      "cm": 33.9,
+      "s": 0.1,
+      "from": 271,
+      "mission": "ch18_end_one_last_deed",
+      "stage": "the_river",
+      "cine": false,
+      "where": {
+       "x_km": 9.7104,
+       "y_km": 9.2919,
+       "y": 2.05
+      },
+      "names": [
+       "the hero's chariot",
+       "solid"
+      ]
+     },
+     {
+      "type": "mount/wall",
+      "a": "chariot",
+      "b": "wall",
+      "cm": 25.9,
+      "s": 0.1,
+      "from": 245.4,
+      "mission": "ch18_end_one_last_deed",
+      "stage": "the_gate",
+      "cine": false,
+      "where": {
+       "x_km": 9.4694,
+       "y_km": 9.4262,
+       "y": 7.4
+      },
+      "names": [
+       "the hero's chariot",
+       "wall"
+      ]
+     },
+     {
+      "type": "person/wall",
+      "a": "mission:npc65",
+      "b": "wall",
+      "cm": 22.1,
+      "s": 0.1,
+      "from": 238.7,
+      "mission": "ch18_end_one_last_deed",
+      "stage": "the_drive_on",
+      "cine": false,
+      "where": {
+       "x_km": 9.3926,
+       "y_km": 9.4552,
+       "y": 6.86
+      },
+      "names": [
+       "npc_x_watch_car",
+       "wall"
+      ]
+     },
+     {
+      "type": "mount/wall",
+      "a": "chariot",
+      "b": "wall",
+      "cm": 6,
+      "s": 0.4,
+      "from": 236.3,
+      "mission": "ch18_end_one_last_deed",
+      "stage": "the_drive_on",
+      "cine": false,
+      "where": {
+       "x_km": 9.1427,
+       "y_km": 9.6839,
+       "y": 4.98
+      },
+      "names": [
+       "the hero's chariot",
+       "wall"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 3
+ },
+ "checks": [
+  {
+   "name": "m_ch18_end_seven_tracks: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch18_end_one_last_deed: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "missions: each of the 2 was played to its end",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 2 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch18_end_one_last_deed": [
+     [
+      "person/wall",
+      [
+       "npc_x_watch_car",
+       "wall"
+      ],
+      70.9,
+      0.1,
+      "the_drive_on"
+     ],
+     [
+      "mount/prop",
+      [
+       "the hero's chariot",
+       "solid"
+      ],
+      33.9,
+      0.1,
+      "the_river"
+     ],
+     [
+      "mount/wall",
+      [
+       "the hero's chariot",
+       "wall"
+      ],
+      25.9,
+      0.1,
+      "the_gate"
+     ]
+    ]
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 127,
+ "passes": 5,
+ "failed": true
+}
