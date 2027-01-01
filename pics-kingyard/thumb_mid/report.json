@@ -1,0 +1,964 @@
+{
+  "started": "2026-12-31T22:07:28.115Z",
+  "checks": [
+    {
+      "name": "yard: by the thumb as far as the_challenge",
+      "ok": false,
+      "detail": {
+        "s": 1500,
+        "lost": 1,
+        "stuck": {
+          "stage": "hold_the_door",
+          "goal": "stop_jailers",
+          "says": "Stop the jailers · 1 left",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "yard: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/yard_01_yard_stable_yard_0.png",
+      "note": "Slip past the stable, behind the guard's back · 61 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_02_yard_stable_yard_4s.png",
+      "note": "Slip past the stable, behind the guard's back · 61 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_03_creep_red_stable_yard_1.png",
+      "note": "{\"d\":13.348090227863507,\"bearing\":-1.219170602139833,\"meter\":0.21,\"camYaw\":1.5707963267948966,\"turned\":0.19106475540684034}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_04_yard_watch_challenge_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Holy men, with bowstring scars. Sit. Eat. Then tell me who you are."
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_05_yard_hide_0.png",
+      "note": "Go to the prison wall, behind the wood · 353 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_06_yard_hide_4s.png",
+      "note": "Go to the prison wall, behind the wood · 55 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_07_yard_thirteen_days_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_08_hands_thirteen_days.png",
+      "note": "Hide while they fight: thirteen days · Day 2 of 13",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_09_hands_thirteen_days_2.png",
+      "note": "Hide while they fight: thirteen days · Day 2 of 13",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_10_yard_thirteen_days_4s.png",
+      "note": "Hide while they fight: thirteen days · Day 7 of 13",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_11_yard_ask_king_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_12_yard_ask_king_4s.png",
+      "note": "Talk to the king at the grate",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_13_yard_quiet_yard_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 25
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_14_yard_quiet_yard_4s.png",
+      "note": "Take the three jailers from behind (3) · Not seen · 3 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_15_creep_red_quiet_yard_1.png",
+      "note": "{\"d\":6.879592579753635,\"bearing\":1.8824087382821661,\"meter\":0.52,\"camYaw\":3.141592653589793,\"turned\":0.16984118502348647}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_16_fight_quiet_yard.png",
+      "note": "3 foes, the nearest 2.1 m, hp 100",
+      "audit": {
+        "cut": [
+          "span.t \"Take the three jailers from behind\""
+        ],
+        "off": [
+          "b \"Sneak · 13 m\" [-1,131 109x21]"
+        ],
+        "overlap": [
+          "b \"Fight\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 25
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_17_yard_unlock_cells_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_18_yard_unlock_cells_4s.png",
+      "note": "Open three cells (3) · 14 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_19_yard_stop_jailers_0.png",
+      "note": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_20_yard_stop_jailers_4s.png",
+      "note": "Stop the jailers · 4 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_21_fight_stop_jailers.png",
+      "note": "4 foes, the nearest 1.8 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_22_yard_lost_0.png",
+      "note": "Mission failedYou died.TipFight near the kings. They help you.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_23_yard_stop_jailers_0.png",
+      "note": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.call \"…\"",
+          "div.label.g-tag \"Grey captive king\" x i.fws \"To me!\"",
+          "i.fw.call \"…\" x i.fws \"To me!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_24_yard_stop_jailers_4s.png",
+      "note": "Stop the jailers · 3 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_25_fight_stop_jailers.png",
+      "note": "3 foes, the nearest 3.3 m, hp 95",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/yard_26_yard_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "yard_01_yard_stable_yard_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "yard_02_yard_stable_yard_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "yard_03_creep_red_stable_yard_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "yard_04_yard_watch_challenge_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Holy men, with bowstring scars. Sit. Eat. Then tell me who you are."
+      ],
+      "n": 3
+    },
+    {
+      "file": "yard_05_yard_hide_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "yard_06_yard_hide_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "yard_07_yard_thirteen_days_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "yard_08_hands_thirteen_days.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "yard_09_hands_thirteen_days_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "yard_10_yard_thirteen_days_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "yard_11_yard_ask_king_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "yard_12_yard_ask_king_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "yard_13_yard_quiet_yard_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 25
+    },
+    {
+      "file": "yard_14_yard_quiet_yard_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "yard_15_creep_red_quiet_yard_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "yard_16_fight_quiet_yard.png",
+      "cut": [
+        "span.t \"Take the three jailers from behind\""
+      ],
+      "off": [
+        "b \"Sneak · 13 m\" [-1,131 109x21]"
+      ],
+      "overlap": [
+        "b \"Fight\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 25
+    },
+    {
+      "file": "yard_17_yard_unlock_cells_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "yard_18_yard_unlock_cells_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "yard_19_yard_stop_jailers_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "yard_20_yard_stop_jailers_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "yard_21_fight_stop_jailers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "yard_22_yard_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "yard_23_yard_stop_jailers_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.call \"…\"",
+        "div.label.g-tag \"Grey captive king\" x i.fws \"To me!\"",
+        "i.fw.call \"…\" x i.fws \"To me!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "yard_24_yard_stop_jailers_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "yard_25_fight_stop_jailers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "yard_26_yard_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    }
+  ],
+  "plays": {
+    "yard": {
+      "goals": [
+        {
+          "id": "stable_yard",
+          "stage": "the_stable_yard",
+          "first": {
+            "says": "Slip past the stable, behind the guard's back · 61 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Found: Girivraja",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Slip past the stable, behind the guard's back · 61 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "meter": 0.21,
+          "bent": true,
+          "sneak": "Sneak",
+          "wall": 0,
+          "lastD": 5.389828577558664,
+          "said": [
+            "He is coming. Out of his sight!",
+            "Smooth play is on. You can change it in Settings.",
+            "He is gone. Go back."
+          ],
+          "waited": 1.7999999999999998,
+          "red": 1,
+          "s": 115
+        },
+        {
+          "id": "watch_challenge",
+          "stage": "the_challenge",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Stand Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "hide",
+          "stage": "the_long_duel",
+          "first": {
+            "says": "Go to the prison wall, behind the wood · 353 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Go to the prison wall, behind the wood · 55 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 9.40778594855075,
+          "s": 19
+        },
+        {
+          "id": "thirteen_days",
+          "stage": "the_long_duel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "handPic": 2,
+          "four": {
+            "says": "Hide while they fight: thirteen days · Day 7 of 13",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 21
+        },
+        {
+          "id": "ask_king",
+          "stage": "the_long_duel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "tries": 2,
+          "four": {
+            "says": "Talk to the king at the grate",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 7
+        },
+        {
+          "id": "quiet_yard",
+          "stage": "the_keys",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Pick up a stone. Throw it: he goes to look.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Take the three jailers from behind (3) · Not seen · 3 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "meter": 0.52,
+          "bent": true,
+          "sneak": "Sneak",
+          "wall": 0,
+          "lastD": 7.151502513814064,
+          "red": 1,
+          "waited": 0,
+          "said": [
+            "Gold sign: he strikes. Block as it fills.",
+            "He is open. Strike now!",
+            "Parry!",
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "He slipped away"
+          ],
+          "told": true,
+          "hp": 72,
+          "fight": {
+            "taps": 23,
+            "blocks": 13,
+            "foes": 3,
+            "rolls": 4
+          },
+          "did": "strike",
+          "s": 84
+        },
+        {
+          "id": "unlock_cells",
+          "stage": "the_cells",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Open three cells (3) · 14 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Put away",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Put away",
+            "1 / 3"
+          ],
+          "door": {
+            "x": 19.806,
+            "y": 14.304
+          },
+          "wall": 0,
+          "lastD": 2.200292267468373,
+          "s": 30
+        },
+        {
+          "id": "stop_jailers",
+          "stage": "hold_the_door",
+          "first": {
+            "says": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Locked on",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the jailers · 4 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 6,
+          "fight": {
+            "taps": 6,
+            "blocks": 13,
+            "foes": 4,
+            "rolls": 5
+          },
+          "did": "block",
+          "said": [
+            "Parry!"
+          ],
+          "s": 41
+        },
+        {
+          "id": "stop_jailers",
+          "stage": "hold_the_door",
+          "first": {
+            "says": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the jailers · 3 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 37,
+          "fight": {
+            "taps": 28,
+            "blocks": 11,
+            "foes": 3,
+            "rolls": 5
+          },
+          "did": "to the ringed one",
+          "said": [
+            "Parry!",
+            "Their leader fell. They lose heart.",
+            "4 more! From your right!",
+            "4 more! From in front!"
+          ],
+          "words": [
+            "Talk"
+          ],
+          "wall": 0,
+          "lastD": 6.350690048645588,
+          "s": 1097
+        }
+      ],
+      "fails": [
+        {
+          "stage": "hold_the_door",
+          "goal": "stop_jailers",
+          "text": "Mission failedYou died.TipFight near the kings. They help you.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "hold_the_door",
+            "goal": "stop_jailers",
+            "says": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+            "timers": [],
+            "clocks": [],
+            "m": 3,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "the_stable_yard/stable_yard": {
+          "shown": 114.6
+        },
+        "the_challenge/watch_challenge": {
+          "shown": 0
+        },
+        "the_long_duel/hide": {
+          "shown": 22.2,
+          "done": 179.2
+        },
+        "the_long_duel/thirteen_days": {
+          "shown": 21,
+          "done": 204.7
+        },
+        "the_long_duel/ask_king": {
+          "shown": 6.7
+        },
+        "the_keys/quiet_yard": {
+          "shown": 83.8
+        },
+        "the_keys/take_keys": {
+          "shown": 0
+        },
+        "the_cells/unlock_cells": {
+          "shown": 30.2
+        },
+        "the_fall/watch_fall": {
+          "shown": 0
+        },
+        "hold_the_door/stop_jailers": {
+          "shown": 1146.7
+        },
+        "hold_the_door/hold": {
+          "shown": 0,
+          "done": 501.8
+        }
+      },
+      "stuck": {
+        "stage": "hold_the_door",
+        "goal": "stop_jailers",
+        "says": "Stop the jailers · 1 left",
+        "why": "time"
+      },
+      "s": 1500
+    }
+  },
+  "passed": false,
+  "seconds": 8052
+}

@@ -1,0 +1,1058 @@
+{
+  "started": "2026-12-31T22:23:51.279Z",
+  "checks": [
+    {
+      "name": "goat: by the thumb as far as the_challenge",
+      "ok": false,
+      "detail": {
+        "s": 1500,
+        "lost": 2,
+        "stuck": {
+          "stage": "hold_the_door",
+          "goal": "stop_jailers",
+          "says": "Stop the jailers · 5 left",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "goat: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/goat_01_goat_goat_path_0.png",
+      "note": "Follow the lamps. Hide from the torch · 150 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_02_goat_goat_path_4s.png",
+      "note": "Follow the lamps. Hide from the torch · 150 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_03_goat_hide_0.png",
+      "note": "Go to the prison wall, behind the wood · 353 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_04_goat_hide_4s.png",
+      "note": "Go to the prison wall, behind the wood · 55 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_05_goat_thirteen_days_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_06_hands_thirteen_days.png",
+      "note": "Hide while they fight: thirteen days · Day 2 of 13",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_07_hands_thirteen_days_2.png",
+      "note": "Hide while they fight: thirteen days · Day 2 of 13",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_08_goat_thirteen_days_4s.png",
+      "note": "Hide while they fight: thirteen days · Day 7 of 13",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_09_goat_ask_king_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_10_goat_ask_king_4s.png",
+      "note": "Talk to the king at the grate",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_11_goat_quiet_yard_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 25
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_12_goat_quiet_yard_4s.png",
+      "note": "Take the three jailers from behind (3) · Not seen · 3 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_13_creep_red_quiet_yard_1.png",
+      "note": "{\"d\":6.607887338606555,\"bearing\":1.6171417761021503,\"meter\":0.22,\"camYaw\":3.141592653589793,\"turned\":0.4460403830980993}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_14_fight_quiet_yard.png",
+      "note": "3 foes, the nearest 4.4 m, hp 100",
+      "audit": {
+        "cut": [
+          "span.t \"Take the three jailers from behind\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_15_goat_unlock_cells_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_16_goat_unlock_cells_4s.png",
+      "note": "Open three cells (3) · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_17_goat_stop_jailers_0.png",
+      "note": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_18_goat_stop_jailers_4s.png",
+      "note": "Stop the jailers · 4 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_19_fight_stop_jailers.png",
+      "note": "4 foes, the nearest 2.3 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_20_goat_lost_0.png",
+      "note": "Mission failedYou died.TipFight near the kings. They help you.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_21_goat_stop_jailers_0.png",
+      "note": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.call \"…\"",
+          "div.label.g-tag \"Grey captive king\" x i.fws \"Here! Help!\"",
+          "i.fw.call \"…\" x i.fws \"Here! Help!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 24
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_22_goat_stop_jailers_4s.png",
+      "note": "Stop the jailers · 4 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_23_fight_stop_jailers.png",
+      "note": "4 foes, the nearest 1.6 m, hp 86",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_24_goat_lost_1.png",
+      "note": "Mission failedYou died.TipFight near the kings. They help you.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_25_goat_stop_jailers_0.png",
+      "note": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "i.fw.call \"…\" x i.fws \"Over here!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_26_goat_stop_jailers_4s.png",
+      "note": "Stop the jailers · 3 left",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_27_fight_stop_jailers.png",
+      "note": "3 foes, the nearest 4.0 m, hp 100",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/goat_28_goat_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "goat_01_goat_goat_path_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "goat_02_goat_goat_path_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "goat_03_goat_hide_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "goat_04_goat_hide_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "goat_05_goat_thirteen_days_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "goat_06_hands_thirteen_days.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "goat_07_hands_thirteen_days_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "goat_08_goat_thirteen_days_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "goat_09_goat_ask_king_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "goat_10_goat_ask_king_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "goat_11_goat_quiet_yard_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 25
+    },
+    {
+      "file": "goat_12_goat_quiet_yard_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "goat_13_creep_red_quiet_yard_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "goat_14_fight_quiet_yard.png",
+      "cut": [
+        "span.t \"Take the three jailers from behind\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "goat_15_goat_unlock_cells_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "goat_16_goat_unlock_cells_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "goat_17_goat_stop_jailers_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "goat_18_goat_stop_jailers_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "goat_19_fight_stop_jailers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "goat_20_goat_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "goat_21_goat_stop_jailers_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.call \"…\"",
+        "div.label.g-tag \"Grey captive king\" x i.fws \"Here! Help!\"",
+        "i.fw.call \"…\" x i.fws \"Here! Help!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 24
+    },
+    {
+      "file": "goat_22_goat_stop_jailers_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "goat_23_fight_stop_jailers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "goat_24_goat_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "goat_25_goat_stop_jailers_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "i.fw.call \"…\" x i.fws \"Over here!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "goat_26_goat_stop_jailers_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "goat_27_fight_stop_jailers.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Grey captive king\" x i.fw.lead \"⚑\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "goat_28_goat_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    }
+  ],
+  "plays": {
+    "goat": {
+      "goals": [
+        {
+          "id": "goat_path",
+          "stage": "the_goat_path",
+          "first": {
+            "says": "Follow the lamps. Hide from the torch · 150 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Follow the lamps. Hide from the torch · 150 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "meter": 0,
+          "bent": false,
+          "sneak": "Stand",
+          "wall": 0,
+          "lastD": 6.199863795738583,
+          "door": {
+            "x": 19.748,
+            "y": 14.984000000000002
+          },
+          "said": [
+            "Smooth play is on. You can change it in Settings.",
+            "He is gone. Go back.",
+            "He is coming. Out of his sight!"
+          ],
+          "waited": 5.199999999999999,
+          "s": 215
+        },
+        {
+          "id": "hide",
+          "stage": "the_long_duel",
+          "first": {
+            "says": "Go to the prison wall, behind the wood · 353 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Go to the prison wall, behind the wood · 55 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 9.407785583790714,
+          "s": 20
+        },
+        {
+          "id": "thirteen_days",
+          "stage": "the_long_duel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "handPic": 2,
+          "four": {
+            "says": "Hide while they fight: thirteen days · Day 7 of 13",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 21
+        },
+        {
+          "id": "ask_king",
+          "stage": "the_long_duel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "tries": 2,
+          "four": {
+            "says": "Talk to the king at the grate",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 7
+        },
+        {
+          "id": "quiet_yard",
+          "stage": "the_keys",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Pick up a stone. Throw it: he goes to look.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Take the three jailers from behind (3) · Not seen · 3 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "meter": 0.22,
+          "bent": true,
+          "sneak": "Sneak",
+          "wall": 0,
+          "lastD": 9.109824175318217,
+          "waited": 0,
+          "red": 1,
+          "said": [
+            "Copper sword",
+            "Gold sign: he strikes. Block as it fills.",
+            "Parry!",
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "He is open. Strike now!"
+          ],
+          "told": true,
+          "hp": 87,
+          "fight": {
+            "taps": 23,
+            "blocks": 6,
+            "foes": 3,
+            "rolls": 3
+          },
+          "did": "strike",
+          "s": 65
+        },
+        {
+          "id": "unlock_cells",
+          "stage": "the_cells",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Open three cells (3) · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Put away",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Put away"
+          ],
+          "door": {
+            "x": 19.806,
+            "y": 14.304
+          },
+          "wall": 0,
+          "lastD": 4.442047541761254,
+          "s": 24
+        },
+        {
+          "id": "stop_jailers",
+          "stage": "hold_the_door",
+          "first": {
+            "says": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Locked on",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the jailers · 4 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 5,
+          "fight": {
+            "taps": 8,
+            "blocks": 8,
+            "foes": 4,
+            "rolls": 7
+          },
+          "did": "roll",
+          "said": [
+            "Parry!"
+          ],
+          "s": 39
+        },
+        {
+          "id": "stop_jailers",
+          "stage": "hold_the_door",
+          "first": {
+            "says": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Put away",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the jailers · 4 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 9,
+          "fight": {
+            "taps": 34,
+            "blocks": 21,
+            "foes": 4,
+            "rolls": 7
+          },
+          "did": "roll",
+          "said": [
+            "Parry!",
+            "Their leader fell. They lose heart.",
+            "4 more! From behind you!",
+            "4 more! From in front!"
+          ],
+          "door": {
+            "x": 19.8,
+            "y": 14.286
+          },
+          "wall": 0,
+          "lastD": 4.823022482386998,
+          "s": 110
+        },
+        {
+          "id": "stop_jailers",
+          "stage": "hold_the_door",
+          "first": {
+            "says": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Put away",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stop the jailers · 3 left",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 88,
+          "fight": {
+            "taps": 12,
+            "blocks": 6,
+            "foes": 3,
+            "rolls": 6
+          },
+          "did": "to the ringed one",
+          "said": [
+            "Their leader fell. They lose heart.",
+            "4 more! From behind you!",
+            "Put away",
+            "Copper sword",
+            "Parry!",
+            "4 more! From in front!"
+          ],
+          "door": {
+            "x": 19.8,
+            "y": 14.286
+          },
+          "wall": 1,
+          "lastD": 3.473924511759963,
+          "words": [
+            "Talk"
+          ],
+          "s": 908
+        }
+      ],
+      "fails": [
+        {
+          "stage": "hold_the_door",
+          "goal": "stop_jailers",
+          "text": "Mission failedYou died.TipFight near the kings. They help you.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "hold_the_door",
+            "goal": "stop_jailers",
+            "says": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+            "timers": [],
+            "clocks": [],
+            "m": 3,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "hold_the_door",
+          "goal": "stop_jailers",
+          "text": "Mission failedYou died.TipFight near the kings. They help you.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "hold_the_door",
+            "goal": "stop_jailers",
+            "says": "Stop the jailers! They come for the kings (12) · 4 left, 8 more coming",
+            "timers": [],
+            "clocks": [],
+            "m": 3,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "the_goat_path/goat_path": {
+          "shown": 214.8
+        },
+        "the_challenge/watch_challenge": {
+          "shown": 0
+        },
+        "the_long_duel/hide": {
+          "shown": 22.6,
+          "done": 278
+        },
+        "the_long_duel/thirteen_days": {
+          "shown": 20.9,
+          "done": 303.5
+        },
+        "the_long_duel/ask_king": {
+          "shown": 6.6
+        },
+        "the_keys/quiet_yard": {
+          "shown": 65.1
+        },
+        "the_keys/take_keys": {
+          "shown": 0
+        },
+        "the_cells/unlock_cells": {
+          "shown": 24.5
+        },
+        "the_fall/watch_fall": {
+          "shown": 0
+        },
+        "hold_the_door/stop_jailers": {
+          "shown": 1069.4
+        },
+        "hold_the_door/hold": {
+          "shown": 0,
+          "done": 574.8
+        }
+      },
+      "stuck": {
+        "stage": "hold_the_door",
+        "goal": "stop_jailers",
+        "says": "Stop the jailers · 5 left",
+        "why": "time"
+      },
+      "s": 1500
+    }
+  },
+  "passed": false,
+  "seconds": 8391
+}
