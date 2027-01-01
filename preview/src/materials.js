@@ -1,11 +1,12 @@
 // Materials for the world pieces.
 // The static town mesh has no UVs, so a grey photo texture (plaster, wood, straw, sand) is projected from the
 // position, the same "box projection" idea the Blender materials use (pipeline/real.py photo()).
+import { PictureLoader } from './render/pictures.js';
 import * as THREE from 'three';
 import { waterLook } from './render/feel_look.js';
 import { addGroundDetail } from './render/terrain.js';
 
-const loader = new THREE.TextureLoader();
+const loader = new PictureLoader();
 const textures = {};
 
 export function photoTexture(name) {
