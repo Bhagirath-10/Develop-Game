@@ -1,0 +1,110 @@
+{
+ "started": "2027-01-01T01:32:29.899Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_last_lesson/the_gate, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_last_lesson",
+      "stage": "the_gate",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       75,
+       81,
+       100
+      ],
+      "median": 81
+     }
+    },
+    {
+     "name": "balance ch18_end_the_last_lesson/the_chief, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_last_lesson",
+      "stage": "the_chief",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       43,
+       61,
+       63
+      ],
+      "median": 61
+     }
+    },
+    {
+     "name": "balance ch18_end_the_last_lesson/chief_helped, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_last_lesson",
+      "stage": "chief_helped",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       58,
+       65,
+       83
+      ],
+      "median": 65
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_last_lesson/the_gate": {
+     "mission": "ch18_end_the_last_lesson",
+     "stage": "the_gate",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      75,
+      81,
+      100
+     ],
+     "median": 81
+    },
+    "ch18_end_the_last_lesson/the_chief": {
+     "mission": "ch18_end_the_last_lesson",
+     "stage": "the_chief",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      43,
+      61,
+      63
+     ],
+     "median": 61
+    },
+    "ch18_end_the_last_lesson/chief_helped": {
+     "mission": "ch18_end_the_last_lesson",
+     "stage": "chief_helped",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      58,
+      65,
+      83
+     ],
+     "median": 65
+    }
+   }
+  }
+ },
+ "passed": true
+}
