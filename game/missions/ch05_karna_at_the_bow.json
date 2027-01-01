@@ -115,7 +115,7 @@
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.watch_morning",
             "en": "Listen to Karna.",
-            "hi": "कर्ण की बात सुनो।"
+            "hi": "कर्ण की बात सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -134,7 +134,7 @@
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.check_pins",
             "en": "Check the wheel pins and tie the horses.",
-            "hi": "पहियों की कीलें जाँचो और घोड़े जोतो।"
+            "hi": "पहियों की कीलें जाँचिए और घोड़े जोतिए।"
           },
           "target": "obj_karna_chariot",
           "minigame": "wheel_fitting",
@@ -157,7 +157,7 @@
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.drive",
             "en": "Drive Karna to the contest field.",
-            "hi": "कर्ण को प्रतियोगिता के मैदान तक ले जाओ।"
+            "hi": "कर्ण को प्रतियोगिता के मैदान तक ले जाइए।"
           },
           "target": "obj_karna_chariot",
           "location": "loc_svayamvara_field",
@@ -201,7 +201,7 @@
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.hold",
             "en": "Stand in the ring. Calm the horses!",
-            "hi": "घेरे में खड़े रहो। घोड़ों को शांत करो!"
+            "hi": "घेरे में खड़े रहिए। घोड़ों को शांत कीजिए!"
           },
           "params": {
             "seconds": 45,
@@ -266,7 +266,7 @@
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.watch_bow",
             "en": "Watch Karna go down to the bow.",
-            "hi": "कर्ण को धनुष के पास जाते देखो।"
+            "hi": "कर्ण को धनुष के पास जाते देखिए।"
           },
           "show_blip": false,
           "params": {
@@ -302,7 +302,7 @@
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.stay_close",
             "en": "Stay by Karna's chariot. Dodge the crowd!",
-            "hi": "कर्ण के रथ के पास रहो। भीड़ से बचो!"
+            "hi": "कर्ण के रथ के पास रहिए। भीड़ से बचिए!"
           },
           "target": "obj_karna_chariot",
           "time_limit_s": 60,
@@ -331,7 +331,7 @@
         {
           "id": "drive_off_footmen",
           "type": "defeat",
-          "hud": { "key": "m.ch05k.o.footmen", "en": "Men grab at the horses! Drive them off (2)", "hi": "लोग घोड़े पकड़ रहे हैं! भगाओ (2)" },
+          "hud": { "key": "m.ch05k.o.footmen", "en": "Men grab at the horses! Drive them off (2)", "hi": "लोग घोड़े पकड़ रहे हैं! भगाइए (2)" },
           "target": "obj_chedi",
           "count": 2,
           "params": { "non_lethal": true, "fists": "mine", "weapons_allowed": ["goad"] }
@@ -339,7 +339,7 @@
         {
           "id": "keep_horses",
           "type": "defend",
-          "hud": { "key": "m.ch05k.o.horses", "en": "Keep the chariot and horses", "hi": "रथ और घोड़े बचाओ" },
+          "hud": { "key": "m.ch05k.o.horses", "en": "Keep the chariot and horses", "hi": "रथ और घोड़े बचाइए" },
           "target": "obj_karna_chariot",
           "time_limit_s": 40,
           "params": {
@@ -372,7 +372,7 @@
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.watch_withdraw",
             "en": "Watch Karna and the brahmin.",
-            "hi": "कर्ण और ब्राह्मण को देखो।"
+            "hi": "कर्ण और ब्राह्मण को देखिए।"
           },
           "show_blip": false,
           "params": {
@@ -385,7 +385,7 @@
           "hud": {
             "key": "m.ch05_karna_at_the_bow.o.drive_out",
             "en": "Drive Karna back to the Kuru camp.",
-            "hi": "कर्ण को कुरु शिविर तक वापस ले जाओ।"
+            "hi": "कर्ण को कुरु शिविर तक वापस ले जाइए।"
           },
           "target": "obj_karna_chariot",
           "location": "loc_kuru_camp_kampilya",

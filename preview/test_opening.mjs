@@ -76,6 +76,8 @@ async function partTime() {
   // the hero where New game leaves him (in front of the giver), then the autopilot plays as a player would
   await E(() => { window.__preview.game.teleport('loc_school_armoury', 0.3); });
   await P.frames(2);
+  // (the two boys who speak first are read in by this machine's clock, 15 s at most: the play runs many times faster, and that wait counted for minutes)
+  const T0 = await E(() => window.__preview.game._game.simT); await P.page.waitForFunction(() => [...window.__preview.game._game.npcs.values()].filter((n) => /bully|krita_boy/.test(n.npcId)).every((n) => n.loaded), null, { timeout: 60000 }).catch(() => {}); const before = (await E(() => window.__preview.game._game.simT)) - T0;
   await E(() => window.__preview.game.autopilot({ honest: true, simPerFrame: 4, realMsPerFrame: 300, stuckSimS: 240 }));
   const t0 = Date.now(); let a;
   for (;;) {
@@ -85,8 +87,8 @@ async function partTime() {
     if ((Date.now() - t0) % 30000 < 2100) log(`  ch01: ${a.stage} ${Math.round(a.simSeconds)} s: ${a.why || ''}`);
   }
   check('time: ch01_school_of_arms passes (autopilot, honest: walking, every cutscene watched)', a.status === 'passed', { status: a.status, why: a.why, stage: a.stage, fails: a.fails });
-  const total = opening + a.simSeconds;
-  report.times = { opening_s: Math.round(opening), fight_s: plan.fight || 0, ch01_s: a.simSeconds, ch01_stage_at_s: a.stageAt, total_s: Math.round(total), total_min: Math.round(total / 6) / 10, plan, stages: a.stages, teleports: a.teleports };
+  const total = opening + before + a.simSeconds;
+  report.times = { opening_s: Math.round(opening), fight_s: plan.fight || 0, ch01_s: a.simSeconds, before_s: Math.round(before), ch01_stage_at_s: a.stageAt, total_s: Math.round(total), total_min: Math.round(total / 6) / 10, plan, stages: a.stages, teleports: a.teleports };
   log(`  opening ${Math.round(opening)} s + ch01 ${a.simSeconds} s = ${Math.round(total)} s (${report.times.total_min} min)`);
   if (!process.env.OPENING_BASELINE) check('time: New game to free roam in under 8 minutes', total < 480, report.times);
   check('time: no page errors', P.errors.length === 0, P.errors.slice(0, 6));

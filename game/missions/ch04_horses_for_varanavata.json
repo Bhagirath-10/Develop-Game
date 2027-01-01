@@ -98,7 +98,7 @@
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.watch_brief",
             "en": "Hear Vidura's steward.",
-            "hi": "विदुर के प्रबंधक की बात सुनो।"
+            "hi": "विदुर के प्रबंधक की बात सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -134,7 +134,7 @@
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.to_stables",
             "en": "Go to the royal stables.",
-            "hi": "राजकीय अश्वशाला जाओ।"
+            "hi": "राजकीय अश्वशाला जाइए।"
           },
           "location": "loc_royal_stables",
           "radius_m": 8,
@@ -146,7 +146,7 @@
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.ask_master",
             "en": "Speak to the stable master.",
-            "hi": "अश्वशाला के मुखिया से बात करो।"
+            "hi": "अश्वशाला के मुखिया से बात कीजिए।"
           },
           "target": "npc_x_stable_master",
           "location": "loc_royal_stables",
@@ -159,7 +159,7 @@
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.check_axles",
             "en": "Look at the wheels of the chariots (3).",
-            "hi": "रथों के पहिए देखो (3)।"
+            "hi": "रथों के पहिए देखिए (3)।"
           },
           "location": "loc_royal_stables",
           "params": {"look_mode": true, "on": "obj_chariots", "clues": ["bright_new_bronze", "scratches_on_the_hub", "a_soft_copper_pin"], "after": "ask_master"},
@@ -203,7 +203,7 @@
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.catch_groom",
             "en": "The groom runs for the market. Catch him!",
-            "hi": "साईस बाज़ार की ओर भागा। उसे पकड़ो!"
+            "hi": "साईस बाज़ार की ओर भागा। उसे पकड़िए!"
           },
           "target": "npc_x_pin_groom",
           "location": "loc_market_lane",
@@ -265,11 +265,11 @@
         {
           "id": "tail_buyer",
           "type": "follow",
-          "hud": { "key": "m.ch04h.o.buyer", "en": "Follow the man. Stand still when he looks back.", "hi": "उस आदमी के पीछे चलो। वह मुड़े तो रुक जाओ।" },
+          "hud": { "key": "m.ch04h.o.buyer", "en": "Follow the man. Stand still when he looks back.", "hi": "उस आदमी के पीछे चलिए। वह मुड़े तो रुक जाइए।" },
           "target": "obj_buyer",
           "location": "loc_shakuni_house",
-          "radius_m": 12,
-          "params": { "keep_distance_m": [6, 40], "detect_flag": "ch04.buyer_saw", "half_seen_flag": "ch04.buyer_half", "lead_m": 22, "settle_s": 12, "looks_back_s": 14, "cut_to_m": 40 }
+          "radius_m": 8,
+          "params": { "keep_distance_m": [6, 40], "detect_flag": "ch04.buyer_saw", "half_seen_flag": "ch04.buyer_half", "lead_m": 10, "settle_s": 12, "looks_back_s": 14, "cut_to_m": 42 }
         }
       ],
       "fail": [
@@ -306,7 +306,7 @@
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.cut_fodder",
             "en": "Cut grass by the old tank (3).",
-            "hi": "पुराने तालाब के पास घास काटो (3)।"
+            "hi": "पुराने तालाब के पास घास काटिए (3)।"
           },
           "target": "obj_fodder",
           "count": 3,
@@ -320,7 +320,7 @@
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.feed",
             "en": "Take the grass to the stables.",
-            "hi": "घास घुड़साल ले जाओ।"
+            "hi": "घास घुड़साल ले जाइए।"
           },
           "target": "obj_fodder",
           "location": "loc_royal_stables",
@@ -333,16 +333,15 @@
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.groom",
             "en": "Brush down the horses.",
-            "hi": "घोड़ों की मालिश करो।"
+            "hi": "घोड़ों की मालिश कीजिए।"
           },
           "optional": true,
           "location": "loc_royal_stables",
           "radius_m": 5,
           "params": {
-            "seconds": 15,
+            "seconds": 12,
             "activity": "brush_horse",
-            "after": "feed"
-          }
+            "after": "feed", "hands": "steady" }
         }
       ],
       "on_exit": [
@@ -376,12 +375,13 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.to_gate",
-            "en": "Drive Kunti's chariot to the palace gate yourself.",
-            "hi": "कुंती का रथ स्वयं महल के द्वार तक हाँको।"
+            "en": "Drive Kunti's car to the palace gate",
+            "hi": "कुंती का रथ महल के द्वार तक हाँकिए"
           },
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 10,
-          "params": {"vehicle": "obj_kunti_chariot"}
+          "params": {"vehicle": "obj_kunti_chariot",
+            "cut_to_m": 230}
         },
         {
           "id": "watch_yudhi",
@@ -403,7 +403,7 @@
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.pick_pair",
             "en": "Choose the pair for Kunti's chariot.",
-            "hi": "कुंती के रथ के लिए जोड़ी चुनो।"
+            "hi": "कुंती के रथ के लिए जोड़ी चुनिए।"
           },
           "params": {
             "conversation": "c_pair",

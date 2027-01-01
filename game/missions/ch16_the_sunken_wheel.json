@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch16_the_sunken_wheel.summary",
-    "en": "Day 17, afternoon. Karna and Arjuna meet while both armies stand back to watch. Wait at the edge with the reserve chariot, run in when he calls, and when the earth takes hold of Karna's wheel, race twenty paces that are too many. At sunset the field will not give up his body: bring home his bow, mark where he lies, and answer the king's question about the end.",
-    "hi": "सत्रहवाँ दिन, अपराह्न। कर्ण और अर्जुन आमने-सामने हैं और दोनों सेनाएँ पीछे खड़ी देखती हैं। सुरक्षित रथ के साथ किनारे पर प्रतीक्षा करो, जब वे बुलाएँ तो भीतर दौड़ो, और जब धरती कर्ण का पहिया पकड़ ले, तो उन बीस कदमों की दौड़ लगाओ जो बहुत अधिक हैं। सूर्यास्त पर रणभूमि उनका शरीर नहीं लौटाती: उनका धनुष घर लाओ, याद रखो वे कहाँ पड़े हैं, और अंत के बारे में राजा के प्रश्न का उत्तर दो।"
+    "en": "Day 17, afternoon. Karna and Arjuna meet while both armies stand back to watch. Carry arrows to Karna, and when the earth takes hold of his wheel, run in and push with him. At sunset the field will not give up his body: bring home his bow, catch the man who took his sword, and answer the king's question about the end.",
+    "hi": "सत्रहवाँ दिन, अपराह्न। कर्ण और अर्जुन आमने-सामने हैं और दोनों सेनाएँ पीछे खड़ी देखती हैं। कर्ण तक बाण पहुँचाओ, और जब धरती उनका पहिया पकड़ ले, तो दौड़कर उनके साथ पहिया धकेलो। सूर्यास्त पर रणभूमि उनका शरीर नहीं देगी: उनका धनुष घर लाओ, तलवार ले भागने वाले को पकड़ो, और अंत के बारे में राजा के प्रश्न का उत्तर दो।"
   },
   "chapter": 16,
   "kingdom": "kuru",
@@ -138,6 +138,25 @@
         {
           "do": "play_dialogue",
           "conversation": "c_ground"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_rope",
+          "if": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "dharma.side",
+                "equals": "pandava"
+              },
+              {
+                "type": "flag",
+                "flag": "ch02.let_karna_in",
+                "equals": true
+              }
+            ]
+          }
         }
       ],
       "objectives": [
@@ -168,7 +187,11 @@
           "params": {
             "seconds": 30,
             "stay_in_radius_m": 40,
-            "not_closer_than_m": 25
+            "not_closer_than_m": 25,
+            "drum": {
+              "every_s": 1.7,
+              "to_s": 0.9
+            }
           }
         },
         {
@@ -176,8 +199,8 @@
           "type": "deliver",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.signal",
-            "en": "Run to Karna with arrows. Then run back!",
-            "hi": "बाण लेकर कर्ण तक दौड़ो। फिर लौटो!"
+            "en": "Bring the arrows to Karna!",
+            "hi": "कर्ण तक बाण पहुँचाइए!"
           },
           "target": "item_arrow_bundles_6",
           "location": "loc_last_duel_karna",
@@ -200,7 +223,10 @@
           "location": "loc_last_duel_karna",
           "count": 2,
           "optional": true,
-          "params": {"after": "signal", "pick_up_at": "loc_sunken_wheel_ground"}
+          "params": {
+            "after": "signal",
+            "pick_up_at": "loc_sunken_wheel_ground"
+          }
         }
       ],
       "next": "crown"
@@ -250,14 +276,50 @@
       "id": "wheel",
       "checkpoint": true,
       "on_enter": [
-        {"do": "despawn", "id": "karna"},
-        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_sunken_wheel_karna"},
-        {"do": "despawn", "id": "shalya"},
-        {"do": "spawn_npc", "id": "shalya", "npc": "npc_shalya", "model": "king_warrior", "location": "loc_sunken_wheel_shalya"},
-        {"do": "despawn", "id": "arjuna"},
-        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_sunken_wheel_arjuna"},
-        {"do": "despawn", "id": "krishna"},
-        {"do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_sunken_wheel_krishna"},
+        {
+          "do": "despawn",
+          "id": "karna"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_sunken_wheel_karna"
+        },
+        {
+          "do": "despawn",
+          "id": "shalya"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "king_warrior",
+          "location": "loc_sunken_wheel_shalya"
+        },
+        {
+          "do": "despawn",
+          "id": "arjuna"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_sunken_wheel_arjuna"
+        },
+        {
+          "do": "despawn",
+          "id": "krishna"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_sunken_wheel_krishna"
+        },
         {
           "do": "set_time",
           "hour": 17
@@ -271,24 +333,75 @@
           "id": "obj_sunk_wheel",
           "model": "chariot_white_sunk_left",
           "location": "loc_sunken_wheel_ground"
+        },
+        {
+          "do": "set_music",
+          "value": "silence"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_sinks"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_call"
         }
       ],
       "objectives": [
         {
           "id": "race_in",
-          "type": "race",
+          "type": "drive_chariot",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.race_in",
-            "en": "Karna's wheel is stuck. Drive to him!",
-            "hi": "कर्ण का पहिया धँस गया। उन तक रथ ले जाओ!"
+            "en": "Karna's wheel sinks. Drive to him!",
+            "hi": "कर्ण का पहिया धँस रहा है। रथ उन तक ले जाइए!"
           },
           "location": "loc_sunken_wheel_ground",
-          "radius_m": 20,
-          "time_limit_s": 35,
+          "radius_m": 22,
           "params": {
-            "checkpoints": 3,
-            "by_chariot": true,
-            "scripted_late": true
+            "vehicle": "obj_reserve_chariot",
+            "late_after_s": 25,
+            "late_flag": "ch16.sw_wheel_late",
+            "start_at": "loc_karna_arjuna_ground",
+            "start_near_m": 80,
+            "no_fall": 40
+          }
+        },
+        {
+          "id": "run_in",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch16_the_sunken_wheel.o.run_in",
+            "en": "Run to the wheel, to Karna!",
+            "hi": "पहिये तक, कर्ण के पास दौड़िए!"
+          },
+          "location": "loc_sunken_wheel_hands",
+          "radius_m": 3.5,
+          "params": {
+            "after": "race_in",
+            "on_foot": true,
+            "no_fall": 40
+          }
+        },
+        {
+          "id": "heave",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch16_the_sunken_wheel.o.heave",
+            "en": "Hold PUSH. Lift the wheel with Karna.",
+            "hi": "“धकेलो” दबाए रखिए। कर्ण के साथ पहिया उठाइए।"
+          },
+          "show_blip": false,
+          "params": {
+            "after": "run_in",
+            "seconds": 90,
+            "no_fall": 40,
+            "heave": {
+              "wheel": "obj_sunk_wheel",
+              "with": "karna",
+              "again": "c_again",
+              "over": "c_leave_it"
+            }
           }
         },
         {
@@ -305,29 +418,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "hurt_arjuna",
-          "when": {
-            "type": "any",
-            "of": [
-              {
-                "type": "npc_hurt_by_player",
-                "npc": "npc_arjuna"
-              },
-              {
-                "type": "npc_hurt_by_player",
-                "npc": "npc_krishna"
-              }
-            ]
-          },
-          "reason": {
-            "key": "m.ch16_the_sunken_wheel.f.hurt_arjuna",
-            "en": "A driver does not strike a warrior, and never his driver. That is not your part in this story.",
-            "hi": "सारथी योद्धा पर प्रहार नहीं करता, और उसके सारथी पर कभी नहीं। इस कथा में यह तुम्हारा भाग नहीं।"
-          }
-        }
-      ],
       "on_exit": [
         {
           "do": "play_cutscene",
@@ -340,6 +430,14 @@
       "id": "take_home",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "despawn",
+          "id": "arjuna"
+        },
+        {
+          "do": "despawn",
+          "id": "krishna"
+        },
         {
           "do": "despawn",
           "id": "karna"
@@ -364,6 +462,33 @@
           "conversation": "c_shalya_leaves"
         },
         {
+          "do": "play_dialogue",
+          "conversation": "c_left_respect",
+          "if": {
+            "type": "flag",
+            "flag": "ch16.sr_answer",
+            "equals": "respect"
+          }
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_left_sharp",
+          "if": {
+            "type": "flag",
+            "flag": "ch16.sr_answer",
+            "equals": "sharp"
+          }
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_left_silent",
+          "if": {
+            "type": "flag",
+            "flag": "ch16.sr_answer",
+            "equals": "silent"
+          }
+        },
+        {
           "do": "spawn_prop",
           "id": "obj_karna_bow",
           "model": "bow_vijaya",
@@ -375,6 +500,10 @@
           "npc": "npc_x_pandava_looter",
           "model": "soldier_rough",
           "location": "loc_field_middle"
+        },
+        {
+          "do": "set_music",
+          "value": "silence"
         }
       ],
       "objectives": [
@@ -387,22 +516,42 @@
             "hi": "कर्ण का धनुष उठाओ। याद रखो वे कहाँ पड़े हैं।"
           },
           "target": "obj_karna_bow",
-          "count": 1
+          "count": 1,
+          "params": {
+            "lane": {
+              "from": "loc_sunken_wheel_ground",
+              "to": "loc_field_middle",
+              "beyond_m": 14,
+              "conch_m": 185,
+              "say": "c_conch"
+            }
+          }
         },
         {
           "id": "claim",
-          "type": "go_to",
+          "type": "drive_chariot",
           "hud": {
             "key": "m.ch16_the_sunken_wheel.o.claim",
-            "en": "Drive slowly back to the Kaurava line.",
-            "hi": "धीरे-धीरे कौरव पंक्ति तक रथ लौटाओ।"
+            "en": "Take his bow home, slowly, between the two armies.",
+            "hi": "उनका धनुष घर ले जाइए, धीरे, दोनों सेनाओं के बीच से।"
           },
           "location": "loc_field_middle",
           "radius_m": 30,
           "params": {
+            "after": "lift",
+            "vehicle": "obj_reserve_chariot",
             "hurt_counter": "blows_after_sunset",
             "walk_pace": true,
-            "cut_to_m": 78
+            "cut_to_m": 235,
+            "start_at": "loc_lane_start",
+            "start_near_m": 11,
+            "lane": {
+              "from": "loc_sunken_wheel_ground",
+              "to": "loc_field_middle",
+              "beyond_m": 14,
+              "conch_m": 185,
+              "say": "c_conch"
+            }
           }
         }
       ],
@@ -669,6 +818,18 @@
           "params": {
             "conversation": "c_secret"
           }
+        },
+        {
+          "id": "last_word",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch16_the_sunken_wheel.o.last_word",
+            "en": "Kripa asks one thing more.",
+            "hi": "कृपाचार्य एक बात और पूछते हैं।"
+          },
+          "params": {
+            "conversation": "c_last_word"
+          }
         }
       ],
       "next": "pass"
@@ -774,7 +935,14 @@
           "mood": "urgent",
           "view": "karna",
           "view_m": 8,
-          "acts": [{ "id": "karna", "act": "aim_bow", "target": "arjuna", "seconds": 20 }],
+          "acts": [
+            {
+              "id": "karna",
+              "act": "aim_bow",
+              "target": "arjuna",
+              "seconds": 20
+            }
+          ],
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_crown.1",
             "en": "O king, both armies stood back and lowered their weapons to watch, as men watch a storm on the hills.",
@@ -804,7 +972,7 @@
       ]
     },
     {
-      "id": "c_wheel",
+      "id": "c_sinks",
       "kind": "cutscene",
       "lines": [
         {
@@ -817,7 +985,13 @@
             "en": "Then, O king, the left wheel of Karna's chariot sank into the earth, as if the ground itself had taken hold of it. And the great weapon he had learned from Parashurama would not come back to his mind.",
             "hi": "तब, हे राजन, कर्ण के रथ का बायाँ पहिया धरती में धँस गया, मानो धरती ने स्वयं उसे पकड़ लिया हो। और परशुराम से सीखा उनका महान अस्त्र उन्हें याद न आया।"
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "c_wheel",
+      "kind": "cutscene",
+      "lines": [
         {
           "speaker": "npc_karna",
           "mood": "urgent",
@@ -839,7 +1013,13 @@
         {
           "speaker": "narrator",
           "view": "karna",
-          "acts": [{"id": "karna", "act": "kneel", "seconds": 25}],
+          "acts": [
+            {
+              "id": "karna",
+              "act": "kneel",
+              "seconds": 25
+            }
+          ],
           "mood": "sad",
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_wheel.4",
@@ -861,7 +1041,14 @@
           "mood": "sad",
           "view": "arjuna",
           "view_m": 3.4,
-          "acts": [{"id": "arjuna", "act": "aim_bow", "target": "karna", "seconds": 25}],
+          "acts": [
+            {
+              "id": "arjuna",
+              "act": "aim_bow",
+              "target": "karna",
+              "seconds": 25
+            }
+          ],
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_wheel.6",
             "en": "But a reserve chariot twenty paces away is twenty paces away, O king. Arjuna drew the Anjalika arrow, and the sun was low, and Karna fell.",
@@ -871,7 +1058,13 @@
         {
           "speaker": "narrator",
           "mood": "sad",
-          "acts": [{ "id": "karna", "act": "dead", "seconds": 60 }],
+          "acts": [
+            {
+              "id": "karna",
+              "act": "dead",
+              "seconds": 60
+            }
+          ],
           "text": {
             "key": "d.ch16_the_sunken_wheel.c_wheel.7",
             "en": "Bhanu holds the reins. He does not let go of them for a long time.",
@@ -1150,6 +1343,209 @@
           "mood": "urgent"
         }
       ]
+    },
+    {
+      "id": "c_rope",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 80,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_sunken_wheel.c_rope.1",
+            "en": "There, in their line. The guard who once lifted a rope for me. No arrow of mine goes to him today.",
+            "hi": "वहाँ, उनकी पंक्ति में। वही पहरेदार जिसने कभी मेरे लिए रस्सी उठाई थी। आज मेरा कोई बाण उस तक नहीं जाएगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_call",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch16_the_sunken_wheel.c_call.1",
+            "en": "Bhanu! The wheel!",
+            "hi": "भानु! पहिया!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch16_the_sunken_wheel.c_call.2",
+            "en": "I am coming, lord!",
+            "hi": "आ रहा हूँ, स्वामी!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_again",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch16_the_sunken_wheel.c_again.1",
+            "en": "Again! Once more! Push!",
+            "hi": "फिर! एक बार और! धकेलो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_leave_it",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_sunken_wheel.c_leave_it.1",
+            "en": "Leave it, friend. Leave it. Go.",
+            "hi": "छोड़ दो, मित्र। छोड़ दो। जाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_left_respect",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_shalya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_sunken_wheel.c_left_respect.1",
+            "en": "You told me the near horse pulls left when he is tired. He pulls left now. Take care of them.",
+            "hi": "तुमने कहा था पास वाला घोड़ा थकने पर बाईं ओर खींचता है। अब वह खींच रहा है। इनका ध्यान रखना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_left_sharp",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_shalya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_sunken_wheel.c_left_sharp.1",
+            "en": "This morning you had an answer for me. I wish you had one now.",
+            "hi": "आज सुबह तुम्हारे पास मेरे लिए उत्तर था। काश अब भी होता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_left_silent",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_shalya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_sunken_wheel.c_left_silent.1",
+            "en": "You said nothing this morning. You were the only wise one of us three.",
+            "hi": "आज सुबह तुम चुप रहे। हम तीनों में एक तुम ही समझदार थे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_conch",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_sunken_wheel.c_conch.1",
+            "en": "That is their conch. They blow it for him.",
+            "hi": "यह उनका शंख है। वे इसे कर्ण के लिए बजा रहे हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_last_word",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_kripa",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_sunken_wheel.c_last_word.1",
+            "en": "One thing more, driver. In his home they will ask. Did he call for anyone?",
+            "hi": "एक बात और, सारथी। उनके घर में पूछेंगे। क्या उन्होंने किसी को पुकारा?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "no_one",
+          "text": {
+            "key": "d.ch16_the_sunken_wheel.c_last_word.choice.no_one",
+            "en": "No one, teacher. He was quiet. He looked at the sun.",
+            "hi": "किसी को नहीं, आचार्य। वे शांत थे। वे सूर्य को देख रहे थे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.last_word",
+              "value": "no_one"
+            }
+          ]
+        },
+        {
+          "id": "mother",
+          "text": {
+            "key": "d.ch16_the_sunken_wheel.c_last_word.choice.mother",
+            "en": "(A kind lie.) His mother. He called for Radha.",
+            "hi": "(दया का झूठ।) अपनी माँ को। उन्होंने राधा को पुकारा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.last_word",
+              "value": "mother"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "text": {
+            "key": "d.ch16_the_sunken_wheel.c_last_word.choice.go",
+            "en": "He called me friend, and told me to go. To save me.",
+            "hi": "उन्होंने मुझे मित्र कहा, और जाने को कहा। मुझे बचाने के लिए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.last_word",
+              "value": "go"
+            }
+          ]
+        }
+      ]
     }
   ],
   "medals": [
@@ -1166,6 +1562,24 @@
           {
             "type": "flag",
             "flag": "ch16.sw_bundle_late",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "at_the_wheel",
+      "text": {
+        "key": "m.ch16_the_sunken_wheel.medal.at_the_wheel",
+        "en": "Reach the sinking wheel within 25 seconds.",
+        "hi": "25 सेकंड में धँसते पहिये तक पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch16.sw_wheel_late",
             "equals": true
           }
         ]
@@ -1242,16 +1656,22 @@
     "stages": {
       "duel_ground": {
         "state": "hold",
-        "fall": 0.2
+        "fall": 0.2,
+        "room_m": 11
       },
-      "crown": "hold",
+      "crown": {
+        "state": "hold",
+        "room_m": 11
+      },
       "wheel": {
         "state": "hold",
         "volleys": "hero"
       },
       "take_home": {
         "state": "withdraw"
-      }
+      },
+      "escort_p": "withdraw",
+      "escort_k": "withdraw"
     }
   },
   "rewards": {
@@ -1357,22 +1777,28 @@
     },
     {
       "kind": "design",
-      "note": "Bhanu, the reserve chariot, the twenty paces, the Pandava looters, the Sainik's escort (crossover of heroes by dharma.side) and the choice to keep or tell the secret are our invention. If Bhanu tells, Duryodhana does not believe him, so the epic is unchanged. Karna's death is shown on Bhanu's face, not in close-up (doc 03 Part 8)."
+      "note": "Bhanu, the reserve chariot, the twenty paces, the Pandava looters, the Sainik's escort (crossover of heroes by dharma.side) and the choice to keep or tell the secret are our invention. If Bhanu tells, Duryodhana does not believe him, so the epic is unchanged. Karna's death is shown on Bhanu's face, not in close-up (doc 03 Part 8). Also invented: that Bhanu puts his shoulder to the wheel beside Karna (it never comes free: the curse is the epic's, so nobody can win it and nobody is blamed), the lane the two armies leave him, the conch from the other side, Karna's word about the guard with the rope, and Kripa's question about the last word."
     },
     {
       "kind": "design",
-      "note": "Places: loc_karna_arjuna_ground = the open ground in the middle of the field where both armies drew back to watch the duel of day 17, south of poi kshetra_view; loc_sunken_wheel_ground = the spot inside that ground where Karna's wheel sank (a small story place for later visits); loc_field_middle = the middle of the field near poi kshetra_view; loc_field_kaurava_front = the Kaurava front before settlement kaurava_camp; loc_karna_tent and loc_kaurava_council_tent = tents in kaurava_camp. All region kurukshetra."
+      "note": "Places: loc_karna_arjuna_ground = the open ground in the middle of the field where both armies drew back to watch the duel of day 17, south of poi kshetra_view; loc_sunken_wheel_ground = the spot inside that ground where Karna's wheel sank (a small story place for later visits); loc_field_middle = the middle of the field near poi kshetra_view; loc_field_kaurava_front = the Kaurava front before settlement kaurava_camp; loc_karna_tent and loc_kaurava_council_tent = tents in kaurava_camp. All region kurukshetra. loc_sunken_wheel_hands = where Bhanu comes to the wheel."
     }
   ],
   "fail_tips": {
     "the_looter_escaped_late": {
       "en": "Jump down and run him down.",
       "hi": "नीचे कूदो और उसे पकड़ो।"
-    },
-    "hurt_arjuna": {
-      "en": "Your fight is the wheel, not Arjuna.",
-      "hi": "तुम्हारा काम पहिया है, अर्जुन नहीं।"
     }
   },
-  "est_minutes": 12
+  "est_minutes": 12,
+  "big": {
+    "id": "karnas_last_day",
+    "act": 3,
+    "of": 3,
+    "title": {
+      "key": "m.big.karna.title",
+      "en": "Karna's Last Day",
+      "hi": "कर्ण का अंतिम दिन"
+    }
+  }
 }

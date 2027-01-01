@@ -111,7 +111,7 @@
           "hud": {
             "key": "m.ch04_prep_hide_the_boat.o.reach_landing",
             "en": "Go to the river. Find Vidura's boatman.",
-            "hi": "नदी पर जाओ। विदुर के नाविक को ढूँढो।"
+            "hi": "नदी पर जाइए। विदुर के नाविक को ढूँढिए।"
           },
           "location": "loc_vidura_boat_landing",
           "radius_m": 10,
@@ -156,7 +156,7 @@
           "text": {
             "key": "hint.ch04_prep_hide_the_boat.oars",
             "en": "The river runs against you: pull the boat by its rope. Stay out of the lamplight.",
-            "hi": "धारा उलटी है: नाव को रस्सी से खींचो। दीये की रोशनी से दूर रहो।"
+            "hi": "धारा उलटी है: नाव को रस्सी से खींचिए। दीये की रोशनी से दूर रहिए।"
           }
         }
       ],
@@ -167,7 +167,7 @@
           "hud": {
             "key": "m.ch04_prep_hide_the_boat.o.row_up",
             "en": "Pull the boat to the reeds, unseen!",
-            "hi": "नाव को सरकंडों तक छिपाकर खींचो!"
+            "hi": "नाव को सरकंडों तक छिपाकर खींचिए!"
           },
           "location": "loc_reed_bed_hindon",
           "radius_m": 8,
@@ -179,7 +179,7 @@
             "detect_meter_s": 2.0,
             "half_seen_flag": "ch04.boat_half_heard",
             "tow": "obj_vidura_boat",
-            "start_at": "loc_hindon_tow_start",
+            "start_at": "loc_hindon_tow_near",
             "sight_m": 17,
             "comes_and_goes": {"who": "river_watch", "at": "loc_hindon_river_watch", "away_m": 34, "gone_s": 27, "stay_s": 6}
           }
@@ -220,7 +220,7 @@
           "hud": {
             "key": "m.ch04_prep_hide_the_boat.o.cut_reeds",
             "en": "Cover the boat with reeds (4).",
-            "hi": "नाव को सरकंडों से ढको (4)।"
+            "hi": "नाव को सरकंडों से ढकिए (4)।"
           },
           "target": "obj_reeds",
           "count": 4,
@@ -247,7 +247,7 @@
           "hud": {
             "key": "m.ch04_prep_hide_the_boat.o.answer_fisher",
             "en": "A fisherman saw the boat. Choose what to say.",
-            "hi": "एक मछुआरे ने नाव देख ली। क्या कहना है, चुनो।"
+            "hi": "एक मछुआरे ने नाव देख ली। क्या कहना है, चुनिए।"
           },
           "params": {
             "conversation": "c_fisher"
@@ -265,7 +265,7 @@
           "hud": {
             "key": "m.ch04_prep_hide_the_boat.o.back_post",
             "en": "Go back to your post before the guard changes.",
-            "hi": "पहरा बदलने से पहले अपनी जगह लौटो।"
+            "hi": "पहरा बदलने से पहले अपनी जगह लौटिए।"
           },
           "location": "loc_lac_house",
           "radius_m": 10,
@@ -368,24 +368,6 @@
             "key": "d.ch04_prep_hide_the_boat.c_boatman.4",
             "en": "But it cannot wait at the big ferry. Purochana's men drink there. Take it up the side water to the reeds by the ford.",
             "hi": "पर यह बड़े घाट पर नहीं रुक सकती। वहाँ पुरोचन के आदमी पीते हैं। इसे बगल के पानी से घाट के पास सरकंडों तक ले जाओ।"
-          }
-        },
-        {
-          "speaker": "p_sainik",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch04_prep_hide_the_boat.c_boatman.5",
-            "en": "I am a potter's son. I have rowed a ferry, not a boat with a sail.",
-            "hi": "मैं कुम्हार का बेटा हूँ। मैंने घाट की नाव खेई है, पाल वाली नहीं।"
-          }
-        },
-        {
-          "speaker": "npc_x_vidura_boatman",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch04_prep_hide_the_boat.c_boatman.6",
-            "en": "Then row, and leave the sail down. A sail is seen from far away.",
-            "hi": "तो खेओ, और पाल नीचे रखो। पाल दूर से दिखता है।"
           }
         }
       ]

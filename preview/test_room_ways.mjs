@@ -23,7 +23,7 @@ for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.ends
 // where a mission wants him unseen in a room, and somebody stands in there who must not see him
 const hide = []; for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.endsWith('.json')).sort()) { const m = read('missions/' + f);
   for (const st of m.stages || []) for (const o of st.objectives || []) if (o.type === 'reach_unseen' && used.has(o.location)) for (const w of (o.params && o.params.watchers) || []) { const u = used.get(o.location).find((x) => x.m === m.id && x.what === w && x.npc); if (u) hide.push({ m: m.id, st: st.id, at: o.location, R: o.radius_m || 3, s: o.params.detect_meter_s || 1.5, goes: !!o.params.comes_and_goes, u }); } }
-const IN_HOUSE = { loc_arena_gate: 'under the gate', loc_gandhari_inner_room: 'an inner room, no mission goes there' };
+const IN_HOUSE = { loc_arena_gate: 'under the gate', loc_rope_ride_15: 'under the river gate, where the rider goes out', loc_gandhari_inner_room: 'an inner room, no mission goes there' };
 async function look(cut) {
   const M = await code(cut), T = M.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), tiles = await realTiles(M, ['t_08_09', 't_09_09', 't_08_10', 't_09_10'], true); if (!tiles) return null;
   const w = worldOf(M, tiles), spec = M.makeSpec(read('world/regions.json'), read('world/locations.json')); clearGround(M, w, spec); w.m.tiles = tiles.map((e) => ({ x: e.tile.x, y: e.tile.y }));
@@ -55,7 +55,10 @@ async function look(cut) {
         if (d > (t.pickups ? 0.5 : 0.8) || (!car && !inside(v))) bad.push([l.id, `${t.m}/${t.st}/${t.what}`, inside(v) ? 'out of reach' : 'stands outside', +d.toFixed(1), +((v.x - o.x)).toFixed(1), +((v.z - o.z)).toFixed(1)]); }
     }
     // the ways of the walkers, in from the town and out again: they end where they should and cross no wall
-    const mid = { x: at.x, y: at.y }, far = L.tile ? home : [0, 1, 2, 3, 4, 5, 6, 7].map((k) => ({ x: at.x + 0.09 * Math.cos(k * 0.8), y: at.y + 0.09 * Math.sin(k * 0.8) })).find((q) => !W.walls.at(q.x, q.y, 1.4) && !W.walls.wet(q.x, q.y)), res = [];
+    const mid = { x: at.x, y: at.y }, free = L.tile ? [home] : [0, 1, 2, 3, 4, 5, 6, 7].map((k) => ({ x: at.x + 0.09 * Math.cos(k * 0.8), y: at.y + 0.09 * Math.sin(k * 0.8) })).filter((q) => !W.walls.at(q.x, q.y, 1.4) && !W.walls.wet(q.x, q.y)),
+      // (a free spot may lie in a house or a shut pen of the town: most of them must have a way here, and the first that has one is walked)
+      open = L.tile ? free : free.filter((q) => (W.whole(q, mid, false) || []).length), far = open[0] || free[0], res = [];
+    if (!L.tile && open.length * 2 <= free.length) bad.push([l.id, 'shut off from most sides', open.length, free.length]);
     for (const [p, q] of [[far, mid], [mid, far]]) {
       const r = W.whole(p, q, false); if (!r || !r.length) { res.push('none'); bad.push([l.id, p === mid ? 'way out' : 'way in', 'none']); continue; } const pts = [p, ...r], e = pts[pts.length - 1]; let hit = null, len = 0;
       for (let i = 0; i + 1 < pts.length; i++) { const A = g.kmToF0(pts[i]), B = g.kmToF0(pts[i + 1]), m = Math.ceil(A.distanceTo(B) / 0.1) || 1; len += A.distanceTo(B); if (Math.min(A.distanceTo(o), B.distanceTo(o), A.clone().add(B).multiplyScalar(0.5).distanceTo(o)) < 200) for (let k = 0; k <= m && !hit; k++) { const v = A.clone().lerp(B, k / m); if (v.distanceTo(o) < R && solid(g.sceneOf(v), 0.15)) hit = [+(v.x - o.x).toFixed(1), +(v.z - o.z).toFixed(1)]; } }

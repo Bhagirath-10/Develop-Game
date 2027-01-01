@@ -14,7 +14,7 @@ import { shortObjective } from './src/game/subpages.js';
 import { HI } from './src/game/text.js';
 
 const GAME = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'game');
-const VERBS = new Set(`go drive take keep bring get speak walk lead carry listen follow ride tell find hold stand catch ask report run wait give look guard fetch stop
+const VERBS = new Set(`shake smell go drive take keep bring get speak walk lead carry listen follow ride tell find hold stand catch ask report run wait give look guard fetch stop
  answer sit load pull cut say make clear set creep settle row help stay lift turn see slip switch meet pick put talk beat count break greet knock check wake push cross fit
  reach fill race calm gather climb learn do light let win buy hide sing hang shoot leave wrestle dress pour hand strike recite chase draw send call drag shield
  throw lay show move hit sweep mark cover sell fight open change wade close wash blow oil read tie sneak outrun brush weave join haul unlock plan build dust rub warn steal
@@ -73,10 +73,22 @@ for (const m of all) {
   // far: along the longest way, the step only goes up and ends at N of N
   const st = new Map(m.stages.map((s) => [s.id, s])), next = (s) => (typeof s.next === 'string' ? [s.next] : (s.next || []).map((b) => b.goto)).filter((x) => st.has(x));
   let id = m.start_stage, keep = null, last = 0, seen = new Set(); const reached = [];
-  while (id && !seen.has(id)) { seen.add(id); reached.push(id); const k = stepOf(m, reached, id, keep); if (k.n < last || k.n > k.of || (keep && k.of > keep.of + 3)) bad.far.push(`${m.id}/${id}: step ${k.n} of ${k.of} after ${last}`); last = k.n; keep = k; id = next(st.get(id)).filter((x) => !seen.has(x))[0]; }
+  while (id && !seen.has(id)) { seen.add(id); reached.push(id); const k = stepOf(m, reached, id, keep); if (keep && k.act !== keep.act) { last = 0; keep = null; } if (k.n < last || k.n > k.of || (keep && k.of > keep.of + 3)) bad.far.push(`${m.id}/${id}: step ${k.n} of ${k.of} after ${last}`); last = k.n; keep = k; id = next(st.get(id)).filter((x) => !seen.has(x))[0]; }
+  // every way through, a way back to an earlier stage too (the straw targets after the bird): the count of steps never grows before his eyes ("3 of 5", "4 of 6", "5 of 7")
+  const tried = new Set(), walk = (id, reached, keep) => { if (tried.size > 4000) return; const again = reached.includes(id), R = again ? reached : [...reached, id], k = stepOf(m, R, id, keep), key = [R.join(), id, k.of].join('|'); if (tried.has(key)) return; tried.add(key);
+    if (keep && k.act === keep.act && k.of > keep.of) { const t = `${m.id}/${id}: "${keep.n} of ${keep.of}" becomes "${k.n} of ${k.of}"`; if (!bad.far.includes(t)) bad.far.push(t); } for (const x of next(st.get(id))) walk(x, R, k); };
+  walk(m.start_stage, [], null);
   if (keep && keep.of > 14) bad.far.push(`${m.id}: ${keep.of} steps`);
 }
 for (const l of ['en', 'hi']) for (const [k, v] of Object.entries(SAY.en)) if (!SAY[l][k] || (/^(walk|talk|fight)/.test(k) && v.split(/\s+/).length > 12)) bad.how.push(`${l}: "${k}" has no words or too many`);
+// a wait with something for the hands says how it is played, not that it ends by itself (doc 26 N8, wait_hands.js)
+{ const k = howOf({ type: 'wait', hud: { en: 'Switch to Bhanu' }, params: { switch_to: 'p_bhanu' } }); if (k !== 'switch' || !/Play/.test(SAY.en[k]) || !SAY.hi[k]) bad.how.push('the change of the hero wants his tap on Play, and the help says "' + SAY.en[k] + '"'); }
+{ const k = howOf({ type: 'go_to', location: 'loc_x', hud: { en: 'Walk to the guard. Do not run' }, params: { walk_only: true } }); if (k !== 'walk') bad.how.push(`"Do not run" says "${SAY.en[k]}"`); }
+{ const k = howOf({ type: 'wait', hud: { en: 'Switch to Vasanti.' }, params: { switch_to: 'p_vasanti' } }); if (k !== 'switch' || BUTTON[k] !== 'context' || !/Play/.test(say('en', k))) { bad.how.push(`"Switch to Vasanti" says "${say('en', k)}": it is the round button that does it`); } }          // (it said "It happens by itself", and a player stood there for ever)
+{ const a = howOf({ type: 'follow', hud: { en: 'Follow the prince. Stand still when he looks back!' }, params: { unseen: true, detect_flag: 'x', looks_back_s: 8 } }); if (a !== 'follow_hid') bad.how.push(`a prince to be followed unseen says "${say('en', a)}"`);
+  const b = howOf({ type: 'reach_unseen', location: 'loc_x', hud: { en: 'Kanaka walks behind you. Run and lose him!' }, params: { shadow: { who: 'kanaka' } } }); if (b !== 'run') bad.how.push(`"Run and lose him" says "${say('en', b)}"`); }
+for (const [params, want] of [[{ horses_spook: ['x'] }, 'calm'], [{ calm_animals: ['x'] }, 'calm'], [{ falling_branches: {} }, 'branches']]) { const k = howOf({ type: 'wait', hud: { en: 'Hold the bank.' }, params }); if (k !== want) bad.how.push(`a wait with ${Object.keys(params)[0]} says "${say('en', k)}"`); }
+for (const h of ['hush', 'steady', 'beat']) { const k = howOf({ type: 'wait', location: 'loc_x', params: { hands: h } }); if (k !== 'hands_' + h || !SAY.en[k] || !SAY.hi[k]) bad.how.push(`a wait with the hands "${h}" says "${k}"`); }
 let fails = 0;
 for (const [k, list] of Object.entries(bad)) { console.log(`${list.length ? 'FAIL' : 'ok  '} ${k}: ${list.length ? list.length + ' goals' : 'every goal'}`); for (const x of list.slice(0, 200)) console.log('       ' + x); fails += list.length; }
 console.log(`${all.length} missions, ${n} goals, ${deeds} of them deeds`); console.log(fails ? `FAILED: ${fails}` : 'PASSED: every goal says what, where and how');

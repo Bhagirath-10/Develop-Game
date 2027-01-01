@@ -10,7 +10,7 @@ import { makeFire } from './big_scenes.js';
 import { stepAshore, walksOn } from './shore.js';
 import { makeLoad, SEATS, SEAT_Y } from './boat_load.js';
 import { RQ } from '../render/quality.js';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (v) => V(v.x, 0, v.z), DEEP = 0.3, DECK = WATER_Y + 0.12;
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (v) => V(v.x, 0, v.z), DEEP = 0.3, deck = () => WATER_Y + 0.12;
 const WORDS = { land: { en: 'Step ashore. Go on along the bank.', hi: 'किनारे उतरो। किनारे-किनारे आगे चलो।' }, go: { en: 'You row. Keep to the open water.', hi: 'तुम नाव खे रहे हो। खुले पानी में रहो।' }, logs: { en: 'Tree trunks in the river! Steer round them.', hi: 'नदी में पेड़ के तने! उनसे बचकर निकलो।' }, fire: { en: 'Burning trunks! Steer round them.', hi: 'जलते हुए तने! उनसे बचकर निकलो।' }, hit: { en: 'A trunk hit the boat!', hi: 'तना नाव से टकराया!' } };
 export class BoatRide {
   constructor(sys) {
@@ -28,10 +28,10 @@ export class BoatRide {
     const O = this.on, g = this.g, hc = g.c.heroControls, x = this.sys.entities(O.c.boat)[0], hero = g.heroF0(); if (!hc || !x) return;
     let best = null; for (let r = 0; r <= 90 && !best; r += 6) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, p = hero.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)); if (this.wet(p) && this.wet(p.clone().add(V(Math.sin(a) * 4, 0, Math.cos(a) * 4)))) { best = p.add(V(Math.sin(a) * 4, 0, Math.cos(a) * 4)); break; } if (!r) break; }
     if (!best) return; const mt = hc.mount; if (mt.driving) mt.leaveChariot(); else if (mt.riding) mt.dismount(true);
-    const goal = this.goalAt(), to = goal ? flat(goal).sub(flat(best)) : V(0, 0, 1); O.yaw = Math.atan2(to.x, to.z); best.y = DECK; g.placeHero(best, O.yaw); O.boat = x; O.aboard = true; if (x.look) { x.look.position.copy(x.base || x.pos); O.oarLook = O.oarLook || this.paddle(); x.look.add(O.oarLook); }      // (a thing spawned at his feet is shown a little aside: game.js)
+    const goal = this.goalAt(), to = goal ? flat(goal).sub(flat(best)) : V(0, 0, 1); O.yaw = Math.atan2(to.x, to.z); best.y = deck(); g.placeHero(best, O.yaw); O.boat = x; O.aboard = true; if (x.look) { x.look.position.copy(x.base || x.pos); O.oarLook = O.oarLook || this.paddle(); x.look.add(O.oarLook); }      // (a thing spawned at his feet is shown a little aside: game.js)
     const m = hc.moves, depth = m.waterDepth, floor = hc.floorAt; O.undo = () => { m.waterDepth = depth; hc.floorAt = floor; };
     m.waterDepth = () => 0;                      // he stands in the boat, he does not swim; the bank stops the boat
-    hc.floorAt = (p) => { const h = hc.world.heightAt(p, false); return h !== null && h < WATER_Y - DEEP ? DECK : null; };
+    hc.floorAt = (p) => { const g = this.g, h = hc.world.heightAt(p, false); return h !== null && h + (g.places && g.root ? g.places.lift(p.clone().sub(g.root.position), h) : 0) < WATER_Y - DEEP ? deck() : null; };          // (a hill of a set in a flood is a bank too)
     O.crew = [].concat(O.c.with || []).map((id) => this.sys.entities(id)[0]).filter((n) => n && !this.sys.isProp(n)); O.crew.forEach((n) => { n.path = null; n.ai = () => { n.speed = 0; return true; }; n.inBoat = { task: n.task }; n.task = 'sit'; }); if (RQ.phone) for (const n of O.crew.slice(1)) if (n.rig) n.rig.plain = true;          // (the second and third in the simple body: 5 draws less each)
     if (O.c.load && !O.load) this.load(O);
     this.say('go', 3); if (O.c.logs) O.told = 5;
@@ -71,7 +71,7 @@ export class BoatRide {
     if (goal) { const to = flat(goal).sub(flat(hero)), m = to.length(); to.normalize(); if (m < 100 && !this.wet(hero.clone().addScaledVector(to, 3)) && !this.wet(hero.clone().addScaledVector(to, 7))) {
       O.undo(); O.aboard = false; O.landed = true; this.off(O); for (const l of O.logs) l.o.visible = false; const at = stepAshore((p) => g.ground(p), hero, to);
       if (at) { g.placeHero(g.onGround(at), Math.atan2(to.x, to.z)); this.ashore(O.crew, at, to); } this.say('land', 2.2); return; } }
-    if (S.pos.y < DECK - 0.02) S.pos.y = DECK;      // placed or thrown aside: never on the river's bed
+    if (S.pos.y < deck() - 0.02) S.pos.y = deck();      // placed or thrown aside: never on the river's bed
     O.t += dt; let d = S.yaw - O.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); O.yaw += d * Math.min(1, dt * 2.4);
     const at = hero.clone(); at.y = WATER_Y - 0.1 + Math.sin(O.t * 1.7) * 0.03; this.sys.moveThing(O.boat, at); if (O.boat.look) O.boat.look.rotation.y = O.yaw; else O.boat.obj.rotation.y = O.yaw;
     if (S.speed > 0.4 && g.c.heroControls.heroGesture) { O.oar = (O.oar || 0) - dt; if (O.oar <= 0) { O.oar = 1.1; g.c.heroControls.heroGesture('work_row', 1.05); } }

@@ -108,7 +108,7 @@
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.watch_brief",
             "en": "Listen to Vidura's steward.",
-            "hi": "विदुर के प्रबंधक की बात सुनो।"
+            "hi": "विदुर के प्रबंधक की बात सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -145,7 +145,7 @@
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.tell_sumukha",
             "en": "Tell Sumukha what Bhanu saw.",
-            "hi": "सुमुख को बताओ कि भानु ने क्या देखा।"
+            "hi": "सुमुख को बताइए कि भानु ने क्या देखा।"
           },
           "show_blip": false,
           "params": {
@@ -209,7 +209,8 @@
           "model": "disguise_garland_seller",
           "location": "loc_hastinapura_west_gate"
         },
-        {"do": "set_npc_task", "id": "sharada", "task": "follow_player"}
+        {"do": "set_npc_task", "id": "sharada", "task": "follow_player"},
+        { "do": "play_dialogue", "conversation": "c_comb" }
       ],
       "objectives": [
         {
@@ -218,7 +219,7 @@
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.reach_gate",
             "en": "Go to the west gate. The Pandavas are leaving.",
-            "hi": "पश्चिमी द्वार पर जाओ। पांडव जा रहे हैं।"
+            "hi": "पश्चिमी द्वार पर जाइए। पांडव जा रहे हैं।"
           },
           "location": "loc_hastinapura_west_gate",
           "radius_m": 25,
@@ -240,7 +241,7 @@
         {
           "id": "catch_boy",
           "type": "follow",
-          "hud": { "key": "m.ch04w.o.boy", "en": "Kanaka's boy runs to the front! Catch him", "hi": "कनक का लड़का आगे भागा! पकड़ो" },
+          "hud": { "key": "m.ch04w.o.boy", "en": "Kanaka's boy runs to the front! Catch him", "hi": "कनक का लड़का आगे भागा! पकड़िए" },
           "target": "obj_boy",
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 10,
@@ -287,7 +288,7 @@
           "text": {
             "key": "hint.ch04_words_in_a_strange_tongue.spot",
             "en": "Kanaka hides here. Watch who edges closer.",
-            "hi": "कनक भेस में है। देखो, कौन पास सरकता है।"
+            "hi": "कनक भेस में है। देखिए, कौन पास सरकता है।"
           }
         }
       ],
@@ -298,7 +299,7 @@
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.spot",
             "en": "Kanaka is dressed as a garland seller. Find him!",
-            "hi": "कनक माला बेचने वाला बना है। उसे ढूँढो!"
+            "hi": "कनक माला बेचने वाला बना है। उसे ढूँढिए!"
           },
           "target": "npc_o_kanaka",
           "location": "loc_hastinapura_west_gate",
@@ -312,7 +313,7 @@
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.distract",
             "en": "Keep Kanaka busy.",
-            "hi": "कनक को उलझाए रखो।"
+            "hi": "कनक को उलझाए रखिए।"
           },
           "params": {
             "conversation": "c_distract",
@@ -325,7 +326,7 @@
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.hold",
             "en": "Keep him away until Vidura has finished speaking.",
-            "hi": "विदुर के बोल लेने तक उसे दूर रखो।"
+            "hi": "विदुर के बोल लेने तक उसे दूर रखिए।"
           },
           "params": {
             "seconds": 8,
@@ -365,7 +366,7 @@
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.watch_words",
             "en": "From the crowd, watch Vidura speak.",
-            "hi": "भीड़ में से विदुर को बोलते देखो।"
+            "hi": "भीड़ में से विदुर को बोलते देखिए।"
           },
           "show_blip": false,
           "params": {
@@ -405,7 +406,7 @@
           "hud": {
             "key": "m.ch04_words_in_a_strange_tongue.o.follow_cart",
             "en": "Walk with the maids beside Kunti's cart.",
-            "hi": "दासियों के साथ कुंती की गाड़ी के पास चलो।"
+            "hi": "दासियों के साथ कुंती की गाड़ी के पास चलिए।"
           },
           "target": "obj_kunti_cart",
           "location": "loc_great_banyan_kuru",
@@ -454,6 +455,15 @@
   ],
   "dialogue": [
     {
+      "id": "c_comb",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {"speaker": "p_vasanti", "mood": "amused", "text": {"key": "d.ch04_words_in_a_strange_tongue.c_sumukha.6", "en": "Eyes, ears, and a comb. I will need my comb.", "hi": "आँखें, कान, और एक कंघी। मुझे अपनी कंघी चाहिए होगी।"}},
+        {"speaker": "npc_o_sharada", "mood": "calm", "text": {"key": "d.ch04_words_in_a_strange_tongue.c_sumukha.7", "en": "Take the ivory one. Nobody believes a sairandhri with a cheap comb.", "hi": "हाथीदाँत वाली ले जाओ। सस्ती कंघी देखकर कोई तुम्हें सैरंध्री नहीं मानेगा।"}}
+      ]
+    },
+    {
       "id": "c_sumukha",
       "kind": "cutscene",
       "lines": [
@@ -500,24 +510,6 @@
             "key": "d.ch04_words_in_a_strange_tongue.c_sumukha.5",
             "en": "Be the noise that covers the whisper. Then go with the queen's attendants to Varanavata. My master wants eyes inside that house.",
             "hi": "उस फुसफुसाहट को ढकने वाला शोर बनो। फिर रानी की सेविकाओं के साथ वारणावत जाओ। मेरे स्वामी को उस घर के भीतर आँखें चाहिए।"
-          }
-        },
-        {
-          "speaker": "p_vasanti",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch04_words_in_a_strange_tongue.c_sumukha.6",
-            "en": "Eyes, ears, and a comb. I will need my comb.",
-            "hi": "आँखें, कान, और एक कंघी। मुझे अपनी कंघी चाहिए होगी।"
-          }
-        },
-        {
-          "speaker": "npc_o_sharada",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch04_words_in_a_strange_tongue.c_sumukha.7",
-            "en": "Take the ivory one. Nobody believes a sairandhri with a cheap comb.",
-            "hi": "हाथीदाँत वाली ले जाओ। सस्ती कंघी देखकर कोई तुम्हें सैरंध्री नहीं मानेगा।"
           }
         }
       ]

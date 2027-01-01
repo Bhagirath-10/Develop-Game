@@ -77,6 +77,7 @@ export class Social {
   // (from the saddle a mounted one up to 4 m off: horse beside horse they are no nearer)
   nearest(r = 2.6) {
     const h = this.h, s = h.state, up = h.mount.riding || h.mount.driving; const fwd = V(Math.sin(s.yaw), 0, Math.cos(s.yaw));
+    if (h.game && h.game.fightNear && h.game.fightNear()) return null;          // (in a fight nobody is chatted with: the Talk button stood beside Strike)
     let best = null, bs = 1e9;
     for (const a of actorsNear(h, s.pos, up ? Math.max(r, 4) : r)) {
       if (a.down || h.melee.isFoe(a) || !a.loaded || (a.kind === 'mission' && LYING.test(a.ref.model || ''))) continue;          // (one who lies there is lifted, not talked to: bearing.js)

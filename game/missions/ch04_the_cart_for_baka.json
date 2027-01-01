@@ -88,7 +88,7 @@
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.go_ekachakra",
             "en": "Go to Ekachakra, dressed as a farmer.",
-            "hi": "किसान के वेश में एकचक्रा जाओ।"
+            "hi": "किसान के वेश में एकचक्रा जाइए।"
           },
           "location": "loc_ekachakra",
           "radius_m": 40,
@@ -141,7 +141,7 @@
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.meet_brahmin",
             "en": "Go to the poor brahmin's house by the tank.",
-            "hi": "तालाब के पास निर्धन ब्राह्मण के घर जाओ।"
+            "hi": "तालाब के पास निर्धन ब्राह्मण के घर जाइए।"
           },
           "target": "npc_ekachakra_brahmin",
           "location": "loc_ekachakra",
@@ -197,13 +197,13 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.load_rice",
-            "en": "Load the pots of rice onto the cart (6).",
-            "hi": "चावल के घड़े गाड़ी पर लादो (6)।"
+            "en": "Load the pots of rice onto the cart (4).",
+            "hi": "चावल के घड़े गाड़ी पर लादिए (4)।"
           },
           "target": "obj_rice_pots",
-          "count": 6,
+          "count": 4,
           "params": {
-            "late_after_s": 50,
+            "late_after_s": 35,
             "late_flag": "ch04.load_slow",
             "carry_to": "obj_baka_cart"
           }
@@ -214,7 +214,7 @@
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.yoke",
             "en": "Tie the two buffaloes to the cart.",
-            "hi": "दोनों भैंसों को गाड़ी में जोतो।"
+            "hi": "दोनों भैंसों को गाड़ी में जोतिए।"
           },
           "target": "obj_buffaloes",
           "count": 2,
@@ -230,7 +230,7 @@
         {
           "do": "set_npc_task",
           "id": "bhima",
-          "task": "walk_to"
+          "task": "follow_player"
         },
         {
           "do": "set_blip",
@@ -244,15 +244,14 @@
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.to_forest",
             "en": "Lead the cart and Bhima to the forest.",
-            "hi": "गाड़ी और भीम को जंगल तक ले जाओ।"
+            "hi": "गाड़ी और भीम को जंगल तक ले जाइए।"
           },
           "target": "obj_baka_cart",
           "location": "loc_baka_lair",
           "radius_m": 40,
           "params": {
-            "push_points": 2,
             "max_gap_m": 15,
-            "cut_to_m": 130,
+            "cut_to_m": 90,
             "settle_s": 22
           }
         }
@@ -282,7 +281,7 @@
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.to_ridge",
             "en": "Creep up the hill and watch Bhima.",
-            "hi": "टीले पर छिपकर चढ़ो और भीम को देखो।"
+            "hi": "टीले पर छिपकर चढ़िए और भीम को देखिए।"
           },
           "location": "loc_baka_ridge",
           "radius_m": 6,
@@ -292,7 +291,8 @@
             ],
             "detect_meter_s": 2.0,
             "seen_flag": "ch04.lookout_saw_sainik",
-            "sight_m": 26
+            "sight_m": 26,
+            "cut_to_m": 45
           }
         }
       ],
@@ -324,7 +324,7 @@
           "text": {
             "key": "hint.ch04_the_cart_for_baka.wrestle",
             "en": "The clan's lookout grapples you. Pin him; do not draw a blade.",
-            "hi": "कबीले का पहरेदार तुमसे गुत्थमगुत्था है। उसे पटको; हथियार मत निकालो।"
+            "hi": "कबीले का पहरेदार आपसे गुत्थमगुत्था है। उसे पटकिए; हथियार न निकालिए।"
           }
         }
       ],
@@ -335,7 +335,7 @@
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.pin",
             "en": "Wrestle the lookout down without killing him.",
-            "hi": "पहरेदार को बिना मारे पटक दो।"
+            "hi": "पहरेदार को बिना मारे पटक दीजिए।"
           },
           "target": "obj_lookout",
           "minigame": "wrestling",
@@ -381,7 +381,7 @@
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.watch_fight",
             "en": "Watch from the ridge.",
-            "hi": "टीले से देखो।"
+            "hi": "टीले से देखिए।"
           },
           "show_blip": false,
           "params": {
@@ -401,7 +401,7 @@
         { "do": "set_npc_task", "id": "hunter_1", "task": "stand_guard" },
         { "do": "set_npc_task", "id": "hunter_2", "task": "stand_guard" },
         { "do": "play_dialogue", "conversation": "c_hunt" },
-        { "do": "show_hint", "text": { "key": "hint.ch04b.hunt", "en": "Crouch. Move when they look away.", "hi": "झुको। वे मुड़ें तब चलो।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch04b.hunt", "en": "Crouch. Move when they look away.", "hi": "झुकिए। वे मुड़ें तब चलिए।" } }
       ],
       "objectives": [
         {
@@ -410,11 +410,11 @@
           "hud": {
             "key": "m.ch04b.o.slip",
             "en": "Slip past Baka's men unseen.",
-            "hi": "बक के आदमियों से छिपकर निकलो।"
+            "hi": "बक के आदमियों से छिपकर निकलिए।"
           },
           "location": "loc_ekachakra_fields",
           "radius_m": 12,
-          "params": { "watchers": ["hunter_1", "hunter_2"], "detect_meter_s": 1.6, "seen_flag": "ch04.clan_saw_sainik", "half_seen_flag": "ch04.clan_half", "cut_to_m": 80, "settle_s": 6, "sight_m": 18 }
+          "params": { "watchers": ["hunter_1", "hunter_2"], "detect_meter_s": 1.6, "seen_flag": "ch04.clan_saw_sainik", "half_seen_flag": "ch04.clan_half", "cut_to_m": 60, "settle_s": 6, "sight_m": 18 }
         }
       ],
       "fail": [
@@ -454,7 +454,7 @@
           "hud": {
             "key": "m.ch04_the_cart_for_baka.o.back_village",
             "en": "Run home before the sun comes up!",
-            "hi": "सूरज निकलने से पहले घर दौड़ो!"
+            "hi": "सूरज निकलने से पहले घर दौड़िए!"
           },
           "location": "loc_ekachakra",
           "radius_m": 30
@@ -944,8 +944,8 @@
       "id": "fast_load",
       "text": {
         "key": "m.ch04_the_cart_for_baka.medal.load",
-        "en": "Load the rice pots in 50 seconds.",
-        "hi": "50 सेकंड में चावल के घड़े लादो।"
+        "en": "Load the rice pots in 35 seconds.",
+        "hi": "35 सेकंड में चावल के घड़े लादो।"
       },
       "check": {
         "type": "not",

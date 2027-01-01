@@ -108,7 +108,7 @@
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.watch_hire",
             "en": "Purochana has work for you.",
-            "hi": "पुरोचन के पास तुम्हारे लिए काम है।"
+            "hi": "पुरोचन के पास आपके लिए काम है।"
           },
           "show_blip": false,
           "params": {
@@ -127,8 +127,8 @@
         { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "gandhara_townsman", "location": "loc_royal_storehouse" },
         { "do": "spawn_prop", "id": "obj_mule_car", "model": "mule_car_closed", "location": "loc_royal_storehouse" },
         { "do": "spawn_prop", "id": "obj_sealed_jars", "model": "jar_sealed_x6", "location": "loc_royal_storehouse" },
-        { "do": "start_timer", "timer": "load_fast", "seconds": 70 },
-        { "do": "show_hint", "text": { "key": "hint.ch04_purochanas_mule_car.jars", "en": "Take one jar at a time to the car. If you run, it slips.", "hi": "एक-एक घड़ा गाड़ी तक ले जाओ। दौड़ोगे तो फिसलेगा।" } }
+        { "do": "start_timer", "timer": "load_fast", "seconds": 50 },
+        { "do": "show_hint", "text": { "key": "hint.ch04_purochanas_mule_car.jars", "en": "Take one jar at a time to the car. If you run, it slips.", "hi": "एक-एक घड़ा गाड़ी तक ले जाइए। दौड़ेंगे तो फिसलेगा।" } }
       ],
       "objectives": [
         {
@@ -136,12 +136,12 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.load_jars",
-            "en": "Load the jars (6). Walk, do not run!",
-            "hi": "घड़े लादो (6)। चलो, दौड़ो मत!"
+            "en": "Load the jars (4). Walk, do not run!",
+            "hi": "घड़े लादिए (4)। चलिए, दौड़िए मत!"
           },
           "target": "obj_sealed_jars",
           "location": "loc_royal_storehouse",
-          "count": 6,
+          "count": 4,
           "params": {
             "cut_to_m": 40,
             "carry_to": "obj_mule_car",
@@ -176,15 +176,17 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.to_varanavata",
-            "en": "Drive the cart to Varanavata. Slowly!",
-            "hi": "गाड़ी वारणावत तक हाँको। धीरे!"
+            "en": "Drive to Varanavata. Slowly!",
+            "hi": "गाड़ी वारणावत तक हाँकिए। धीरे!"
           },
           "location": "loc_varanavata",
           "radius_m": 30,
           "params": {
             "vehicle": "obj_mule_car",
+            "cargo": "jars",
+            "passenger": ["purochana", "kanaka"],
             "cargo_counter": "jars_broken",
-            "cut_to_m": 650,
+            "cut_to_m": 400,
             "settle_s": 42
           }
         }
@@ -215,11 +217,13 @@
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.to_site",
             "en": "Drive the cart to the new house.",
-            "hi": "गाड़ी नए घर तक हाँको।"
+            "hi": "गाड़ी नए घर तक हाँकिए।"
           },
           "location": "loc_lac_house_yard",
           "radius_m": 12,
           "params": {
+            "cargo": "jars",
+            "passenger": ["purochana", "kanaka"],
             "cargo_counter": "jars_broken",
             "vehicle": "obj_mule_car",
             "cut_to_m": 120
@@ -231,7 +235,7 @@
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.watch_site",
             "en": "Watch the workmen.",
-            "hi": "कारीगरों को देखो।"
+            "hi": "कारीगरों को देखिए।"
           },
           "show_blip": false,
           "params": {
@@ -252,9 +256,11 @@
       "id": "closed_mouths",
       "checkpoint": true,
       "on_enter": [
+        { "do": "despawn", "id": "purochana" },
+        { "do": "despawn", "id": "kanaka" },
         { "do": "set_time", "hour": 20 },
-        { "do": "spawn_npc", "id": "thug_1", "npc": "npc_x_thug_knife", "model": "townsman_rough", "location": "loc_lac_house_yard" },
-        { "do": "spawn_npc", "id": "thug_2", "npc": "npc_x_thug_club", "model": "townsman_rough", "location": "loc_lac_house_yard" },
+        { "do": "spawn_npc", "id": "thug_1", "npc": "npc_x_thug_knife", "model": "townsman_rough", "location": "loc_lac_guard_1" },
+        { "do": "spawn_npc", "id": "thug_2", "npc": "npc_x_thug_club", "model": "townsman_rough", "location": "loc_lac_guard_3" },
         { "do": "set_npc_task", "id": "thug_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "thug_2", "task": "fight_player" },
         { "do": "play_dialogue", "conversation": "c_thugs" },
@@ -264,14 +270,14 @@
         {
           "id": "beat_thugs",
           "type": "defeat",
-          "hud": { "key": "m.ch04p.o.thugs", "en": "Kanaka's men want you silent! Fight (2)", "hi": "कनक के आदमी तुम्हें चुप कराना चाहते हैं! लड़ो (2)" },
+          "hud": { "key": "m.ch04p.o.thugs", "en": "Kanaka's men want you silent! Fight (2)", "hi": "कनक के आदमी आपको चुप कराना चाहते हैं! लड़िए (2)" },
           "target": "obj_thug",
           "count": 2
         },
         {
           "id": "keep_car",
           "type": "defend",
-          "hud": { "key": "m.ch04p.o.car", "en": "Keep the mule car", "hi": "खच्चर-गाड़ी बचाओ" },
+          "hud": { "key": "m.ch04p.o.car", "en": "Keep the mule car", "hi": "खच्चर-गाड़ी बचाइए" },
           "target": "obj_mule_car",
           "time_limit_s": 40,
           "params": {
@@ -305,7 +311,7 @@
           "hud": {
             "key": "m.ch04_purochanas_mule_car.o.back_home",
             "en": "Drive home to the sutas' quarter.",
-            "hi": "सूतों की बस्ती में घर लौटो।"
+            "hi": "सूतों की बस्ती में घर लौटिए।"
           },
           "location": "loc_suta_quarter",
           "radius_m": 15,
@@ -679,8 +685,8 @@
       "id": "all_jars",
       "text": {
         "key": "m.ch04_purochanas_mule_car.medal.jars",
-        "en": "Deliver all six jars unbroken.",
-        "hi": "छहों घड़े बिना टूटे पहुँचाओ।"
+        "en": "Deliver every jar unbroken.",
+        "hi": "हर घड़ा बिना टूटे पहुँचाओ।"
       },
       "check": {
         "type": "not",
@@ -697,8 +703,8 @@
       "id": "fast_load",
       "text": {
         "key": "m.ch04_purochanas_mule_car.medal.load",
-        "en": "Load the car in under 70 seconds.",
-        "hi": "70 सेकंड से कम में गाड़ी लादो।"
+        "en": "Load the car in under 50 seconds.",
+        "hi": "50 सेकंड से कम में गाड़ी लादो।"
       },
       "check": {
         "type": "not",

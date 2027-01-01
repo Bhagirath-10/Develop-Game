@@ -98,7 +98,7 @@
           "hud": {
             "key": "m.ch05_fodder_at_kampilya.o.watch_brief",
             "en": "Hear Karna.",
-            "hi": "कर्ण की बात सुनो।"
+            "hi": "कर्ण की बात सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -134,7 +134,7 @@
           "hud": {
             "key": "m.ch05_fodder_at_kampilya.o.to_market",
             "en": "Go to the market of Kampilya.",
-            "hi": "कांपिल्य के बाज़ार जाओ।"
+            "hi": "कांपिल्य के बाज़ार जाइए।"
           },
           "location": "loc_kampilya_market",
           "radius_m": 10,
@@ -146,7 +146,7 @@
           "hud": {
             "key": "m.ch05_fodder_at_kampilya.o.find_seller",
             "en": "Find a man who sells hay.",
-            "hi": "चारा बेचने वाले को ढूँढो।"
+            "hi": "चारा बेचने वाले को ढूँढिए।"
           },
           "target": "npc_x_fodder_seller",
           "location": "loc_kampilya_market",
@@ -159,7 +159,7 @@
           "hud": {
             "key": "m.ch05_fodder_at_kampilya.o.bargain",
             "en": "Settle the price.",
-            "hi": "दाम तय करो।"
+            "hi": "दाम तय कीजिए।"
           },
           "params": {
             "conversation": "c_seller",
@@ -172,7 +172,7 @@
           "hud": {
             "key": "m.ch05_fodder_at_kampilya.o.load_fodder",
             "en": "Carry the hay to the cart (3).",
-            "hi": "चारा गाड़ी तक ले जाओ (3)।"
+            "hi": "चारा गाड़ी तक ले जाइए (3)।"
           },
           "target": "obj_fodder",
           "count": 3,
@@ -207,7 +207,7 @@
           "hud": {
             "key": "m.ch05_fodder_at_kampilya.o.feed",
             "en": "Bring the hay to the Kuru horses.",
-            "hi": "चारा कुरु घोड़ों तक लाओ।"
+            "hi": "चारा कुरु घोड़ों तक लाइए।"
           },
           "target": "obj_fodder",
           "location": "loc_kuru_camp_kampilya",
@@ -220,20 +220,19 @@
           "hud": {
             "key": "m.ch05_fodder_at_kampilya.o.water",
             "en": "Water the horses at the kings' well.",
-            "hi": "राजाओं के कुएँ पर घोड़ों को पानी पिलाओ।"
+            "hi": "राजाओं के कुएँ पर घोड़ों को पानी पिलाइए।"
           },
           "location": "loc_kings_camp_well",
           "radius_m": 5,
           "params": {
-            "seconds": 20,
+            "seconds": 12,
             "activity": "water_horses",
-            "after": "feed"
-          }
+            "after": "feed", "hands": "steady" }
         },
         {
           "id": "calm_kosala",
           "type": "talk_to",
-          "hud": { "key": "m.ch05f.o.calm", "en": "Optional: calm the Kosala groom", "hi": "चाहो तो: कोसल के साईस को शांत करो" },
+          "hud": { "key": "m.ch05f.o.calm", "en": "Optional: calm the Kosala groom", "hi": "चाहें तो: कोसल के साईस को शांत कीजिए" },
           "target": "npc_x_kosala_groom",
           "location": "loc_kings_camp_well",
           "radius_m": 3,
@@ -263,7 +262,7 @@
       "objectives": [
         {
           "id": "follow_straw", "type": "collect", "target": "obj_dropped_straw", "count": 5,
-          "hud": { "key": "m.ch05_fodder_at_kampilya.o.follow_straw", "en": "Hay is missing! Follow the straw (5).", "hi": "चारा गायब है! गिरे भूसे के पीछे चलो (5)।" },
+          "hud": { "key": "m.ch05_fodder_at_kampilya.o.follow_straw", "en": "Hay is missing! Follow the straw (5).", "hi": "चारा गायब है! गिरे भूसे के पीछे चलिए (5)।" },
           "params": { "start_at": "loc_kuru_camp_kampilya", "trail_from": "loc_kuru_camp_kampilya", "trail_to": "loc_kings_camp_kampilya", "trail_look": "straw" }
         }
       ],
@@ -281,7 +280,7 @@
         {
           "id": "catch_madra",
           "type": "follow",
-          "hud": { "key": "m.ch05f.o.thief", "en": "A groom took your hay! Catch him", "hi": "साईस चारा ले भागा! उसे पकड़ो" },
+          "hud": { "key": "m.ch05f.o.thief", "en": "A groom took your hay! Catch him", "hi": "साईस चारा ले भागा! उसे पकड़िए" },
           "target": "obj_madra_groom",
           "location": "loc_field_east_gate",
           "radius_m": 10,
@@ -314,7 +313,7 @@
           "hud": {
             "key": "m.ch05_fodder_at_kampilya.o.back",
             "en": "Go back to Karna.",
-            "hi": "कर्ण के पास लौटो।"
+            "hi": "कर्ण के पास लौटिए।"
           },
           "location": "loc_kuru_camp_kampilya",
           "radius_m": 6,
@@ -326,7 +325,7 @@
           "hud": {
             "key": "m.ch05_fodder_at_kampilya.o.answer_karna",
             "en": "Answer Karna.",
-            "hi": "कर्ण को उत्तर दो।"
+            "hi": "कर्ण को उत्तर दीजिए।"
           },
           "params": {
             "conversation": "c_karna",

@@ -104,7 +104,7 @@
           "hud": {
             "key": "m.ch06_colts_for_the_race.o.watch_brief",
             "en": "Hear Vegavat.",
-            "hi": "वेगवत की बात सुनो।"
+            "hi": "वेगवत की बात सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -145,7 +145,7 @@
           "hud": {
             "key": "m.ch06_colts_for_the_race.o.to_stable",
             "en": "Go to the Gandhara stables.",
-            "hi": "गांधार की अश्वशाला जाओ।"
+            "hi": "गांधार की अश्वशाला जाइए।"
           },
           "location": "loc_gandhara_stable",
           "radius_m": 8,
@@ -170,7 +170,7 @@
           "hud": {
             "key": "m.ch06_colts_for_the_race.o.deal",
             "en": "Answer the groom.",
-            "hi": "साईस को उत्तर दो।"
+            "hi": "साईस को उत्तर दीजिए।"
           },
           "params": {
             "conversation": "c_groom",
@@ -195,7 +195,7 @@
         {
           "id": "clear_gate",
           "type": "defeat",
-          "hud": { "key": "m.ch06c.o.gate", "en": "His friends block the gate! Clear it (2)", "hi": "उसके साथी द्वार रोकते हैं! हटाओ (2)" },
+          "hud": { "key": "m.ch06c.o.gate", "en": "His friends block the gate! Clear it (2)", "hi": "उसके साथी द्वार रोकते हैं! हटाइए (2)" },
           "target": "obj_stable",
           "count": 2,
           "params": { "non_lethal": true, "fists": "all" }
@@ -203,7 +203,7 @@
         {
           "id": "keep_colts",
           "type": "defend",
-          "hud": { "key": "m.ch06c.o.colts", "en": "Keep hold of the colts", "hi": "बछेड़ों को थामे रखो" },
+          "hud": { "key": "m.ch06c.o.colts", "en": "Keep hold of the colts", "hi": "बछेड़ों को थामे रखिए" },
           "target": "obj_colts",
           "params": { "until_objective": "clear_gate" }
         }
@@ -224,7 +224,7 @@
       "objectives": [
         {
           "id": "lead_colts", "type": "escort", "target": "npc_horse_riding", "location": "loc_arena_road_start", "radius_m": 8,
-          "hud": { "key": "m.ch06_colts_for_the_race.o.lead_colts", "en": "Lead the colts home. When one shies, calm it!", "hi": "बछेड़ों को घर ले चलो। बिदके तो शांत करो!" },
+          "hud": { "key": "m.ch06_colts_for_the_race.o.lead_colts", "en": "Lead the colts home. When one shies, calm it!", "hi": "बछेड़ों को घर ले चलिए। बिदके तो शांत कीजिए!" },
           "params": { "calm_animals": ["colts"], "cut_to_m": 130, "settle_s": 24 }
         }
       ],
@@ -250,8 +250,8 @@
           "type": "drive_chariot",
           "hud": {
             "key": "m.ch06_colts_for_the_race.o.to_post",
-            "en": "Drive the colts round the turning post.",
-            "hi": "बछेड़ों को मोड़ के खंभे के चारों ओर दौड़ाओ।"
+            "en": "Drive the colts round the post",
+            "hi": "बछेड़ों को खंभे के चारों ओर दौड़ाइए"
           },
           "target": "obj_light_chariot",
           "location": "loc_arena_road_post",
@@ -263,7 +263,7 @@
           "hud": {
             "key": "m.ch06_colts_for_the_race.o.to_start",
             "en": "Bring them home to the start line.",
-            "hi": "उन्हें आरंभ-रेखा तक वापस लाओ।"
+            "hi": "उन्हें आरंभ-रेखा तक वापस लाइए।"
           },
           "target": "obj_light_chariot",
           "location": "loc_arena_road_start",
@@ -283,14 +283,13 @@
           "hud": {
             "key": "m.ch06_colts_for_the_race.o.rub_down",
             "en": "Walk them cool and rub them down.",
-            "hi": "उन्हें टहलाकर ठंडा करो और मालिश करो।"
+            "hi": "उन्हें टहलाकर ठंडा कीजिए और मालिश कीजिए।"
           },
           "location": "loc_arena_road_start",
           "radius_m": 5,
           "params": {
-            "seconds": 15,
-            "activity": "brush_horse"
-          }
+            "seconds": 12,
+            "activity": "brush_horse", "hands": "steady" }
         },
         {
           "id": "watch_end",

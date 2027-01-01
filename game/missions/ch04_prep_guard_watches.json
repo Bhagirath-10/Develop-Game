@@ -97,7 +97,7 @@
           "hud": {
             "key": "m.ch04_prep_guard_watches.o.listen",
             "en": "Hear the steward.",
-            "hi": "प्रबंधक की बात सुनो।"
+            "hi": "प्रबंधक की बात सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -131,7 +131,7 @@
           "hud": {
             "key": "m.ch04_prep_guard_watches.o.tail",
             "en": "Follow the captain. Stand still when he looks back.",
-            "hi": "सरदार के पीछे जाओ। वह मुड़े तो रुक जाओ।"
+            "hi": "सरदार के पीछे जाइए। वह मुड़े तो रुक जाइए।"
           },
           "target": "npc_s_palace_guard",
           "location": "loc_purochana_post",
@@ -201,7 +201,7 @@
           "text": {
             "key": "hint.ch04_prep_guard_watches.listen",
             "en": "Stay in the ring. Avoid Kanaka's eyes.",
-            "hi": "घेरे में रहकर सुनो। कनक की नज़र से बचो।"
+            "hi": "घेरे में रहकर सुनिए। कनक की नज़र से बचिए।"
           }
         }
       ],
@@ -211,21 +211,15 @@
           "type": "wait",
           "hud": {
             "key": "m.ch04_prep_guard_watches.o.listen_fire",
-            "en": "Listen at the guards' fire. Leave when Kanaka comes!",
-            "hi": "पहरेदारों की आग के पास सुनो। कनक आए तो निकलो!"
+            "en": "Listen at the guards' fire. Hush when Kanaka looks!",
+            "hi": "पहरेदारों की आग के पास सुनिए। कनक देखे तो रुक जाइए!"
           },
           "location": "loc_purochana_post",
           "radius_m": 9,
           "params": {
-            "half_seen_flag": "ch04.captain_half_seen",
-            "seconds": 34,
-            "stay_in_radius": true,
-            "stay_hidden": true,
-            "watchers": ["kanaka"],
-            "sight_m": 15,
-            "detect_meter_s": 1.6,
-            "detect_flag": "ch04.kanaka_saw_vasanti",
-            "comes_and_goes": {"who": "kanaka", "away_m": 30, "gone_s": 12, "stay_s": 5}
+            "seconds": 24, "hands": "hush", "hands_need": 4,
+            "hands_fail_flag": "ch04.kanaka_saw_vasanti", "hands_misses": 4,
+            "stay_in_radius": true
           }
         }
       ],
@@ -267,7 +261,7 @@
           "hud": {
             "key": "m.ch04_prep_guard_watches.o.say_it",
             "en": "Tell Sumukha what the guards said, word for word.",
-            "hi": "सुमुख को शब्दशः बताओ कि रक्षकों ने क्या कहा।"
+            "hi": "सुमुख को शब्दशः बताइए कि रक्षकों ने क्या कहा।"
           },
           "target": "npc_o_sumukha",
           "location": "loc_varanavata",
@@ -328,33 +322,6 @@
             "en": "Then listen, and bring it back word for word. My master trusts words, not guesses.",
             "hi": "तो सुनो, और शब्दशः लौटकर बताओ। मेरे स्वामी शब्दों पर भरोसा करते हैं, अनुमानों पर नहीं।"
           }
-        },
-        {
-          "speaker": "p_vasanti",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch04_prep_guard_watches.c_watches.4",
-            "en": "And Kanaka?",
-            "hi": "और कनक?"
-          }
-        },
-        {
-          "speaker": "npc_o_sumukha",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch04_prep_guard_watches.c_watches.5",
-            "en": "Kanaka sleeps in Purochana's own rooms. Stay out of his sight.",
-            "hi": "कनक पुरोचन के अपने कक्षों में सोता है। उसकी नज़र से दूर रहना।"
-          }
-        },
-        {
-          "speaker": "p_vasanti",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch04_prep_guard_watches.c_watches.6",
-            "en": "I am a sairandhri. Nobody looks at the woman with the basket.",
-            "hi": "मैं सैरंध्री हूँ। टोकरी वाली स्त्री को कोई नहीं देखता।"
-          }
         }
       ]
     },
@@ -389,15 +356,6 @@
             "key": "d.ch04_prep_guard_watches.c_guards.3",
             "en": "He says the house guards itself. Then he laughs.",
             "hi": "कहते हैं घर अपनी रक्षा ख़ुद करता है। फिर हँसते हैं।"
-          }
-        },
-        {
-          "speaker": "npc_s_padati",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch04_prep_guard_watches.c_guards.4",
-            "en": "Rich men laugh at strange things.",
-            "hi": "अमीर लोग अजीब बातों पर हँसते हैं।"
           }
         }
       ]

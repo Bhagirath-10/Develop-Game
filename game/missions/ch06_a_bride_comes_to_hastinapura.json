@@ -98,7 +98,7 @@
           "hud": {
             "key": "m.ch06_a_bride_comes_to_hastinapura.o.watch_brief",
             "en": "Hear Vidura's steward.",
-            "hi": "विदुर के प्रबंधक की बात सुनो।"
+            "hi": "विदुर के प्रबंधक की बात सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -145,7 +145,7 @@
           "hud": {
             "key": "m.ch06_a_bride_comes_to_hastinapura.o.buy_garlands",
             "en": "Fetch the queens' garlands from the market lane (3).",
-            "hi": "बाज़ार की गली से रानियों की मालाएँ लाओ (3)।"
+            "hi": "बाज़ार की गली से रानियों की मालाएँ लाइए (3)।"
           },
           "target": "obj_garlands",
           "count": 3,
@@ -159,7 +159,7 @@
           "hud": {
             "key": "m.ch06_a_bride_comes_to_hastinapura.o.hang_garlands",
             "en": "Hang them at the palace gate.",
-            "hi": "उन्हें महल के द्वार पर टाँगो।"
+            "hi": "उन्हें महल के द्वार पर टाँगिए।"
           },
           "target": "obj_garlands",
           "location": "loc_hastinapura_palace_gate",
@@ -195,40 +195,6 @@
         }
       ],
       "on_exit": [ {"do": "despawn", "id": "street_crowd"}, {"do": "despawn", "id": "street_front"} ],
-      "next": "cut_garlands"
-    },
-    {
-      "id": "cut_garlands",
-      "checkpoint": true,
-      "on_enter": [
-        { "do": "spawn_npc", "id": "cutter", "npc": "npc_x_kaurava_page", "model": "townsman", "location": "loc_hastinapura_palace_gate" },
-        { "do": "set_npc_task", "id": "cutter", "task": "flee" },
-        { "do": "play_dialogue", "conversation": "c_cut" },
-        { "do": "start_timer", "timer": "cutter_fast", "seconds": 25 }
-      ],
-      "objectives": [
-        {
-          "id": "catch_cutter",
-          "type": "follow",
-          "hud": { "key": "m.ch06b.o.cutter", "en": "A boy cut down a garland! Catch him", "hi": "एक लड़के ने माला काट दी! पकड़ो" },
-          "target": "obj_cutter",
-          "location": "loc_market_lane",
-          "radius_m": 8,
-          "params": { "catch_m": 3, "lost_flag": "ch06.br_cutter_gone", "head_start_m": 26, "lose_distance_m": 95 }
-        }
-      ],
-      "fail": [
-        {
-          "id": "garland_shame",
-          "when": { "type": "flag", "flag": "ch06.br_cutter_gone", "equals": true },
-          "reason": { "key": "m.ch06b.f.cutter", "en": "He got away. The gate is bare for the bride.", "hi": "वह भाग गया। दुल्हन के लिए द्वार सूना है।" }
-        }
-      ],
-      "on_exit": [
-        { "do": "stop_timer", "timer": "cutter_fast" },
-        { "do": "set_npc_task", "id": "cutter", "task": "idle" },
-        { "do": "play_dialogue", "conversation": "c_cut_after" }
-      ],
       "next": "rooms"
     },
     {
@@ -258,7 +224,7 @@
           "hud": {
             "key": "m.ch06_a_bride_comes_to_hastinapura.o.to_rooms",
             "en": "Go to the guest rooms in the palace.",
-            "hi": "महल के अतिथि-कक्षों में जाओ।"
+            "hi": "महल के अतिथि-कक्षों में जाइए।"
           },
           "location": "loc_raja_nivesana",
           "radius_m": 6,
@@ -267,7 +233,7 @@
         {
           "id": "move_lamps",
           "type": "collect",
-          "hud": { "key": "m.ch06b.o.lamps", "en": "Optional: move the lamps from the curtains (3)", "hi": "चाहो तो: दीपक पर्दों से हटाओ (3)" },
+          "hud": { "key": "m.ch06b.o.lamps", "en": "Optional: move the lamps from the curtains (3)", "hi": "चाहें तो: दीपक पर्दों से हटाइए (3)" },
           "target": "obj_lamps",
           "count": 3,
           "optional": true,
@@ -285,10 +251,9 @@
           "location": "loc_raja_nivesana",
           "radius_m": 5,
           "params": {
-            "seconds": 15,
+            "seconds": 12,
             "activity": "arrange",
-            "after": "to_rooms"
-          }
+            "after": "to_rooms", "hands": "steady" }
         },
         {
           "id": "dress_hair",
@@ -296,7 +261,7 @@
           "hud": {
             "key": "m.ch06_a_bride_comes_to_hastinapura.o.dress_hair",
             "en": "Dress the new bride's hair.",
-            "hi": "नई वधू के केश सँवारो।"
+            "hi": "नई वधू के केश सँवारिए।"
           },
           "target": "npc_draupadi",
           "location": "loc_raja_nivesana",
@@ -313,7 +278,7 @@
           "hud": {
             "key": "m.ch06_a_bride_comes_to_hastinapura.o.answer_bride",
             "en": "Answer Draupadi.",
-            "hi": "द्रौपदी को उत्तर दो।"
+            "hi": "द्रौपदी को उत्तर दीजिए।"
           },
           "params": {
             "conversation": "c_draupadi",
@@ -534,33 +499,6 @@
           }
         }
       ]
-    },
-    {
-      "id": "c_cut",
-      "kind": "scripted",
-      "lines": [
-        {
-          "speaker": "npc_x_townswoman",
-          "mood": "angry",
-          "text": { "key": "d.ch06b.cut.1", "en": "The garland! That boy cut it with a knife!", "hi": "माला! उस लड़के ने छुरी से काट दी!" }
-        }
-      ]
-    },
-    {
-      "id": "c_cut_after",
-      "kind": "scripted",
-      "lines": [
-        {
-          "speaker": "npc_x_kaurava_page",
-          "mood": "afraid",
-          "text": { "key": "d.ch06b.cut.2", "en": "A prince's man said flowers are wasted on them.", "hi": "राजकुमार के आदमी ने कहा इन पर फूल बेकार हैं।" }
-        },
-        {
-          "speaker": "p_vasanti",
-          "mood": "stern",
-          "text": { "key": "d.ch06b.cut.3", "en": "Then you will tie it back. Neatly.", "hi": "तो तुम इसे फिर बाँधोगे। ठीक से।" }
-        }
-      ]
     }
   ],
   "medals": [
@@ -591,17 +529,6 @@
       "check": {
         "type": "objective_done",
         "objective": "ready_rooms"
-      }
-    },
-    {
-      "id": "quick_cutter",
-      "text": { "key": "m.ch06b.medal.cutter", "en": "Catch the boy in 25 seconds", "hi": "25 सेकंड में लड़के को पकड़ो" },
-      "check": {
-        "type": "all",
-        "of": [
-          { "type": "objective_done", "objective": "catch_cutter" },
-          { "type": "not", "of": [ { "type": "timer_expired", "timer": "cutter_fast" } ] }
-        ]
       }
     },
     {
@@ -651,12 +578,5 @@
       "kind": "design",
       "note": "The garlands, the guest rooms and Draupadi's question are our invention. It is Vasanti's first meeting with Draupadi."
     }
-  ],
-  "fail_tips": {
-    "garland_shame": {
-      "key": "m.ch06_a_bride_comes_to_hastinapura.tip.garland_shame",
-      "en": "Run at once. He makes for the market.",
-      "hi": "तुरंत दौड़ो। वह बाज़ार की ओर भाग रहा है।"
-    }
-  }
+  ]
 }

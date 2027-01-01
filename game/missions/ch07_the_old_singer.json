@@ -105,7 +105,7 @@
           "hud": {
             "key": "m.ch07_the_old_singer.o.watch_brief",
             "en": "Hear your father.",
-            "hi": "अपने पिता की बात सुनो।"
+            "hi": "अपने पिता की बात सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -147,7 +147,7 @@
           "hud": {
             "key": "m.ch07_the_old_singer.o.pay_mender",
             "en": "Fetch Ruru's lute.",
-            "hi": "रुरु की वीणा लो।"
+            "hi": "रुरु की वीणा लीजिए।"
           },
           "target": "npc_x_lute_mender",
           "location": "loc_market_lane",
@@ -159,7 +159,7 @@
           "hud": {
             "key": "m.ch07_the_old_singer.o.take_lute",
             "en": "Take the lute.",
-            "hi": "वीणा उठाओ।"
+            "hi": "वीणा उठाइए।"
           },
           "target": "obj_lute",
           "count": 1,
@@ -172,7 +172,7 @@
           "hud": {
             "key": "m.ch07_the_old_singer.o.bring_lute",
             "en": "Bring it to old Ruru in the sutas' quarter.",
-            "hi": "उसे सूतों के मोहल्ले में बूढ़े रुरु के पास ले जाओ।"
+            "hi": "उसे सूतों के मोहल्ले में बूढ़े रुरु के पास ले जाइए।"
           },
           "params": { "cut_to_m": 150 },
           "target": "obj_lute",
@@ -195,7 +195,7 @@
         {
           "id": "catch_boy",
           "type": "follow",
-          "hud": { "key": "m.ch07_the_old_singer.o.catch_boy", "en": "Catch the boy with the lute!", "hi": "वीणा लेकर भागे लड़के को पकड़ो!" },
+          "hud": { "key": "m.ch07_the_old_singer.o.catch_boy", "en": "Catch the boy with the lute!", "hi": "वीणा लेकर भागे लड़के को पकड़िए!" },
           "target": "npc_x_lute_thief",
           "location": "loc_hastinapura_water_gate",
           "params": { "catch_m": 3, "lost_flag": "ch07.os_lute_lost" }
@@ -232,14 +232,13 @@
           "hud": {
             "key": "m.ch07_the_old_singer.o.learn_verses",
             "en": "Learn the verses of the Kuru line.",
-            "hi": "कुरु वंश के श्लोक सीखो।"
+            "hi": "कुरु वंश के श्लोक सीखिए।"
           },
           "location": "loc_suta_quarter",
           "radius_m": 5,
           "params": {
-            "seconds": 22,
-            "activity": "learn_verses"
-          }
+            "seconds": 16,
+            "activity": "learn_verses", "hands": "beat" }
         },
         {
           "id": "sing_back",
@@ -247,15 +246,14 @@
           "hud": {
             "key": "m.ch07_the_old_singer.o.sing_back",
             "en": "Sing the verses back without a slip.",
-            "hi": "बिना चूके श्लोक वापस गाओ।"
+            "hi": "बिना चूके श्लोक वापस गाइए।"
           },
           "optional": true,
           "location": "loc_suta_quarter",
           "radius_m": 5,
           "params": {
-            "seconds": 15,
-            "activity": "sing"
-          }
+            "seconds": 12,
+            "activity": "sing", "hands": "beat" }
         },
         {
           "id": "end_verse",
@@ -263,7 +261,7 @@
           "hud": {
             "key": "m.ch07_the_old_singer.o.end_verse",
             "en": "Choose where your song ends.",
-            "hi": "चुनो कि तुम्हारा गीत कहाँ समाप्त हो।"
+            "hi": "चुनिए कि आपका गीत कहाँ समाप्त हो।"
           },
           "params": {
             "conversation": "c_end_verse"
@@ -296,7 +294,7 @@
         {
           "id": "sing_line",
           "type": "recite",
-          "hud": { "key": "m.ch07_the_old_singer.o.sing_line", "en": "Sing the Kuru line in order.", "hi": "कुरु वंश क्रम से गाओ।" },
+          "hud": { "key": "m.ch07_the_old_singer.o.sing_line", "en": "Sing the Kuru line in order.", "hi": "कुरु वंश क्रम से गाइए।" },
           "params": {
             "minigame": "recite_message",
             "words": ["Shantanu", "Bhishma", "Vichitravirya", "Dhritarashtra", "Pandu", "the sons of Pandu"],
@@ -546,7 +544,7 @@
       "text": {
         "key": "m.ch07_the_old_singer.medal.no_slip",
         "en": "Sing the verses back without a slip.",
-        "hi": "बिना चूके श्लोक वापस गाओ।"
+        "hi": "बिना चूके श्लोक वापस गाइए।"
       },
       "check": {
         "type": "objective_done",

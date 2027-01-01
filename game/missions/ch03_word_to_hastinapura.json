@@ -129,7 +129,7 @@
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.watch_fee",
             "en": "Hold Karna's horses and watch.",
-            "hi": "कर्ण के घोड़े थामो और देखो।"
+            "hi": "कर्ण के घोड़े थामिए और देखिए।"
           },
           "show_blip": false,
           "params": {
@@ -208,9 +208,9 @@
           "location": "loc_doab_relay",
           "radius_m": 12,
           "params": {
-            "cut_to_m": 900,
+            "cut_to_m": 600,
             "vehicle": "obj_bhanu_chariot",
-            "rival_rams": true
+            "rival_rams": true, "rival_near": true
           }
         }
       ],
@@ -247,7 +247,7 @@
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.answer_ashu",
             "en": "Answer Ashu at the relay.",
-            "hi": "पड़ाव पर आशु को उत्तर दो।"
+            "hi": "पड़ाव पर आशु को उत्तर दीजिए।"
           },
           "params": {
             "conversation": "c_trade"
@@ -258,12 +258,11 @@
           "type": "wait",
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.fresh_horses",
-            "en": "Wait while the grooms change the horses.",
-            "hi": "साईस घोड़े बदल रहे हैं, प्रतीक्षा करो।"
+            "en": "Hold the tired horses while the grooms work",
+            "hi": "साईस घोड़े बदलते हैं, लगाम थामे रहिए"
           },
           "params": {
-            "seconds": 10
-          }
+            "seconds": 8, "hands": "steady" }
         }
       ],
       "next": [ { "if": { "type": "flag", "flag": "ch03.word_sold", "equals": true }, "goto": "race_home" }, { "goto": "road_block" } ]
@@ -306,17 +305,17 @@
           "type": "race",
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.to_gate",
-            "en": "Race to the palace gate of Hastinapura.",
-            "hi": "हस्तिनापुर के राजद्वार तक दौड़ो।"
+            "en": "Race to the palace gate",
+            "hi": "राजद्वार तक रथ दौड़ाइए"
           },
           "target": "npc_o_ashu",
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 8,
           "params": {
-            "cut_to_m": 900,
+            "cut_to_m": 600,
             "vehicle": "obj_bhanu_chariot",
             "ford": "loc_hastina_ferry",
-            "win_flag": "ch03.ashu_beaten_home"
+            "win_flag": "ch03.ashu_beaten_home", "rival_near": true
           }
         }
       ],
@@ -341,7 +340,7 @@
           "hud": {
             "key": "m.ch03_word_to_hastinapura.o.recite",
             "en": "Say the message to the king's man",
-            "hi": "राजा के आदमी को संदेश सुनाओ"
+            "hi": "राजा के आदमी को संदेश सुनाइए"
           },
           "target": "npc_s_herald",
           "minigame": "recite_message",

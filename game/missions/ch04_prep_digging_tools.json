@@ -96,7 +96,7 @@
           "hud": {
             "key": "m.ch04_prep_digging_tools.o.listen",
             "en": "Hear what the miner needs.",
-            "hi": "सुनो खनिक को क्या चाहिए।"
+            "hi": "सुनिए खनिक को क्या चाहिए।"
           },
           "show_blip": false,
           "params": {
@@ -137,7 +137,7 @@
           "hud": {
             "key": "m.ch04_prep_digging_tools.o.reach_yard",
             "en": "Slip into the builders' yard behind the new house.",
-            "hi": "नए घर के पीछे कारीगरों के आँगन में चुपके से घुसो।"
+            "hi": "नए घर के पीछे कारीगरों के आँगन में चुपके से घुसिए।"
           },
           "location": "loc_builders_yard",
           "radius_m": 8,
@@ -146,6 +146,7 @@
               "purochana_men"
             ],
             "detect_meter_s": 1.5,
+            "comes_and_goes": {"who": "purochana_men", "at": "loc_builders_yard", "away_m": 28, "gone_s": 12, "stay_s": 4},
             "cut_to_m": 60,
             "sight_m": 22
           }
@@ -202,10 +203,10 @@
           "hud": {
             "key": "m.ch04_prep_digging_tools.o.hide_wait",
             "en": "Wait in the dark until he sleeps.",
-            "hi": "अँधेरे में रुको, जब तक वह सो न जाए।"
+            "hi": "अँधेरे में रुकिए, जब तक वह सो न जाए।"
           },
           "params": {
-            "seconds": 20,
+            "seconds": 10, "hands": "hush", "hands_need": 2,
             "stay_hidden": true
           }
         }
@@ -252,7 +253,7 @@
           "hud": {
             "key": "m.ch04_prep_digging_tools.o.take_spades",
             "en": "Take three iron spades. Hide when the guard comes!",
-            "hi": "लोहे के तीन फावड़े लो। पहरेदार आए तो छिप जाओ!"
+            "hi": "लोहे के तीन फावड़े लीजिए। पहरेदार आए तो छिप जाइए!"
           },
           "target": "obj_iron_spades",
           "count": 3,
@@ -265,7 +266,7 @@
           "hud": {
             "key": "m.ch04_prep_digging_tools.o.take_baskets",
             "en": "Take two earth baskets.",
-            "hi": "मिट्टी की दो टोकरियाँ लो।"
+            "hi": "मिट्टी की दो टोकरियाँ लीजिए।"
           },
           "target": "obj_baskets",
           "count": 2,
@@ -278,7 +279,7 @@
           "hud": {
             "key": "m.ch04_prep_digging_tools.o.broken_spade",
             "en": "Optional: leave a broken spade in the ditch.",
-            "hi": "चाहो तो: टूटा फावड़ा खाई में छोड़ दो।"
+            "hi": "चाहें तो: टूटा फावड़ा खाई में छोड़ दीजिए।"
           },
           "target": "item_broken_spade",
           "location": "loc_earth_ditch",
@@ -305,7 +306,7 @@
           "hud": {
             "key": "m.ch04_prep_digging_tools.o.carry_out",
             "en": "Carry the bundle to the miner. Walk: iron rings!",
-            "hi": "गट्ठर खनक तक ले जाओ। धीरे चलो: लोहा बजता है!"
+            "hi": "गट्ठर खनक तक ले जाइए। धीरे चलिए: लोहा बजता है!"
           },
           "target": "item_spade_bundle",
           "location": "loc_miner_hut",
@@ -367,15 +368,6 @@
           }
         },
         {
-          "speaker": "p_sainik",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch04_prep_digging_tools.c_tools.2",
-            "en": "Iron. That will be missed.",
-            "hi": "लोहा। उसकी कमी खलेगी।"
-          }
-        },
-        {
           "speaker": "npc_khanaka",
           "mood": "amused",
           "text": {
@@ -391,24 +383,6 @@
             "key": "d.ch04_prep_digging_tools.c_tools.4",
             "en": "Three spades, two baskets. And the watchman there drinks.",
             "hi": "तीन फावड़े, दो टोकरियाँ। और वहाँ का चौकीदार पीता है।"
-          }
-        },
-        {
-          "speaker": "p_sainik",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch04_prep_digging_tools.c_tools.5",
-            "en": "Then I will bring something to drink.",
-            "hi": "तो मैं पीने को कुछ ले आऊँगा।"
-          }
-        },
-        {
-          "speaker": "npc_khanaka",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch04_prep_digging_tools.c_tools.6",
-            "en": "Bring nothing that can be traced to you.",
-            "hi": "ऐसा कुछ मत लाना जिससे तुम्हारा पता चले।"
           }
         }
       ]

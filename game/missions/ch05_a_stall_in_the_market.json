@@ -98,7 +98,7 @@
           "hud": {
             "key": "m.ch05_a_stall_in_the_market.o.watch_brief",
             "en": "Hear Vidura's steward.",
-            "hi": "विदुर के प्रबंधक की बात सुनो।"
+            "hi": "विदुर के प्रबंधक की बात सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -131,7 +131,7 @@
           "hud": {
             "key": "m.ch05_a_stall_in_the_market.o.to_steps",
             "en": "Go to the Ganga steps of Kampilya.",
-            "hi": "कांपिल्य की गंगा-सीढ़ियों पर जाओ।"
+            "hi": "कांपिल्य की गंगा-सीढ़ियों पर जाइए।"
           },
           "location": "loc_kampilya_steps",
           "radius_m": 10
@@ -142,7 +142,7 @@
           "hud": {
             "key": "m.ch05_a_stall_in_the_market.o.buy_flowers",
             "en": "Buy jasmine and marigold from the flower boats (3).",
-            "hi": "फूलों की नावों से चमेली और गेंदा ख़रीदो (3)।"
+            "hi": "फूलों की नावों से चमेली और गेंदा ख़रीदिए (3)।"
           },
           "target": "obj_flowers",
           "count": 3,
@@ -156,15 +156,14 @@
           "hud": {
             "key": "m.ch05_a_stall_in_the_market.o.weave",
             "en": "Weave the garlands.",
-            "hi": "मालाएँ गूँथो।"
+            "hi": "मालाएँ गूँथिए।"
           },
           "location": "loc_kampilya_steps",
           "radius_m": 5,
           "params": {
-            "seconds": 20,
+            "seconds": 12,
             "activity": "weave_garland",
-            "after": "buy_flowers"
-          }
+            "after": "buy_flowers", "hands": "steady" }
         }
       ],
       "next": "market"
@@ -199,7 +198,7 @@
           "hud": {
             "key": "m.ch05_a_stall_in_the_market.o.to_market",
             "en": "Find a place in the market.",
-            "hi": "बाज़ार में जगह ढूँढो।"
+            "hi": "बाज़ार में जगह ढूँढिए।"
           },
           "location": "loc_kampilya_market",
           "radius_m": 10,
@@ -211,7 +210,7 @@
           "hud": {
             "key": "m.ch05_a_stall_in_the_market.o.meet_headman",
             "en": "Speak to the market headman.",
-            "hi": "बाज़ार के मुखिया से बात करो।"
+            "hi": "बाज़ार के मुखिया से बात कीजिए।"
           },
           "target": "npc_x_market_headman",
           "location": "loc_kampilya_market",
@@ -224,7 +223,7 @@
           "hud": {
             "key": "m.ch05_a_stall_in_the_market.o.settle_fee",
             "en": "Settle the stall fee.",
-            "hi": "जगह का शुल्क तय करो।"
+            "hi": "जगह का शुल्क तय कीजिए।"
           },
           "params": {
             "conversation": "c_headman",
@@ -237,15 +236,14 @@
           "hud": {
             "key": "m.ch05_a_stall_in_the_market.o.sell",
             "en": "Sell garlands and listen to the market.",
-            "hi": "मालाएँ बेचो और बाज़ार की बातें सुनो।"
+            "hi": "मालाएँ बेचिए और बाज़ार की बातें सुनिए।"
           },
           "location": "loc_kampilya_market",
           "radius_m": 5,
           "params": {
-            "seconds": 25,
+            "seconds": 18,
             "activity": "sell_listen",
-            "after": "settle_fee"
-          }
+            "after": "settle_fee", "hands": "hush" }
         },
         {
           "id": "overhear",
@@ -253,7 +251,7 @@
           "hud": {
             "key": "m.ch05s.o.overhear",
             "en": "Optional: creep near the Gandhara men at the well",
-            "hi": "चाहो तो: कुएँ पर गांधार वालों के पास चुपके जाओ"
+            "hi": "चाहें तो: कुएँ पर गांधार वालों के पास चुपके जाइए"
           },
           "location": "loc_kampilya_well",
           "radius_m": 4,
@@ -286,7 +284,7 @@
         {
           "id": "catch_cutpurse",
           "type": "follow",
-          "hud": { "key": "m.ch05s.o.cutpurse", "en": "A boy cut your purse! Catch him", "hi": "एक लड़का बटुआ काट ले गया! पकड़ो" },
+          "hud": { "key": "m.ch05s.o.cutpurse", "en": "A boy cut your purse! Catch him", "hi": "एक लड़का बटुआ काट ले गया! पकड़िए" },
           "target": "obj_cutpurse",
           "location": "loc_kampilya_streets",
           "radius_m": 8,

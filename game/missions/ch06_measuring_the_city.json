@@ -135,6 +135,7 @@
     {
       "id": "road_south",
       "on_enter": [
+        { "do": "play_dialogue", "conversation": "c_column_way" },
         {
           "do": "play_dialogue",
           "conversation": "c_road"
@@ -147,16 +148,16 @@
           "hud": {
             "key": "m.ch06_measuring_the_city.o.escort_column",
             "en": "Guard the settlers' carts to the river crossing.",
-            "hi": "बसने वालों की गाड़ियों को नदी के घाट तक बचाओ।"
+            "hi": "बसने वालों की गाड़ियों को नदी के घाट तक बचाइए।"
           },
           "target": "obj_settler_carts",
-          "location": "loc_hindon_ford",
+          "location": "loc_hindon_ford_west",
           "radius_m": 15,
           "params": {
             "road": "road_hastina_indraprastha",
             "damage_flag": "ch06.cart_damaged",
-            "cut_to_m": 150,
-            "settle_s": 30
+            "cut_to_m": 70,
+            "settle_s": 16
           }
         }
       ],
@@ -192,7 +193,7 @@
           "id": "obj_ford_bandits",
           "npc": "npc_a_bandit",
           "model": "night",
-          "location": "loc_hindon_ford"
+          "location": "loc_hindon_ford_west"
         },
         {
           "do": "set_npc_task",
@@ -207,7 +208,7 @@
           "hud": {
             "key": "m.ch06_measuring_the_city.o.drive_off_robbers",
             "en": "Drive the robbers off the ford (5).",
-            "hi": "लुटेरों को घाट से खदेड़ो (5)।"
+            "hi": "लुटेरों को घाट से खदेड़िए (5)।"
           },
           "target": "obj_ford_bandits",
           "count": 5,
@@ -222,7 +223,7 @@
           "hud": {
             "key": "m.ch06_measuring_the_city.o.guard_carts",
             "en": "Keep them off the carts.",
-            "hi": "उन्हें गाड़ियों से दूर रखो।"
+            "hi": "उन्हें गाड़ियों से दूर रखिए।"
           },
           "target": "obj_settler_carts",
           "time_limit_s": 90,
@@ -285,7 +286,7 @@
           "hud": {
             "key": "m.ch06_measuring_the_city.o.reach_site",
             "en": "Reach Khandavaprastha on the Yamuna.",
-            "hi": "यमुना तट पर खांडवप्रस्थ पहुँचो।"
+            "hi": "यमुना तट पर खांडवप्रस्थ पहुँचिए।"
           },
           "location": "loc_indraprastha",
           "radius_m": 30,
@@ -297,7 +298,7 @@
           "hud": {
             "key": "m.ch06_measuring_the_city.o.watch_rites",
             "en": "Watch the land being blessed.",
-            "hi": "भूमि का अनुष्ठान देखो।"
+            "hi": "भूमि का अनुष्ठान देखिए।"
           },
           "show_blip": false,
           "params": {
@@ -317,25 +318,25 @@
     {
       "id": "walk_the_cord",
       "checkpoint": true,
-      "on_enter": [ { "do": "give_item", "item": "item_measuring_cord" }, { "do": "spawn_prop", "id": "obj_wall_pegs", "model": "boundary_peg_set_8", "location": "loc_indraprastha" }, { "do": "start_timer", "timer": "pegs_fast", "seconds": 60 } ],
+      "on_enter": [ { "do": "give_item", "item": "item_measuring_cord" }, { "do": "spawn_prop", "id": "obj_wall_pegs", "model": "boundary_peg_set_8", "location": "loc_indraprastha" }, { "do": "start_timer", "timer": "pegs_fast", "seconds": 40 } ],
       "objectives": [
         {
           "id": "pegs",
           "type": "collect",
           "hud": {
             "key": "m.ch06_measuring_the_city.o.pegs",
-            "en": "Set the pegs in the ground (8).",
-            "hi": "ज़मीन में खूँटियाँ गाड़ो (8)।"
+            "en": "Set the pegs in the ground (4).",
+            "hi": "ज़मीन में खूँटियाँ गाड़िए (4)।"
           },
           "target": "obj_wall_pegs",
-          "count": 8,
+          "count": 4,
           "location": "loc_indraprastha",
           "params": {
             "cord_item": "item_measuring_cord",
             "keep_cord_straight": true,
             "trail_from": "loc_indraprastha",
             "trail_to": "loc_ip_royal_road",
-            "short_m": 130,
+            "short_m": 85,
             "trail_look": "boundary_peg"
           }
         }
@@ -365,7 +366,7 @@
         {
           "id": "catch_peg_boy",
           "type": "follow",
-          "hud": { "key": "m.ch06m.o.pegboy", "en": "A boy pulls up the pegs! Catch him", "hi": "एक लड़का खूँटियाँ उखाड़ रहा है! पकड़ो" },
+          "hud": { "key": "m.ch06m.o.pegboy", "en": "A boy pulls up the pegs! Catch him", "hi": "एक लड़का खूँटियाँ उखाड़ रहा है! पकड़िए" },
           "target": "obj_peg_boy",
           "location": "loc_khandava_edge",
           "radius_m": 10,
@@ -406,11 +407,11 @@
           "type": "collect",
           "hud": {
             "key": "m.ch06_measuring_the_city.o.baskets",
-            "en": "Carry earth from the ditch to the wall (4).",
-            "hi": "खाई से मिट्टी दीवार तक ले जाओ (4)।"
+            "en": "Carry earth from the ditch to the wall (3).",
+            "hi": "खाई से मिट्टी दीवार तक ले जाइए (3)।"
           },
           "target": "obj_earth_baskets",
-          "count": 4,
+          "count": 3,
           "location": "loc_ip_moat",
           "params": {
             "carry_to": "loc_ip_moat",
@@ -456,7 +457,7 @@
           "hud": {
             "key": "m.ch06_measuring_the_city.o.to_edge",
             "en": "Shouting at the forest edge. Go and see.",
-            "hi": "वन के किनारे शोर। जाकर देखो।"
+            "hi": "वन के किनारे शोर। जाकर देखिए।"
           },
           "location": "loc_khandava_edge",
           "radius_m": 8,
@@ -494,7 +495,7 @@
           "hud": {
             "key": "m.ch06_measuring_the_city.o.back_to_vishvaka",
             "en": "Report to Vishvaka at the new rampart.",
-            "hi": "नए परकोटे पर विश्वक को सूचना दो।"
+            "hi": "नए परकोटे पर विश्वक को सूचना दीजिए।"
           },
           "target": "npc_o_vishvaka",
           "location": "loc_ip_moat",
@@ -567,6 +568,17 @@
   ],
   "dialogue": [
     {
+      "id": "c_column_way",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {"speaker": "npc_o_vishvaka", "mood": "neutral", "text": {"key": "d.ch06_measuring_the_city.c_column.5", "en": "So we build a city where the trees are. Walls, a moat, gates, roads. Yudhishthira wants it measured before the rains.", "hi": "तो हम वहीं नगर बनाएँगे जहाँ पेड़ हैं। दीवारें, खाई, द्वार, सड़कें। युधिष्ठिर चाहते हैं कि वर्षा से पहले नाप हो जाए।"}},
+        {"speaker": "npc_o_vishvaka", "mood": "proud", "text": {"key": "d.ch06_measuring_the_city.c_column.6", "en": "Brahmins are coming, merchants, smiths, anyone who knows a craft. The sons of Pandu are well loved; people leave Hastinapura to follow them.", "hi": "ब्राह्मण आ रहे हैं, व्यापारी, लोहार, हर वह जो कोई शिल्प जानता है। पांडु के पुत्र बहुत प्रिय हैं; लोग उनके पीछे हस्तिनापुर छोड़ रहे हैं।"}},
+        {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.ch06_measuring_the_city.c_column.7", "en": "And you need a spear at the back of the carts.", "hi": "और तुम्हें गाड़ियों के पीछे एक भाले वाला चाहिए।"}},
+        {"speaker": "npc_o_vishvaka", "mood": "amused", "text": {"key": "d.ch06_measuring_the_city.c_column.8", "en": "A spear at the back, a cord at the front. You do both.", "hi": "पीछे भाले वाला, आगे रस्सी वाला। दोनों काम तुम करोगे।"}}
+      ]
+    },
+    {
       "id": "c_column",
       "kind": "cutscene",
       "lines": [
@@ -604,42 +616,6 @@
             "key": "d.ch06_measuring_the_city.c_column.4",
             "en": "Half the kingdom. Half of it is trees, and the other half is more trees.",
             "hi": "आधा राज्य। उसका आधा पेड़ है, और बाकी आधा और पेड़।"
-          }
-        },
-        {
-          "speaker": "npc_o_vishvaka",
-          "mood": "neutral",
-          "text": {
-            "key": "d.ch06_measuring_the_city.c_column.5",
-            "en": "So we build a city where the trees are. Walls, a moat, gates, roads. Yudhishthira wants it measured before the rains.",
-            "hi": "तो हम वहीं नगर बनाएँगे जहाँ पेड़ हैं। दीवारें, खाई, द्वार, सड़कें। युधिष्ठिर चाहते हैं कि वर्षा से पहले नाप हो जाए।"
-          }
-        },
-        {
-          "speaker": "npc_o_vishvaka",
-          "mood": "proud",
-          "text": {
-            "key": "d.ch06_measuring_the_city.c_column.6",
-            "en": "Brahmins are coming, merchants, smiths, anyone who knows a craft. The sons of Pandu are well loved; people leave Hastinapura to follow them.",
-            "hi": "ब्राह्मण आ रहे हैं, व्यापारी, लोहार, हर वह जो कोई शिल्प जानता है। पांडु के पुत्र बहुत प्रिय हैं; लोग उनके पीछे हस्तिनापुर छोड़ रहे हैं।"
-          }
-        },
-        {
-          "speaker": "p_sainik",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch06_measuring_the_city.c_column.7",
-            "en": "And you need a spear at the back of the carts.",
-            "hi": "और तुम्हें गाड़ियों के पीछे एक भाले वाला चाहिए।"
-          }
-        },
-        {
-          "speaker": "npc_o_vishvaka",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch06_measuring_the_city.c_column.8",
-            "en": "A spear at the back, a cord at the front. You do both.",
-            "hi": "पीछे भाले वाला, आगे रस्सी वाला। दोनों काम तुम करोगे।"
           }
         }
       ]
@@ -1042,8 +1018,8 @@
       "id": "fast_pegs",
       "text": {
         "key": "m.ch06_measuring_the_city.medal.fast_pegs",
-        "en": "Drive the pegs in 60 seconds.",
-        "hi": "60 सेकंड में सारी खूँटियाँ गाड़ो।"
+        "en": "Drive the pegs in 40 seconds.",
+        "hi": "40 सेकंड में सारी खूँटियाँ गाड़ो।"
       },
       "check": {
         "type": "not",

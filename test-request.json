@@ -1,0 +1,108 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "alla",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch03_karnas_charge,ch04_prep_digging_tools,ch05_the_kings_camp,ch07_deed_captive_kings",
+    "MISSION_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "allb",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch03_march_of_the_levy,ch04_prep_guard_watches,ch05_the_potters_guests,ch07_deed_captive_kings_scout",
+    "MISSION_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "allc",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch03_the_new_border,ch04_prep_hide_the_boat,ch05_word_of_the_bride,ch07_gifts_for_the_hall",
+    "MISSION_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "alld",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch03_the_second_assault,ch04_purochanas_mule_car,ch06_a_bride_comes_to_hastinapura,ch07_prep_gate_servant",
+    "MISSION_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "alle",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch03_wheels_for_the_levy,ch04_the_buyers_of_lac,ch06_colts_for_the_race,ch07_prep_hill_paths",
+    "MISSION_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "allf",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch03_word_to_hastinapura,ch04_the_cart_for_baka,ch06_measuring_the_city,ch07_prep_snataka_garb",
+    "MISSION_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "allg",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch04_ashes_of_varanavata,ch04_words_in_a_strange_tongue,ch06_picket_at_the_fire,ch07_the_freed_kings",
+    "MISSION_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "allh",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch04_deed_the_tunnel,ch05_a_stall_in_the_market,ch06_prep_dugouts_for_the_nagas,ch07_the_old_singer",
+    "MISSION_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "alli",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch04_deed_tunnel_scout,ch05_fodder_at_kampilya,ch06_race_of_the_new_city,ch07_the_road_to_girivraja",
+    "MISSION_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "allj",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch04_escort_to_varanavata,ch05_karna_at_the_bow,ch06_the_half_kingdom,ch07_timber_for_the_hall",
+    "MISSION_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "allk",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch04_horses_for_varanavata,ch05_the_bow_contest,ch06_warn_the_naga_village",
+    "MISSION_TIME_S": "1500"
+   }
+  },
+  {
+   "name": "roads",
+   "file": "test_cut_roads.mjs",
+   "env": {}
+  },
+  {
+   "name": "carts",
+   "file": "test_carts_come.mjs",
+   "env": {}
+  },
+  {
+   "name": "goalcard",
+   "file": "test_goal_card.mjs",
+   "env": {}
+  }
+ ]
+}

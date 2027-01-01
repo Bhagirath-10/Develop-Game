@@ -39,7 +39,7 @@ export class Settled {
   clear() { this.list.clear(); }
   fits(x, L) {
     const g = this.g; if (!(g.solid && g.solid.on)) return true;
-    if (L.kind === 'piece') return this.open(x.pos, PICK_M);
+    if (L.kind === 'piece') return this.open(x.pos, PICK_M, this.thing(x));
     if (x.car && !(roomFor(g, x.pos, x.look.rotation.y, 'stood') && lane(g, x.pos, x.look.rotation.y, 'team') && byCars(g, x.pos, x.look.rotation.y, x))) return false;
     return g.solid.clearAt(g.sceneOf(x.pos), { r: L.room, self: x, people: false }) && this.open(x.pos, L.room + 1.2, x);
   }
@@ -69,9 +69,12 @@ export class Settled {
   }
   // the nearest spot round p a man can come to
   near(p, near, room, self = null) {
-    const g = this.g; for (let r = 0; r <= 9; r += 1) for (let k = 0; k < (r ? 10 : 1); k++) { const a = k * 0.628 + r, q = g.onGround(new THREE.Vector3(p.x + Math.sin(a) * r, p.y, p.z + Math.cos(a) * r)); if (g.solid.clearAt(g.sceneOf(q.clone()), { r: room, things: true }) && this.open(q, near, self)) return q; }
+    const g = this.g; for (let r = 0; r <= 9; r += 1) for (let k = 0; k < (r ? 10 : 1); k++) { const a = k * 0.628 + r, q = g.onGround(new THREE.Vector3(p.x + Math.sin(a) * r, p.y, p.z + Math.cos(a) * r)); if (g.solid.clearAt(g.sceneOf(q.clone()), { r: room, self, things: true }) && this.open(q, near, self)) return q; }
     return null;
   }
+  // the thing a piece is, where it is one: it is not in its own way (the axle pin lay at his feet, its light two steps on: he
+  // stood on the pin and had it not), and where the light is moved it goes along
+  thing(x) { const p = x.entityId && this.g.props.get(x.entityId); return p && !p.car && !(p.look && p.look.userData && p.look.userData.big) && flatD(p.pos, x.pos) < 0.5 ? p : null; }
   // one piece of several to be picked up (systems.js setupCollect): not in a shed's wall or under a cart
   piece(p) { this.list.delete(p); const L = { kind: 'piece', room: 0.3, was: p.pos.clone(), t: 0, asked: false }; if (this.g.beingCleared(p.pos)) { this.list.set(p, L); this.counts.early++; } else if (!this.fits(p, L)) { this.move(p, L); this.counts.moved++; } return p; }
   gone(x, L) { return x.gone || x.dead || x.down || x.taken || (x.pickups && x.pickups.some((p) => p.taken)) || flatD(x.pos, L.was) > 1 || (L.kind === 'npc' && !this.g.npcs.has(x.id)) || (L.kind === 'prop' && !this.g.props.has(x.id)); }
@@ -87,9 +90,9 @@ export class Settled {
     }
   }
   move(x, L) {
-    const g = this.g, car = x.car && g.solid && g.solid.on && standAt(g, x.pos, x.look.rotation.y, x), to = (car && car.at) || (g.solid && g.solid.on && this.near(x.pos, L.kind === 'piece' ? PICK_M : L.room + 1.2, L.room, x)) || g.onGround(g.free(x.pos, 8, L.room)), by = to.clone().sub(x.pos);
+    const g = this.g, car = x.car && g.solid && g.solid.on && standAt(g, x.pos, x.look.rotation.y, x), to = (car && car.at) || (g.solid && g.solid.on && this.near(x.pos, L.kind === 'piece' ? PICK_M : L.room + 1.2, L.room, L.kind === 'piece' ? this.thing(x) : x)) || g.onGround(g.free(x.pos, 8, L.room)), by = to.clone().sub(x.pos);
     g.hub.log(`${x.localId || x.tag || x.id}: a house stood there when it was put down; now ${flatD(to, x.pos).toFixed(1)} m on, clear of what stands there`);
-    if (L.kind === 'pickup' || L.kind === 'piece') { x.pos.copy(to); x.mesh.position.add(by); return; }
+    if (L.kind === 'pickup' || L.kind === 'piece') { const p = this.thing(x); x.pos.copy(to); x.mesh.position.add(by); if (p && !(g.sys.pickups || []).some((q) => q !== x && q.entityId === p.id)) g.sys.moveThing(p, to); return; }          // (the thing goes along with its light)
     if (x.car) noteCar(g, car ? 'moved to' : 'moved, no place found', to, car ? car.yaw : x.look.rotation.y);
     if (car) x.look.rotation.y = car.yaw; g.sys.moveThing(x, to); if (x.home && flatD(x.home, L.was) < 1) x.home.copy(to);
     for (const p of g.sys.pickups || []) if ((p.on ? p.on === x.id : p.entityId === x.id) && !p.taken) { p.pos.add(by); g.onGround(p.pos); p.mesh.position.add(by); const M = this.list.get(p); if (M) M.was.copy(p.pos); }          // (what lies by it goes along)

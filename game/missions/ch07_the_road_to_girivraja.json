@@ -53,7 +53,7 @@
         { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_maya_sabha" },
         { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_maya_sabha" },
         { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_maya_sabha" },
-        { "do": "show_hint", "text": { "key": "hint.ch07_the_road_to_girivraja.guard", "en": "Stand at the door. A guard hears everything and repeats nothing.", "hi": "द्वार पर खड़े रहो। पहरेदार सब सुनता है और कुछ नहीं दोहराता।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch07_the_road_to_girivraja.guard", "en": "Stand at the door. A guard hears everything and repeats nothing.", "hi": "द्वार पर खड़े रहिए। पहरेदार सब सुनता है और कुछ नहीं दोहराता।" } }
       ],
       "objectives": [
         { "id": "take_post", "type": "go_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.post", "en": "Go and stand at the council room door.", "hi": "जाकर मंत्रणा कक्ष के द्वार पर खड़े हों।" }, "location": "loc_hall_council_door", "radius_m": 2 },
@@ -69,8 +69,8 @@
         { "do": "spawn_prop", "id": "obj_horses", "model": "riding_horse_x2", "location": "loc_ip_ghat" }
       ],
       "objectives": [
-        { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.shona", "en": "Meet the man from Magadha at the Yamuna steps.", "hi": "यमुना घाट पर मगध के आदमी से मिलो।" }, "params": { "cut_to_m": 150 }, "target": "npc_o_shona", "location": "loc_ip_ghat", "radius_m": 3 },
-        { "id": "hear_shona", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_road_to_girivraja.o.hear", "en": "Hear Shona.", "hi": "शोणा की बात सुनो।" }, "show_blip": false, "params": { "conversation": "c_shona" } }
+        { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.shona", "en": "Meet the man from Magadha at the Yamuna steps.", "hi": "यमुना घाट पर मगध के आदमी से मिलिए।" }, "params": { "cut_to_m": 150 }, "target": "npc_o_shona", "location": "loc_ip_ghat", "radius_m": 3 },
+        { "id": "hear_shona", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_road_to_girivraja.o.hear", "en": "Hear Shona.", "hi": "शोणा की बात सुनिए।" }, "show_blip": false, "params": { "conversation": "c_shona" } }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_shona" } ],
       "next": "ride_east"
@@ -81,10 +81,10 @@
       "on_enter": [
         { "do": "set_time", "hour": 5 },
         { "do": "play_dialogue", "conversation": "c_ride" },
-        { "do": "show_hint", "text": { "key": "hint.ch07_the_road_to_girivraja.ride", "en": "No stirrups, no saddle: a long gallop tires you and the horse. Trot on the long straights.", "hi": "न रकाब, न काठी: लंबी सरपट सवारी तुम्हें और घोड़े दोनों को थकाती है। लंबे सीधे रास्ते पर दुलकी चलो।" } }
+        { "do": "show_hint", "text": { "key": "hint.ch07_the_road_to_girivraja.ride", "en": "No stirrups, no saddle: a long gallop tires you and the horse. Trot on the long straights.", "hi": "न रकाब, न काठी: लंबी सरपट सवारी आपको और घोड़े दोनों को थकाती है। लंबे सीधे रास्ते पर दुलकी चलिए।" } }
       ],
       "objectives": [
-        { "id": "escort_shona", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.escort", "en": "Ride east with Shona.", "hi": "शोणा के साथ पूर्व की ओर चलो।" }, "target": "npc_o_shona", "location": "loc_east_grama", "radius_m": 25, "params": { "mount": "horse_riding", "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 3, "cut_to_m": 300 } }
+        { "id": "escort_shona", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.escort", "en": "Ride east with Shona.", "hi": "शोणा के साथ पूर्व की ओर चलिए।" }, "target": "npc_o_shona", "location": "loc_east_grama", "radius_m": 25, "params": { "mount": "horse_riding", "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 3, "cut_to_m": 300 } }
       ],
       "fail": [
         { "id": "left_shona", "when": { "type": "distance_greater", "location": "loc_east_grama", "meters": 12000 }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.lost", "en": "You lost Shona on the road.", "hi": "तुमने शोणा को रास्ते में खो दिया।" }, "warn_first": { "key": "m.ch07_the_road_to_girivraja.w.lost", "en": "Stay with Shona.", "hi": "शोणा के साथ रहो।" }, "warn_seconds": 20 }
@@ -102,8 +102,8 @@
         { "do": "play_dialogue", "conversation": "c_ambush" }
       ],
       "objectives": [
-        { "id": "beat_robbers", "type": "defeat", "params": {"bow_down_counter": "bow_downs", "hit_counter": "camp_blows"}, "hud": { "key": "m.ch07_the_road_to_girivraja.o.robbers", "en": "Robbers at the camp! Drive them off (5).", "hi": "पड़ाव पर लुटेरे! उन्हें भगाओ (5)।" }, "target": "obj_robbers", "count": 5 },
-        { "id": "guard_shona", "type": "defend", "hud": { "key": "m.ch07_the_road_to_girivraja.o.guard", "en": "Keep Shona alive.", "hi": "शोणा को जीवित रखो।" }, "target": "npc_o_shona", "params": { "until_objective": "beat_robbers" } }
+        { "id": "beat_robbers", "type": "defeat", "params": {"bow_down_counter": "bow_downs", "hit_counter": "camp_blows"}, "hud": { "key": "m.ch07_the_road_to_girivraja.o.robbers", "en": "Robbers at the camp! Drive them off (5).", "hi": "पड़ाव पर लुटेरे! उन्हें भगाइए (5)।" }, "target": "obj_robbers", "count": 5 },
+        { "id": "guard_shona", "type": "defend", "hud": { "key": "m.ch07_the_road_to_girivraja.o.guard", "en": "Keep Shona alive.", "hi": "शोणा को जीवित रखिए।" }, "target": "npc_o_shona", "params": { "until_objective": "beat_robbers" } }
       ],
       "fail": [
         { "id": "shona_dead", "when": { "type": "npc_dead", "npc": "npc_o_shona" }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.shona_dead", "en": "Shona is dead. No one will lead you into Girivraja now.", "hi": "शोणा मारी गई। अब तुम्हें गिरिव्रज में कोई नहीं ले जाएगा।" } }
@@ -123,7 +123,7 @@
       "checkpoint": true,
       "on_enter": [ { "do": "set_time", "hour": 6 } ],
       "objectives": [
-        { "id": "reach_gate", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.gate", "en": "Ride on to the end of the east road.", "hi": "पूर्वी राह के छोर तक बढ़ो।" }, "target": "npc_o_shona", "location": "loc_east_gate", "radius_m": 30, "params": { "mount": "horse_riding", "then_far_map": "magadha", "cut_to_m": 300 } }
+        { "id": "reach_gate", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.gate", "en": "Ride on to the end of the east road.", "hi": "पूर्वी राह के छोर तक बढ़िए।" }, "target": "npc_o_shona", "location": "loc_east_gate", "radius_m": 30, "params": { "mount": "horse_riding", "then_far_map": "magadha", "cut_to_m": 300 } }
       ],
       "fail": [
         { "id": "shona_dead_road", "when": { "type": "npc_dead", "npc": "npc_o_shona" }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.shona_dead", "en": "Shona is dead. No one will lead you into Girivraja now.", "hi": "शोणा मारी गई। अब तुम्हें गिरिव्रज में कोई नहीं ले जाएगा।" } }
@@ -180,11 +180,11 @@
           "hud": {
             "key": "m.ch07_the_road_to_girivraja.o.slip_in",
             "en": "Slip past Magadha's scouts to the village.",
-            "hi": "मगध के गुप्तचरों से बचकर गाँव पहुँचो।"
+            "hi": "मगध के गुप्तचरों से बचकर गाँव पहुँचिए।"
           },
           "location": "loc_magadha_grama",
           "radius_m": 10,
-          "params": { "watchers": ["magadha_scouts"], "detect_meter_s": 2.0, "seen_flag": "ch07.rg_seen", "half_seen_flag": "ch07.rg_half", "cut_to_m": 150 }
+          "params": { "watchers": ["magadha_scouts"], "detect_meter_s": 2.0, "seen_flag": "ch07.rg_seen", "half_seen_flag": "ch07.rg_half", "cut_to_m": 50 }
         }
       ],
       "next": [{ "if": { "type": "flag", "flag": "ch07.rg_seen", "equals": true }, "goto": "scout_fight" }, { "goto": "pass" }]
@@ -200,7 +200,7 @@
           "hud": {
             "key": "m.ch07_the_road_to_girivraja.o.silence_scouts",
             "en": "Stop the scouts before they run (3).",
-            "hi": "भागने से पहले गुप्तचरों को रोको (3)।"
+            "hi": "भागने से पहले गुप्तचरों को रोकिए (3)।"
           },
           "target": "obj_magadha_scouts",
           "count": 3,

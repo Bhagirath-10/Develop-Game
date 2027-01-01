@@ -40,7 +40,7 @@
         {
           "id": "watch_brief",
           "type": "watch_cutscene",
-          "hud": { "key": "m.ch04_the_buyers_of_lac.o.watch_brief", "en": "Hear Sumukha, Vidura's steward.", "hi": "विदुर के प्रबंधक सुमुख की बात सुनो।" },
+          "hud": { "key": "m.ch04_the_buyers_of_lac.o.watch_brief", "en": "Hear Sumukha, Vidura's steward.", "hi": "विदुर के प्रबंधक सुमुख की बात सुनिए।" },
           "show_blip": false,
           "params": { "conversation": "c_brief" }
         }
@@ -59,7 +59,7 @@
           "text": {
             "key": "hint.ch04_the_buyers_of_lac.1",
             "en": "Walk openly. A sairandhri is welcome everywhere.",
-            "hi": "खुलकर चलो। सैरंध्री का हर दुकान पर स्वागत है।"
+            "hi": "खुलकर चलिए। सैरंध्री का हर दुकान पर स्वागत है।"
           }
         }
       ],
@@ -67,7 +67,7 @@
         {
           "id": "to_market",
           "type": "go_to",
-          "hud": { "key": "m.ch04_the_buyers_of_lac.o.to_market", "en": "Go to the market lane with your comb box.", "hi": "अपनी कंघी की पेटी लेकर बाज़ार की गली में जाओ।" },
+          "hud": { "key": "m.ch04_the_buyers_of_lac.o.to_market", "en": "Go to the market lane with your comb box.", "hi": "अपनी कंघी की पेटी लेकर बाज़ार की गली में जाइए।" },
           "location": "loc_market_lane",
           "radius_m": 15,
           "params": {"cut_to_m": 100}
@@ -78,7 +78,7 @@
           "hud": {
             "key": "m.ch04_the_buyers_of_lac.o.meet_seller",
             "en": "Find the lac seller's empty stall.",
-            "hi": "लाख बेचने वाली की खाली दुकान खोजो।"
+            "hi": "लाख बेचने वाली की खाली दुकान खोजिए।"
           },
           "target": "npc_x_lac_seller",
           "location": "loc_market_lane",
@@ -88,7 +88,7 @@
         {
           "id": "ask_seller",
           "type": "choose",
-          "hud": { "key": "m.ch04_the_buyers_of_lac.o.ask_seller", "en": "Ask her who bought all her lac.", "hi": "उससे पूछो कि उसकी सारी लाख किसने ख़रीदी।" },
+          "hud": { "key": "m.ch04_the_buyers_of_lac.o.ask_seller", "en": "Ask her who bought all her lac.", "hi": "उससे पूछिए कि उसकी सारी लाख किसने ख़रीदी।" },
           "target": "npc_x_lac_seller",
           "params": { "conversation": "c_seller", "after": "meet_seller" }
         }
@@ -103,7 +103,7 @@
         { "do": "spawn_prop", "id": "obj_lac_cart", "model": "ox_cart_jars", "location": "loc_shakuni_house" },
         { "do": "play_dialogue", "conversation": "c_buyer_cart" }
       ],
-      "objectives": [{ "id": "follow", "type": "collect", "hud": {"key": "m.ch04_the_buyers_of_lac.o.follow", "en": "Follow the trail of red wax (6).", "hi": "लाल लाख के निशानों के पीछे चलो (6)।"}, "target": "obj_lac_trail", "count": 6, "params": { "trail_from": "loc_market_lane", "trail_to": "loc_shakuni_house", "trail_way": [[9.0953, 9.2766], [9.0953, 9.3016], [9.0109, 9.3047], [8.9922, 9.4266], [8.9016, 9.4953], [8.7766, 9.4984], [8.7766, 9.5984]], "short_m": 30, "trail_look": "lac_cakes" } }],
+      "objectives": [{ "id": "follow", "type": "collect", "hud": {"key": "m.ch04_the_buyers_of_lac.o.follow", "en": "Follow the trail of red wax (6).", "hi": "लाल लाख के निशानों के पीछे चलिए (6)।"}, "target": "obj_lac_trail", "count": 6, "params": { "trail_from": "loc_market_lane", "trail_to": "loc_shakuni_house", "trail_way": [[9.0953, 9.2766], [9.0953, 9.3016], [9.0109, 9.3047], [8.9922, 9.4266], [8.9016, 9.4953], [8.7766, 9.4984], [8.7766, 9.5984]], "short_m": 30, "trail_look": "lac_cakes" } }],
       "next": "the_wall"
     },
     {
@@ -123,7 +123,7 @@
           "hud": {
             "key": "m.ch04_the_buyers_of_lac.o.reach_wall",
             "en": "Sneak to the window of Shakuni's house.",
-            "hi": "शकुनि के घर की खिड़की तक छिपकर जाओ।"
+            "hi": "शकुनि के घर की खिड़की तक छिपकर जाइए।"
           },
           "location": "loc_shakuni_house_window",
           "radius_m": 3,
@@ -146,10 +146,10 @@
         {
           "id": "listen",
           "type": "wait",
-          "hud": { "key": "m.ch04_the_buyers_of_lac.o.listen", "en": "Listen at the window. Stay where you are.", "hi": "खिड़की से कान लगाकर सुनो। जहाँ हो वहीं रहो।" },
+          "hud": { "key": "m.ch04_the_buyers_of_lac.o.listen", "en": "Listen at the window. Stay where you are.", "hi": "खिड़की से कान लगाकर सुनिए। जहाँ हैं वहीं रहिए।" },
           "location": "loc_shakuni_house_window",
           "radius_m": 4,
-          "params": { "seconds": 28, "stay_in_radius_m": 4 }
+          "params": { "seconds": 22, "stay_in_radius_m": 4, "hands": "hush" }
         }
       ],
       "next": "storehouse"
@@ -163,14 +163,14 @@
         { "do": "play_dialogue", "conversation": "c_run" },
         {
           "do": "show_hint",
-          "text": { "key": "hint.ch04l.run", "en": "Run for the market crowd. Do not stop.", "hi": "बाज़ार की भीड़ की ओर भागो। रुको मत।" }
+          "text": { "key": "hint.ch04l.run", "en": "Run for the market crowd. Do not stop.", "hi": "बाज़ार की भीड़ की ओर भागिए। रुकिए मत।" }
         }
       ],
       "objectives": [
         {
           "id": "lose_doorkeeper",
           "type": "go_to",
-          "hud": { "key": "m.ch04l.o.run", "en": "The doorkeeper saw you! Lose him in the market", "hi": "द्वारपाल ने देख लिया! बाज़ार में खो जाओ" },
+          "hud": { "key": "m.ch04l.o.run", "en": "The doorkeeper saw you! Lose him in the market", "hi": "द्वारपाल ने देख लिया! बाज़ार में खो जाइए" },
           "location": "loc_market_lane",
           "radius_m": 15,
           "params": {"cut_to_m": 170, "settle_s": 9}
@@ -200,13 +200,14 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_the_buyers_of_lac.o.count_jars",
-            "en": "Look at the jars. Find what is wrong (3).",
-            "hi": "घड़े देखो। जो ग़लत हो, ढूँढो (3)।"
+            "en": "Find what is wrong in the store (3)",
+            "hi": "भंडार में जो ग़लत हो, ढूँढिए (3)"
           },
           "target": "obj_store_clue",
           "location": "loc_royal_storehouse",
           "count": 3,
-          "params": { "look_mode": true, "clues": ["lac_cakes_by_the_cartload", "resin_in_sealed_jars", "hemp_bales_marked_for_varanavata"], "start_at": "loc_royal_storehouse" }
+          "params": { "look_mode": true, "clues": ["lac_cakes_by_the_cartload", "resin_in_sealed_jars", "hemp_bales_marked_for_varanavata"], "start_at": "loc_royal_storehouse",
+            "apart_at": ["loc_storehouse_table", "loc_storehouse_jars", "loc_storehouse_bales"] }
         }
       ],
       "next": "to_vidura"
@@ -219,7 +220,7 @@
         {
           "id": "go_home",
           "type": "go_to",
-          "hud": { "key": "m.ch04_the_buyers_of_lac.o.go_home", "en": "Take the news to Vidura's house.", "hi": "ख़बर लेकर विदुर के घर जाओ।" },
+          "hud": { "key": "m.ch04_the_buyers_of_lac.o.go_home", "en": "Take the news to Vidura's house.", "hi": "ख़बर लेकर विदुर के घर जाइए।" },
           "location": "loc_vidura_house",
           "radius_m": 5,
           "params": {"cut_to_m": 90}
@@ -230,7 +231,7 @@
           "hud": {
             "key": "m.ch04_the_buyers_of_lac.o.say_it",
             "en": "Tell Vidura what you heard, word for word.",
-            "hi": "जो सुना, विदुर को वैसा ही बताओ।"
+            "hi": "जो सुना, विदुर को वैसा ही बताइए।"
           },
           "params": {
             "minigame": "recite_message",
