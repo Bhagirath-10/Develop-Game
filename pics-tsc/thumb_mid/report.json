@@ -1,0 +1,762 @@
+{
+  "started": "2027-01-01T03:53:10.567Z",
+  "checks": [
+    {
+      "name": "tsc: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 103,
+        "lost": 0
+      }
+    },
+    {
+      "name": "tsc: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/tsc_01_tsc_lay_0.png",
+      "note": "Lay the broken lute on the free place",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_02_tsc_hear_river_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_03_tsc_hear_river_4s.png",
+      "note": "The water girls are here early",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_04_tsc_clap_1_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_05_hands_clap_1.png",
+      "note": "Beat the time with your hands",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_06_hands_clap_1_2.png",
+      "note": "Beat the time with your hands",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_07_tsc_fourth_shout_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_08_tsc_fourth_shout_4s.png",
+      "note": "The verse of this place",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_09_tsc_clap_2_0.png",
+      "note": "They beat with you. Do not stop",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_10_tsc_hear_old_0.png",
+      "note": "An old washerwoman speaks",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_11_tsc_hear_old_4s.png",
+      "note": "An old washerwoman speaks",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_12_tsc_wade_0.png",
+      "note": "Walk into the river, as he did · 22 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_13_tsc_wade_4s.png",
+      "note": "Walk into the river, as he did · 22 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_14_tsc_breath_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_15_hands_breath.png",
+      "note": "Stand still. The sun comes",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_16_tsc_hear_begin_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_17_tsc_hear_begin_4s.png",
+      "note": "Somebody else begins the song",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_18_tsc_listen_0.png",
+      "note": "Listen. Only listen",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_19_tsc_hear_last_0.png",
+      "note": "Vrishaketu comes to you",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_20_tsc_hear_last_4s.png",
+      "note": "Vrishaketu comes to you",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_21_tsc_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "tsc_01_tsc_lay_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "tsc_02_tsc_hear_river_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tsc_03_tsc_hear_river_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsc_04_tsc_clap_1_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tsc_05_hands_clap_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tsc_06_hands_clap_1_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tsc_07_tsc_fourth_shout_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsc_08_tsc_fourth_shout_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tsc_09_tsc_clap_2_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tsc_10_tsc_hear_old_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "tsc_11_tsc_hear_old_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsc_12_tsc_wade_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsc_13_tsc_wade_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsc_14_tsc_breath_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "tsc_15_hands_breath.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "tsc_16_tsc_hear_begin_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tsc_17_tsc_hear_begin_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tsc_18_tsc_listen_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tsc_19_tsc_hear_last_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tsc_20_tsc_hear_last_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tsc_21_tsc_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    }
+  ],
+  "plays": {
+    "tsc": {
+      "goals": [
+        {
+          "id": "lay",
+          "stage": "the_steps",
+          "first": {
+            "says": "Lay the broken lute on the free place",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Talk"
+          ],
+          "wall": 0,
+          "lastD": 3.2802438933705726,
+          "s": 1
+        },
+        {
+          "id": "hear_river",
+          "stage": "the_steps",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The water girls are here early",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 14
+        },
+        {
+          "id": "clap_1",
+          "stage": "the_hands",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "handPic": 2,
+          "s": 3
+        },
+        {
+          "id": "fourth_shout",
+          "stage": "the_hands",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The verse of this place",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Talk"
+          ],
+          "s": 6
+        },
+        {
+          "id": "clap_2",
+          "stage": "the_hands",
+          "first": {
+            "says": "They beat with you. Do not stop",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "hear_old",
+          "stage": "the_hands",
+          "first": {
+            "says": "An old washerwoman speaks",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "An old washerwoman speaks",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 22.584494782784855,
+          "s": 6
+        },
+        {
+          "id": "wade",
+          "stage": "the_water",
+          "first": {
+            "says": "Walk into the river, as he did · 22 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Walk into the river, as he did · 22 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 21.81943878278486,
+          "s": 5
+        },
+        {
+          "id": "breath",
+          "stage": "the_water",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Drink Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "handPic": 1,
+          "s": 3
+        },
+        {
+          "id": "hear_begin",
+          "stage": "the_song",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drink Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Somebody else begins the song",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drink Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Drink"
+          ],
+          "s": 6
+        },
+        {
+          "id": "listen",
+          "stage": "the_song",
+          "first": {
+            "says": "Listen. Only listen",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "hear_last",
+          "stage": "the_song",
+          "first": {
+            "says": "Vrishaketu comes to you",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Health and stamina up",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drink Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Vrishaketu comes to you",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drink Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 6
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "the_steps/lay": {
+          "shown": 1.5,
+          "done": 8.1
+        },
+        "the_steps/hear_river": {
+          "shown": 14.1
+        },
+        "the_hands/clap_1": {
+          "shown": 2.9,
+          "done": 33.9
+        },
+        "the_hands/fourth_shout": {
+          "shown": 6.2,
+          "done": 45.7
+        },
+        "the_hands/clap_2": {
+          "shown": 5.6,
+          "done": 49.2
+        },
+        "the_hands/hear_old": {
+          "shown": 9.3
+        },
+        "the_water/wade": {
+          "shown": 10.1,
+          "done": 70.1
+        },
+        "the_water/breath": {
+          "shown": 2.9
+        },
+        "the_song/hear_begin": {
+          "shown": 6,
+          "done": 86.3
+        },
+        "the_song/listen": {
+          "shown": 5.4,
+          "done": 89.1
+        },
+        "the_song/hear_last": {
+          "shown": 8.4
+        }
+      },
+      "passed": true,
+      "card": "Mission completeThe Song on the RoadGoldBring the lute through the chase with all its stringsNewNever let the wind blow out the flameNewSing the first verse without a slipNew+1500 XPChapter 182 / 13Story 93%Continue",
+      "s": 103
+    }
+  },
+  "passed": true,
+  "seconds": 756
+}

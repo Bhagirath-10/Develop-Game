@@ -1,0 +1,1833 @@
+{
+  "started": "2027-01-01T03:57:09.066Z",
+  "checks": [
+    {
+      "name": "trb: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 619,
+        "lost": 3
+      }
+    },
+    {
+      "name": "trb: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/trb_01_trb_hear_line_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_02_trb_hear_line_4s.png",
+      "note": "Eight chariots. Six young ones, and you two",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_03_trb_hold_reins_0.png",
+      "note": "Hold the reins. Keep the horses still",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_04_trb_hold_reins_4s.png",
+      "note": "Hold the reins. Keep the horses still",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_05_hands_hold_reins.png",
+      "note": "Hold the reins. Keep the horses still",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_06_trb_ride_1_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_07_drive_ride_1.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_08_trb_ride_1_4s.png",
+      "note": "Round 1. Do not be last at the line · 16 m",
+      "audit": {
+        "cut": [
+          "span.t \"Round 1. Do not be last at the line\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_09_trb_lost_0.png",
+      "note": "Mission failedYou were the last of this round.TipSlow before the bend, take it on the inside, fast on the straight.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Slow before the bend, take it on the inside, fast on the straight."
+        ],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_10_trb_ride_1_0.png",
+      "note": "Round 1. Do not be last at the line",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_11_drive_ride_1.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [
+          "span.t \"Round 1. Do not be last at the line\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_12_trb_ride_1_4s.png",
+      "note": "Round 1. Do not be last at the line · 30 m",
+      "audit": {
+        "cut": [
+          "span.t \"Round 1. Do not be last at the line\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_13_trb_ride_2_0.png",
+      "note": "Round 2. Keep out of the soft sand · 9 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_14_trb_ride_2_4s.png",
+      "note": "Keep out of the soft sand · 25 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_15_drive_ride_2.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_16_trb_lost_1.png",
+      "note": "Mission failedYou were the last of this round.TipSlow before the bend, take it on the inside, fast on the straight.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Slow before the bend, take it on the inside, fast on the straight."
+        ],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_17_trb_ride_2_0.png",
+      "note": "Round 2. Keep out of the soft sand",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_18_trb_ride_2_4s.png",
+      "note": "Round 2. Keep out of the soft sand · 29 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_19_drive_ride_2.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_20_trb_ride_3_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_21_drive_ride_3.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_22_trb_ride_3_4s.png",
+      "note": "Round 3. They push. Brake · 54 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_23_trb_lost_2.png",
+      "note": "Mission failedYou were the last of this round.TipSlow before the bend, take it on the inside, fast on the straight.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Slow before the bend, take it on the inside, fast on the straight."
+        ],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_24_trb_ride_3_0.png",
+      "note": "Round 3. They push. Brake, or push back",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_25_trb_ride_3_4s.png",
+      "note": "Round 3. They push. Brake, or push back · 28 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_26_drive_ride_3.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_27_trb_ride_4_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_28_drive_ride_4.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_29_trb_ride_4_4s.png",
+      "note": "Get to the front · 55 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_30_trb_hear_back_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_31_trb_hear_back_4s.png",
+      "note": "Ashu stands in the dust and shouts at you",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_32_trb_tie_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_33_hands_tie.png",
+      "note": "Tie his strap with your turban cloth",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_34_hands_tie_2.png",
+      "note": "Tie his strap with your turban cloth",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_35_trb_hear_up_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_36_trb_hear_up_4s.png",
+      "note": "The mare can walk. Ashu cannot",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_37_trb_ride_in_0.png",
+      "note": "Drive him over the line. Last, but together · 174 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_38_trb_ride_in_4s.png",
+      "note": "Drive him over the line. · 166 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_39_drive_ride_in.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_40_trb_breathe_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_41_trb_breathe_4s.png",
+      "note": "Climb down. · 6 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_42_trb_hear_both_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_43_trb_hear_both_4s.png",
+      "note": "They call it out",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_44_trb_choice.png",
+      "note": "Barley for her. All winter. | My bad wheel. Sit on it. | Another race. Next winter.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_45_trb_go_home_0.png",
+      "note": "Drive home. Slowly, his knee hurts · 144 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_46_trb_go_home_4s.png",
+      "note": "Drive home. Slowly, his knee hurts · 144 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_47_drive_go_home.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_48_trb_hear_last_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_49_trb_hear_last_4s.png",
+      "note": "Two old men on one chariot",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/trb_50_trb_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "trb_01_trb_hear_line_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "trb_02_trb_hear_line_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "trb_03_trb_hold_reins_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "trb_04_trb_hold_reins_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "trb_05_hands_hold_reins.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "trb_06_trb_ride_1_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_07_drive_ride_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_08_trb_ride_1_4s.png",
+      "cut": [
+        "span.t \"Round 1. Do not be last at the line\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "trb_09_trb_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Slow before the bend, take it on the inside, fast on the straight."
+      ],
+      "n": 12
+    },
+    {
+      "file": "trb_10_trb_ride_1_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_11_drive_ride_1.png",
+      "cut": [
+        "span.t \"Round 1. Do not be last at the line\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "trb_12_trb_ride_1_4s.png",
+      "cut": [
+        "span.t \"Round 1. Do not be last at the line\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_13_trb_ride_2_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_14_trb_ride_2_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_15_drive_ride_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_16_trb_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Slow before the bend, take it on the inside, fast on the straight."
+      ],
+      "n": 12
+    },
+    {
+      "file": "trb_17_trb_ride_2_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "trb_18_trb_ride_2_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "trb_19_drive_ride_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_20_trb_ride_3_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "trb_21_drive_ride_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "trb_22_trb_ride_3_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_23_trb_lost_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Slow before the bend, take it on the inside, fast on the straight."
+      ],
+      "n": 12
+    },
+    {
+      "file": "trb_24_trb_ride_3_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "trb_25_trb_ride_3_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_26_drive_ride_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_27_trb_ride_4_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "trb_28_drive_ride_4.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_29_trb_ride_4_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_30_trb_hear_back_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "trb_31_trb_hear_back_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "trb_32_trb_tie_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "trb_33_hands_tie.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "trb_34_hands_tie_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "trb_35_trb_hear_up_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "trb_36_trb_hear_up_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "trb_37_trb_ride_in_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "trb_38_trb_ride_in_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "trb_39_drive_ride_in.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "trb_40_trb_breathe_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "trb_41_trb_breathe_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "trb_42_trb_hear_both_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "trb_43_trb_hear_both_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "trb_44_trb_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "trb_45_trb_go_home_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "trb_46_trb_go_home_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "trb_47_drive_go_home.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "trb_48_trb_hear_last_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "trb_49_trb_hear_last_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "trb_50_trb_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "trb": {
+      "goals": [
+        {
+          "id": "hear_line",
+          "stage": "start_line",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Eight chariots. Six young ones, and you two",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Smooth play is on. You can change it in Settings."
+          ],
+          "s": 22
+        },
+        {
+          "id": "hold_reins",
+          "stage": "start_line",
+          "first": {
+            "says": "Hold the reins. Keep the horses still",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Hold the reins. Keep the horses still",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "handPic": 1,
+          "s": 4
+        },
+        {
+          "id": "ride_1",
+          "stage": "round_1",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Hold them ...",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "The turn is the other way!",
+            "Soft sand. Keep to the hard track"
+          ],
+          "drove": true,
+          "gaits": [
+            2,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            1
+          ],
+          "v": 11.1,
+          "stuck": 0,
+          "four": {
+            "says": "Round 1. Do not be last at the line · 16 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Soft sand. Keep to the hard track",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 52
+        },
+        {
+          "id": "ride_1",
+          "stage": "round_1",
+          "first": {
+            "says": "Round 1. Do not be last at the line",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Hold them ...",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            2,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            1
+          ],
+          "v": 11.1,
+          "stuck": 0,
+          "four": {
+            "says": "Round 1. Do not be last at the line · 30 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "Kosala leans over! Brake or move away"
+          ],
+          "s": 50
+        },
+        {
+          "id": "ride_2",
+          "stage": "round_2",
+          "first": {
+            "says": "Round 2. Keep out of the soft sand · 9 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Matsya is out",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Keep out of the soft sand · 25 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            2,
+            3,
+            4,
+            4,
+            4,
+            4,
+            2,
+            3,
+            4,
+            4,
+            4,
+            0
+          ],
+          "v": 11.1,
+          "stuck": 1,
+          "said": [
+            "Soft sand. Keep to the hard track"
+          ],
+          "s": 52
+        },
+        {
+          "id": "ride_2",
+          "stage": "round_2",
+          "first": {
+            "says": "Round 2. Keep out of the soft sand",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Hold them ...",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Round 2. Keep out of the soft sand · 29 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            2,
+            3,
+            4,
+            1,
+            2,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "v": 11.1,
+          "stuck": 0,
+          "said": [
+            "Kosala leans over! Brake or move away",
+            "Matsya hits you!",
+            "You are last! Pass one before the line",
+            "Matsya leans over! Brake or move away",
+            "You push Matsya away"
+          ],
+          "s": 59
+        },
+        {
+          "id": "ride_3",
+          "stage": "round_3",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Round 3 of 4",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            3,
+            4,
+            0
+          ],
+          "v": 11.1,
+          "stuck": 1,
+          "four": {
+            "says": "Round 3. They push. Brake · 54 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "Matsya leans over! Brake or move away"
+          ],
+          "s": 51
+        },
+        {
+          "id": "ride_3",
+          "stage": "round_3",
+          "first": {
+            "says": "Round 3. They push. Brake, or push back",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Hold them ...",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Round 3. They push. Brake, or push back · 28 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            2,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "v": 11.1,
+          "stuck": 0,
+          "said": [
+            "You push Matsya away",
+            "Kosala hits you!"
+          ],
+          "s": 46
+        },
+        {
+          "id": "ride_4",
+          "stage": "round_4",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "The last round!",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "Chedi is out",
+            "You push Vatsa away"
+          ],
+          "drove": true,
+          "gaits": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "v": 11.1,
+          "stuck": 0,
+          "four": {
+            "says": "Get to the front · 55 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 31
+        },
+        {
+          "id": "hear_back",
+          "stage": "tie_it",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Ashu stands in the dust and shouts at you",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 15
+        },
+        {
+          "id": "tie",
+          "stage": "tie_it",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "handPic": 2,
+          "s": 3
+        },
+        {
+          "id": "hear_up",
+          "stage": "tie_it",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "The mare can walk. Ashu cannot",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 176.65514427833733,
+          "s": 6
+        },
+        {
+          "id": "ride_in",
+          "stage": "one_chariot",
+          "first": {
+            "says": "Drive him over the line. Last, but together · 174 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive him over the line. · 166 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 48
+        },
+        {
+          "id": "breathe",
+          "stage": "who_won",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "words": [
+            "Get off",
+            "Drive"
+          ],
+          "wall": 0,
+          "lastD": 6.1077027513809234,
+          "four": {
+            "says": "Climb down. · 6 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 12
+        },
+        {
+          "id": "hear_both",
+          "stage": "who_won",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "They call it out",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 15
+        },
+        {
+          "id": "go_home",
+          "stage": "slow_home",
+          "first": {
+            "says": "Drive home. Slowly, his knee hurts · 144 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive home. Slowly, his knee hurts · 144 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 51
+        },
+        {
+          "id": "hear_last",
+          "stage": "slow_home",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Two old men on one chariot",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 6
+        }
+      ],
+      "fails": [
+        {
+          "stage": "round_1",
+          "goal": "ride_1",
+          "text": "Mission failedYou were the last of this round.TipSlow before the bend, take it on the inside, fast on the straight.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "round_1",
+            "goal": "ride_1",
+            "says": "Round 1. Do not be last at the line",
+            "timers": [],
+            "clocks": [],
+            "m": 0,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "round_2",
+          "goal": "ride_2",
+          "text": "Mission failedYou were the last of this round.TipSlow before the bend, take it on the inside, fast on the straight.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "round_2",
+            "goal": "ride_2",
+            "says": "Round 2. Keep out of the soft sand",
+            "timers": [],
+            "clocks": [],
+            "m": 0,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "round_3",
+          "goal": "ride_3",
+          "text": "Mission failedYou were the last of this round.TipSlow before the bend, take it on the inside, fast on the straight.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "round_3",
+            "goal": "ride_3",
+            "says": "Round 3. They push. Brake, or push back",
+            "timers": [],
+            "clocks": [],
+            "m": 0,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [
+        "Barley for her. All winter."
+      ],
+      "games": [],
+      "seen": {
+        "start_line/hear_bet": {
+          "shown": 0
+        },
+        "start_line/knock_1": {
+          "shown": 0
+        },
+        "start_line/knock_2": {
+          "shown": 0
+        },
+        "start_line/knock_3": {
+          "shown": 0
+        },
+        "start_line/hear_seat": {
+          "shown": 0
+        },
+        "start_line/pay": {
+          "shown": 0
+        },
+        "start_line/hear_line": {
+          "shown": 22,
+          "done": 24.6
+        },
+        "start_line/hold_reins": {
+          "shown": 5.3
+        },
+        "round_1/ride_1": {
+          "shown": 110.4
+        },
+        "round_2/ride_2": {
+          "shown": 123.2
+        },
+        "round_3/ride_3": {
+          "shown": 105.8
+        },
+        "round_4/ride_4": {
+          "shown": 31
+        },
+        "tie_it/hear_back": {
+          "shown": 14.8,
+          "done": 427.4
+        },
+        "tie_it/tie": {
+          "shown": 3.1,
+          "done": 436.1
+        },
+        "tie_it/hear_up": {
+          "shown": 5.8
+        },
+        "one_chariot/ride_in": {
+          "shown": 56.4
+        },
+        "who_won/breathe": {
+          "shown": 12.1,
+          "done": 522.1
+        },
+        "who_won/hear_both": {
+          "shown": 15
+        },
+        "the_mare_lost/mare_lost": {
+          "shown": 0
+        },
+        "slow_home/go_home": {
+          "shown": 56.5,
+          "done": 605.4
+        },
+        "slow_home/hear_last": {
+          "shown": 5.6
+        }
+      },
+      "passed": true,
+      "card": "Mission completeTwo Old FoolsSilverTop all three of Ashu's liesRoll the wheel home without a fallNewWin the race, or go back for AshuNew+1500 XPChapter 184 / 13Story 95%Continue",
+      "s": 619
+    }
+  },
+  "passed": true,
+  "seconds": 7472
+}

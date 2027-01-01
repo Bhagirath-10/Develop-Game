@@ -1,0 +1,393 @@
+{
+  "started": "2027-01-01T04:09:20.175Z",
+  "checks": [
+    {
+      "name": "tsb: by the thumb as far as the_pieces",
+      "ok": false,
+      "detail": {
+        "s": 607,
+        "lost": 0,
+        "stuck": {
+          "stage": "the_hunt",
+          "goal": "flee",
+          "says": "Save the lute! Push them off before they grab · 600 m",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "tsb: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/tsb_01_tsb_flee_0.png",
+      "note": "Save the lute! Push them off before they grab · 576 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsb_02_tsb_flee_4s.png",
+      "note": "Save the lute! · 588 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsb_03_drive_flee.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsb_04_stands_flee_1.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 9
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsb_05_stands_flee_2.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsb_06_stands_flee_3.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsb_07_stands_flee_4.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsb_08_stands_flee_5.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 9
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsb_09_tsb_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "tsb_01_tsb_flee_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsb_02_tsb_flee_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsb_03_drive_flee.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsb_04_stands_flee_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 9
+    },
+    {
+      "file": "tsb_05_stands_flee_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tsb_06_stands_flee_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tsb_07_stands_flee_4.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tsb_08_stands_flee_5.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 9
+    },
+    {
+      "file": "tsb_09_tsb_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    }
+  ],
+  "plays": {
+    "tsb": {
+      "goals": [
+        {
+          "id": "flee",
+          "stage": "the_hunt",
+          "first": {
+            "says": "Save the lute! Push them off before they grab · 576 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Hold them ...",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Save the lute! · 588 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "A hand reaches for the lute! Push his car",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "A hand reaches for the lute! Push his car"
+          ],
+          "drove": true,
+          "gaits": [
+            2,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "round": 61,
+          "s": 597
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "the_hunt/flee": {
+          "shown": 598
+        }
+      },
+      "stuck": {
+        "stage": "the_hunt",
+        "goal": "flee",
+        "says": "Save the lute! Push them off before they grab · 600 m",
+        "why": "time"
+      },
+      "s": 607
+    }
+  },
+  "passed": false,
+  "seconds": 4730
+}

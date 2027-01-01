@@ -1,0 +1,50 @@
+{
+ "started": "2027-01-01T03:58:34.662Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_song_on_the_road/the_block, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_song_on_the_road",
+      "stage": "the_block",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       87,
+       90,
+       97
+      ],
+      "median": 90
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_song_on_the_road/the_block": {
+     "mission": "ch18_end_the_song_on_the_road",
+     "stage": "the_block",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      87,
+      90,
+      97
+     ],
+     "median": 90
+    }
+   }
+  }
+ },
+ "passed": true
+}

@@ -1,0 +1,1509 @@
+{
+  "started": "2027-01-01T03:52:49.252Z",
+  "checks": [
+    {
+      "name": "tra: by the thumb as far as strap_fair",
+      "ok": true,
+      "detail": {
+        "s": 290,
+        "lost": 0
+      }
+    },
+    {
+      "name": "tra: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/tra_01_tra_hear_bet_0.png",
+      "note": "Your old rival sits by the heap of wheels",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_02_tra_hear_bet_4s.png",
+      "note": "Your old rival sits by the heap of wheels",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_03_tra_knock_1_0.png",
+      "note": "Knock on the wheels. A good one sings · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_04_tra_knock_1_4s.png",
+      "note": "Knock on the wheels. A good one sings · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_05_tra_knock_2_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_06_tra_knock_2_4s.png",
+      "note": "Knock on the next wheel · 5 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_07_tra_knock_3_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_08_tra_knock_3_4s.png",
+      "note": "Knock on the last one · 5 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_09_tra_hear_seat_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_10_tra_hear_seat_4s.png",
+      "note": "All dull. What is Ashu sitting on?",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_11_tra_pay_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_12_tra_choice.png",
+      "note": "I will say it once: you were good. | A song about you. A short one. | I pull, and you fall.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_13_tra_roll_0.png",
+      "note": "Roll the wheel home. Turn slowly · 67 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_14_tra_roll_4s.png",
+      "note": "Roll the wheel home. Turn slowly · 67 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_15_tra_fit_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_16_tra_fit_4s.png",
+      "note": "Set the wheel on its axle",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_17_tra_hear_young_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_18_tra_hear_young_4s.png",
+      "note": "The son of your old rival from Madra",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_19_tra_hush_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_20_tra_salve_mare_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_21_tra_salve_mare_4s.png",
+      "note": "Rub the leg of Ashu's old mare",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_22_tra_hear_mare_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_23_tra_hear_mare_4s.png",
+      "note": "Ask him about his mare",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_24_tra_salve_knee_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_25_hands_salve_knee.png",
+      "note": "Rub Ashu's knee too. He did not ask · 5 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_26_hands_salve_knee_2.png",
+      "note": "Rub Ashu's knee too. He did not ask · 5 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_27_tra_hear_knee_0.png",
+      "note": "",
+      "audit": {
+        "cut": [
+          "button.tk-row.bad \"ThreatenHold\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_28_tra_hear_knee_4s.png",
+      "note": "He says it does not hurt",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Now we lie. The old rule: a bigger lie about the same thing."
+        ],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_29_tra_hear_rule_0.png",
+      "note": "The fire. Sit down with him",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_30_tra_lie_1_0.png",
+      "note": "Tell a bigger lie about the same thing",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_31_tra_choice.png",
+      "note": "Mine never came. It still asks the way. | I drove a king to his bath. | That day it rained.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_32_tra_still_1_0.png",
+      "note": "Nobody laughs. Keep your face still",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_33_tra_still_1_4s.png",
+      "note": "Nobody laughs. Keep your face still",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_34_tra_lie_2_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_35_tra_choice.png",
+      "note": "Mine swim. They are good swimmers. | I know. I drove under you, and got wet. | In which year?",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_36_tra_still_2_0.png",
+      "note": "Nobody laughs. Keep your face still",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_37_tra_still_2_4s.png",
+      "note": "Nobody laughs. Keep your face still",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: I drove so softly, Bhishma slept in my car through a whole battle."
+        ],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_38_tra_lie_3_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: I drove so softly, Bhishma slept in my car through a whole battle."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_39_tra_choice.png",
+      "note": "Bhishma never slept in a battle. | I slept too. And I was driving. | He slept in mine too. In his dream he won it.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: I drove so softly, Bhishma slept in my car through a whole battle."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_40_tra_strap_talk_fair_0.png",
+      "note": "He waited for your knife. Answer him",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: You never touched my strap. I waited for it. I tied three knots."
+        ],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tra_41_tra_strap_talk_fair_4s.png",
+      "note": "He waited for your knife. Answer him",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: You never touched my strap. I waited for it. I tied three knots."
+        ],
+        "n": 6
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "tra_01_tra_hear_bet_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tra_02_tra_hear_bet_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tra_03_tra_knock_1_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "tra_04_tra_knock_1_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "tra_05_tra_knock_2_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tra_06_tra_knock_2_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tra_07_tra_knock_3_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tra_08_tra_knock_3_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tra_09_tra_hear_seat_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tra_10_tra_hear_seat_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tra_11_tra_pay_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "tra_12_tra_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "tra_13_tra_roll_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tra_14_tra_roll_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tra_15_tra_fit_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tra_16_tra_fit_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "tra_17_tra_hear_young_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tra_18_tra_hear_young_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tra_19_tra_hush_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tra_20_tra_salve_mare_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "tra_21_tra_salve_mare_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "tra_22_tra_hear_mare_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tra_23_tra_hear_mare_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tra_24_tra_salve_knee_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "tra_25_hands_salve_knee.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "tra_26_hands_salve_knee_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tra_27_tra_hear_knee_0.png",
+      "cut": [
+        "button.tk-row.bad \"ThreatenHold\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "tra_28_tra_hear_knee_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Now we lie. The old rule: a bigger lie about the same thing."
+      ],
+      "n": 19
+    },
+    {
+      "file": "tra_29_tra_hear_rule_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tra_30_tra_lie_1_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tra_31_tra_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "tra_32_tra_still_1_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "tra_33_tra_still_1_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tra_34_tra_lie_2_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "tra_35_tra_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "tra_36_tra_still_2_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "tra_37_tra_still_2_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: I drove so softly, Bhishma slept in my car through a whole battle."
+      ],
+      "n": 17
+    },
+    {
+      "file": "tra_38_tra_lie_3_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: I drove so softly, Bhishma slept in my car through a whole battle."
+      ],
+      "n": 7
+    },
+    {
+      "file": "tra_39_tra_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: I drove so softly, Bhishma slept in my car through a whole battle."
+      ],
+      "n": 7
+    },
+    {
+      "file": "tra_40_tra_strap_talk_fair_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: You never touched my strap. I waited for it. I tied three knots."
+      ],
+      "n": 19
+    },
+    {
+      "file": "tra_41_tra_strap_talk_fair_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: You never touched my strap. I waited for it. I tied three knots."
+      ],
+      "n": 6
+    }
+  ],
+  "plays": {
+    "tra": {
+      "goals": [
+        {
+          "id": "hear_bet",
+          "stage": "the_bet",
+          "first": {
+            "says": "Your old rival sits by the heap of wheels",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Your old rival sits by the heap of wheels",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Smooth play is on. You can change it in Settings."
+          ],
+          "s": 23
+        },
+        {
+          "id": "knock_1",
+          "stage": "the_bet",
+          "first": {
+            "says": "Knock on the wheels. A good one sings · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Knock on the wheels. A good one sings · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 7,
+          "lastD": 0.4206747865039868,
+          "words": [
+            "Gesture"
+          ],
+          "s": 17
+        },
+        {
+          "id": "knock_2",
+          "stage": "the_bet",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Knock on the next wheel · 5 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Gesture"
+          ],
+          "wall": 7,
+          "lastD": 0.29880142883028843,
+          "s": 13
+        },
+        {
+          "id": "knock_3",
+          "stage": "the_bet",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Knock on the last one · 5 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Gesture"
+          ],
+          "wall": 7,
+          "lastD": 0.3905107628779335,
+          "s": 13
+        },
+        {
+          "id": "hear_seat",
+          "stage": "the_bet",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "All dull. What is Ashu sitting on?",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 17
+        },
+        {
+          "id": "pay",
+          "stage": "the_bet",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "roll",
+          "stage": "roll_home",
+          "first": {
+            "says": "Roll the wheel home. Turn slowly · 67 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Roll the wheel home. Turn slowly · 67 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 9.4796875,
+            "y": 8.8578125
+          },
+          "wall": 0,
+          "lastD": 39.74941679413051,
+          "s": 17
+        },
+        {
+          "id": "fit",
+          "stage": "roll_home",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Gesture"
+          ],
+          "wall": 1,
+          "lastD": 0.07025038290501304,
+          "four": {
+            "says": "Set the wheel on its axle",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 14
+        },
+        {
+          "id": "hear_young",
+          "stage": "roll_home",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The son of your old rival from Madra",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 14
+        },
+        {
+          "id": "hush",
+          "stage": "calm_them",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 9.4734375,
+            "y": 8.8609375
+          },
+          "wall": 0,
+          "lastD": 13.929007619242912,
+          "s": 3
+        },
+        {
+          "id": "salve_mare",
+          "stage": "calm_them",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Talk"
+          ],
+          "wall": 0,
+          "lastD": 1.4796523735586968,
+          "four": {
+            "says": "Rub the leg of Ashu's old mare",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 7
+        },
+        {
+          "id": "hear_mare",
+          "stage": "calm_them",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Ask him about his mare",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 12
+        },
+        {
+          "id": "salve_knee",
+          "stage": "calm_them",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "handPic": 2,
+          "s": 3
+        },
+        {
+          "id": "hear_knee",
+          "stage": "calm_them",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "He says it does not hurt",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 6
+        },
+        {
+          "id": "hear_rule",
+          "stage": "the_lies",
+          "first": {
+            "says": "The fire. Sit down with him",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "lie_1",
+          "stage": "the_lies",
+          "first": {
+            "says": "Tell a bigger lie about the same thing",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "still_1",
+          "stage": "the_lies",
+          "first": {
+            "says": "Nobody laughs. Keep your face still",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Nobody laughs. Keep your face still",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 6
+        },
+        {
+          "id": "lie_2",
+          "stage": "the_lies",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "still_2",
+          "stage": "the_lies",
+          "first": {
+            "says": "Nobody laughs. Keep your face still",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Nobody laughs. Keep your face still",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 6
+        },
+        {
+          "id": "lie_3",
+          "stage": "the_lies",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "strap_talk_fair",
+          "stage": "strap_fair",
+          "first": {
+            "says": "He waited for your knife. Answer him",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "He waited for your knife. Answer him",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 8
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "I will say it once: you were good.",
+        "Mine never came. It still asks the way.",
+        "Mine swim. They are good swimmers.",
+        "Bhishma never slept in a battle."
+      ],
+      "games": [],
+      "seen": {
+        "the_bet/hear_bet": {
+          "shown": 24.6,
+          "done": 26
+        },
+        "the_bet/knock_1": {
+          "shown": 18.1,
+          "done": 42.9
+        },
+        "the_bet/knock_2": {
+          "shown": 12.9,
+          "done": 55.9
+        },
+        "the_bet/knock_3": {
+          "shown": 13,
+          "done": 69.1
+        },
+        "the_bet/hear_seat": {
+          "shown": 17.4,
+          "done": 87.1
+        },
+        "the_bet/pay": {
+          "shown": 6
+        },
+        "roll_home/roll": {
+          "shown": 24.5,
+          "done": 125.8
+        },
+        "roll_home/fit": {
+          "shown": 14.1,
+          "done": 140.1
+        },
+        "roll_home/hear_young": {
+          "shown": 14.4
+        },
+        "calm_them/hush": {
+          "shown": 3,
+          "done": 171.9
+        },
+        "calm_them/salve_mare": {
+          "shown": 7.3,
+          "done": 184.9
+        },
+        "calm_them/hear_mare": {
+          "shown": 12,
+          "done": 197.5
+        },
+        "calm_them/salve_knee": {
+          "shown": 2.9,
+          "done": 205.6
+        },
+        "calm_them/hear_knee": {
+          "shown": 5.8
+        },
+        "the_lies/hear_rule": {
+          "shown": 4.8,
+          "done": 222.4
+        },
+        "the_lies/lie_1": {
+          "shown": 12.6,
+          "done": 236.2
+        },
+        "the_lies/still_1": {
+          "shown": 13.2,
+          "done": 243.9
+        },
+        "the_lies/lie_2": {
+          "shown": 5.8,
+          "done": 257.5
+        },
+        "the_lies/still_2": {
+          "shown": 13.4,
+          "done": 264.7
+        },
+        "the_lies/lie_3": {
+          "shown": 6
+        },
+        "strap_fair/strap_talk_fair": {
+          "shown": 15
+        },
+        "strap_fair/last_log_fair": {
+          "shown": 0
+        }
+      },
+      "s": 290
+    }
+  },
+  "passed": true,
+  "seconds": 1480
+}

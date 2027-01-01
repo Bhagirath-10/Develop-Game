@@ -1,0 +1,1027 @@
+{
+  "started": "2027-01-01T03:49:35.390Z",
+  "checks": [
+    {
+      "name": "tsa: by the thumb as far as duel_over",
+      "ok": true,
+      "detail": {
+        "s": 199,
+        "lost": 0
+      }
+    },
+    {
+      "name": "tsa: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/tsa_01_tsa_hear_boy_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_02_tsa_hear_boy_4s.png",
+      "note": "Karna's last son wants to come with you",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_03_tsa_to_halt_0.png",
+      "note": "Drive to the drivers' halt and sing · 96 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_04_drive_to_halt.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_05_tsa_to_halt_4s.png",
+      "note": "Drive to the drivers' halt and sing · 93 m",
+      "audit": {
+        "cut": [
+          "span.t \"Drive to the drivers' halt and sing\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_06_tsa_hear_halt_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_07_tsa_hear_halt_4s.png",
+      "note": "The drivers know who you are",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_08_tsa_tune_0.png",
+      "note": "Tune the three strings",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_09_hands_tune.png",
+      "note": "Tune the three strings",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_10_hands_tune_2.png",
+      "note": "Tune the three strings",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_11_tsa_hear_son_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_12_tsa_hear_son_4s.png",
+      "note": "A driver from Panchala looks at you",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: A driver of Karna cut his horses free and drove on. Was it you?"
+        ],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_13_tsa_water_mare_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_14_tsa_water_mare_4s.png",
+      "note": "Give the mare water. She remembers nothing · 10 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_15_tsa_hear_son_2_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_16_tsa_hear_son_2_4s.png",
+      "note": "Ask him about his father",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div \"He cut the horses free And did not look \" x b \"Chariot horse\"",
+          "button \"I know it\" x span \"Talk\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_17_tsa_game.png",
+      "note": "Listen wellHe cut the horses freeAnd did not look backI know it",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div \"He cut the horses free And did not look \" x b \"Chariot horse\"",
+          "button \"I know it\" x span \"Talk\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_18_tsa_game.png",
+      "note": "Say it back Round 1 / 2 …EasternAnd did not look backHe cut the horses free",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "button \"Eastern\" x b \"Chariot horse\"",
+          "button \"And did not look back\" x span \"Talk\"",
+          "button \"He cut the horses free\" x span \"Ask\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_19_tsa_game.png",
+      "note": "Say it back Round 2 / 2He cut the horses free …He cut the horses freeAnd did not look back",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "button \"He cut the horses free\" x b \"Chariot horse\"",
+          "button \"And did not look back\" x span \"Talk\"",
+          "button \"Eastern\" x span \"Ask\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_20_tsa_hear_boast_2_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_21_tsa_hear_boast_2_4s.png",
+      "note": "A young driver has a question",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_22_tsa_to_car_0.png",
+      "note": "Go to your chariot. This verse needs wheels · 23 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_23_tsa_to_car_4s.png",
+      "note": "Go to your chariot. This verse needs wheels · 23 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_24_tsa_duel_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_25_drive_duel.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [
+          "span.t \"Sing and drive! To the three trees\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_26_tsa_duel_4s.png",
+      "note": "Sing and drive! To the three trees · 290 m",
+      "audit": {
+        "cut": [
+          "span.t \"Sing and drive! To the three trees\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsa_27_tsa_wipe_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "tsa_01_tsa_hear_boy_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tsa_02_tsa_hear_boy_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tsa_03_tsa_to_halt_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "tsa_04_drive_to_halt.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "tsa_05_tsa_to_halt_4s.png",
+      "cut": [
+        "span.t \"Drive to the drivers' halt and sing\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsa_06_tsa_hear_halt_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsa_07_tsa_hear_halt_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsa_08_tsa_tune_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "tsa_09_hands_tune.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "tsa_10_hands_tune_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tsa_11_tsa_hear_son_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsa_12_tsa_hear_son_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: A driver of Karna cut his horses free and drove on. Was it you?"
+      ],
+      "n": 18
+    },
+    {
+      "file": "tsa_13_tsa_water_mare_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsa_14_tsa_water_mare_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tsa_15_tsa_hear_son_2_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tsa_16_tsa_hear_son_2_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div \"He cut the horses free And did not look \" x b \"Chariot horse\"",
+        "button \"I know it\" x span \"Talk\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "tsa_17_tsa_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div \"He cut the horses free And did not look \" x b \"Chariot horse\"",
+        "button \"I know it\" x span \"Talk\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "tsa_18_tsa_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "button \"Eastern\" x b \"Chariot horse\"",
+        "button \"And did not look back\" x span \"Talk\"",
+        "button \"He cut the horses free\" x span \"Ask\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsa_19_tsa_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "button \"He cut the horses free\" x b \"Chariot horse\"",
+        "button \"And did not look back\" x span \"Talk\"",
+        "button \"Eastern\" x span \"Ask\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsa_20_tsa_hear_boast_2_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsa_21_tsa_hear_boast_2_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsa_22_tsa_to_car_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsa_23_tsa_to_car_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsa_24_tsa_duel_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tsa_25_drive_duel.png",
+      "cut": [
+        "span.t \"Sing and drive! To the three trees\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "tsa_26_tsa_duel_4s.png",
+      "cut": [
+        "span.t \"Sing and drive! To the three trees\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tsa_27_tsa_wipe_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    }
+  ],
+  "plays": {
+    "tsa": {
+      "goals": [
+        {
+          "id": "hear_boy",
+          "stage": "the_free_place",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Karna's last son wants to come with you",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 13
+        },
+        {
+          "id": "to_halt",
+          "stage": "the_free_place",
+          "first": {
+            "says": "Drive to the drivers' halt and sing · 96 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "four": {
+            "says": "Drive to the drivers' halt and sing · 93 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Smooth play is on. You can change it in Settings.",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "Smooth play is on. You can change it in Settings."
+          ],
+          "s": 29
+        },
+        {
+          "id": "hear_halt",
+          "stage": "the_halt",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The drivers know who you are",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 12
+        },
+        {
+          "id": "tune",
+          "stage": "the_halt",
+          "first": {
+            "says": "Tune the three strings",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "handPic": 2,
+          "s": 3
+        },
+        {
+          "id": "hear_son",
+          "stage": "verse_left",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A driver from Panchala looks at you",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 20
+        },
+        {
+          "id": "water_mare",
+          "stage": "verse_left",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 21,
+          "lastD": 0.2178768224659849,
+          "four": {
+            "says": "Give the mare water. She remembers nothing · 10 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Talk"
+          ],
+          "s": 22
+        },
+        {
+          "id": "hear_son_2",
+          "stage": "verse_left",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Ask him about his father",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 7
+        },
+        {
+          "id": "hear_boast_2",
+          "stage": "the_boast",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A young driver has a question",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 8.258520797289396,
+            "y": 6.022720647957542
+          },
+          "wall": 0,
+          "lastD": 27.488179277645916,
+          "s": 6
+        },
+        {
+          "id": "to_car",
+          "stage": "the_boast",
+          "first": {
+            "says": "Go to your chariot. This verse needs wheels · 23 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Go to your chariot. This verse needs wheels · 23 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 8.258520797289396,
+            "y": 6.022720647957542
+          },
+          "wall": 0,
+          "lastD": 22.53765127764616,
+          "s": 5
+        },
+        {
+          "id": "duel",
+          "stage": "the_duel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Hold them ...",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "said": [
+            "Go!",
+            "You push The boy away"
+          ],
+          "drove": true,
+          "gaits": [
+            2,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "v": 11.1,
+          "stuck": 0,
+          "four": {
+            "says": "Sing and drive! To the three trees · 290 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 33
+        },
+        {
+          "id": "wipe",
+          "stage": "duel_over",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 3
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [
+        {
+          "says": "Sing the first verse, as it was",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Listen wellHe cut the horses freeAnd did not look backI know it"
+        },
+        {
+          "says": "Sing the first verse, as it was",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Say it back Round 1 / 2 …EasternAnd did not look backHe cut the horses free"
+        },
+        {
+          "says": "Sing the first verse, as it was",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Say it back Round 2 / 2He cut the horses free …He cut the horses freeAnd did not look backEastern"
+        }
+      ],
+      "seen": {
+        "the_free_place/hear_boy": {
+          "shown": 13.3,
+          "done": 14.1
+        },
+        "the_free_place/to_halt": {
+          "shown": 29.4
+        },
+        "the_halt/hear_halt": {
+          "shown": 12.2,
+          "done": 62.3
+        },
+        "the_halt/tune": {
+          "shown": 3.9
+        },
+        "verse_left/hear_son": {
+          "shown": 20.4,
+          "done": 91.9
+        },
+        "verse_left/water_mare": {
+          "shown": 21.9,
+          "done": 114
+        },
+        "verse_left/hear_son_2": {
+          "shown": 6.6,
+          "done": 125.8
+        },
+        "verse_left/sing_left": {
+          "shown": 12.8
+        },
+        "the_boast/hear_boast_2": {
+          "shown": 6.4,
+          "done": 149.7
+        },
+        "the_boast/to_car": {
+          "shown": 11.3
+        },
+        "the_duel/duel": {
+          "shown": 33.1
+        },
+        "duel_over/wipe": {
+          "shown": 3
+        },
+        "duel_over/hear_won": {
+          "shown": 0
+        }
+      },
+      "s": 199
+    }
+  },
+  "passed": true,
+  "seconds": 614
+}
