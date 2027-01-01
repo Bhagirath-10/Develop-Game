@@ -1,0 +1,527 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 1500,
+ "started": "2027-01-01T04:31:24.061Z",
+ "seconds": 534,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch03_karnas_charge",
+   "kind": "story",
+   "chapter": 3,
+   "title": "The Trap",
+   "stages": 13,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch03_karnas_charge_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc)), stage eager"
+    },
+    {
+     "file": "shots/ch03_karnas_charge_2_mid.jpg",
+     "note": "stage fallen_driver: fighting npc_x_archer_red (hp -2)"
+    },
+    {
+     "file": "shots/ch03_karnas_charge_4_end.jpg",
+     "note": "passed: stage blame - skipping c_blame"
+    }
+   ],
+   "load_s": 37,
+   "stage": "blame",
+   "stages_reached": [
+    "eager",
+    "drive_in",
+    "the_streets",
+    "load_two",
+    "load_three",
+    "the_roofs",
+    "fallen_driver",
+    "quiet_street",
+    "quiet_corner",
+    "the_gate_falls",
+    "chase",
+    "blame"
+   ],
+   "objectives": [],
+   "why": "skipping c_blame",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc)",
+   "result": {
+    "missionId": "ch03_karnas_charge",
+    "passed": true,
+    "medals": [
+     "karna_full",
+     "gate_fast",
+     "roofs_fast",
+     "no_scratch",
+     "outran"
+    ],
+    "outcome": "silent",
+    "seconds": 164
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_levy_camp": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_lord": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_left": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_far_left": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_far_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_hero": "not built (tile t_11_04): flat stand-in ground",
+     "loc_kampilya_plain": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_plain_back": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_gate": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_palace_front": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_streets_lower": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_streets": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_lane_mouth": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_square_east": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_archer_1": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_archer_2": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_archer_3": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_well": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_quiet_corner": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_north_street": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_gate_arch": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya": "not built (tile t_13_03): flat stand-in ground"
+    },
+    "characters": {
+     "s_sarathi": "not built: stand-in body maya",
+     "a_townsman": "not built: stand-in body b_merchant",
+     "s_archer": "not built: stand-in body o_w_horse_trader",
+     "x_archer_old": "not in the roster: stand-in body b_padati_1",
+     "x_archer_young": "not in the roster: stand-in body b_townsman_2",
+     "x_archer_red": "not in the roster: stand-in body shatanika",
+     "model soldier": "no roster id: stand-in body b_farmer",
+     "s_rathin": "not built: stand-in body b_padati_old"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_blame: silent"
+   ],
+   "prereqs": [
+    "start: flag ch03_march_of_the_levy.done = true"
+   ],
+   "sim_s": 169,
+   "teleports": 18,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kampilya_archer_1: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_archer_old: not in the roster: stand-in body b_padati_1",
+    "[gap] places loc_kampilya_archer_2: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_archer_young: not in the roster: stand-in body b_townsman_2",
+    "[gap] places loc_kampilya_archer_3: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_archer_red: not in the roster: stand-in body shatanika",
+    "army: fall_back",
+    "[mission ch03_karnas_charge] despawn: nothing called more_1",
+    "[mission ch03_karnas_charge] despawn: nothing called citizens",
+    "[mission ch03_karnas_charge] despawn: nothing called panchala_archers",
+    "[mission ch03_karnas_charge] despawn: nothing called fallen_driver",
+    "[gap] places loc_kampilya_well: not built (tile t_12_03): flat stand-in ground",
+    "army: none",
+    "[gap] places loc_kampilya_quiet_corner: not built (tile t_12_03): flat stand-in ground",
+    "[gap] places loc_kampilya_north_street: not built (tile t_13_03): flat stand-in ground",
+    "[gap] places loc_kampilya_gate_arch: not built (tile t_13_03): flat stand-in ground",
+    "[gap] places loc_kampilya: not built (tile t_13_03): flat stand-in ground",
+    "army: fall_back",
+    "[gap] characters model soldier: no roster id: stand-in body b_farmer",
+    "army: withdraw (volleys hero)",
+    "[mission ch03_karnas_charge] despawn: nothing called pursuers",
+    "[gap] characters s_rathin: not built: stand-in body b_padati_old",
+    "[mission ch03_karnas_charge] despawn: nothing called duryodhana",
+    "[mission ch03_karnas_charge] despawn: nothing called karna",
+    "[mission ch03_karnas_charge] despawn: nothing called ashu"
+   ],
+   "seconds": 116
+  },
+  {
+   "id": "ch04_prep_digging_tools",
+   "kind": "prep",
+   "chapter": 4,
+   "title": "The Tunnel: Iron Spades",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch04_prep_digging_tools_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage brief"
+    },
+    {
+     "file": "shots/ch04_prep_digging_tools_2_mid.jpg",
+     "note": "stage wait_sleep: skipping c_watchman"
+    },
+    {
+     "file": "shots/ch04_prep_digging_tools_4_end.jpg",
+     "note": "passed: stage carry - only optional objectives open"
+    }
+   ],
+   "load_s": 45,
+   "stage": "carry",
+   "stages_reached": [
+    "brief",
+    "the_yard",
+    "wait_sleep",
+    "take_tools",
+    "carry"
+   ],
+   "objectives": [],
+   "why": "only optional objectives open",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch04_prep_digging_tools",
+    "passed": true,
+    "medals": [
+     "no_harm"
+    ],
+    "outcome": "done",
+    "seconds": 53
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "a_drinker": "not built: stand-in body arjuna",
+     "s_palace_guard": "not built: stand-in body o_matsya_chamberlain"
+    },
+    "props": {
+     "spade_iron_x3": "no model in the preview: a plain shape",
+     "basket_earth_x2": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_watchman: wait"
+   ],
+   "prereqs": [
+    "start: flag ch04_deed_tunnel_scout.done = true",
+    "start: flag ch04.tunnel_plan = \"under_earth\""
+   ],
+   "sim_s": 57,
+   "teleports": 3,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters a_drinker: not built: stand-in body arjuna",
+    "[gap] characters s_palace_guard: not built: stand-in body o_matsya_chamberlain",
+    "[gap] props spade_iron_x3: no model in the preview: a plain shape",
+    "[gap] props basket_earth_x2: no model in the preview: a plain shape",
+    "obj_baskets: 1.6 m aside, it lay in something"
+   ],
+   "seconds": 145
+  },
+  {
+   "id": "ch05_the_kings_camp",
+   "kind": "story",
+   "chapter": 5,
+   "title": "The Kings' Camp",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch05_the_kings_camp_1_start.jpg",
+     "note": "started (start blip (E)), stage hired"
+    },
+    {
+     "file": "shots/ch05_the_kings_camp_2_mid.jpg",
+     "note": "stage escort_carts: catch_ox: following npc_x_runaway_ox"
+    },
+    {
+     "file": "shots/ch05_the_kings_camp_4_end.jpg",
+     "note": "passed: stage the_herald - skipping c_herald"
+    }
+   ],
+   "load_s": 58,
+   "stage": "the_herald",
+   "stages_reached": [
+    "hired",
+    "cross_river",
+    "the_ox",
+    "escort_carts",
+    "raise_tents",
+    "the_well",
+    "the_terms",
+    "the_herald"
+   ],
+   "objectives": [],
+   "why": "skipping c_herald",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch05_the_kings_camp",
+    "passed": true,
+    "medals": [
+     "clean_road",
+     "fast_tents",
+     "no_blows"
+    ],
+    "outcome": "shared_well",
+    "seconds": 155
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_ganga_grama_s": "not built (tile t_14_04): flat stand-in ground",
+     "loc_kampilya": "not built (tile t_13_03): flat stand-in ground",
+     "loc_ganga_raft": "not built (tile t_13_03): flat stand-in ground",
+     "loc_ganga_bank": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_ferry": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_steps": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kings_camp_kampilya": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kings_camp_well": "not built (tile t_13_02): flat stand-in ground"
+    },
+    "characters": {
+     "s_vassal_king": "not built: stand-in body ekalavya",
+     "x_runaway_ox": "not in the roster: stand-in body arjuna",
+     "s_navika": "not built: stand-in body b_padati_2",
+     "s_padati": "not built: stand-in body o_vishvaka",
+     "s_ashvapala": "not built: stand-in body susharma",
+     "s_herald": "not built: stand-in body o_ashu"
+    },
+    "props": {
+     "ferry_raft_large": "no model in the preview: a plain shape",
+     "tent_pole_group_6": "no model in the preview: a plain shape",
+     "royal_tent_kosala": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "the TalkedTo of E was sent for him: npc_s_ashvapala (fight_player) is not offered, nobody is: ch05_the_kings_camp/the_well calm_grooms"
+   },
+   "choices": [
+    "c_terms: share"
+   ],
+   "prereqs": [
+    "start: flag ch04.done = true"
+   ],
+   "sim_s": 156,
+   "teleports": 6,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_ganga_grama_s: not built (tile t_14_04): flat stand-in ground",
+    "[gap] characters s_vassal_king: not built: stand-in body ekalavya",
+    "[gap] places loc_kampilya: not built (tile t_13_03): flat stand-in ground",
+    "[gap] places loc_ganga_raft: not built (tile t_13_03): flat stand-in ground",
+    "[gap] characters x_runaway_ox: not in the roster: stand-in body arjuna",
+    "[gap] places loc_ganga_bank: not built (tile t_13_03): flat stand-in ground",
+    "[gap] props ferry_raft_large: no model in the preview: a plain shape",
+    "[gap] characters s_navika: not built: stand-in body b_padati_2",
+    "the player is brought to loc_ganga_bank",
+    "[gap] places loc_kampilya_ferry: not built (tile t_13_03): flat stand-in ground",
+    "[gap] places loc_kampilya_steps: not built (tile t_13_03): flat stand-in ground",
+    "the player is brought to loc_kampilya_ferry",
+    "[gap] places loc_kings_camp_kampilya: not built (tile t_13_02): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body o_vishvaka",
+    "minigame lift_wheel: waits for ch05.cart_ditched",
+    "road of escort cut: 759 m, on to loc_kings_camp_kampilya from 75 m",
+    "[gap] props tent_pole_group_6: no model in the preview: a plain shape",
+    "obj_tent_poles: a house stood there when it was put down; now 1.0 m on, clear of what stands there",
+    "[gap] props royal_tent_kosala: no model in the preview: a plain shape",
+    "[gap] places loc_kings_camp_well: not built (tile t_13_02): flat stand-in ground",
+    "[gap] characters s_ashvapala: not built: stand-in body susharma",
+    "[gap] characters s_herald: not built: stand-in body o_ashu",
+    "talked to npc15"
+   ],
+   "seconds": 123
+  },
+  {
+   "id": "ch07_deed_captive_kings",
+   "kind": "deed",
+   "chapter": 7,
+   "title": "The Wrong Gate",
+   "stages": 18,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_deed_captive_kings_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage the_plan"
+    },
+    {
+     "file": "shots/ch07_deed_captive_kings_2_mid.jpg",
+     "note": "stage the_cells: quiet_yard: holds him till he sleeps"
+    },
+    {
+     "file": "shots/ch07_deed_captive_kings_4_end.jpg",
+     "note": "passed: stage freedom - skipping c_freedom"
+    }
+   ],
+   "load_s": 51,
+   "stage": "freedom",
+   "stages_reached": [
+    "the_plan",
+    "the_keepers",
+    "the_drums",
+    "through_the_gate",
+    "the_stable_yard",
+    "the_challenge",
+    "the_long_duel",
+    "the_keys",
+    "the_cells",
+    "the_fall",
+    "hold_the_door",
+    "the_warder",
+    "open_the_cells",
+    "it_is_over",
+    "switch_to_bhanu",
+    "freedom"
+   ],
+   "objectives": [],
+   "why": "skipping c_freedom",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch07_deed_captive_kings",
+    "passed": true,
+    "medals": [
+     "silent_keys",
+     "no_deaths",
+     "door_high",
+     "gentle_cart"
+    ],
+    "outcome": "clean_hands",
+    "seconds": 428
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_magadha_grama": "not built (tile t_21_12): flat stand-in ground",
+     "loc_chaityaka_peak": "not built (tile t_19_15): flat stand-in ground",
+     "loc_peak_krishna": "not built (tile t_19_15): flat stand-in ground",
+     "loc_peak_bhima": "not built (tile t_19_15): flat stand-in ground",
+     "loc_peak_arjuna": "not built (tile t_19_15): flat stand-in ground",
+     "loc_peak_nila": "not built (tile t_19_15): flat stand-in ground",
+     "loc_peak_keeper_1": "not built (tile t_19_15): flat stand-in ground",
+     "loc_peak_keeper_2": "not built (tile t_19_15): flat stand-in ground",
+     "loc_peak_keeper_3": "not built (tile t_19_15): flat stand-in ground",
+     "loc_peak_begin": "not built (tile t_19_15): flat stand-in ground",
+     "loc_drum_post": "not built (tile t_19_15): flat stand-in ground",
+     "loc_girivraja": "not built (tile t_20_14): flat stand-in ground",
+     "loc_gate_guard_1": "not built (tile t_19_14): flat stand-in ground",
+     "loc_gate_guard_2": "not built (tile t_19_13): flat stand-in ground",
+     "loc_girivraja_gate": "not built (tile t_19_14): flat stand-in ground",
+     "loc_gate_guest": "not built (tile t_19_13): flat stand-in ground",
+     "loc_girivraja_stable_yard": "not built (tile t_20_13): flat stand-in ground",
+     "loc_stables_begin": "not built (tile t_20_13): flat stand-in ground",
+     "loc_stables_end": "not built (tile t_20_13): flat stand-in ground",
+     "loc_pit_king": "not built (tile t_20_14): flat stand-in ground",
+     "loc_pit_prince": "not built (tile t_20_14): flat stand-in ground",
+     "loc_pit_krishna": "not built (tile t_20_14): flat stand-in ground",
+     "loc_pit_bhima": "not built (tile t_20_14): flat stand-in ground",
+     "loc_pit_arjuna": "not built (tile t_20_14): flat stand-in ground",
+     "loc_pit_shona": "not built (tile t_20_14): flat stand-in ground",
+     "loc_pit_crowd": "not built (tile t_20_14): flat stand-in ground",
+     "loc_prison_grate": "not built (tile t_19_14): flat stand-in ground",
+     "loc_prison_cell": "not built (tile t_19_14): flat stand-in ground",
+     "loc_prison_shona": "not built (tile t_19_14): flat stand-in ground",
+     "loc_yard_drinks": "not built (tile t_19_14): flat stand-in ground",
+     "loc_yard_sleeps": "not built (tile t_19_14): flat stand-in ground",
+     "loc_yard_prays": "not built (tile t_19_14): flat stand-in ground",
+     "loc_cell_king_1": "not built (tile t_19_14): flat stand-in ground",
+     "loc_cell_king_2": "not built (tile t_19_14): flat stand-in ground",
+     "loc_cell_king_3": "not built (tile t_19_14): flat stand-in ground",
+     "loc_cell_weak": "not built (tile t_19_14): flat stand-in ground",
+     "loc_captive_kings": "not built (tile t_19_14): flat stand-in ground",
+     "loc_prison_wait": "not built (tile t_19_14): flat stand-in ground",
+     "loc_cell_lock_1": "not built (tile t_19_14): flat stand-in ground",
+     "loc_cell_lock_2": "not built (tile t_19_14): flat stand-in ground",
+     "loc_cell_lock_3": "not built (tile t_19_14): flat stand-in ground",
+     "loc_prison_in": "not built (tile t_19_14): flat stand-in ground",
+     "loc_prison_crier": "not built (tile t_19_14): flat stand-in ground",
+     "loc_yard_king_1": "not built (tile t_19_14): flat stand-in ground",
+     "loc_yard_king_2": "not built (tile t_19_14): flat stand-in ground",
+     "loc_yard_king_3": "not built (tile t_19_14): flat stand-in ground",
+     "loc_yard_street": "not built (tile t_19_14): flat stand-in ground",
+     "loc_yard_stand": "not built (tile t_19_14): flat stand-in ground",
+     "loc_yard_mid": "not built (tile t_19_14): flat stand-in ground",
+     "loc_yard_postern": "not built (tile t_19_14): flat stand-in ground",
+     "loc_cells_roof_1": "not built (tile t_19_14): flat stand-in ground",
+     "loc_cells_roof_2": "not built (tile t_19_14): flat stand-in ground",
+     "loc_cell_broken": "not built (tile t_19_14): flat stand-in ground",
+     "loc_prison_door": "not built (tile t_19_14): flat stand-in ground",
+     "loc_prison_guest_1": "not built (tile t_19_14): flat stand-in ground",
+     "loc_prison_guest_2": "not built (tile t_19_14): flat stand-in ground",
+     "loc_prison_guest_3": "not built (tile t_19_14): flat stand-in ground",
+     "loc_prison_guest_4": "not built (tile t_19_14): flat stand-in ground",
+     "loc_prison_guest_5": "not built (tile t_19_14): flat stand-in ground",
+     "loc_prison_guest_6": "not built (tile t_19_14): flat stand-in ground",
+     "loc_prison_guest_7": "not built (tile t_19_14): flat stand-in ground"
+    },
+    "characters": {
+     "s_drummer": "not built: stand-in body o_w_old_charioteer",
+     "s_palace_guard": "not built: stand-in body o_matsya_chamberlain",
+     "x_gate_servant": "not in the roster: stand-in body ekachakra_brahmin",
+     "x_captive_king": "not in the roster: stand-in body o_vishvaka",
+     "x_old_jailer": "not in the roster: stand-in body satyajit",
+     "x_captive_king_tall": "not in the roster: stand-in body uluka",
+     "x_captive_king_grey": "not in the roster: stand-in body o_dridha",
+     "x_captive_king_old": "not in the roster: stand-in body b_townsman_2",
+     "x_chief_warder": "not in the roster: stand-in body iravan"
+    },
+    "props": {
+     "bronze_key_ring": "no model in the preview: a plain shape",
+     "cell_lock_key": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "the TalkedTo of E was sent for him: npc_x_captive_king is not offered, npc_o_nila is: ch07_deed_captive_kings/the_long_duel ask_king"
+   },
+   "choices": [
+    "approach: snataka (its prep missions not passed)",
+    "c_guard: vow"
+   ],
+   "prereqs": [
+    "start: flag ch07_deed_captive_kings_scout.done = true",
+    "start: ch07_prep_gate_servant counted as passed"
+   ],
+   "sim_s": 437,
+   "teleports": 36,
+   "skipped_km": 0,
+   "log": [
+    "[mission ch07_deed_captive_kings] despawn: nothing called keeper_2",
+    "[mission ch07_deed_captive_kings] despawn: nothing called keeper_3",
+    "[mission ch07_deed_captive_kings] despawn: nothing called gate_guard_1",
+    "[mission ch07_deed_captive_kings] despawn: nothing called gate_guard_2",
+    "[mission ch07_deed_captive_kings] despawn: nothing called gate_servant",
+    "[mission ch07_deed_captive_kings] despawn: nothing called guests",
+    "[mission ch07_deed_captive_kings] despawn: nothing called torch_men",
+    "[mission ch07_deed_captive_kings] despawn: nothing called yard_guard_1",
+    "[mission ch07_deed_captive_kings] despawn: nothing called yard_guard_2",
+    "[mission ch07_deed_captive_kings] despawn: nothing called yard_guard_3",
+    "[mission ch07_deed_captive_kings] despawn: nothing called weak_king",
+    "[mission ch07_deed_captive_kings] despawn: nothing called jailer_1",
+    "[mission ch07_deed_captive_kings] despawn: nothing called jailer_2",
+    "[mission ch07_deed_captive_kings] despawn: nothing called jailer_3",
+    "[mission ch07_deed_captive_kings] despawn: nothing called warder_1",
+    "[mission ch07_deed_captive_kings] despawn: nothing called warder_2",
+    "[mission ch07_deed_captive_kings] despawn: nothing called warder_3",
+    "[mission ch07_deed_captive_kings] despawn: nothing called obj_key_ring",
+    "[mission ch07_deed_captive_kings] despawn: nothing called cell_lock_1",
+    "[mission ch07_deed_captive_kings] despawn: nothing called cell_lock_2",
+    "[mission ch07_deed_captive_kings] despawn: nothing called cell_lock_3",
+    "[mission ch07_deed_captive_kings] despawn: nothing called obj_kings_cart",
+    "the player is brought to loc_girivraja_stable_yard",
+    "hero: p_sainik -> p_bhanu in ch07_deed_captive_kings",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+   ],
+   "seconds": 148
+  }
+ ]
+}

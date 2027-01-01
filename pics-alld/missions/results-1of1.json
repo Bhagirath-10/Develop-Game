@@ -1,0 +1,431 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 1500,
+ "started": "2027-01-01T04:44:38.261Z",
+ "seconds": 571,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch03_the_second_assault",
+   "kind": "story",
+   "chapter": 3,
+   "title": "The King Alive",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch03_the_second_assault_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage orders"
+    },
+    {
+     "file": "shots/ch03_the_second_assault_2_mid.jpg",
+     "note": "stage drupada_taken: fighting npc_x_standard_bearer (hp 0)"
+    },
+    {
+     "file": "shots/ch03_the_second_assault_4_end.jpg",
+     "note": "passed: stage stop_looters - stage actions running (exiting)"
+    }
+   ],
+   "load_s": 33,
+   "stage": "stop_looters",
+   "stages_reached": [
+    "orders",
+    "the_gate",
+    "hold_the_line",
+    "the_flank",
+    "the_bearer",
+    "drupada_taken",
+    "surrender",
+    "stop_looters"
+   ],
+   "objectives": [],
+   "why": "stage actions running (exiting)",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch03_the_second_assault",
+    "passed": true,
+    "medals": [
+     "fast_line",
+     "clean_war",
+     "stopped_looters"
+    ],
+    "outcome": "kept_hands_clean",
+    "seconds": 140
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_levy_camp": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_lord": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_left": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_far_left": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_edge": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_far_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_near_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_kampilya": "not built (tile t_13_03): flat stand-in ground",
+     "loc_levy_camp_hero": "not built (tile t_11_04): flat stand-in ground",
+     "loc_kampilya_field": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_gate_mace": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_gate": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_landing": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_gate_arch": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_gate_side": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_market": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_market_west": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_market_north": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_market_east": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_square_east": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_duel": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_ring_left": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_kings_side": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_ring_right": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_ring": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_kings_car": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_house_front": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_house_wall": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_side_street": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_yard_west": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_yard_east": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_house_door": "not built (tile t_12_03): flat stand-in ground"
+    },
+    "characters": {
+     "s_padati": "not built: stand-in body o_vishvaka",
+     "x_spearman_white": "not in the roster: stand-in body town_cowherd_gopu",
+     "model soldier": "no roster id: stand-in body b_driver",
+     "s_rathin": "not built: stand-in body b_padati_old",
+     "x_standard_bearer": "not in the roster: stand-in body jimuta",
+     "x_spearman_old": "not in the roster: stand-in body shveta",
+     "x_spearman_tall": "not in the roster: stand-in body shikhandi",
+     "x_levy_gopa": "not in the roster: stand-in body ashvatthama",
+     "x_levy_ugra": "not in the roster: stand-in body b_padati_3",
+     "x_looted_mother": "not in the roster: stand-in body b_widow"
+    },
+    "props": {
+     "boat_dugout": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_loot: stop"
+   ],
+   "prereqs": [
+    "start: flag ch03_karnas_charge.done = true"
+   ],
+   "sim_s": 175,
+   "teleports": 30,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kampilya_ring: not built (tile t_13_03): flat stand-in ground",
+    "the player is brought to loc_kampilya_ring",
+    "army: withdraw",
+    "[mission ch03_the_second_assault] despawn: nothing called drupada",
+    "[mission ch03_the_second_assault] despawn: nothing called satyajit",
+    "[mission ch03_the_second_assault] despawn: nothing called arjuna",
+    "[mission ch03_the_second_assault] despawn: nothing called bhima",
+    "[mission ch03_the_second_assault] despawn: nothing called obj_kings_car",
+    "[gap] places loc_kampilya_kings_car: not built (tile t_12_03): flat stand-in ground",
+    "army: none",
+    "[mission ch03_the_second_assault] despawn: nothing called wounded_spearman",
+    "[mission ch03_the_second_assault] despawn: nothing called kshema",
+    "[gap] places loc_kampilya_house_front: not built (tile t_12_03): flat stand-in ground",
+    "[gap] places loc_kampilya_house_wall: not built (tile t_12_03): flat stand-in ground",
+    "[gap] places loc_kampilya_side_street: not built (tile t_12_03): flat stand-in ground",
+    "the player is brought to loc_kampilya_side_street",
+    "[mission ch03_the_second_assault] despawn: nothing called looter_1",
+    "[mission ch03_the_second_assault] despawn: nothing called looter_2",
+    "[mission ch03_the_second_assault] despawn: nothing called mother",
+    "[gap] places loc_kampilya_yard_west: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_levy_gopa: not in the roster: stand-in body ashvatthama",
+    "[gap] places loc_kampilya_yard_east: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_levy_ugra: not in the roster: stand-in body b_padati_3",
+    "[gap] places loc_kampilya_house_door: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_looted_mother: not in the roster: stand-in body b_widow"
+   ],
+   "seconds": 114
+  },
+  {
+   "id": "ch04_purochanas_mule_car",
+   "kind": "story",
+   "chapter": 4,
+   "title": "Purochana's Mule Car",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch04_purochanas_mule_car_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc)), stage hire"
+    },
+    {
+     "file": "shots/ch04_purochanas_mule_car_2_mid.jpg",
+     "note": "stage drive: waiting for the stage to end"
+    },
+    {
+     "file": "shots/ch04_purochanas_mule_car_4_end.jpg",
+     "note": "passed: stage home - skipping c_vasanti"
+    }
+   ],
+   "load_s": 48,
+   "stage": "home",
+   "stages_reached": [
+    "hire",
+    "load",
+    "drive",
+    "the_site",
+    "closed_mouths",
+    "home"
+   ],
+   "objectives": [],
+   "why": "skipping c_vasanti",
+   "fails": [],
+   "start": "direct (trigger talk_to_npc)",
+   "result": {
+    "missionId": "ch04_purochanas_mule_car",
+    "passed": true,
+    "medals": [
+     "all_jars",
+     "fast_load",
+     "quick_thugs"
+    ],
+    "outcome": "told",
+    "seconds": 68
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_takshan": "not built: stand-in body o_dirghabahu",
+     "x_thug_knife": "not in the roster: stand-in body adhiratha",
+     "x_thug_club": "not in the roster: stand-in body b_prince_boy"
+    },
+    "props": {
+     "mule_car_closed": "no model in the preview: a plain shape",
+     "jar_sealed_x6": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_vasanti: tell"
+   ],
+   "prereqs": [
+    "start: flag ch04_the_buyers_of_lac.done = true"
+   ],
+   "sim_s": 68,
+   "teleports": 10,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_bhanu mission ch04_purochanas_mule_car",
+    "[gap] props mule_car_closed: no model in the preview: a plain shape",
+    "[gap] props jar_sealed_x6: no model in the preview: a plain shape",
+    "obj_sealed_jars: 1.9 m aside, it lay in something",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] characters s_takshan: not built: stand-in body o_dirghabahu",
+    "[gap] characters x_thug_knife: not in the roster: stand-in body adhiratha",
+    "[gap] characters x_thug_club: not in the roster: stand-in body b_prince_boy"
+   ],
+   "seconds": 153
+  },
+  {
+   "id": "ch06_a_bride_comes_to_hastinapura",
+   "kind": "story",
+   "chapter": 6,
+   "title": "A Bride Comes to Hastinapura",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch06_a_bride_comes_to_hastinapura_1_start.jpg",
+     "note": "started (start blip (E)), stage brief"
+    },
+    {
+     "file": "shots/ch06_a_bride_comes_to_hastinapura_2_mid.jpg",
+     "note": "stage garlands: skipping c_brief"
+    },
+    {
+     "file": "shots/ch06_a_bride_comes_to_hastinapura_4_end.jpg",
+     "note": "passed: stage rooms - skipping c_end"
+    }
+   ],
+   "load_s": 32,
+   "stage": "rooms",
+   "stages_reached": [
+    "brief",
+    "garlands",
+    "arrival",
+    "rooms"
+   ],
+   "objectives": [],
+   "why": "skipping c_end",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch06_a_bride_comes_to_hastinapura",
+    "passed": true,
+    "medals": [
+     "before_them",
+     "rooms"
+    ],
+    "outcome": "plain",
+    "seconds": 32
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_townswoman": "not in the roster: stand-in body o_shona",
+     "a_cook": "not built: stand-in body o_krita",
+     "a_physician": "not built: stand-in body dhrishtaketu",
+     "s_karmara": "not built: stand-in body shveta",
+     "a_horse_trader": "not built: stand-in body o_w_ascetic",
+     "model townsman_crowd": "no roster id: stand-in body shatanika",
+     "model townswoman_crowd": "no roster id: stand-in body b_townswoman_2",
+     "model townsman_crowd_young": "no roster id: stand-in body b_merchant",
+     "model townswoman_crowd_old": "no roster id: stand-in body o_nila",
+     "model townsman_crowd_old": "no roster id: stand-in body nakula"
+    },
+    "props": {
+     "garland_baskets": "no model in the preview: a plain shape",
+     "street_front": "no model in the preview: a plain shape",
+     "oil_lamp_clay": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_draupadi: elders"
+   ],
+   "prereqs": [
+    "start: flag ch06_the_half_kingdom.done = true"
+   ],
+   "sim_s": 33,
+   "teleports": 28,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_vasanti mission ch06_a_bride_comes_to_hastinapura",
+    "[gap] props garland_baskets: no model in the preview: a plain shape",
+    "[gap] characters x_townswoman: not in the roster: stand-in body o_shona",
+    "[gap] characters a_cook: not built: stand-in body o_krita",
+    "[gap] characters a_physician: not built: stand-in body dhrishtaketu",
+    "[gap] characters s_karmara: not built: stand-in body shveta",
+    "[gap] characters a_horse_trader: not built: stand-in body o_w_ascetic",
+    "[gap] props street_front: no model in the preview: a plain shape",
+    "[gap] characters model townsman_crowd: no roster id: stand-in body shatanika",
+    "[gap] characters model townswoman_crowd: no roster id: stand-in body b_townswoman_2",
+    "[gap] characters model townsman_crowd_young: no roster id: stand-in body b_merchant",
+    "[gap] characters model townswoman_crowd_old: no roster id: stand-in body o_nila",
+    "[gap] characters model townsman_crowd_old: no roster id: stand-in body nakula",
+    "[gap] props oil_lamp_clay: no model in the preview: a plain shape",
+    "lamps_2: 0.4 m aside, it lay in something",
+    "lamps_3: 0.4 m aside, it lay in something",
+    "talked to npc13"
+   ],
+   "seconds": 179
+  },
+  {
+   "id": "ch07_prep_gate_servant",
+   "kind": "prep",
+   "chapter": 7,
+   "title": "The Captive Kings: A Friend at the Gate",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_prep_gate_servant_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage hired"
+    },
+    {
+     "file": "shots/ch07_prep_gate_servant_2_mid.jpg",
+     "note": "stage the_pit: no way to jump; on foot 12333 m to go"
+    },
+    {
+     "file": "shots/ch07_prep_gate_servant_4_end.jpg",
+     "note": "passed: stage back_to_shona - skipping c_watch"
+    }
+   ],
+   "load_s": 56,
+   "stage": "back_to_shona",
+   "stages_reached": [
+    "hired",
+    "lead_horses",
+    "the_pit",
+    "bout",
+    "the_watch",
+    "back_to_shona"
+   ],
+   "objectives": [],
+   "why": "skipping c_watch",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch07_prep_gate_servant",
+    "passed": true,
+    "medals": [
+     "all_horses",
+     "word_perfect"
+    ],
+    "outcome": "won_in_ring",
+    "seconds": 32
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_east_arrival": "not built (tile t_18_12): flat stand-in ground",
+     "loc_girivraja_stable_yard": "not built (tile t_20_13): flat stand-in ground",
+     "loc_wrestling_pit": "not built (tile t_20_14): flat stand-in ground",
+     "loc_magadha_grama": "not built (tile t_21_12): flat stand-in ground"
+    },
+    "characters": {
+     "x_gate_servant": "not in the roster: stand-in body ekachakra_brahmin",
+     "a_townsman": "not built: stand-in body b_merchant",
+     "s_malla": "not built: stand-in body b_noble_young"
+    },
+    "props": {
+     "horse_string_x6": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_servant: bout"
+   ],
+   "prereqs": [
+    "start: flag ch07_deed_captive_kings_scout.done = true"
+   ],
+   "sim_s": 36,
+   "teleports": 3,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_east_arrival: not built (tile t_18_12): flat stand-in ground",
+    "autopilot: jump refused, : no way to 18.10,12.60 (18.0994,12.5998: shut in on the old ground)",
+    "hero: p_sainik -> p_bhanu mission ch07_prep_gate_servant",
+    "[gap] props horse_string_x6: no model in the preview: a plain shape",
+    "[gap] places loc_girivraja_stable_yard: not built (tile t_20_13): flat stand-in ground",
+    "autopilot: jump refused, skipping c_hired: no way to 20.15,13.89 (20.1472,13.8889: shut in on the old ground)",
+    "road of bring_string cut: 12059 m, on to loc_girivraja_stable_yard from 300 m",
+    "[gap] places loc_wrestling_pit: not built (tile t_20_14): flat stand-in ground",
+    "[gap] characters x_gate_servant: not in the roster: stand-in body ekachakra_brahmin",
+    "[gap] characters a_townsman: not built: stand-in body b_merchant",
+    "[gap] characters s_malla: not built: stand-in body b_noble_young",
+    "talked to npc3",
+    "minigame wrestling: won (3 wins, 0 mistakes)",
+    "[gap] places loc_magadha_grama: not built (tile t_21_12): flat stand-in ground",
+    "minigame recite_message: won (0 wins, 0 mistakes)"
+   ],
+   "seconds": 125
+  }
+ ]
+}

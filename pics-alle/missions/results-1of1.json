@@ -1,0 +1,364 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 1500,
+ "started": "2027-01-01T04:44:52.094Z",
+ "seconds": 550,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch03_wheels_for_the_levy",
+   "kind": "story",
+   "chapter": 3,
+   "title": "Wheels for the Levy",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch03_wheels_for_the_levy_1_start.jpg",
+     "note": "started (start blip (E)), stage brief"
+    },
+    {
+     "file": "shots/ch03_wheels_for_the_levy_2_mid.jpg",
+     "note": "stage snatched: only optional objectives open"
+    },
+    {
+     "file": "shots/ch03_wheels_for_the_levy_4_end.jpg",
+     "note": "passed: stage answer - skipping c_end"
+    }
+   ],
+   "load_s": 33,
+   "stage": "answer",
+   "stages_reached": [
+    "brief",
+    "wheel",
+    "snatched",
+    "fit",
+    "answer"
+   ],
+   "objectives": [],
+   "why": "skipping c_end",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch03_wheels_for_the_levy",
+    "passed": true,
+    "medals": [
+     "before_noon"
+    ],
+    "outcome": "plain",
+    "seconds": 19
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_wheelwright": "not in the roster: stand-in body shakuni",
+     "x_wheel_snatcher": "not in the roster: stand-in body b_townsman_old"
+    },
+    "props": {
+     "spare_wheel": "no model in the preview: a plain shape",
+     "linchpin_bundle": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "lead:catch_snatcher": "follow catch_snatcher: obj_snatcher has no pace in the data; the preview leads it at 2.6 m/s to beat the stage timer"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_karna: duty"
+   ],
+   "prereqs": [
+    "start: flag ch02.done = true"
+   ],
+   "sim_s": 20,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_bhanu mission ch03_wheels_for_the_levy",
+    "[gap] characters x_wheelwright: not in the roster: stand-in body shakuni",
+    "[gap] props spare_wheel: no model in the preview: a plain shape",
+    "[gap] props linchpin_bundle: no model in the preview: a plain shape",
+    "talked to npc3",
+    "[gap] characters x_wheel_snatcher: not in the roster: stand-in body b_townsman_old",
+    "[gap] systems lead:catch_snatcher: follow catch_snatcher: obj_snatcher has no pace in the data; the preview leads it at 2.6 m/s to beat the stage timer"
+   ],
+   "seconds": 111
+  },
+  {
+   "id": "ch04_the_buyers_of_lac",
+   "kind": "story",
+   "chapter": 4,
+   "title": "The Buyers of Lac",
+   "stages": 8,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch04_the_buyers_of_lac_1_start.jpg",
+     "note": "started (start blip (E)), stage brief"
+    },
+    {
+     "file": "shots/ch04_the_buyers_of_lac_2_mid.jpg",
+     "note": "stage the_wall: waiting for the stage to end"
+    },
+    {
+     "file": "shots/ch04_the_buyers_of_lac_4_end.jpg",
+     "note": "passed: stage to_vidura - skipping c_vidura"
+    }
+   ],
+   "load_s": 50,
+   "stage": "to_vidura",
+   "stages_reached": [
+    "brief",
+    "market",
+    "follow_buyer",
+    "the_wall",
+    "listen",
+    "storehouse",
+    "to_vidura"
+   ],
+   "objectives": [],
+   "why": "skipping c_vidura",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch04_the_buyers_of_lac",
+    "passed": true,
+    "medals": [
+     "ghost",
+     "word_perfect"
+    ],
+    "outcome": "clean",
+    "seconds": 33
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_lac_seller": "not in the roster: stand-in body b_village_woman",
+     "x_lac_buyer": "not in the roster: stand-in body o_w_singing_suta",
+     "a_cook": "not built: stand-in body o_krita",
+     "a_physician": "not built: stand-in body dhrishtaketu",
+     "s_karmara": "not built: stand-in body shveta",
+     "a_horse_trader": "not built: stand-in body o_w_ascetic",
+     "s_doorkeeper": "not built: stand-in body jimuta",
+     "x_store_keeper": "not in the roster: stand-in body o_dirghabahu"
+    },
+    "props": {
+     "market_stall_empty": "no model in the preview: a plain shape",
+     "clue_marker_group_3": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "the TalkedTo of E was sent for him: npc_x_lac_seller is not offered, nobody is: ch04_the_buyers_of_lac/market meet_seller"
+   },
+   "choices": [
+    "c_seller: comb",
+    "c_vidura: truth"
+   ],
+   "prereqs": [
+    "start: flag ch03.done = true"
+   ],
+   "sim_s": 34,
+   "teleports": 14,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_vasanti mission ch04_the_buyers_of_lac",
+    "[gap] characters x_lac_seller: not in the roster: stand-in body b_village_woman",
+    "[gap] characters x_lac_buyer: not in the roster: stand-in body o_w_singing_suta",
+    "[gap] props market_stall_empty: no model in the preview: a plain shape",
+    "[gap] characters a_cook: not built: stand-in body o_krita",
+    "[gap] characters a_physician: not built: stand-in body dhrishtaketu",
+    "[gap] characters s_karmara: not built: stand-in body shveta",
+    "[gap] characters a_horse_trader: not built: stand-in body o_w_ascetic",
+    "[gap] characters s_doorkeeper: not built: stand-in body jimuta",
+    "[gap] characters x_store_keeper: not in the roster: stand-in body o_dirghabahu",
+    "[gap] props clue_marker_group_3: no model in the preview: a plain shape",
+    "the player is brought to loc_royal_storehouse",
+    "minigame recite_message: won (0 wins, 0 mistakes)"
+   ],
+   "seconds": 152
+  },
+  {
+   "id": "ch06_colts_for_the_race",
+   "kind": "story",
+   "chapter": 6,
+   "title": "Colts for the Race",
+   "stages": 6,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch06_colts_for_the_race_1_start.jpg",
+     "note": "started (start blip (E)), stage brief"
+    },
+    {
+     "file": "shots/ch06_colts_for_the_race_2_mid.jpg",
+     "note": "stage stable_gate: skipping c_groom"
+    },
+    {
+     "file": "shots/ch06_colts_for_the_race_4_end.jpg",
+     "note": "passed: stage cool_down - skipping c_end"
+    }
+   ],
+   "load_s": 50,
+   "stage": "cool_down",
+   "stages_reached": [
+    "brief",
+    "stable",
+    "stable_gate",
+    "lead_home",
+    "laps",
+    "cool_down"
+   ],
+   "objectives": [],
+   "why": "skipping c_end",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch06_colts_for_the_race",
+    "passed": true,
+    "medals": [
+     "clean",
+     "fast_lap",
+     "quick_gate"
+    ],
+    "outcome": "plain",
+    "seconds": 80
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_gandhara_groom": "not in the roster: stand-in body nakula",
+     "horse_riding": "not built: stand-in body vikarna",
+     "x_stableman_rope": "not in the roster: stand-in body drupada",
+     "x_stableman_whip": "not in the roster: stand-in body town_cowherd_gopu"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "the TalkedTo of E was sent for him: npc_x_gandhara_groom is not offered, nobody is: ch06_colts_for_the_race/stable find_groom"
+   },
+   "choices": [
+    "c_groom: refuse"
+   ],
+   "prereqs": [
+    "start: flag ch06_measuring_the_city.done = true"
+   ],
+   "sim_s": 81,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_bhanu mission ch06_colts_for_the_race",
+    "place loc_arena_road_start: designed spot under a house, moved 1.5 m to open ground",
+    "[gap] characters x_gandhara_groom: not in the roster: stand-in body nakula",
+    "[gap] characters horse_riding: not built: stand-in body vikarna",
+    "[gap] characters x_stableman_rope: not in the roster: stand-in body drupada",
+    "[gap] characters x_stableman_whip: not in the roster: stand-in body town_cowherd_gopu",
+    "road of lead_colts cut: 925 m, on to loc_arena_road_start from 130 m",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+   ],
+   "seconds": 154
+  },
+  {
+   "id": "ch07_prep_hill_paths",
+   "kind": "prep",
+   "chapter": 7,
+   "title": "The Captive Kings: Goat Paths by Night",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_prep_hill_paths_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage set_out"
+    },
+    {
+     "file": "shots/ch07_prep_hill_paths_2_mid.jpg",
+     "note": "stage drum_fire: waiting for the stage to end"
+    },
+    {
+     "file": "shots/ch07_prep_hill_paths_4_end.jpg",
+     "note": "passed: stage down_by_dawn - fighting npc_x_leopard (hp -2)"
+    }
+   ],
+   "load_s": 47,
+   "stage": "down_by_dawn",
+   "stages_reached": [
+    "set_out",
+    "cairns",
+    "drum_fire",
+    "leopard",
+    "down_by_dawn"
+   ],
+   "objectives": [],
+   "why": "fighting npc_x_leopard (hp -2)",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch07_prep_hill_paths",
+    "passed": true,
+    "medals": [
+     "silent"
+    ],
+    "outcome": "plain",
+    "seconds": 39
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_magadha_grama": "not built (tile t_21_12): flat stand-in ground",
+     "loc_chaityaka_goat_path": "not built (tile t_19_14): flat stand-in ground",
+     "loc_chaityaka_inner_slope": "not built (tile t_19_15): flat stand-in ground",
+     "loc_chaityaka_peak": "not built (tile t_19_15): flat stand-in ground"
+    },
+    "characters": {
+     "s_drummer": "not built: stand-in body o_w_old_charioteer",
+     "x_leopard": "not in the roster: stand-in body shishupala"
+    },
+    "props": {
+     "cairn_spot_x5": "no model in the preview: a plain shape",
+     "campfire_large": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [],
+   "prereqs": [
+    "start: flag ch07_deed_captive_kings_scout.done = true",
+    "start: flag ch07.kings_plan = \"hills\""
+   ],
+   "sim_s": 43,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_magadha_grama: not built (tile t_21_12): flat stand-in ground",
+    "autopilot: jump refused, : no way to 21.00,12.80 (20.9988,12.7997: shut in on the old ground)",
+    "[gap] places loc_chaityaka_goat_path: not built (tile t_19_14): flat stand-in ground",
+    "autopilot: jump refused, follow_nila: following npc_o_nila: no way to 19.80,14.75 (19.8021,14.7519: shut in on the old ground)",
+    "autopilot: jump refused, follow_nila: following npc_o_nila: no way to 19.80,14.76 (19.8013,14.7550: shut in on the old ground)",
+    "road of follow_nila cut: 12276 m, on to loc_chaityaka_goat_path from 150 m",
+    "[gap] props cairn_spot_x5: no model in the preview: a plain shape",
+    "[gap] places loc_chaityaka_inner_slope: not built (tile t_19_15): flat stand-in ground",
+    "[gap] places loc_chaityaka_peak: not built (tile t_19_15): flat stand-in ground",
+    "[gap] characters s_drummer: not built: stand-in body o_w_old_charioteer",
+    "[gap] props campfire_large: no model in the preview: a plain shape",
+    "[gap] characters x_leopard: not in the roster: stand-in body shishupala"
+   ],
+   "seconds": 130
+  }
+ ]
+}

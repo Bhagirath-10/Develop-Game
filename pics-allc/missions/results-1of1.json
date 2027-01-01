@@ -1,0 +1,436 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 1500,
+ "started": "2027-01-01T05:03:14.823Z",
+ "seconds": 351,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch03_the_new_border",
+   "kind": "story",
+   "chapter": 3,
+   "title": "The New Border",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch03_the_new_border_1_start.jpg",
+     "note": "started (start blip (E)), stage briefing"
+    },
+    {
+     "file": "shots/ch03_the_new_border_2_mid.jpg",
+     "note": "stage grove_second: guard_carts: holding on (0 / 120 s)"
+    },
+    {
+     "file": "shots/ch03_the_new_border_4_end.jpg",
+     "note": "passed: stage raised - set_firm: waiting"
+    }
+   ],
+   "load_s": 22,
+   "stage": "raised",
+   "stages_reached": [
+    "briefing",
+    "to_ferry",
+    "ferrymen",
+    "crossing",
+    "ambush",
+    "grove_second",
+    "to_city",
+    "handover",
+    "standard",
+    "raised"
+   ],
+   "objectives": [],
+   "why": "set_firm: waiting",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch03_the_new_border",
+    "passed": true,
+    "medals": [
+     "no_force",
+     "fast_ambush",
+     "the_seal"
+    ],
+    "outcome": "peaceful_crossing",
+    "seconds": 824
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_levy_camp": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_lord": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_left": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_far_right": "not built (tile t_11_04): flat stand-in ground",
+     "loc_levy_camp_hero": "not built (tile t_11_04): flat stand-in ground",
+     "loc_kampilya_landing": "not built (tile t_12_03): flat stand-in ground",
+     "loc_ahi_road_grove": "not built (tile t_13_06): flat stand-in ground",
+     "loc_ahichchhatra": "not built (tile t_13_08): flat stand-in ground",
+     "loc_ahi_rampart_teacher": "not built (tile t_13_08): flat stand-in ground",
+     "loc_ahi_rampart_elder": "not built (tile t_13_08): flat stand-in ground",
+     "loc_ahi_rampart_hero": "not built (tile t_13_08): flat stand-in ground",
+     "loc_ahi_wall_standard": "not built (tile t_13_08): flat stand-in ground"
+    },
+    "characters": {
+     "s_navika": "not built: stand-in body b_padati_2",
+     "s_padati": "not built: stand-in body o_vishvaka",
+     "x_raider_spear": "not in the roster: stand-in body o_w_nishada_boy",
+     "x_raider_sling": "not in the roster: stand-in body town_priest_haridas",
+     "a_elder": "not built: stand-in body b_padati_old"
+    },
+    "props": {
+     "ox_cart_household_x2": "no model in the preview: a plain shape",
+     "clay_seal": "no model in the preview: a plain shape",
+     "standard_kuru": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "c_ferrymen: pay"
+   ],
+   "prereqs": [
+    "start: flag ch03_word_to_hastinapura.done = true"
+   ],
+   "sim_s": 825,
+   "teleports": 7,
+   "skipped_km": 5.1,
+   "log": [
+    "[gap] places loc_levy_camp: not built (tile t_11_04): flat stand-in ground",
+    "[gap] places loc_levy_camp_lord: not built (tile t_11_04): flat stand-in ground",
+    "[gap] places loc_levy_camp_left: not built (tile t_11_04): flat stand-in ground",
+    "[gap] places loc_levy_camp_right: not built (tile t_11_04): flat stand-in ground",
+    "[gap] places loc_levy_camp_far_right: not built (tile t_11_04): flat stand-in ground",
+    "[gap] places loc_levy_camp_hero: not built (tile t_11_04): flat stand-in ground",
+    "[gap] props ox_cart_household_x2: no model in the preview: a plain shape",
+    "[gap] places loc_kampilya_landing: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters s_navika: not built: stand-in body b_padati_2",
+    "[gap] places loc_ahi_road_grove: not built (tile t_13_06): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body o_vishvaka",
+    "the player is brought to loc_ahi_road_grove",
+    "[gap] characters x_raider_spear: not in the roster: stand-in body o_w_nishada_boy",
+    "[gap] characters x_raider_sling: not in the roster: stand-in body town_priest_haridas",
+    "[gap] props clay_seal: no model in the preview: a plain shape",
+    "obj_raider_seal: a house stood there when it was put down; now 2.0 m on, clear of what stands there",
+    "[gap] places loc_ahichchhatra: not built (tile t_13_08): flat stand-in ground",
+    "road of escort_city cut: 79 m, on to loc_ahichchhatra from 120 m",
+    "[gap] places loc_ahi_rampart_teacher: not built (tile t_13_08): flat stand-in ground",
+    "[gap] places loc_ahi_rampart_elder: not built (tile t_13_08): flat stand-in ground",
+    "[gap] characters a_elder: not built: stand-in body b_padati_old",
+    "[gap] places loc_ahi_rampart_hero: not built (tile t_13_08): flat stand-in ground",
+    "[gap] places loc_ahi_wall_standard: not built (tile t_13_08): flat stand-in ground",
+    "[gap] props standard_kuru: no model in the preview: a plain shape"
+   ],
+   "seconds": 75
+  },
+  {
+   "id": "ch04_prep_hide_the_boat",
+   "kind": "prep",
+   "chapter": 4,
+   "title": "The Tunnel: The Boat in the Reeds",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch04_prep_hide_the_boat_1_start.jpg",
+     "note": "started (direct (trigger talk_to_npc)), stage to_landing"
+    },
+    {
+     "file": "shots/ch04_prep_hide_the_boat_3_fail.jpg",
+     "note": "mission failed at stage row"
+    },
+    {
+     "file": "shots/ch04_prep_hide_the_boat_2_mid.jpg",
+     "note": "stage hide: row_up: a quick run unseen, 8 m to go"
+    },
+    {
+     "file": "shots/ch04_prep_hide_the_boat_4_end.jpg",
+     "note": "passed: stage back - skipping c_fisher"
+    }
+   ],
+   "load_s": 27,
+   "stage": "back",
+   "stages_reached": [
+    "to_landing",
+    "row",
+    "hide",
+    "fisher",
+    "back"
+   ],
+   "objectives": [],
+   "why": "skipping c_fisher",
+   "fails": [
+    {
+     "stage": "row",
+     "failId": "boat_seen",
+     "reason": "Purochana's river watch saw the boat.",
+     "at_s": 25
+    }
+   ],
+   "start": "direct (trigger talk_to_npc)",
+   "result": {
+    "missionId": "ch04_prep_hide_the_boat",
+    "passed": true,
+    "medals": [
+     "silent_oars",
+     "whole_hull"
+    ],
+    "outcome": "trusted",
+    "seconds": 117
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_reed_bed_hindon": "not built (tile t_06_08): flat stand-in ground",
+     "loc_hindon_river_watch": "not built (tile t_06_08): flat stand-in ground",
+     "loc_hindon_tow_near": "not built (tile t_06_08): flat stand-in ground"
+    },
+    "characters": {
+     "x_vidura_boatman": "not in the roster: stand-in body b_malla",
+     "s_padati": "not built: stand-in body o_vishvaka",
+     "x_reed_fisher": "not in the roster: stand-in body balarama"
+    },
+    "props": {
+     "boat_sail_small": "no model in the preview: a plain shape",
+     "lamp_post": "no model in the preview: a plain shape",
+     "reed_bundle_x6": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "stealth-bolt": "reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it"
+   },
+   "choices": [
+    "c_fisher: trust"
+   ],
+   "prereqs": [
+    "start: flag ch04_deed_tunnel_scout.done = true",
+    "start: flag ch04.tunnel_plan = \"by_river\""
+   ],
+   "sim_s": 117,
+   "teleports": 10,
+   "skipped_km": 0,
+   "log": [
+    "[gap] characters x_vidura_boatman: not in the roster: stand-in body b_malla",
+    "[gap] props boat_sail_small: no model in the preview: a plain shape",
+    "talked to npc1",
+    "[gap] places loc_reed_bed_hindon: not built (tile t_06_08): flat stand-in ground",
+    "[gap] places loc_hindon_river_watch: not built (tile t_06_08): flat stand-in ground",
+    "[gap] props lamp_post: no model in the preview: a plain shape",
+    "[gap] characters s_padati: not built: stand-in body o_vishvaka",
+    "[gap] places loc_hindon_tow_near: not built (tile t_06_08): flat stand-in ground",
+    "the player is brought to loc_hindon_tow_near",
+    "the player is brought to loc_hindon_tow_near",
+    "[gap] props reed_bundle_x6: no model in the preview: a plain shape",
+    "[gap] characters x_reed_fisher: not in the roster: stand-in body balarama"
+   ],
+   "seconds": 90
+  },
+  {
+   "id": "ch05_word_of_the_bride",
+   "kind": "story",
+   "chapter": 5,
+   "title": "Word of the Bride",
+   "stages": 10,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch05_word_of_the_bride_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage briefing"
+    },
+    {
+     "file": "shots/ch05_word_of_the_bride_2_mid.jpg",
+     "note": "stage slip_away: skipping c_potters_house"
+    },
+    {
+     "file": "shots/ch05_word_of_the_bride_4_end.jpg",
+     "note": "passed: stage the_king - skipping c_kurus_prosper"
+    }
+   ],
+   "load_s": 24,
+   "stage": "the_king",
+   "stages_reached": [
+    "briefing",
+    "shadow_prince",
+    "listen",
+    "overheard",
+    "slip_away",
+    "home",
+    "tell_vidura",
+    "the_hall",
+    "the_king"
+   ],
+   "objectives": [],
+   "why": "skipping c_kurus_prosper",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch05_word_of_the_bride",
+    "passed": true,
+    "medals": [
+     "shadow",
+     "word_perfect",
+     "closed_mouth",
+     "quiet_steps"
+    ],
+    "outcome": "secret_kept",
+    "seconds": 251
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kampilya_steps": "not built (tile t_13_03): flat stand-in ground",
+     "loc_potter_house": "not built (tile t_12_03): flat stand-in ground",
+     "loc_svayamvara_field": "not built (tile t_13_02): flat stand-in ground"
+    },
+    "characters": {
+     "dog_village": "not built: stand-in body satyaki",
+     "s_spy": "not built: stand-in body uluka"
+    },
+    "props": {
+     "thatch_eaves_dark": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_sharada: keep"
+   ],
+   "prereqs": [
+    "start: flag ch05_karna_at_the_bow.done = true"
+   ],
+   "sim_s": 255,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kampilya_steps: not built (tile t_13_03): flat stand-in ground",
+    "hero: p_sainik -> p_vasanti mission ch05_word_of_the_bride",
+    "[gap] places loc_potter_house: not built (tile t_12_03): flat stand-in ground",
+    "[gap] places loc_svayamvara_field: not built (tile t_13_02): flat stand-in ground",
+    "the player is brought to loc_svayamvara_field",
+    "road of follow_prince cut: 1063 m, on to loc_potter_house from 115 m",
+    "[gap] props thatch_eaves_dark: no model in the preview: a plain shape",
+    "[gap] characters dog_village: not built: stand-in body satyaki",
+    "[gap] characters s_spy: not built: stand-in body uluka",
+    "the player is brought to loc_market_lane",
+    "minigame recite_message: won (0 wins, 0 mistakes)"
+   ],
+   "seconds": 92
+  },
+  {
+   "id": "ch07_gifts_for_the_hall",
+   "kind": "story",
+   "chapter": 7,
+   "title": "Gifts for the Hall",
+   "stages": 9,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_gifts_for_the_hall_1_start.jpg",
+     "note": "started (start blip (E)), stage orders"
+    },
+    {
+     "file": "shots/ch07_gifts_for_the_hall_2_mid.jpg",
+     "note": "stage the_gate: fighting npc_x_gift_thieves_old (hp -24)"
+    },
+    {
+     "file": "shots/ch07_gifts_for_the_hall_4_end.jpg",
+     "note": "passed: stage report - skipping c_report"
+    }
+   ],
+   "load_s": 27,
+   "stage": "report",
+   "stages_reached": [
+    "orders",
+    "to_the_stables",
+    "the_kings_road",
+    "road_thieves",
+    "the_gate",
+    "the_wonders",
+    "the_sage",
+    "home_road",
+    "report"
+   ],
+   "objectives": [],
+   "why": "skipping c_report",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch07_gifts_for_the_hall",
+    "passed": true,
+    "medals": [
+     "fast_road",
+     "whole_jars",
+     "no_blood"
+    ],
+    "outcome": "told_all",
+    "seconds": 38
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_indraprastha": "not built (tile t_05_06): flat stand-in ground",
+     "loc_indraprastha_east": "not built (tile t_05_06): flat stand-in ground",
+     "loc_maya_sabha": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_crystal_floor": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_lotus_pool": "not built (tile t_05_07): flat stand-in ground",
+     "loc_hall_painted_door": "not built (tile t_05_07): flat stand-in ground"
+    },
+    "characters": {
+     "x_gift_thieves_tall": "not in the roster: stand-in body sanjaya",
+     "x_gift_thieves_old": "not in the roster: stand-in body o_w_old_charioteer",
+     "s_doorkeeper": "not built: stand-in body jimuta",
+     "a_priest": "not built: stand-in body o_dridha",
+     "s_palace_guard": "not built: stand-in body o_matsya_chamberlain",
+     "s_herald": "not built: stand-in body o_ashu"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_report: tell_all"
+   ],
+   "prereqs": [
+    "start: flag ch07_timber_for_the_hall.done = true"
+   ],
+   "sim_s": 39,
+   "teleports": 8,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_bhanu mission ch07_gifts_for_the_hall",
+    "autopilot: jump refused, walking: no way to 9.25,9.25 (9.2500,9.2500: ends 8 m short)",
+    "[gap] places loc_indraprastha: not built (tile t_05_06): flat stand-in ground",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him",
+    "[gap] characters x_gift_thieves_tall: not in the roster: stand-in body sanjaya",
+    "[gap] places loc_indraprastha_east: not built (tile t_05_06): flat stand-in ground",
+    "[gap] characters x_gift_thieves_old: not in the roster: stand-in body o_w_old_charioteer",
+    "[gap] places loc_maya_sabha: not built (tile t_05_07): flat stand-in ground",
+    "[gap] characters s_doorkeeper: not built: stand-in body jimuta",
+    "talked to npc6",
+    "[gap] places loc_hall_crystal_floor: not built (tile t_05_07): flat stand-in ground",
+    "[gap] characters a_priest: not built: stand-in body o_dridha",
+    "[gap] characters s_palace_guard: not built: stand-in body o_matsya_chamberlain",
+    "[gap] places loc_hall_lotus_pool: not built (tile t_05_07): flat stand-in ground",
+    "[gap] places loc_hall_painted_door: not built (tile t_05_07): flat stand-in ground",
+    "[gap] characters s_herald: not built: stand-in body o_ashu",
+    "talked to npc12"
+   ],
+   "seconds": 95
+  }
+ ]
+}

@@ -1,0 +1,461 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 1500,
+ "started": "2027-01-01T04:26:07.136Z",
+ "seconds": 294,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch04_ashes_of_varanavata",
+   "kind": "story",
+   "chapter": 4,
+   "title": "Ashes of Varanavata",
+   "stages": 10,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch04_ashes_of_varanavata_1_start.jpg",
+     "note": "started (direct (trigger mission_passed)), stage dawn"
+    },
+    {
+     "file": "shots/ch04_ashes_of_varanavata_2_mid.jpg",
+     "note": "stage road_home: skipping c_six_lie"
+    },
+    {
+     "file": "shots/ch04_ashes_of_varanavata_4_end.jpg",
+     "note": "passed: stage report - skipping c_water"
+    }
+   ],
+   "load_s": 22,
+   "stage": "report",
+   "stages_reached": [
+    "dawn",
+    "cover_miner",
+    "the_count",
+    "six_it_is",
+    "road_home",
+    "the_court",
+    "report"
+   ],
+   "objectives": [],
+   "why": "skipping c_water",
+   "fails": [],
+   "start": "direct (trigger mission_passed)",
+   "result": {
+    "missionId": "ch04_ashes_of_varanavata",
+    "passed": true,
+    "medals": [
+     "lost_tail",
+     "clean_ash",
+     "still"
+    ],
+    "outcome": "plain",
+    "seconds": 189
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "a_townswoman": "not built: stand-in body sudeshna",
+     "a_townsman": "not built: stand-in body b_merchant",
+     "a_elder": "not built: stand-in body b_padati_old",
+     "s_spy": "not built: stand-in body uluka"
+    },
+    "props": {
+     "clay_lamps_x6": "no model in the preview: a plain shape",
+     "ash_footprints": "no model in the preview: a plain shape",
+     "planks": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "stealth-bolt": "reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it",
+    "talk-direct": "the TalkedTo of E was sent for him: npc_vidura is not offered, nobody is: ch04_ashes_of_varanavata/report to_vidura_room"
+   },
+   "choices": [
+    "c_kanaka: wail",
+    "c_the_six: tried",
+    "c_report: no_one"
+   ],
+   "prereqs": [
+    "start: flag ch04_escort_to_varanavata.done = true",
+    "start: flag ch04_deed_the_tunnel.done = true"
+   ],
+   "sim_s": 189,
+   "teleports": 3,
+   "skipped_km": 0,
+   "log": [
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called vidura",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called duryodhana",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called shakuni",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called kanaka2",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called ash_prints_1",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called ash_prints_2",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called ash_prints_3",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called obj_hole_board",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called obj_six_lamps",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called lac_house_big",
+    "the player is brought to loc_sabha_hall",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called townswoman",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called townsman",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called elder",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called miner",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called captain",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called kanaka_rider",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called ash_prints_1",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called ash_prints_2",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called ash_prints_3",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called obj_hole_board",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called obj_six_lamps",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called obj_attendants_cart",
+    "[mission ch04_ashes_of_varanavata] despawn: nothing called lac_house_big",
+    "the player is brought to loc_vidura_house"
+   ],
+   "seconds": 77
+  },
+  {
+   "id": "ch04_words_in_a_strange_tongue",
+   "kind": "story",
+   "chapter": 4,
+   "title": "Words in a Strange Tongue",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch04_words_in_a_strange_tongue_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage briefing"
+    },
+    {
+     "file": "shots/ch04_words_in_a_strange_tongue_2_mid.jpg",
+     "note": "stage find_kanaka: catch_boy: following obj_boy"
+    },
+    {
+     "file": "shots/ch04_words_in_a_strange_tongue_4_end.jpg",
+     "note": "passed: stage join_train - follow_cart: following obj_kunti_cart"
+    }
+   ],
+   "load_s": 28,
+   "stage": "join_train",
+   "stages_reached": [
+    "briefing",
+    "to_gate",
+    "the_boy",
+    "find_kanaka",
+    "the_words",
+    "join_train"
+   ],
+   "objectives": [],
+   "why": "follow_cart: following obj_kunti_cart",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch04_words_in_a_strange_tongue",
+    "passed": true,
+    "medals": [
+     "quick_boy"
+    ],
+    "outcome": "suspicious",
+    "seconds": 50
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "a_townsman": "not built: stand-in body b_merchant",
+     "a_townswoman": "not built: stand-in body sudeshna",
+     "x_seller_jasmine": "not in the roster: stand-in body b_noble_young",
+     "x_seller_marigold": "not in the roster: stand-in body uluka",
+     "x_seller_lotus": "not in the roster: stand-in body kichaka",
+     "x_kanaka_boy": "not in the roster: stand-in body b_malla",
+     "s_queen_attendants": "not built: stand-in body kripi"
+    },
+    "props": {},
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_distract: spill"
+   ],
+   "prereqs": [
+    "start: flag ch04_horses_for_varanavata.done = true"
+   ],
+   "sim_s": 54,
+   "teleports": 3,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_vasanti mission ch04_words_in_a_strange_tongue",
+    "[gap] characters a_townsman: not built: stand-in body b_merchant",
+    "[gap] characters a_townswoman: not built: stand-in body sudeshna",
+    "[gap] characters x_seller_jasmine: not in the roster: stand-in body b_noble_young",
+    "[gap] characters x_seller_marigold: not in the roster: stand-in body uluka",
+    "[gap] characters x_seller_lotus: not in the roster: stand-in body kichaka",
+    "[gap] characters x_kanaka_boy: not in the roster: stand-in body b_malla",
+    "the player is brought to loc_hastinapura_west_gate",
+    "talked to npc5",
+    "[gap] characters s_queen_attendants: not built: stand-in body kripi",
+    "road of follow_cart cut: 399 m, on to loc_great_banyan_kuru from 60 m"
+   ],
+   "seconds": 72
+  },
+  {
+   "id": "ch06_picket_at_the_fire",
+   "kind": "story",
+   "chapter": 6,
+   "title": "Picket at the Fire",
+   "stages": 10,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch06_picket_at_the_fire_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage muster"
+    },
+    {
+     "file": "shots/ch06_picket_at_the_fire_2_mid.jpg",
+     "note": "stage run_north: hold_fields: holding on (50 / 50 s)"
+    },
+    {
+     "file": "shots/ch06_picket_at_the_fire_4_end.jpg",
+     "note": "passed: stage report - waiting for the stage to end"
+    }
+   ],
+   "load_s": 23,
+   "stage": "report",
+   "stages_reached": [
+    "muster",
+    "firebreak",
+    "sparks",
+    "wind_turns",
+    "run_north",
+    "the_family",
+    "river_path",
+    "the_rain",
+    "report"
+   ],
+   "objectives": [],
+   "why": "waiting for the stage to end",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch06_picket_at_the_fire",
+    "passed": true,
+    "medals": [
+     "fast_break",
+     "green_barley",
+     "quick_water"
+    ],
+    "outcome": "spared",
+    "seconds": 264
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_settlers_grama": "not built (tile t_05_05): flat stand-in ground",
+     "loc_khandava_fire_line": "not built (tile t_05_08): flat stand-in ground",
+     "loc_khandava_firebreak": "not built (tile t_05_08): flat stand-in ground",
+     "loc_khandava_edge": "not built (tile t_05_08): flat stand-in ground",
+     "loc_khandava_water": "not built (tile t_05_08): flat stand-in ground",
+     "loc_maya_escape": "not built (tile t_06_10): flat stand-in ground",
+     "loc_maya_fire": "not built (tile t_06_10): flat stand-in ground",
+     "loc_ip_ferry": "not built (tile t_06_07): flat stand-in ground"
+    },
+    "characters": {
+     "s_padati": "not built: stand-in body o_w_ascetic",
+     "a_naga": "not built: stand-in body jarasandha",
+     "a_elder": "not built: stand-in body b_padati_old"
+    },
+    "props": {
+     "brush_stretch_8": "no model in the preview: a plain shape",
+     "barley_fields_edge": "no model in the preview: a plain shape",
+     "water_jar_clay": "no model in the preview: a plain shape",
+     "escort_group_2": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_family: let_pass"
+   ],
+   "prereqs": [
+    "start: flag ch06_warn_the_naga_village.done = true"
+   ],
+   "sim_s": 268,
+   "teleports": 27,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_settlers_grama: not built (tile t_05_05): flat stand-in ground",
+    "[gap] places loc_khandava_fire_line: not built (tile t_05_08): flat stand-in ground",
+    "[gap] places loc_khandava_firebreak: not built (tile t_05_08): flat stand-in ground",
+    "[gap] characters s_padati: not built: stand-in body o_w_ascetic",
+    "the player is brought to loc_khandava_firebreak",
+    "[gap] props brush_stretch_8: no model in the preview: a plain shape",
+    "[gap] places loc_khandava_edge: not built (tile t_05_08): flat stand-in ground",
+    "[gap] props barley_fields_edge: no model in the preview: a plain shape",
+    "[gap] places loc_khandava_water: not built (tile t_05_08): flat stand-in ground",
+    "[gap] props water_jar_clay: no model in the preview: a plain shape",
+    "water_jars_2: 1.0 m aside, it lay in something",
+    "water_jars_3: 1.0 m aside, it lay in something",
+    "[gap] places loc_maya_escape: not built (tile t_06_10): flat stand-in ground",
+    "[gap] places loc_maya_fire: not built (tile t_06_10): flat stand-in ground",
+    "[gap] characters a_naga: not built: stand-in body jarasandha",
+    "[gap] characters a_elder: not built: stand-in body b_padati_old",
+    "the player is brought to loc_khandava_firebreak",
+    "[gap] places loc_ip_ferry: not built (tile t_06_07): flat stand-in ground",
+    "[gap] props escort_group_2: no model in the preview: a plain shape",
+    "the player is brought to loc_khandava_firebreak",
+    "the player is brought to loc_settlers_grama",
+    "talked to npc20"
+   ],
+   "seconds": 72
+  },
+  {
+   "id": "ch07_the_freed_kings",
+   "kind": "story",
+   "chapter": 7,
+   "title": "The Freed Kings",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_the_freed_kings_1_start.jpg",
+     "note": "started (direct (trigger mission_passed)), stage the_charge"
+    },
+    {
+     "file": "shots/ch07_the_freed_kings_2_mid.jpg",
+     "note": "stage the_ferry: skipping c_beaten"
+    },
+    {
+     "file": "shots/ch07_the_freed_kings_4_end.jpg",
+     "note": "passed: stage the_hall - skipping c_hall"
+    }
+   ],
+   "load_s": 20,
+   "stage": "the_hall",
+   "stages_reached": [
+    "the_charge",
+    "valley_road",
+    "the_bar",
+    "loyalists",
+    "let_pass",
+    "the_ferry",
+    "fever_night",
+    "the_ring",
+    "to_indraprastha",
+    "the_hall"
+   ],
+   "objectives": [],
+   "why": "skipping c_hall",
+   "fails": [],
+   "start": "direct (trigger mission_passed)",
+   "result": {
+    "missionId": "ch07_the_freed_kings",
+    "passed": true,
+    "medals": [
+     "soft_hands",
+     "three_kings",
+     "calm_waters",
+     "no_kill"
+    ],
+    "outcome": "took_ring",
+    "seconds": 282
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_hot_springs": "not built (tile t_20_13): flat stand-in ground",
+     "loc_valley_start": "not built (tile t_19_13): flat stand-in ground",
+     "loc_valley_behind": "not built (tile t_19_13): flat stand-in ground",
+     "loc_valley_far": "not built (tile t_19_13): flat stand-in ground",
+     "loc_valley_stop": "not built (tile t_19_13): flat stand-in ground",
+     "loc_valley_car": "not built (tile t_19_13): flat stand-in ground",
+     "loc_valley_bar": "not built (tile t_19_13): flat stand-in ground",
+     "loc_valley_captain": "not built (tile t_19_13): flat stand-in ground",
+     "loc_valley_man_1": "not built (tile t_19_13): flat stand-in ground",
+     "loc_valley_man_2": "not built (tile t_19_13): flat stand-in ground",
+     "loc_valley_king": "not built (tile t_19_13): flat stand-in ground",
+     "loc_valley_king_2": "not built (tile t_19_13): flat stand-in ground",
+     "loc_valley_king_3": "not built (tile t_19_13): flat stand-in ground",
+     "loc_valley_duel": "not built (tile t_19_13): flat stand-in ground",
+     "loc_ferry_car": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_ferry": "not built (tile t_13_03): flat stand-in ground",
+     "loc_ferry_king": "not built (tile t_13_03): flat stand-in ground",
+     "loc_ferry_king_2": "not built (tile t_13_03): flat stand-in ground",
+     "loc_ferry_king_3": "not built (tile t_13_03): flat stand-in ground",
+     "loc_ferry_hero": "not built (tile t_13_03): flat stand-in ground",
+     "loc_ferry_landing_far": "not built (tile t_13_03): flat stand-in ground",
+     "loc_fever_bed": "not built (tile t_09_06): flat stand-in ground",
+     "loc_fever_car": "not built (tile t_09_06): flat stand-in ground",
+     "loc_kampilya_steps": "not built (tile t_13_03): flat stand-in ground",
+     "loc_doab_waystation": "not built (tile t_09_06): flat stand-in ground",
+     "loc_fever_2": "not built (tile t_09_06): flat stand-in ground",
+     "loc_fever_3": "not built (tile t_09_06): flat stand-in ground",
+     "loc_maya_sabha": "not built (tile t_05_07): flat stand-in ground"
+    },
+    "characters": {
+     "x_captive_king": "not in the roster: stand-in body o_vishvaka",
+     "x_captive_king_old": "not in the roster: stand-in body b_townsman_2",
+     "x_captive_king_grey": "not in the roster: stand-in body o_dridha",
+     "s_rathin": "not built: stand-in body b_padati_old",
+     "x_loyal_captain": "not in the roster: stand-in body kichaka",
+     "x_magadha_loyalist_tall": "not in the roster: stand-in body drupada",
+     "x_magadha_loyalist_old": "not in the roster: stand-in body o_suketu",
+     "s_navika": "not built: stand-in body b_padati_2"
+    },
+    "props": {},
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "the TalkedTo of E was sent for him: npc_x_loyal_captain is not offered, nobody is: ch07_the_freed_kings/the_bar answer_captain"
+   },
+   "choices": [
+    "c_bar: refuse",
+    "c_ring: take"
+   ],
+   "prereqs": [
+    "start: flag ch07_the_road_to_girivraja.done = true",
+    "start: flag ch07_deed_captive_kings.done = true"
+   ],
+   "sim_s": 287,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "[mission ch07_the_freed_kings] despawn: nothing called draupadi",
+    "[gap] places loc_fever_car: not built (tile t_09_06): flat stand-in ground",
+    "[gap] places loc_kampilya_steps: not built (tile t_13_03): flat stand-in ground",
+    "[gap] places loc_doab_waystation: not built (tile t_09_06): flat stand-in ground",
+    "[gap] places loc_fever_2: not built (tile t_09_06): flat stand-in ground",
+    "[gap] places loc_fever_3: not built (tile t_09_06): flat stand-in ground",
+    "the player is brought to loc_doab_waystation",
+    "talked to npc34",
+    "talked to npc34",
+    "[mission ch07_the_freed_kings] despawn: nothing called shona",
+    "[mission ch07_the_freed_kings] despawn: nothing called physician",
+    "[mission ch07_the_freed_kings] despawn: nothing called pursuers_1",
+    "[mission ch07_the_freed_kings] despawn: nothing called pursuers_2",
+    "[mission ch07_the_freed_kings] despawn: nothing called loyal_captain",
+    "[mission ch07_the_freed_kings] despawn: nothing called man_1",
+    "[mission ch07_the_freed_kings] despawn: nothing called man_2",
+    "[mission ch07_the_freed_kings] despawn: nothing called loyalists_1",
+    "[mission ch07_the_freed_kings] despawn: nothing called obj_fallen_tree",
+    "[mission ch07_the_freed_kings] despawn: nothing called ferrymen",
+    "[mission ch07_the_freed_kings] despawn: nothing called fire_healer",
+    "[mission ch07_the_freed_kings] despawn: nothing called yudhishthira",
+    "[mission ch07_the_freed_kings] despawn: nothing called krishna",
+    "[mission ch07_the_freed_kings] despawn: nothing called draupadi",
+    "[gap] places loc_maya_sabha: not built (tile t_05_07): flat stand-in ground",
+    "the player is brought to loc_fever_car"
+   ],
+   "seconds": 72
+  }
+ ]
+}

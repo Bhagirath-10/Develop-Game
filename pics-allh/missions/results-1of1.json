@@ -1,0 +1,396 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 1500,
+ "started": "2027-01-01T04:13:18.634Z",
+ "seconds": 403,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch04_deed_the_tunnel",
+   "kind": "deed",
+   "chapter": 4,
+   "title": "The Last Feast",
+   "stages": 19,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch04_deed_the_tunnel_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage the_plan"
+    },
+    {
+     "file": "shots/ch04_deed_the_tunnel_2_mid.jpg",
+     "note": "stage forest_path: break_wall: at the last earth"
+    },
+    {
+     "file": "shots/ch04_deed_the_tunnel_4_end.jpg",
+     "note": "passed: stage be_seen - waiting for the stage to end"
+    }
+   ],
+   "load_s": 32,
+   "stage": "be_seen",
+   "stages_reached": [
+    "the_plan",
+    "last_earth",
+    "feast",
+    "captain",
+    "led_off",
+    "under_floor",
+    "the_fire",
+    "the_run",
+    "the_beam",
+    "forest_path",
+    "the_bank",
+    "captain_back",
+    "boatman",
+    "be_seen"
+   ],
+   "objectives": [],
+   "why": "waiting for the stage to end",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch04_deed_the_tunnel",
+    "passed": true,
+    "medals": [
+     "no_alarm",
+     "before_light",
+     "beam_high",
+     "none_hurt",
+     "right_word",
+     "best_crew"
+    ],
+    "outcome": "unseen",
+    "seconds": 454
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "s_palace_guard": "not built: stand-in body o_matsya_chamberlain",
+     "s_queen_attendants": "not built: stand-in body kripi",
+     "s_padati": "not built: stand-in body o_vishvaka",
+     "a_nishada": "not built: stand-in body o_dirghabahu",
+     "a_townsman": "not built: stand-in body b_merchant",
+     "s_spy": "not built: stand-in body uluka",
+     "x_vidura_boatman": "not in the roster: stand-in body b_malla"
+    },
+    "props": {
+     "basket_earth_full_x8": "no model in the preview: a plain shape",
+     "planks": "no model in the preview: a plain shape",
+     "water_jar_x2": "no model in the preview: a plain shape",
+     "group_pandavas_kunti": "no model in the preview: a plain shape",
+     "torch_post": "no model in the preview: a plain shape",
+     "water_jar_x3": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "missing:obj_last_earth": "hit_targets: 'obj_last_earth' was never spawned by the mission"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "the TalkedTo of E was sent for him: npc_s_padati is not offered, nobody is: ch04_deed_the_tunnel/feast pour",
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)"
+   },
+   "choices": [
+    "approach: under_earth (its prep missions not passed)",
+    "crew miner: npc_khanaka",
+    "crew boatman: npc_x_vidura_boatman",
+    "crew scout: npc_o_kshema",
+    "c_riddle: earth"
+   ],
+   "prereqs": [
+    "start: flag ch04_deed_tunnel_scout.done = true",
+    "start: ch04_prep_guard_watches counted as passed"
+   ],
+   "sim_s": 458,
+   "teleports": 18,
+   "skipped_km": 2.4,
+   "log": [
+    "[mission ch04_deed_the_tunnel] despawn: nothing called guest_mother",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called guest_1",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called guest_2",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called guest_3",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called guest_4",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called guest_5",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called fire_runners",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called river_watch",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called feast_1",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called feast_2",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called scout_1",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called scout_2",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called priests",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called obj_earth_baskets",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called obj_vidura_boat",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called obj_pandava_family",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called obj_door_bar",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called obj_water_jars",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called obj_fire_jars",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called obj_horses",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called obj_post_1",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called obj_post_2",
+    "[mission ch04_deed_the_tunnel] despawn: nothing called lac_house_big",
+    "[gap] props water_jar_x3: no model in the preview: a plain shape",
+    "the player is brought to loc_varanavata"
+   ],
+   "seconds": 117
+  },
+  {
+   "id": "ch05_a_stall_in_the_market",
+   "kind": "story",
+   "chapter": 5,
+   "title": "A Stall in the Market",
+   "stages": 4,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch05_a_stall_in_the_market_1_start.jpg",
+     "note": "started (start blip (E)), stage brief"
+    },
+    {
+     "file": "shots/ch05_a_stall_in_the_market_2_mid.jpg",
+     "note": "stage flowers: skipping c_brief"
+    },
+    {
+     "file": "shots/ch05_a_stall_in_the_market_4_end.jpg",
+     "note": "passed: stage cutpurse - catch_cutpurse: following obj_cutpurse"
+    }
+   ],
+   "load_s": 38,
+   "stage": "cutpurse",
+   "stages_reached": [
+    "brief",
+    "flowers",
+    "market",
+    "cutpurse"
+   ],
+   "objectives": [],
+   "why": "catch_cutpurse: following obj_cutpurse",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch05_a_stall_in_the_market",
+    "passed": true,
+    "medals": [
+     "early",
+     "quick_purse"
+    ],
+    "outcome": "plain",
+    "seconds": 39
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kampilya_ferry": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_steps": "not built (tile t_13_03): flat stand-in ground",
+     "loc_kampilya_market": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kampilya_well": "not built (tile t_12_03): flat stand-in ground",
+     "loc_kampilya_streets": "not built (tile t_12_03): flat stand-in ground"
+    },
+    "characters": {
+     "x_market_headman": "not in the roster: stand-in body vidura",
+     "x_flower_girl": "not in the roster: stand-in body o_nila",
+     "x_gandhari_blue": "not in the roster: stand-in body town_chowki_veeru",
+     "x_gandhari_grey": "not in the roster: stand-in body o_vishvaka",
+     "x_market_cutpurse": "not in the roster: stand-in body b_steward"
+    },
+    "props": {
+     "flower_baskets": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "the TalkedTo of E was sent for him: npc_x_market_headman is not offered, nobody is: ch05_a_stall_in_the_market/market meet_headman"
+   },
+   "choices": [
+    "c_headman: pay"
+   ],
+   "prereqs": [
+    "start: flag ch05_the_kings_camp.done = true"
+   ],
+   "sim_s": 40,
+   "teleports": 29,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kampilya_ferry: not built (tile t_13_03): flat stand-in ground",
+    "hero: p_sainik -> p_vasanti mission ch05_a_stall_in_the_market",
+    "[gap] places loc_kampilya_steps: not built (tile t_13_03): flat stand-in ground",
+    "[gap] props flower_baskets: no model in the preview: a plain shape",
+    "[gap] places loc_kampilya_market: not built (tile t_13_02): flat stand-in ground",
+    "[gap] characters x_market_headman: not in the roster: stand-in body vidura",
+    "[gap] characters x_flower_girl: not in the roster: stand-in body o_nila",
+    "[gap] places loc_kampilya_well: not built (tile t_12_03): flat stand-in ground",
+    "[gap] characters x_gandhari_blue: not in the roster: stand-in body town_chowki_veeru",
+    "[gap] characters x_gandhari_grey: not in the roster: stand-in body o_vishvaka",
+    "[gap] characters x_market_cutpurse: not in the roster: stand-in body b_steward",
+    "[gap] places loc_kampilya_streets: not built (tile t_12_03): flat stand-in ground"
+   ],
+   "seconds": 92
+  },
+  {
+   "id": "ch06_prep_dugouts_for_the_nagas",
+   "kind": "prep",
+   "chapter": 6,
+   "title": "Warn the Naga Village: Dugouts",
+   "stages": 2,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch06_prep_dugouts_for_the_nagas_1_start.jpg",
+     "note": "started (start blip (E)), stage the_ferry"
+    },
+    {
+     "file": "shots/ch06_prep_dugouts_for_the_nagas_2_mid.jpg",
+     "note": "stage the_ford: waiting for the stage to end"
+    },
+    {
+     "file": "shots/ch06_prep_dugouts_for_the_nagas_4_end.jpg",
+     "note": "passed: stage the_ford - skipping c_boats"
+    }
+   ],
+   "load_s": 29,
+   "stage": "the_ford",
+   "stages_reached": [
+    "the_ferry",
+    "the_ford"
+   ],
+   "objectives": [],
+   "why": "skipping c_boats",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch06_prep_dugouts_for_the_nagas",
+    "passed": true,
+    "medals": [],
+    "outcome": "done",
+    "seconds": 3
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_ip_ferry": "not built (tile t_06_07): flat stand-in ground",
+     "loc_khandava_reed_ford": "not built (tile t_06_08): flat stand-in ground"
+    },
+    "characters": {
+     "s_navika": "not built: stand-in body b_padati_2"
+    },
+    "props": {
+     "fish_net_x3": "no model in the preview: a plain shape",
+     "dugout_boats_3": "no model in the preview: a plain shape",
+     "boat_dugout": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {},
+   "choices": [],
+   "prereqs": [
+    "start: flag ch06_race_of_the_new_city.done = true"
+   ],
+   "sim_s": 4,
+   "teleports": 26,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_ip_ferry: not built (tile t_06_07): flat stand-in ground",
+    "[gap] characters s_navika: not built: stand-in body b_padati_2",
+    "[gap] props fish_net_x3: no model in the preview: a plain shape",
+    "[gap] props dugout_boats_3: no model in the preview: a plain shape",
+    "obj_fish_nets: 1.0 m aside, it lay in something",
+    "[gap] places loc_khandava_reed_ford: not built (tile t_06_08): flat stand-in ground",
+    "[gap] props boat_dugout: no model in the preview: a plain shape",
+    "my_dugout: 2.8 m aside, it lay in something"
+   ],
+   "seconds": 71
+  },
+  {
+   "id": "ch07_the_old_singer",
+   "kind": "story",
+   "chapter": 7,
+   "title": "The Old Singer",
+   "stages": 5,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch07_the_old_singer_1_start.jpg",
+     "note": "started (start blip (E)), stage brief"
+    },
+    {
+     "file": "shots/ch07_the_old_singer_2_mid.jpg",
+     "note": "stage the_snatch: take_lute: picking up (1 left)"
+    },
+    {
+     "file": "shots/ch07_the_old_singer_4_end.jpg",
+     "note": "passed: stage the_contest - skipping c_rival"
+    }
+   ],
+   "load_s": 36,
+   "stage": "the_contest",
+   "stages_reached": [
+    "brief",
+    "lute",
+    "the_snatch",
+    "learn",
+    "the_contest"
+   ],
+   "objectives": [],
+   "why": "skipping c_rival",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch07_the_old_singer",
+    "passed": true,
+    "medals": [
+     "no_slip",
+     "quick_feet",
+     "clean_line"
+    ],
+    "outcome": "plain",
+    "seconds": 79
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_lute_mender": "not in the roster: stand-in body o_dridha",
+     "x_lute_thief": "not in the roster: stand-in body uttara",
+     "x_court_bard": "not in the roster: stand-in body b_merchant"
+    },
+    "props": {
+     "lute": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "lead:catch_boy": "follow catch_boy: npc_x_lute_thief has no pace in the data; the preview leads it at 2.3 m/s to beat the stage timer"
+    },
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "the TalkedTo of E was sent for him: npc_x_lute_mender is not offered, nobody is: ch07_the_old_singer/lute pay_mender"
+   },
+   "choices": [
+    "c_end_verse: bhishma"
+   ],
+   "prereqs": [
+    "start: flag ch06.done = true"
+   ],
+   "sim_s": 83,
+   "teleports": 5,
+   "skipped_km": 0,
+   "log": [
+    "autopilot: jump refused, : no way to 9.25,9.25 (9.2503,9.2506: ends 9 m short)",
+    "hero: p_sainik -> p_bhanu mission ch07_the_old_singer",
+    "[gap] characters x_lute_mender: not in the roster: stand-in body o_dridha",
+    "[gap] props lute: no model in the preview: a plain shape",
+    "[gap] characters x_lute_thief: not in the roster: stand-in body uttara",
+    "[gap] systems lead:catch_boy: follow catch_boy: npc_x_lute_thief has no pace in the data; the preview leads it at 2.3 m/s to beat the stage timer",
+    "[gap] characters x_court_bard: not in the roster: stand-in body b_merchant",
+    "minigame recite_message: won (0 wins, 0 mistakes)"
+   ],
+   "seconds": 121
+  }
+ ]
+}

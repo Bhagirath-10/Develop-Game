@@ -1,0 +1,337 @@
+{
+ "shard": "1/1",
+ "quality": "low",
+ "limit_s": 1500,
+ "started": "2027-01-01T05:19:54.817Z",
+ "seconds": 379,
+ "crashed": null,
+ "results": [
+  {
+   "id": "ch04_horses_for_varanavata",
+   "kind": "story",
+   "chapter": 4,
+   "title": "Horses for Varanavata",
+   "stages": 7,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch04_horses_for_varanavata_1_start.jpg",
+     "note": "started (start blip (E)), stage brief"
+    },
+    {
+     "file": "shots/ch04_horses_for_varanavata_2_mid.jpg",
+     "note": "stage judge: catch_groom: following npc_x_pin_groom"
+    },
+    {
+     "file": "shots/ch04_horses_for_varanavata_4_end.jpg",
+     "note": "passed: stage gate - skipping c_end"
+    }
+   ],
+   "load_s": 37,
+   "stage": "gate",
+   "stages_reached": [
+    "brief",
+    "stables",
+    "thief",
+    "judge",
+    "the_buyer",
+    "fodder",
+    "gate"
+   ],
+   "objectives": [],
+   "why": "skipping c_end",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch04_horses_for_varanavata",
+    "passed": true,
+    "medals": [
+     "before_dusk",
+     "caught",
+     "shadow_buyer"
+    ],
+    "outcome": "steady",
+    "seconds": 82
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {},
+    "characters": {
+     "x_stable_master": "not in the roster: stand-in body o_dridha",
+     "x_pin_groom": "not in the roster: stand-in body o_kshema",
+     "x_pin_buyer": "not in the roster: stand-in body virata",
+     "a_cook": "not built: stand-in body o_krita",
+     "a_physician": "not built: stand-in body dhrishtaketu",
+     "s_karmara": "not built: stand-in body shveta",
+     "a_horse_trader": "not built: stand-in body o_w_ascetic"
+    },
+    "props": {
+     "clue_marker_group_3": "no model in the preview: a plain shape",
+     "fodder_bundles": "no model in the preview: a plain shape"
+    },
+    "systems": {
+     "vehicle": "no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+    },
+    "notes": []
+   },
+   "notes": {},
+   "choices": [
+    "c_groom: master",
+    "c_pair: steady"
+   ],
+   "prereqs": [
+    "start: flag ch04_purochanas_mule_car.done = true"
+   ],
+   "sim_s": 83,
+   "teleports": 33,
+   "skipped_km": 0,
+   "log": [
+    "hero: p_sainik -> p_bhanu mission ch04_horses_for_varanavata",
+    "[gap] characters x_stable_master: not in the roster: stand-in body o_dridha",
+    "[gap] props clue_marker_group_3: no model in the preview: a plain shape",
+    "talked to npc2",
+    "place loc_royal_stables: designed spot under a house, moved 1.5 m to open ground",
+    "obj_chariots: a house stood there when it was put down; now 1.5 m on, clear of what stands there",
+    "[gap] characters x_pin_groom: not in the roster: stand-in body o_kshema",
+    "[gap] characters x_pin_buyer: not in the roster: stand-in body virata",
+    "[gap] characters a_cook: not built: stand-in body o_krita",
+    "[gap] characters a_physician: not built: stand-in body dhrishtaketu",
+    "[gap] characters s_karmara: not built: stand-in body shveta",
+    "[gap] characters a_horse_trader: not built: stand-in body o_w_ascetic",
+    "road of tail_buyer cut: 436 m, on to loc_shakuni_house from 42 m",
+    "[gap] props fodder_bundles: no model in the preview: a plain shape",
+    "[gap] systems vehicle: no driving or riding: drive_chariot puts the player on the vehicle, which moves with him"
+   ],
+   "seconds": 155
+  },
+  {
+   "id": "ch05_the_bow_contest",
+   "kind": "story",
+   "chapter": 5,
+   "title": "The Bow of Drupada",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch05_the_bow_contest_1_start.jpg",
+     "note": "started (start blip (E)), stage the_wager"
+    },
+    {
+     "file": "shots/ch05_the_bow_contest_2_mid.jpg",
+     "note": "stage the_brawl: skipping c_contest"
+    },
+    {
+     "file": "shots/ch05_the_bow_contest_4_end.jpg",
+     "note": "passed: stage aftermath - back_to_camp: talking to npc_o_dirghabahu"
+    }
+   ],
+   "load_s": 53,
+   "stage": "aftermath",
+   "stages_reached": [
+    "the_wager",
+    "turning_target",
+    "to_the_field",
+    "hold_the_crowd",
+    "the_contest",
+    "the_brawl",
+    "fight_guards",
+    "the_stampede",
+    "peace",
+    "aftermath"
+   ],
+   "objectives": [],
+   "why": "back_to_camp: talking to npc_o_dirghabahu",
+   "fails": [],
+   "start": "start blip (E)",
+   "result": {
+    "missionId": "ch05_the_bow_contest",
+    "passed": true,
+    "medals": [
+     "five_through",
+     "gentle_hands",
+     "quick_boy"
+    ],
+    "outcome": "with_the_kings",
+    "seconds": 184
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_kings_camp_kampilya": "not built (tile t_13_02): flat stand-in ground",
+     "loc_archery_range_p": "not built (tile t_12_02): flat stand-in ground",
+     "loc_svayamvara_field": "not built (tile t_13_02): flat stand-in ground",
+     "loc_kosala_seat": "not built (tile t_13_02): flat stand-in ground",
+     "loc_field_east_gate": "not built (tile t_13_02): flat stand-in ground"
+    },
+    "characters": {
+     "s_archer": "not built: stand-in body o_w_horse_trader",
+     "s_vassal_king": "not built: stand-in body ekalavya",
+     "a_townsman": "not built: stand-in body shatanika",
+     "a_bard": "not built: stand-in body b_boy_small",
+     "a_priest": "not built: stand-in body o_dridha",
+     "a_brahmin_student": "not built: stand-in body b_guard_palace",
+     "s_padati": "not built: stand-in body o_vishvaka",
+     "x_trampled_boy": "not in the roster: stand-in body bhagadatta"
+    },
+    "props": {
+     "royal_seat_kosala": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "talk-direct": "the TalkedTo of E was sent for him: npc_o_dirghabahu is not offered, nobody is: ch05_the_bow_contest/aftermath back_to_camp"
+   },
+   "choices": [
+    "c_order: follow"
+   ],
+   "prereqs": [
+    "start: flag ch05_fodder_at_kampilya.done = true"
+   ],
+   "sim_s": 185,
+   "teleports": 4,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_kings_camp_kampilya: not built (tile t_13_02): flat stand-in ground",
+    "[gap] places loc_archery_range_p: not built (tile t_12_02): flat stand-in ground",
+    "[gap] characters s_archer: not built: stand-in body o_w_horse_trader",
+    "[gap] places loc_svayamvara_field: not built (tile t_13_02): flat stand-in ground",
+    "arrow: straw device_mark",
+    "arrow: straw device_mark",
+    "arrow: straw device_mark",
+    "arrow: straw device_mark",
+    "arrow: straw device_mark",
+    "[gap] places loc_kosala_seat: not built (tile t_13_02): flat stand-in ground",
+    "[gap] characters s_vassal_king: not built: stand-in body ekalavya",
+    "[gap] props royal_seat_kosala: no model in the preview: a plain shape",
+    "[gap] places loc_field_east_gate: not built (tile t_13_02): flat stand-in ground",
+    "the player is brought to loc_field_east_gate",
+    "[gap] characters a_townsman: not built: stand-in body shatanika",
+    "[gap] characters a_bard: not built: stand-in body b_boy_small",
+    "[gap] characters a_priest: not built: stand-in body o_dridha",
+    "[gap] characters a_brahmin_student: not built: stand-in body b_guard_palace",
+    "[gap] characters s_padati: not built: stand-in body o_vishvaka",
+    "[gap] characters x_trampled_boy: not in the roster: stand-in body bhagadatta",
+    "the player is brought to loc_svayamvara_field"
+   ],
+   "seconds": 102
+  },
+  {
+   "id": "ch06_warn_the_naga_village",
+   "kind": "story",
+   "chapter": 6,
+   "title": "Warn the Naga Village",
+   "stages": 11,
+   "status": "passed",
+   "errors": [],
+   "screenshots": [
+    {
+     "file": "shots/ch06_warn_the_naga_village_1_start.jpg",
+     "note": "started (direct (trigger enter_blip)), stage nila_comes"
+    },
+    {
+     "file": "shots/ch06_warn_the_naga_village_2_mid.jpg",
+     "note": "stage boy_runs_back: only optional objectives open"
+    },
+    {
+     "file": "shots/ch06_warn_the_naga_village_4_end.jpg",
+     "note": "passed: stage nila_asks - skipping c_secret"
+    }
+   ],
+   "load_s": 31,
+   "stage": "nila_asks",
+   "stages_reached": [
+    "nila_comes",
+    "overlook",
+    "into_the_forest",
+    "the_headman",
+    "gather",
+    "boy_runs_back",
+    "to_the_river",
+    "nila_asks"
+   ],
+   "objectives": [],
+   "why": "skipping c_secret",
+   "fails": [],
+   "start": "direct (trigger enter_blip)",
+   "result": {
+    "missionId": "ch06_warn_the_naga_village",
+    "passed": true,
+    "medals": [
+     "ahead_of_fire",
+     "no_one_left"
+    ],
+    "outcome": "gap_kept",
+    "seconds": 159
+   },
+   "unknown": [],
+   "gaps": {
+    "places": {
+     "loc_settlers_grama": "not built (tile t_05_05): flat stand-in ground",
+     "loc_khandava_reed_ford": "not built (tile t_06_08): flat stand-in ground",
+     "loc_naga_village": "not built (tile t_05_09): flat stand-in ground",
+     "loc_naga_fire": "not built (tile t_05_09): flat stand-in ground",
+     "loc_fire_start": "not built (tile t_05_08): flat stand-in ground"
+    },
+    "characters": {
+     "x_deer": "not in the roster: stand-in body o_ashvajit",
+     "a_naga": "not built: stand-in body yudhishthira",
+     "model forest_woman": "no roster id: stand-in body radha",
+     "model forest_fighter": "no roster id: stand-in body town_chowki_veeru",
+     "model forest_woman_old": "no roster id: stand-in body o_w_cowherd_widow",
+     "model naga_boy": "no roster id: stand-in body o_kanaka",
+     "x_naga_boy": "not in the roster: stand-in body ashvatthama"
+    },
+    "props": {
+     "naga_family_groups_4": "no model in the preview: a plain shape",
+     "goat_pen_pair": "no model in the preview: a plain shape",
+     "fire_front_west": "no model in the preview: a plain shape",
+     "dugout_boats_3": "no model in the preview: a plain shape"
+    },
+    "systems": {},
+    "notes": []
+   },
+   "notes": {
+    "journey": "roads over 1.5 km are skipped to their last 200 m (as the engine's skip journey)",
+    "talk-direct": "the TalkedTo of E was sent for him: npc_a_naga is not offered, nobody is: ch06_warn_the_naga_village/the_headman speak_elder"
+   },
+   "choices": [
+    "approach: forest_paths",
+    "c_headman: whole_truth",
+    "c_secret: keep"
+   ],
+   "prereqs": [
+    "start: flag ch06_race_of_the_new_city.done = true"
+   ],
+   "sim_s": 163,
+   "teleports": 7,
+   "skipped_km": 0,
+   "log": [
+    "[gap] places loc_settlers_grama: not built (tile t_05_05): flat stand-in ground",
+    "[gap] places loc_khandava_reed_ford: not built (tile t_06_08): flat stand-in ground",
+    "road of run_overlook cut: 95 m, on to loc_khandava_overlook from 110 m",
+    "[gap] places loc_naga_village: not built (tile t_05_09): flat stand-in ground",
+    "[gap] places loc_naga_fire: not built (tile t_05_09): flat stand-in ground",
+    "[gap] characters x_deer: not in the roster: stand-in body o_ashvajit",
+    "road of to_village cut: 889 m, on to loc_naga_village from 170 m",
+    "[gap] characters a_naga: not built: stand-in body yudhishthira",
+    "[gap] props naga_family_groups_4: no model in the preview: a plain shape",
+    "[gap] characters model forest_woman: no roster id: stand-in body radha",
+    "[gap] characters model forest_fighter: no roster id: stand-in body town_chowki_veeru",
+    "[gap] characters model forest_woman_old: no roster id: stand-in body o_w_cowherd_widow",
+    "[gap] characters model naga_boy: no roster id: stand-in body o_kanaka",
+    "[gap] props goat_pen_pair: no model in the preview: a plain shape",
+    "obj_goat_pens: 2.2 m aside, it lay in something",
+    "[gap] characters x_naga_boy: not in the roster: stand-in body ashvatthama",
+    "[gap] places loc_fire_start: not built (tile t_05_08): flat stand-in ground",
+    "[gap] props fire_front_west: no model in the preview: a plain shape",
+    "[gap] props dugout_boats_3: no model in the preview: a plain shape",
+    "the player is brought to loc_naga_village",
+    "road of lead_out cut: 863 m, on to loc_serpent_pool from 170 m"
+   ],
+   "seconds": 120
+  }
+ ]
+}
