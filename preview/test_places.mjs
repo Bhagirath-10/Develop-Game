@@ -17,6 +17,7 @@ const { PLANS, layout, LandExplore, LandRoads, Group, makeSpec, LandFn, buildTre
 
 const spec = makeSpec(json('world/regions.json'), json('world/locations.json'));
 const land = new LandFn(spec);          // (it says which places have a wall, and where: spec.settlements[].walled, .wallS)
+const roadAt = (x, y) => land.sample(x, y, {}).road;
 // which missions name a place
 const used = new Map();
 for (const f of fs.readdirSync(path.join(HERE, '../game/missions')).filter((x) => x.endsWith('.json'))) { const t = fs.readFileSync(path.join(HERE, '../game/missions', f), 'utf8'); for (const m of new Set(t.match(/\bloc_[a-z0-9_]+/g) || [])) { if (!used.has(m)) used.set(m, []); used.get(m).push(f.replace('.json', '')); } }
@@ -27,7 +28,7 @@ const inside = (b, x, y, pad) => { const c = Math.cos(b.rot), s = Math.sin(b.rot
 let failed = 0, seen = 0; const bad = [];
 for (const s of spec.settlements) for (const chapter of s.kind === 'war_camp' ? [1, 13] : [1]) {
   const reach = s.size * 0.5 + 0.1, here = spec.spots.filter((p) => p[3] && Math.abs(p[0] - s.x) < reach && Math.abs(p[1] - s.y) < reach && !built(p[0], p[1])); if (!here.length || built(s.x, s.y)) continue;
-  const L = layout(s, chapter, spec.spots, (x, y) => land.height(x, y)), H = Math.ceil(L.R + 40), N = 2 * H + 1, free = new Uint8Array(N * N).fill(1);
+  const L = layout(s, chapter, spec.spots, (x, y) => land.height(x, y), roadAt), H = Math.ceil(L.R + 40), N = 2 * H + 1, free = new Uint8Array(N * N).fill(1);
   for (const b of L.solids) { if (b.ring) continue; const r = Math.hypot(b.hw, b.hd) + 1; for (let j = Math.max(0, Math.floor(b.y - r + H)); j <= Math.min(N - 1, Math.ceil(b.y + r + H)); j++) for (let i = Math.max(0, Math.floor(b.x - r + H)); i <= Math.min(N - 1, Math.ceil(b.x + r + H)); i++) if (free[j * N + i] && inside(b, i - H, j - H, R)) free[j * N + i] = 0; }
   // from the edge of the place inwards, metre by metre
   const way = new Uint8Array(N * N), q = [0]; way[0] = 1;
@@ -50,8 +51,8 @@ for (const s of spec.settlements) for (const chapter of s.kind === 'war_camp' ? 
 // a metre over the water line (PLACES_DRY=0: the layout without the ground's heights, to see what this finds)
 {
   let wet = 0, pieces = 0; const some = [];
-  for (const s of spec.settlements) { if (built(s.x, s.y)) continue; const L = layout(s, 13, spec.spots, process.env.PLACES_DRY === '0' ? null : (x, y) => land.height(x, y)); let n = 0;
-    for (const t of L.items) { pieces++; const c = Math.cos(t.rot), q = Math.sin(t.rot); if ([[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]].some(([u, v]) => { const a = (u * t.w) / 2, b = (v * t.d) / 2; return land.height(s.x + (t.x + a * c - b * q) / 1000, s.y + (t.y + a * q + b * c) / 1000) < WATER_Y + 0.5; })) n++; }
+  for (const s of spec.settlements) { if (built(s.x, s.y)) continue; const L = layout(s, 13, spec.spots, process.env.PLACES_DRY === '0' ? null : (x, y) => land.height(x, y), roadAt); let n = 0;
+    for (const t of L.items) { if (t.k === 'ship') continue; /* (ships belong there: test_town_streets sees that they float) */ pieces++; const c = Math.cos(t.rot), q = Math.sin(t.rot); if ([[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]].some(([u, v]) => { const a = (u * t.w) / 2, b = (v * t.d) / 2; return land.height(s.x + (t.x + a * c - b * q) / 1000, s.y + (t.y + a * q + b * c) / 1000) < WATER_Y + 0.5; })) n++; }
     if (n) { wet += n; some.push(`${s.id} ${n} of ${L.items.length}`); }
     if (!L.items.length) { wet++; some.push(`${s.id} has nothing left`); } }
   if (wet) failed++; console.log(`${wet ? 'FAIL' : 'PASS'} no piece of a camp or a village stands in water: ${wet} of ${pieces} do${some.length ? ' (' + some.join(', ') + ')' : ''}`);
@@ -59,14 +60,14 @@ for (const s of spec.settlements) for (const chapter of s.kind === 'war_camp' ? 
 // the fast ride sets him down at a place on dry ground, not in a tent or a hut
 {
   const h = (x, y) => land.height(x, y), roads = new LandRoads({ world: { origin: { x: 0, y: 0 }, tiles: new Map(), tileAt: () => null }, group: new Group(), fn: land, spec, phone: true, heightKm: h }); roads.buildGraph();
-  const lays = new Map(), towns = { lay: (s) => { if (!lays.has(s)) lays.set(s, layout(s, 13, spec.spots, h)); return lays.get(s); } }, me = Object.assign(Object.create(LandExplore.prototype), { land: { fn: land, roads, spec, towns } });
+  const lays = new Map(), towns = { lay: (s) => { if (!lays.has(s)) lays.set(s, layout(s, 13, spec.spots, h, roadAt)); return lays.get(s); } }, me = Object.assign(Object.create(LandExplore.prototype), { land: { fn: land, roads, spec, towns } });
   const wrong = []; let n = 0;
   for (const s of spec.settlements) { if (!s.name || built(s.x, s.y)) continue; n++; const p = me.gateOf(s), at = h(p.x, p.y);
     if (at < WATER_Y + 0.3) wrong.push(`${s.id} ${at.toFixed(1)} m`); else if (towns.lay(s).solids.some((b) => !b.ring && inside(b, (p.x - s.x) * 1000, (p.y - s.y) * 1000, R))) wrong.push(s.id + ' in a solid thing'); }
   if (wrong.length) failed++; console.log(`${wrong.length ? 'FAIL' : 'PASS'} the fast ride ends on dry, free ground: ${n} places${wrong.length ? ', wrong: ' + wrong.join(', ') : ''}`);
 }
 // a place on the land in deep water (a ford, a ferry, a boat or a landing may be)
-for (const [x, y, kind, id] of spec.spots) { if (!id || built(x, y)) continue; const h = land.height(x, y); if (h < 0.65 - 1.1) { const t = spec.settlements.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a)); bad.push({ id, town: t.id, chapter: 1, why: `lies in water ${(0.65 - h).toFixed(1)} m deep (${kind})`, at: [Math.round((x - t.x) * 1000), Math.round((y - t.y) * 1000)], wall: null, missions: used.get(id) || [] }); } }
+for (const [x, y, kind, id, , , wet] of spec.spots) { if (!id || wet || built(x, y)) continue; const h = land.height(x, y); if (h < 0.65 - 1.1) { const t = spec.settlements.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a)); bad.push({ id, town: t.id, chapter: 1, why: `lies in water ${(0.65 - h).toFixed(1)} m deep (${kind})`, at: [Math.round((x - t.x) * 1000), Math.round((y - t.y) * 1000)], wall: null, missions: used.get(id) || [] }); } }
 // Round a place of a mission, 35 m clear of crops and trees (people fight there and must be seen), save the places
 // meant to lie among them (spec.js greenPlace: a forest place that is no glade or ground, a field named for its crop);
 // people and things a mission sets down (spawn_npc, spawn_prop, the end of walk_to) stand on dry ground, as far round the
@@ -107,7 +108,7 @@ for (const [x, y, kind, id, , g] of spec.spots) {
     const { P, l } = r, tell = (why) => bad.push({ id: l.id, town: l.set, chapter: 1, why, at: [0, 0], missions: used.get(l.id) || [], must: true }), W = P.w / 2, D = P.d / 2, F = D + (P.porch ? 3.4 : 0.6);
     for (const [id, p] of at) { const [x, z] = local(r, p[0], p[1]); if (Math.abs(x) > W + 0.9 || Math.abs(z) > D + 0.9 || (Math.abs(x) < W - 0.5 && Math.abs(z) < D - 0.5)) continue; if (used.has(id)) tell(`has the place ${id} in its wall (${x.toFixed(1)}, ${z.toFixed(1)})`); }
     for (const q of rooms) if (q !== r) { const [x, z] = local(r, q.x, q.y); if (Math.abs(x) < W + q.P.w / 2 + 1 && Math.abs(z) < D + q.P.d / 2 + 1) tell(`stands in ${q.l.id}`); }
-    if (built(r.x, r.y)) continue; let lo = 1e9, hi = -1e9; const t = spec.settlements.filter((s) => Math.hypot(s.x - r.x, s.y - r.y) < s.size + 0.2).flatMap((s) => { const L = layout(s, 1, spec.spots); return L.solids.filter((b) => !b.ring).map((b) => [s, b]); });
+    if (built(r.x, r.y)) continue; let lo = 1e9, hi = -1e9; const t = spec.settlements.filter((s) => Math.hypot(s.x - r.x, s.y - r.y) < s.size + 0.2).flatMap((s) => { const L = layout(s, 1, spec.spots, null, roadAt); return L.solids.filter((b) => !b.ring).map((b) => [s, b]); });
     const hits = new Set(); for (let x = -W - 0.5; x <= W + 0.5; x += 1) for (let z = -D - 0.5; z <= F; z += 1) { const [X, Y] = world(r, x, z), h = land.height(X, Y); lo = Math.min(lo, h); hi = Math.max(hi, h); for (const [s, b] of t) if (inside(b, (X - s.x) * 1000, (Y - s.y) * 1000, 0.3)) hits.add(b); }
     if (process.env.PLACES_ALL) console.log(`room ${l.id} ${l.set}: ground ${lo.toFixed(2)} to ${hi.toFixed(2)}, ${hits.size} houses in it`); if (hits.size) tell(`has ${hits.size} houses of the town in it`); if (hi - lo > (P.porch ? 1.3 : 0.4)) tell(`stands on a slope of ${(hi - lo).toFixed(1)} m`); if (lo < WATER_Y + 0.1) tell('stands in water');
   }

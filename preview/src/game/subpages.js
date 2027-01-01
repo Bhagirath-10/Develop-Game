@@ -52,3 +52,17 @@ export function shortObjective(text) {
   if (warns(last) || n(last) < 2) return ss.slice(0, -1).reverse().find((x) => !warns(x) && n(x) > 1) || ss[0];
   return last;
 }
+
+// The goal while he rides, drives or fights: one short line at the top edge (src/ui/road_view.js).  The whole goal is there again when he stands.
+// `fits` says whether a wording has room (it is tried on the screen).  What is left out first: what only colours the goal ("The sun sinks!",
+// "before the sun sets", "(8)"), then what stands after a comma.  Nothing fits: the shortest, and the line cuts it with dots.
+// (which sentence asks for something: by its first word, in Hindi by the end of its last)
+const DO = /^(?:optional: )?(?:answer|ask|bear|beat|block|break|bring|burn|call|carry|catch|chase|clear|climb|collect|come|count|cover|creep|cross|cut|defend|deliver|draw|drive|escape|fetch|fight|find|follow|free|gather|get|give|go|guard|guide|help|hide|hit|hold|hunt|jump|keep|kill|knock|lead|leave|let|lift|light|load|look|make|meet|move|open|outrun|overtake|pass|pick|plant|protect|pull|push|put|race|reach|reply|rescue|return|ride|run|save|scare|scatter|search|see|send|shake|shield|shoot|show|sit|slip|sneak|speak|stand|stay|steal|stop|swim|take|talk|tell|throw|tie|track|turn|unhitch|wait|wake|walk|warn|watch|win|work)\b/i;
+const asks = (x) => !warns(x) && (DO.test(x) || /(?:िए|िये|ाइए|ओ|ो|ें|एँ)[!।]?(?:\s*\([^)]*\)[.।]?)?$/.test(x));
+export function roadGoal(text, fits) {
+  const t = String(text || '').trim(), out = [t], add = (x) => { x = x.replace(/\s+/g, ' ').replace(/\s+([,.!?।])/g, '$1').replace(/^[\s,;:–—-]+|[\s,;:–—-]+$/g, ''); if (n(x) > 1 && !out.includes(x)) out.push(x.replace(/^\p{Ll}/u, (c) => c.toUpperCase())); };
+  const ss = t.split(/(?<=[.!?।])\s+/).filter(Boolean), core = ss.length > 1 ? ss.find((x) => asks(x) && n(x) > 1) || shortObjective(t) : t;
+  add(core); const c = core.replace(/\s*\([^)]*\)/g, ''); add(c);
+  for (const re of [/\s+(?:before|until|while|so that|because|as soon as|without)\s.*$/i, /^.*?\s(?:से पहले|तब तक|ताकि)\s+/, /\s*[;:–—].*$/, /,\s.*$/, /\s+(?:then|फिर)\s.*$/i, /\s+(?:behind|with)\s.*$/i]) { const x = out[out.length - 1].replace(/[.!।]+$/, '').replace(re, ''); if (n(x) > 1) add(x); }
+  for (const x of out) if (fits(x)) return x; const last = out[out.length - 1]; fits(last); return last;
+}
