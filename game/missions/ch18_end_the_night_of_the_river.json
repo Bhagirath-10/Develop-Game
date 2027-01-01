@@ -1,0 +1,1615 @@
+{
+ "schema_version": "1.0",
+ "id": "ch18_end_the_night_of_the_river",
+ "kind": "story",
+ "title": {"key": "m.e13n.title", "en": "The Night of the River", "hi": "नदी की रात"},
+ "summary": {
+  "key": "m.e13n.summary",
+  "en": "For one night the dead of the war come out of the Ganga. Vasanti helps seven women to find seven men.",
+  "hi": "एक रात के लिए युद्ध के मृत गंगा से लौट आते हैं। वसंती सात स्त्रियों की सहायता करती है।"
+ },
+ "chapter": 18,
+ "kingdom": "kuru",
+ "tags": ["ashramavasika_parva", "vasanti", "night", "river", "ending", "finale"],
+ "giver": {"npc": "npc_x_asking_mother", "office": "wanderer", "location": "loc_nr_door", "blip": {"icon": "story", "letter": "N", "color": "gold"}},
+ "availability": {"requires": [{"type": "flag", "flag": "door.names", "equals": true}], "hours": {"from": 6, "to": 19}, "repeatable": false, "max_kings_men": 0},
+ "trigger": {"type": "enter_blip", "location": "loc_nr_door", "radius_m": 5, "ask_to_start": true},
+ "player": {"start_as": "p_vasanti", "outfit": "night", "loadout": [], "keep_loadout_after": true},
+ "kings_men": {"allowed": false},
+ "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+ "replay": {"allowed": false, "reason": "Its choices belong to the end of the story."},
+ "start_stage": "the_empty_house",
+ "est_minutes": 17,
+ "big": {
+  "id": "the_night_of_the_river",
+  "act": 1,
+  "of": 4,
+  "title": {"key": "m.e13n.title", "en": "The Night of the River", "hi": "नदी की रात"},
+  "hook": {"key": "m.e13n.hook", "en": "One night, one lamp, and seven women who want to say one thing more.", "hi": "एक रात, एक दीया, और सात स्त्रियाँ जिन्हें एक बात और कहनी है।"},
+  "acts": [
+   {"stage": "the_lame_man", "title": {"key": "m.e13n.act2", "en": "One Lamp", "hi": "एक दीया"}},
+   {"stage": "the_first_son", "title": {"key": "m.e13n.act3", "en": "Nobody Is Angry", "hi": "कोई नाराज़ नहीं"}},
+   {"stage": "the_calling", "title": {"key": "m.e13n.act4", "en": "Before Dawn", "hi": "भोर से पहले"}}
+  ]
+ },
+ "medals": [
+  {
+   "id": "good_eye",
+   "text": {"key": "m.e13n.medal.good_eye", "en": "Find Ruru and Nandi without calling a wrong man", "hi": "रुरु और नंदी को बिना ग़लत पुकारे ढूँढ़िए"},
+   "check": {"type": "all", "of": [{"type": "flag", "flag": "river.one", "equals": true}, {"type": "flag", "flag": "river.three", "equals": true}]}
+  },
+  {
+   "id": "good_ear",
+   "text": {"key": "m.e13n.medal.good_ear", "en": "Know Soma by his tune at the first call", "hi": "सोमा को धुन से पहली ही बार में पहचानिए"},
+   "check": {"type": "flag", "flag": "river.two", "equals": true}
+  },
+  {"id": "vikarna", "text": {"key": "m.e13n.medal.vikarna", "en": "Tell the king which son is Vikarna", "hi": "राजा को बताइए, विकर्ण कौन है"}, "check": {"type": "flag", "flag": "river.son", "equals": "right"}}
+ ],
+ "rewards": {"xp": 1500, "skill_xp": {"gudha": 40}, "standing": {"kuru": 1}},
+ "outcomes": [
+  {
+   "id": "names",
+   "actions": [
+    {"do": "set_flag", "flag": "ch18_end_the_night_of_the_river.done", "value": true},
+    {"do": "set_flag", "flag": "ch18.done", "value": true},
+    {"do": "set_flag", "flag": "ending.vasanti", "value": "names"},
+    {"do": "set_flag", "flag": "ending", "value": "soldier"},
+    {"do": "set_flag", "flag": "game.complete", "value": true}
+   ]
+  }
+ ],
+ "cleanup": {"despawn_mission_entities": true, "keep": []},
+ "sources": [
+  {
+   "kind": "fact",
+   "note": "In the sixteenth year Vyasa goes into the Ganga and calls those who fell on both sides. They rise in bright clothes, without anger; Dhritarashtra is given sight to see his sons; the Pandavas and Kunti meet Karna; before dawn all go back (Ashramavasika 36 to 41)."
+  },
+  {
+   "kind": "design",
+   "note": "The text says that some widows followed their husbands into the river. We do not show it: in our story the seven women go home. Vasanti, the seven women, their men and the house of names in Vidura's house are ours. What the dead say is ours too. That Vikarna alone spoke for Draupadi in the hall is in Sabha 61."
+  }
+ ],
+ "stages": [
+  {
+   "id": "the_empty_house",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "savitri"},
+    {"do": "despawn", "id": "jaya"},
+    {"do": "despawn", "id": "padma"},
+    {"do": "set_flag", "flag": "river.told", "value": "none"},
+    {"do": "set_flag", "flag": "river.one", "value": false},
+    {"do": "set_flag", "flag": "river.two", "value": false},
+    {"do": "set_flag", "flag": "river.three", "value": false},
+    {"do": "set_flag", "flag": "river.four", "value": false},
+    {"do": "set_flag", "flag": "river.son", "value": "none"},
+    {"do": "set_flag", "flag": "river.kunti", "value": "none"},
+    {"do": "set_flag", "flag": "river.jaya", "value": "none"},
+    {"do": "set_flag", "flag": "river.name", "value": "none"},
+    {"do": "set_flag", "flag": "river.own", "value": "abhimanyu"},
+    {"do": "set_flag", "flag": "river.own", "value": "scout", "if": {"type": "flag", "flag": "ch03.scout_killed", "equals": true}},
+    {"do": "set_flag", "flag": "river.own", "value": "kshema", "if": {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}]}},
+    {"do": "set_time", "hour": 16.6},
+    {"do": "set_weather", "value": "clear"},
+    {"do": "set_flag", "flag": "river.risen", "value": "none"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "0000"},
+    {"do": "set_flag", "flag": "river.lamp", "value": false},
+    {"do": "spawn_npc", "id": "savitri", "npc": "npc_x_asking_mother", "model": "village_woman_old", "location": "loc_nr_savitri"},
+    {"do": "spawn_npc", "id": "jaya", "npc": "npc_x_jaya", "model": "widow", "location": "loc_nr_w2"},
+    {"do": "spawn_npc", "id": "padma", "npc": "npc_x_padma", "model": "village_woman", "location": "loc_nr_w3"},
+    {"do": "set_music", "value": "calm"},
+    {"do": "look", "seconds": 3, "m": 15, "location": "loc_nr_wall"}
+   ],
+   "objectives": [
+    {
+     "id": "at_the_door",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.at_the_door", "en": "Three women stand before Vidura's empty house", "hi": "विदुर के ख़ाली घर के सामने तीन स्त्रियाँ खड़ी हैं"},
+     "show_blip": false,
+     "params": {"conversation": "c_door", "start_at": "loc_nr_door", "start_near_m": 3}
+    },
+    {
+     "id": "sweep_it",
+     "type": "wait",
+     "hud": {"key": "m.e13n.o.sweep_it", "en": "Nobody has lived here for years. Sweep the floor", "hi": "बरसों से यहाँ कोई नहीं रहा। फ़र्श बुहारिए"},
+     "location": "loc_nr_sweep",
+     "radius_m": 2.6,
+     "params": {"after": "at_the_door", "seconds": 6, "activity": "arrange", "comes": "savitri"}
+    },
+    {
+     "id": "first_lamp",
+     "type": "wait",
+     "hud": {"key": "m.e13n.o.first_lamp", "en": "Light a lamp for them", "hi": "उनके लिए एक दीया जलाइए"},
+     "location": "loc_nr_light",
+     "radius_m": 2.6,
+     "params": {"after": "sweep_it", "seconds": 4, "activity": "light_lamps"}
+    },
+    {
+     "id": "answer_her",
+     "type": "choose",
+     "hud": {"key": "m.e13n.o.answer_her", "en": "The old one asks about that night. Answer her", "hi": "बूढ़ी स्त्री उस रात के बारे में पूछती है। उत्तर दीजिए"},
+     "params": {"after": "first_lamp", "conversation": "c_is_it_true"}
+    }
+   ],
+   "next": "the_bank"
+  },
+  {
+   "id": "the_bank",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "savitri"},
+    {"do": "despawn", "id": "vyasa"},
+    {"do": "despawn", "id": "king"},
+    {"do": "despawn", "id": "queen"},
+    {"do": "despawn", "id": "charu"},
+    {"do": "despawn", "id": "madhavi"},
+    {"do": "despawn", "id": "tara"},
+    {"do": "despawn", "id": "jaya"},
+    {"do": "despawn", "id": "padma"},
+    {"do": "set_time", "hour": 18.3},
+    {"do": "set_weather", "value": "clear_evening"},
+    {"do": "set_flag", "flag": "river.risen", "value": "none"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "0000"},
+    {"do": "set_flag", "flag": "river.lamp", "value": false},
+    {"do": "spawn_npc", "id": "king", "npc": "npc_dhritarashtra", "model": "blind_king_ascetic", "location": "loc_nr_king"},
+    {"do": "perform", "id": "king", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "queen", "npc": "npc_gandhari", "model": "queen_blindfold_ascetic", "location": "loc_nr_queen"},
+    {"do": "perform", "id": "queen", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "charu", "npc": "npc_x_charu", "model": "village_woman", "location": "loc_nr_charu"},
+    {"do": "spawn_npc", "id": "madhavi", "npc": "npc_x_madhavi", "model": "townswoman", "location": "loc_nr_madhavi"},
+    {"do": "spawn_npc", "id": "tara", "npc": "npc_x_old_tara", "model": "village_woman_old", "location": "loc_nr_tara"},
+    {"do": "spawn_npc", "id": "vyasa", "npc": "npc_vyasa", "model": "sage_vyasa", "location": "loc_nr_vyasa"},
+    {"do": "set_music", "value": "calm"},
+    {"do": "look", "seconds": 3.5, "m": 20, "location": "loc_nr_vyasa"}
+   ],
+   "objectives": [
+    {
+     "id": "hear_vyasa",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.hear_vyasa", "en": "Sixteen years after the war. The bank of the Ganga", "hi": "युद्ध के सोलह बरस बाद। गंगा का तट"},
+     "show_blip": false,
+     "params": {"conversation": "c_promise", "start_at": "loc_nr_me", "start_near_m": 4}
+    },
+    {
+     "id": "lamp_1",
+     "type": "wait",
+     "hud": {"key": "m.e13n.o.lamp_1", "en": "Light a lamp at the water. They must find the bank", "hi": "पानी के किनारे दीया जलाइए। वे तट पहचान सकें"},
+     "location": "loc_nr_lamp_1",
+     "radius_m": 2.8,
+     "params": {"after": "hear_vyasa", "seconds": 3.5, "activity": "light_lamps", "river_lamp": 0}
+    },
+    {
+     "id": "ask_charu",
+     "type": "talk_to",
+     "hud": {"key": "m.e13n.o.ask_charu", "en": "Ask Charu how you will know her man", "hi": "चारु से पूछिए, उसके पति को कैसे पहचानें"},
+     "target": "charu",
+     "params": {"after": "lamp_1", "conversation": "c_charu"}
+    },
+    {
+     "id": "lamp_2",
+     "type": "wait",
+     "hud": {"key": "m.e13n.o.lamp_2", "en": "The next lamp", "hi": "अगला दीया"},
+     "location": "loc_nr_lamp_2",
+     "radius_m": 2.8,
+     "params": {"after": "ask_charu", "seconds": 3.5, "activity": "light_lamps", "river_lamp": 1}
+    },
+    {
+     "id": "ask_madhavi",
+     "type": "talk_to",
+     "hud": {"key": "m.e13n.o.ask_madhavi", "en": "Ask Madhavi", "hi": "माधवी से पूछिए"},
+     "target": "madhavi",
+     "params": {"after": "lamp_2", "conversation": "c_madhavi"}
+    },
+    {
+     "id": "ask_tara",
+     "type": "talk_to",
+     "hud": {"key": "m.e13n.o.ask_tara", "en": "Ask old Tara about her son", "hi": "बूढ़ी तारा से उसके बेटे के बारे में पूछिए"},
+     "target": "tara",
+     "params": {"after": "ask_madhavi", "conversation": "c_tara"}
+    },
+    {
+     "id": "lamp_3",
+     "type": "wait",
+     "hud": {"key": "m.e13n.o.lamp_3", "en": "The third lamp. The sun is gone", "hi": "तीसरा दीया। सूरज डूब गया"},
+     "location": "loc_nr_lamp_3",
+     "radius_m": 2.8,
+     "params": {"after": "ask_tara", "seconds": 3.5, "activity": "light_lamps", "river_lamp": 2}
+    }
+   ],
+   "next": "he_calls"
+  },
+  {
+   "id": "he_calls",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "vyasa"},
+    {"do": "despawn", "id": "king"},
+    {"do": "despawn", "id": "queen"},
+    {"do": "despawn", "id": "charu"},
+    {"do": "despawn", "id": "madhavi"},
+    {"do": "despawn", "id": "tara"},
+    {"do": "set_time", "hour": 19.7},
+    {"do": "set_weather", "value": "clear_night"},
+    {"do": "set_flag", "flag": "river.risen", "value": "none"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "1110"},
+    {"do": "set_flag", "flag": "river.lamp", "value": true},
+    {"do": "spawn_npc", "id": "king", "npc": "npc_dhritarashtra", "model": "blind_king_ascetic", "location": "loc_nr_king"},
+    {"do": "perform", "id": "king", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "queen", "npc": "npc_gandhari", "model": "queen_blindfold_ascetic", "location": "loc_nr_queen"},
+    {"do": "perform", "id": "queen", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "charu", "npc": "npc_x_charu", "model": "village_woman", "location": "loc_nr_charu"},
+    {"do": "spawn_npc", "id": "madhavi", "npc": "npc_x_madhavi", "model": "townswoman", "location": "loc_nr_madhavi"},
+    {"do": "spawn_npc", "id": "vyasa", "npc": "npc_vyasa", "model": "sage_vyasa", "location": "loc_nr_vyasa_w"},
+    {"do": "set_music", "value": "silence", "seconds": 120},
+    {"do": "look", "seconds": 3, "m": 20, "location": "loc_nr_vyasa_w"}
+   ],
+   "objectives": [
+    {
+     "id": "he_steps_in",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.he_steps_in", "en": "Vyasa stands in the river", "hi": "व्यास नदी में खड़े हैं"},
+     "show_blip": false,
+     "params": {"conversation": "c_call", "start_at": "loc_nr_hold", "start_near_m": 3}
+    },
+    {
+     "id": "hold_light",
+     "type": "wait",
+     "hud": {"key": "m.e13n.o.hold_light", "en": "Hold up the lamp. Keep it still. Look at the water", "hi": "दीया उठाए रखिए। हिलने मत दीजिए। पानी को देखिए"},
+     "location": "loc_nr_hold",
+     "radius_m": 4,
+     "time_limit_s": 14,
+     "params": {"after": "he_steps_in", "hands": "steady", "river_is": "rise"}
+    },
+    {"id": "they_came", "type": "watch_cutscene", "hud": {"key": "m.e13n.o.they_came", "en": "They are here", "hi": "वे आ गए"}, "show_blip": false, "params": {"conversation": "c_came", "after": "hold_light"}}
+   ],
+   "next": "the_lame_man"
+  },
+  {
+   "id": "the_lame_man",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "vyasa"},
+    {"do": "despawn", "id": "king"},
+    {"do": "despawn", "id": "queen"},
+    {"do": "despawn", "id": "charu"},
+    {"do": "despawn", "id": "madhavi"},
+    {"do": "despawn", "id": "m_ruru"},
+    {"do": "despawn", "id": "m_a"},
+    {"do": "despawn", "id": "m_b"},
+    {"do": "set_time", "hour": 20},
+    {"do": "set_flag", "flag": "river.risen", "value": "on"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "1111"},
+    {"do": "set_flag", "flag": "river.lamp", "value": true},
+    {"do": "spawn_npc", "id": "charu", "npc": "npc_x_charu", "model": "village_woman", "location": "loc_nr_s_woman"},
+    {"do": "set_npc_task", "id": "charu", "task": "follow_player"},
+    {"do": "spawn_npc", "id": "m_a", "npc": "npc_x_risen_man", "model": "padati", "location": "loc_nr_w_1"},
+    {"do": "spawn_npc", "id": "m_ruru", "npc": "npc_x_ruru", "model": "padati_young", "location": "loc_nr_w_2"},
+    {"do": "spawn_npc", "id": "m_b", "npc": "npc_x_risen_man_two", "model": "townsman", "location": "loc_nr_w_3"},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_go_charu"}
+   ],
+   "objectives": [
+    {
+     "id": "find_ruru",
+     "type": "minigame",
+     "hud": {"key": "m.e13n.o.find_ruru", "en": "Find Ruru. He drags his left foot", "hi": "रुरु को ढूँढ़िए। वह बायाँ पाँव घसीटता है"},
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {
+      "start_at": "loc_nr_s_start",
+      "start_near_m": 10,
+      "walks_lame": ["m_ruru"],
+      "paces": ["m_a", "m_b"],
+      "e13": {
+       "kind": "seek",
+       "look": "walk",
+       "name": {"en": "Ruru", "hi": "रुरु"},
+       "clean_flag": "river.one",
+       "men": [
+        {
+         "who": "m_a",
+         "has": false,
+         "sees": {"en": "He walks fast and straight.", "hi": "वह तेज़ और सीधा चलता है।"},
+         "says": {"en": "I am not he, mother. But go on, he is near.", "hi": "मैं वह नहीं, माँ। पर आगे जाइए, वह पास ही है।"}
+        },
+        {
+         "who": "m_b",
+         "has": false,
+         "sees": {"en": "He walks slowly. Both feet are sound.", "hi": "वह धीरे चलता है। दोनों पाँव ठीक हैं।"},
+         "says": {"en": "Ruru? He was here. We shared bread.", "hi": "रुरु? वह यहीं था। हमने साथ रोटी खाई।"}
+        },
+        {"who": "m_ruru", "has": true, "sees": {"en": "His left foot drags in the water.", "hi": "उसका बायाँ पाँव पानी में घिसटता है।"}}
+       ]
+      }
+     }
+    },
+    {
+     "id": "charu_meets",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.charu_meets", "en": "Stand back. This is hers", "hi": "पीछे हटिए। यह पल उसका है"},
+     "show_blip": false,
+     "params": {"conversation": "c_ruru", "after": "find_ruru"}
+    }
+   ],
+   "next": "the_tune"
+  },
+  {
+   "id": "the_tune",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "charu"},
+    {"do": "despawn", "id": "madhavi"},
+    {"do": "despawn", "id": "m_ruru"},
+    {"do": "despawn", "id": "m_soma"},
+    {"do": "despawn", "id": "m_a"},
+    {"do": "despawn", "id": "m_b"},
+    {"do": "set_time", "hour": 20.8},
+    {"do": "set_flag", "flag": "river.risen", "value": "on"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "1111"},
+    {"do": "set_flag", "flag": "river.lamp", "value": true},
+    {"do": "spawn_npc", "id": "madhavi", "npc": "npc_x_madhavi", "model": "townswoman", "location": "loc_nr_m_woman"},
+    {"do": "set_npc_task", "id": "madhavi", "task": "follow_player"},
+    {"do": "spawn_npc", "id": "m_a", "npc": "npc_x_risen_man", "model": "padati", "location": "loc_nr_m_1"},
+    {"do": "spawn_npc", "id": "m_b", "npc": "npc_x_risen_man_two", "model": "townsman", "location": "loc_nr_m_3"},
+    {"do": "spawn_npc", "id": "m_soma", "npc": "npc_x_soma_singer", "model": "townsman", "location": "loc_nr_m_2"},
+    {"do": "set_music", "value": "silence", "seconds": 200},
+    {"do": "play_dialogue", "conversation": "c_go_madhavi"}
+   ],
+   "objectives": [
+    {
+     "id": "find_soma",
+     "type": "minigame",
+     "hud": {"key": "m.e13n.o.find_soma", "en": "Find Soma by his tune: up, and home again", "hi": "सोमा को उसकी धुन से ढूँढ़िए: ऊपर, फिर घर वापस"},
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {
+      "start_at": "loc_nr_m_start",
+      "start_near_m": 10,
+      "e13": {
+       "kind": "seek",
+       "look": "song",
+       "name": {"en": "Soma", "hi": "सोमा"},
+       "clean_flag": "river.two",
+       "men": [
+        {
+         "who": "m_a",
+         "has": false,
+         "sees": {"en": "His tune only falls, down and down.", "hi": "उसकी धुन बस उतरती जाती है।"},
+         "says": {"en": "I only know the one my mother sang.", "hi": "मुझे बस वही आती है जो मेरी माँ गाती थी।"},
+         "hums": 1
+        },
+        {
+         "who": "m_b",
+         "has": false,
+         "sees": {"en": "Two notes, to and fro, like a swing.", "hi": "दो सुर, झूले की तरह इधर-उधर।"},
+         "says": {"en": "That is my rowing song, sister.", "hi": "यह तो मेरा चप्पू का गीत है, बहन।"},
+         "hums": 2
+        },
+        {"who": "m_soma", "has": true, "sees": {"en": "It climbs, and it comes home again.", "hi": "वह चढ़ती है, और घर लौट आती है।"}, "hums": 0}
+       ]
+      }
+     }
+    },
+    {
+     "id": "madhavi_meets",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.madhavi_meets", "en": "She knows the end of the song", "hi": "गीत का अंत उसे आता है"},
+     "show_blip": false,
+     "params": {"conversation": "c_soma", "after": "find_soma"}
+    }
+   ],
+   "next": "the_blind_king"
+  },
+  {
+   "id": "the_blind_king",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "king"},
+    {"do": "despawn", "id": "queen"},
+    {"do": "despawn", "id": "madhavi"},
+    {"do": "despawn", "id": "m_soma"},
+    {"do": "despawn", "id": "m_a"},
+    {"do": "despawn", "id": "m_b"},
+    {"do": "despawn", "id": "m_duryodhana"},
+    {"do": "despawn", "id": "m_duhshasana"},
+    {"do": "despawn", "id": "m_vikarna"},
+    {"do": "set_time", "hour": 21.5},
+    {"do": "set_flag", "flag": "river.risen", "value": "on"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "1111"},
+    {"do": "set_flag", "flag": "river.lamp", "value": true},
+    {"do": "spawn_npc", "id": "king", "npc": "npc_dhritarashtra", "model": "blind_king_ascetic", "location": "loc_nr_k_king"},
+    {"do": "spawn_npc", "id": "queen", "npc": "npc_gandhari", "model": "queen_blindfold_ascetic", "location": "loc_nr_k_queen"},
+    {"do": "set_npc_task", "id": "king", "task": "follow_player"},
+    {"do": "set_npc_task", "id": "queen", "task": "follow_player"},
+    {"do": "spawn_npc", "id": "m_duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_nr_k_duryodhana"},
+    {"do": "spawn_npc", "id": "m_duhshasana", "npc": "npc_duhshasana", "model": "prince", "location": "loc_nr_k_duhshasana"},
+    {"do": "spawn_npc", "id": "m_vikarna", "npc": "npc_vikarna", "model": "prince", "location": "loc_nr_k_vikarna"},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_he_sees"}
+   ],
+   "objectives": [
+    {
+     "id": "lead_king",
+     "type": "go_to",
+     "hud": {"key": "m.e13n.o.lead_king", "en": "The blind king can see tonight. Lead him to his sons", "hi": "अंधे राजा आज रात देख सकते हैं। उन्हें बेटों तक ले जाइए"},
+     "location": "loc_nr_k_me",
+     "radius_m": 2.6,
+     "params": {"start_at": "loc_nr_k_start", "start_near_m": 6}
+    },
+    {
+     "id": "name_the_son",
+     "type": "choose",
+     "hud": {"key": "m.e13n.o.name_the_son", "en": "He has never seen their faces. Tell him who it is", "hi": "उन्होंने उनके चेहरे कभी नहीं देखे। बताइए, यह कौन है"},
+     "params": {"after": "lead_king", "conversation": "c_which_son"}
+    },
+    {
+     "id": "it_is_vikarna",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.it_is_vikarna", "en": "He puts out his hand", "hi": "वे हाथ बढ़ाते हैं"},
+     "show_blip": false,
+     "params": {"conversation": "c_vikarna", "after": "name_the_son"},
+     "if": {"type": "flag", "flag": "river.son", "equals": "right"}
+    },
+    {
+     "id": "it_is_not_he",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.it_is_not_he", "en": "The young man laughs", "hi": "वह युवक हँसता है"},
+     "show_blip": false,
+     "params": {"conversation": "c_not_he", "after": "name_the_son", "same_as": "it_is_vikarna"},
+     "if": {"type": "flag", "flag": "river.son", "equals": "wrong"}
+    },
+    {
+     "id": "king_and_sons",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.king_and_sons", "en": "A father looks at his sons", "hi": "एक पिता अपने बेटों को देखता है"},
+     "show_blip": false,
+     "params": {"conversation": "c_sons", "after": "name_the_son"}
+    }
+   ],
+   "next": "the_scar"
+  },
+  {
+   "id": "the_scar",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "king"},
+    {"do": "despawn", "id": "queen"},
+    {"do": "despawn", "id": "tara"},
+    {"do": "despawn", "id": "m_nandi"},
+    {"do": "despawn", "id": "m_a"},
+    {"do": "despawn", "id": "m_b"},
+    {"do": "despawn", "id": "m_duryodhana"},
+    {"do": "despawn", "id": "m_duhshasana"},
+    {"do": "despawn", "id": "m_vikarna"},
+    {"do": "set_time", "hour": 22.3},
+    {"do": "set_flag", "flag": "river.risen", "value": "on"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "1111"},
+    {"do": "set_flag", "flag": "river.lamp", "value": true},
+    {"do": "spawn_npc", "id": "tara", "npc": "npc_x_old_tara", "model": "village_woman_old", "location": "loc_nr_c_woman"},
+    {"do": "set_npc_task", "id": "tara", "task": "follow_player"},
+    {"do": "spawn_npc", "id": "m_a", "npc": "npc_x_risen_man", "model": "padati", "location": "loc_nr_c_1"},
+    {"do": "spawn_npc", "id": "m_nandi", "npc": "npc_x_nandi", "model": "padati", "location": "loc_nr_c_2"},
+    {"do": "spawn_npc", "id": "m_b", "npc": "npc_x_risen_man_two", "model": "townsman", "location": "loc_nr_c_3"},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_go_tara"}
+   ],
+   "objectives": [
+    {
+     "id": "find_nandi",
+     "type": "minigame",
+     "hud": {"key": "m.e13n.o.find_nandi", "en": "Find Nandi: a scar like a new moon on his chin", "hi": "नंदी को ढूँढ़िए: ठुड्डी पर नए चाँद जैसा निशान"},
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {
+      "start_at": "loc_nr_c_start",
+      "start_near_m": 10,
+      "e13": {
+       "kind": "seek",
+       "look": "scar",
+       "name": {"en": "Nandi", "hi": "नंदी"},
+       "clean_flag": "river.three",
+       "men": [
+        {
+         "who": "m_a",
+         "has": false,
+         "sees": {"en": "A scar, yes. But it is on his brow.", "hi": "निशान है, पर माथे पर।"},
+         "says": {"en": "A scar? This one is from a wall I fell off.", "hi": "निशान? यह तो दीवार से गिरने का है।"}
+        },
+        {
+         "who": "m_b",
+         "has": false,
+         "sees": {"en": "His chin is smooth. He smiles at your lamp.", "hi": "उसकी ठुड्डी साफ़ है। वह दीये को देख मुस्कुराता है।"},
+         "says": {"en": "Look over there, mother. He keeps his chin up.", "hi": "उधर देखिए, माँ। वह ठुड्डी ऊँची रखता है।"}
+        },
+        {"who": "m_nandi", "has": true, "sees": {"en": "There: a thin new moon under his lip.", "hi": "यह रहा: होंठ के नीचे पतला-सा नया चाँद।"}}
+       ]
+      }
+     }
+    },
+    {
+     "id": "tara_meets",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.tara_meets", "en": "She has to reach up to his face", "hi": "उसके चेहरे तक उसे हाथ उठाना पड़ता है"},
+     "show_blip": false,
+     "params": {"conversation": "c_nandi", "after": "find_nandi"}
+    }
+   ],
+   "next": "the_first_son"
+  },
+  {
+   "id": "the_first_son",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "kunti"},
+    {"do": "despawn", "id": "tara"},
+    {"do": "despawn", "id": "m_nandi"},
+    {"do": "despawn", "id": "m_a"},
+    {"do": "despawn", "id": "m_b"},
+    {"do": "despawn", "id": "m_karna"},
+    {"do": "set_time", "hour": 23},
+    {"do": "set_flag", "flag": "river.risen", "value": "on"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "1111"},
+    {"do": "set_flag", "flag": "river.lamp", "value": true},
+    {"do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "queen_mother_ascetic", "location": "loc_nr_q_kunti"},
+    {"do": "set_npc_task", "id": "kunti", "task": "follow_player"},
+    {"do": "spawn_npc", "id": "m_karna", "npc": "npc_karna", "model": "karna", "location": "loc_nr_q_karna"},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_go_kunti"}
+   ],
+   "objectives": [
+    {
+     "id": "lead_kunti",
+     "type": "go_to",
+     "hud": {"key": "m.e13n.o.lead_kunti", "en": "Kunti stops at the water. Go with her", "hi": "कुंती पानी पर रुक जाती हैं। उनके साथ चलिए"},
+     "location": "loc_nr_q_me",
+     "radius_m": 2.4,
+     "params": {"start_at": "loc_nr_q_start", "start_near_m": 6}
+    },
+    {
+     "id": "kunti_choice",
+     "type": "choose",
+     "hud": {"key": "m.e13n.o.kunti_choice", "en": "She does not dare to call him. Help her", "hi": "उन्हें पुकारने का साहस नहीं। उनकी मदद कीजिए"},
+     "params": {"after": "lead_kunti", "conversation": "c_kunti"}
+    },
+    {
+     "id": "karna_answers",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.karna_answers", "en": "He turns round", "hi": "वह मुड़ता है"},
+     "show_blip": false,
+     "params": {"conversation": "c_karna", "after": "kunti_choice"}
+    }
+   ],
+   "next": "the_two_sides"
+  },
+  {
+   "id": "the_two_sides",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "kunti"},
+    {"do": "despawn", "id": "padma"},
+    {"do": "despawn", "id": "vipula"},
+    {"do": "despawn", "id": "m_vasu"},
+    {"do": "despawn", "id": "m_bala"},
+    {"do": "despawn", "id": "m_karna"},
+    {"do": "set_time", "hour": 23.6},
+    {"do": "set_flag", "flag": "river.risen", "value": "on"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "1111"},
+    {"do": "set_flag", "flag": "river.lamp", "value": true},
+    {"do": "spawn_npc", "id": "padma", "npc": "npc_x_padma", "model": "village_woman", "location": "loc_nr_p_padma"},
+    {"do": "spawn_npc", "id": "vipula", "npc": "npc_x_vipula", "model": "townswoman", "location": "loc_nr_p_vipula"},
+    {"do": "set_npc_task", "id": "padma", "task": "follow_player"},
+    {"do": "spawn_npc", "id": "m_vasu", "npc": "npc_x_vasu", "model": "padati", "location": "loc_nr_p_two_a"},
+    {"do": "perform", "id": "m_vasu", "act": "laugh", "loop": true},
+    {"do": "spawn_npc", "id": "m_bala", "npc": "npc_x_bala", "model": "guard", "location": "loc_nr_p_two_b"},
+    {"do": "perform", "id": "m_bala", "act": "laugh", "loop": true},
+    {"do": "set_music", "value": "calm"}
+   ],
+   "objectives": [
+    {
+     "id": "hear_two",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.hear_two", "en": "Two widows who do not look at each other", "hi": "दो विधवाएँ, जो एक-दूसरे को नहीं देखतीं"},
+     "show_blip": false,
+     "params": {"conversation": "c_two", "start_at": "loc_nr_p_start", "start_near_m": 4}
+    },
+    {
+     "id": "keep_apart",
+     "type": "go_to",
+     "hud": {"key": "m.e13n.o.keep_apart", "en": "Look on the far side for Padma's man. Padma comes with you", "hi": "उस ओर पद्मा के पति को देखिए। पद्मा आपके साथ है"},
+     "location": "loc_nr_p_look",
+     "radius_m": 2.6,
+     "params": {"after": "hear_two"}
+    },
+    {
+     "id": "nobody_here",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.nobody_here", "en": "Somebody laughs behind you", "hi": "पीछे कोई हँसता है"},
+     "show_blip": false,
+     "params": {"conversation": "c_laugh", "after": "keep_apart"}
+    },
+    {
+     "id": "to_laughter",
+     "type": "go_to",
+     "hud": {"key": "m.e13n.o.to_laughter", "en": "Follow the laughter", "hi": "हँसी की ओर जाइए"},
+     "location": "loc_nr_p_two_me",
+     "radius_m": 2.6,
+     "params": {"after": "nobody_here"}
+    },
+    {
+     "id": "side_by_side",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.side_by_side", "en": "Look who stands there", "hi": "देखिए, वहाँ कौन खड़ा है"},
+     "show_blip": false,
+     "params": {"conversation": "c_side", "after": "to_laughter"}
+    }
+   ],
+   "next": "the_daughter"
+  },
+  {
+   "id": "the_daughter",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "padma"},
+    {"do": "despawn", "id": "vipula"},
+    {"do": "despawn", "id": "kuhu"},
+    {"do": "despawn", "id": "m_dhruva"},
+    {"do": "despawn", "id": "m_vasu"},
+    {"do": "despawn", "id": "m_bala"},
+    {"do": "despawn", "id": "m_a"},
+    {"do": "despawn", "id": "m_b"},
+    {"do": "set_time", "hour": 1.2},
+    {"do": "set_flag", "flag": "river.risen", "value": "on"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "1111"},
+    {"do": "set_flag", "flag": "river.lamp", "value": true},
+    {"do": "spawn_npc", "id": "kuhu", "npc": "npc_x_kuhu", "model": "village_girl", "location": "loc_nr_f_kuhu"},
+    {"do": "set_npc_task", "id": "kuhu", "task": "follow_player"},
+    {"do": "spawn_npc", "id": "m_a", "npc": "npc_x_risen_man", "model": "padati", "location": "loc_nr_f_1"},
+    {"do": "spawn_npc", "id": "m_b", "npc": "npc_x_risen_man_two", "model": "townsman", "location": "loc_nr_f_2"},
+    {"do": "spawn_npc", "id": "m_dhruva", "npc": "npc_x_dhruva", "model": "padati", "location": "loc_nr_f_father"},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_go_kuhu"}
+   ],
+   "objectives": [
+    {
+     "id": "find_dhruva",
+     "type": "minigame",
+     "hud": {"key": "m.e13n.o.find_dhruva", "en": "Kuhu never saw her father. He has six fingers on one hand", "hi": "कुहू ने पिता को कभी नहीं देखा। उनके एक हाथ में छह उँगलियाँ हैं"},
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {
+      "start_at": "loc_nr_f_start",
+      "start_near_m": 10,
+      "e13": {
+       "kind": "seek",
+       "look": "scar",
+       "name": {"en": "Dhruva", "hi": "ध्रुव"},
+       "clean_flag": "river.four",
+       "men": [
+        {
+         "who": "m_a",
+         "has": false,
+         "sees": {"en": "Five fingers, and an old ring.", "hi": "पाँच उँगलियाँ, और एक पुरानी अँगूठी।"},
+         "says": {"en": "I had no child, little one. I would have liked one.", "hi": "मेरी कोई संतान नहीं थी, बिटिया। होती तो अच्छा लगता।"}
+        },
+        {
+         "who": "m_b",
+         "has": false,
+         "sees": {"en": "Five fingers. He hides nothing.", "hi": "पाँच उँगलियाँ। वह कुछ नहीं छिपाता।"},
+         "says": {"en": "Dhruva? He asks everyone: was it a girl?", "hi": "ध्रुव? वह सबसे पूछता है: बेटी हुई थी क्या?"}
+        },
+        {"who": "m_dhruva", "has": true, "sees": {"en": "Six. He counts them for children.", "hi": "छह। वह इन्हें गिनकर बच्चों को हँसाता है।"}}
+       ]
+      }
+     }
+    },
+    {
+     "id": "kuhu_meets",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.kuhu_meets", "en": "They have the same nose", "hi": "दोनों की नाक एक जैसी है"},
+     "show_blip": false,
+     "params": {"conversation": "c_dhruva", "after": "find_dhruva"}
+    }
+   ],
+   "next": "the_forgotten_face"
+  },
+  {
+   "id": "the_forgotten_face",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "jaya"},
+    {"do": "despawn", "id": "kuhu"},
+    {"do": "despawn", "id": "m_dhruva"},
+    {"do": "despawn", "id": "m_hari"},
+    {"do": "despawn", "id": "m_a"},
+    {"do": "despawn", "id": "m_b"},
+    {"do": "set_time", "hour": 2.2},
+    {"do": "set_flag", "flag": "river.risen", "value": "on"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "1111"},
+    {"do": "set_flag", "flag": "river.lamp", "value": true},
+    {"do": "spawn_npc", "id": "jaya", "npc": "npc_x_jaya", "model": "widow", "location": "loc_nr_j_jaya"},
+    {"do": "spawn_npc", "id": "m_hari", "npc": "npc_x_hari", "model": "farmer", "location": "loc_nr_j_man"},
+    {"do": "spawn_npc", "id": "m_a", "npc": "npc_x_risen_man", "model": "padati", "location": "loc_nr_w_1b"},
+    {"do": "spawn_npc", "id": "m_b", "npc": "npc_x_risen_man_two", "model": "townsman", "location": "loc_nr_w_3b"},
+    {"do": "set_music", "value": "calm"}
+   ],
+   "objectives": [
+    {
+     "id": "jaya_choice",
+     "type": "choose",
+     "hud": {"key": "m.e13n.o.jaya_choice", "en": "Jaya sits alone. Speak to her", "hi": "जया अकेली बैठी है। उससे बात कीजिए"},
+     "params": {"conversation": "c_jaya", "start_at": "loc_nr_j_start", "start_near_m": 4}
+    },
+    {
+     "id": "walk_the_row",
+     "type": "go_to",
+     "hud": {"key": "m.e13n.o.walk_the_row", "en": "Walk slowly along the water. Hold the lamp to HER face", "hi": "पानी के किनारे धीरे चलिए। दीया उसके चेहरे पर रखिए"},
+     "location": "loc_nr_j_go",
+     "radius_m": 2.6,
+     "params": {"after": "jaya_choice", "comes": "jaya"}
+    },
+    {
+     "id": "he_calls_her",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.he_calls_her", "en": "A voice calls: \"Jaya!\"", "hi": "एक आवाज़ पुकारती है: \"जया!\""},
+     "show_blip": false,
+     "params": {"conversation": "c_hari", "after": "walk_the_row"}
+    }
+   ],
+   "next": "her_own"
+  },
+  {
+   "id": "her_own",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "jaya"},
+    {"do": "despawn", "id": "m_hari"},
+    {"do": "despawn", "id": "m_a"},
+    {"do": "despawn", "id": "m_b"},
+    {"do": "despawn", "id": "m_kshema"},
+    {"do": "despawn", "id": "m_scout"},
+    {"do": "despawn", "id": "m_abhimanyu"},
+    {"do": "set_time", "hour": 3},
+    {"do": "set_flag", "flag": "river.risen", "value": "on"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "1111"},
+    {"do": "set_flag", "flag": "river.lamp", "value": true},
+    {"do": "spawn_npc", "id": "m_kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_nr_o_own", "if": {"type": "flag", "flag": "river.own", "equals": "kshema"}},
+    {"do": "spawn_npc", "id": "m_scout", "npc": "npc_x_lost_scout", "model": "archer", "location": "loc_nr_o_own", "if": {"type": "flag", "flag": "river.own", "equals": "scout"}},
+    {"do": "spawn_npc", "id": "m_abhimanyu", "npc": "npc_abhimanyu", "model": "warrior_young_gold", "location": "loc_nr_o_own", "if": {"type": "flag", "flag": "river.own", "equals": "abhimanyu"}},
+    {"do": "spawn_npc", "id": "m_a", "npc": "npc_x_risen_man", "model": "padati", "location": "loc_nr_k_duhshasana"},
+    {"do": "set_music", "value": "silence", "seconds": 160},
+    {"do": "play_dialogue", "conversation": "c_last_lamp"}
+   ],
+   "objectives": [
+    {
+     "id": "one_more",
+     "type": "go_to",
+     "hud": {"key": "m.e13n.o.one_more", "en": "All seven are found. One man still stands alone. Go to him", "hi": "सातों को उनके अपने मिल गए। एक आदमी अब भी अकेला खड़ा है। उसके पास जाइए"},
+     "location": "loc_nr_o_go",
+     "radius_m": 2.4,
+     "params": {"start_at": "loc_nr_o_start", "start_near_m": 6}
+    },
+    {
+     "id": "own_kshema",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.own_kshema", "en": "You know him", "hi": "आप उसे पहचानती हैं"},
+     "show_blip": false,
+     "params": {"conversation": "c_own_kshema", "after": "one_more"},
+     "if": {"type": "flag", "flag": "river.own", "equals": "kshema"}
+    },
+    {
+     "id": "own_scout",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.own_scout", "en": "You know him", "hi": "आप उसे पहचानती हैं"},
+     "show_blip": false,
+     "params": {"conversation": "c_own_scout", "after": "one_more", "same_as": "own_kshema"},
+     "if": {"type": "flag", "flag": "river.own", "equals": "scout"}
+    },
+    {
+     "id": "own_abhimanyu",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.own_abhimanyu", "en": "You know him", "hi": "आप उसे पहचानती हैं"},
+     "show_blip": false,
+     "params": {"conversation": "c_own_abhimanyu", "after": "one_more", "same_as": "own_kshema"},
+     "if": {"type": "flag", "flag": "river.own", "equals": "abhimanyu"}
+    },
+    {
+     "id": "stand_with_him",
+     "type": "wait",
+     "hud": {"key": "m.e13n.o.stand_with_him", "en": "Stand with him. Say nothing", "hi": "उसके पास खड़ी रहिए। कुछ मत कहिए"},
+     "location": "loc_nr_o_go",
+     "radius_m": 4,
+     "time_limit_s": 8,
+     "params": {"after": "one_more", "hands": "hush"}
+    }
+   ],
+   "next": "the_calling"
+  },
+  {
+   "id": "the_calling",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "charu"},
+    {"do": "despawn", "id": "madhavi"},
+    {"do": "despawn", "id": "tara"},
+    {"do": "despawn", "id": "padma"},
+    {"do": "despawn", "id": "kuhu"},
+    {"do": "despawn", "id": "m_dhruva"},
+    {"do": "despawn", "id": "m_a"},
+    {"do": "despawn", "id": "m_kshema"},
+    {"do": "despawn", "id": "m_scout"},
+    {"do": "despawn", "id": "m_abhimanyu"},
+    {"do": "set_time", "hour": 4.3},
+    {"do": "set_flag", "flag": "river.risen", "value": "on"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "1110"},
+    {"do": "set_flag", "flag": "river.lamp", "value": true},
+    {"do": "spawn_npc", "id": "charu", "npc": "npc_x_charu", "model": "village_woman", "location": "loc_nr_g_charu"},
+    {"do": "spawn_npc", "id": "madhavi", "npc": "npc_x_madhavi", "model": "townswoman", "location": "loc_nr_g_madhavi"},
+    {"do": "spawn_npc", "id": "tara", "npc": "npc_x_old_tara", "model": "village_woman_old", "location": "loc_nr_g_tara"},
+    {"do": "spawn_npc", "id": "padma", "npc": "npc_x_padma", "model": "village_woman", "location": "loc_nr_g_padma"},
+    {"do": "spawn_npc", "id": "kuhu", "npc": "npc_x_kuhu", "model": "village_girl", "location": "loc_nr_g_kuhu"},
+    {"do": "spawn_npc", "id": "m_dhruva", "npc": "npc_x_dhruva", "model": "padati", "location": "loc_nr_g_father"},
+    {"do": "set_music", "value": "tension"},
+    {"do": "look", "seconds": 2.5, "m": 24, "location": "loc_nr_vyasa_w"},
+    {"do": "play_dialogue", "conversation": "c_before_dawn"}
+   ],
+   "objectives": [
+    {
+     "id": "call_padma",
+     "type": "talk_to",
+     "hud": {"key": "m.e13n.o.call_padma", "en": "It grows light. Call Padma back to the bank", "hi": "उजाला हो रहा है। पद्मा को तट पर बुलाइए"},
+     "target": "padma",
+     "params": {"conversation": "c_back_padma"}
+    },
+    {
+     "id": "call_charu",
+     "type": "talk_to",
+     "hud": {"key": "m.e13n.o.call_charu", "en": "Call Charu", "hi": "चारु को बुलाइए"},
+     "target": "charu",
+     "params": {"after": "call_padma", "conversation": "c_back_charu"}
+    },
+    {
+     "id": "call_tara",
+     "type": "talk_to",
+     "hud": {"key": "m.e13n.o.call_tara", "en": "Call old Tara", "hi": "बूढ़ी तारा को बुलाइए"},
+     "target": "tara",
+     "params": {"after": "call_charu", "conversation": "c_back_tara"}
+    },
+    {"id": "call_kuhu", "type": "talk_to", "hud": {"key": "m.e13n.o.call_kuhu", "en": "Now Kuhu", "hi": "अब कुहू को"}, "target": "kuhu", "params": {"after": "call_tara", "conversation": "c_back_kuhu"}}
+   ],
+   "next": "the_deep_water"
+  },
+  {
+   "id": "the_deep_water",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "charu"},
+    {"do": "despawn", "id": "madhavi"},
+    {"do": "despawn", "id": "tara"},
+    {"do": "despawn", "id": "padma"},
+    {"do": "despawn", "id": "kuhu"},
+    {"do": "despawn", "id": "m_dhruva"},
+    {"do": "set_time", "hour": 4.6},
+    {"do": "set_flag", "flag": "river.risen", "value": "on"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "1110"},
+    {"do": "set_flag", "flag": "river.lamp", "value": true},
+    {"do": "spawn_npc", "id": "kuhu", "npc": "npc_x_kuhu", "model": "village_girl", "location": "loc_nr_g_deep"},
+    {"do": "spawn_npc", "id": "m_dhruva", "npc": "npc_x_dhruva", "model": "padati", "location": "loc_nr_g_father_2"},
+    {"do": "spawn_npc", "id": "charu", "npc": "npc_x_charu", "model": "village_woman", "location": "loc_nr_g_b3"},
+    {"do": "spawn_npc", "id": "madhavi", "npc": "npc_x_madhavi", "model": "townswoman", "location": "loc_nr_g_b1"},
+    {"do": "spawn_npc", "id": "tara", "npc": "npc_x_old_tara", "model": "village_woman_old", "location": "loc_nr_g_b2"},
+    {"do": "spawn_npc", "id": "padma", "npc": "npc_x_padma", "model": "village_woman", "location": "loc_nr_g_b4"},
+    {"do": "set_music", "value": "tension", "sting": "swell"},
+    {"do": "play_dialogue", "conversation": "c_runs"}
+   ],
+   "objectives": [
+    {
+     "id": "reach_kuhu",
+     "type": "go_to",
+     "hud": {"key": "m.e13n.o.reach_kuhu", "en": "Kuhu runs after him into the river! Go to her", "hi": "कुहू उनके पीछे नदी में दौड़ गई! उसके पास जाइए"},
+     "location": "loc_nr_g_hand",
+     "radius_m": 2.4,
+     "params": {"start_at": "loc_nr_g_start", "start_near_m": 8}
+    },
+    {
+     "id": "hold_hand",
+     "type": "wait",
+     "hud": {"key": "m.e13n.o.hold_hand", "en": "Take her hand. Hold on", "hi": "उसका हाथ पकड़िए। छोड़िए मत"},
+     "location": "loc_nr_g_hand",
+     "radius_m": 4,
+     "time_limit_s": 8,
+     "params": {"after": "reach_kuhu", "hands": "steady"}
+    },
+    {
+     "id": "he_sends_her",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.he_sends_her", "en": "He speaks to her", "hi": "वे उससे बात करते हैं"},
+     "show_blip": false,
+     "params": {"conversation": "c_sends", "after": "hold_hand"}
+    },
+    {
+     "id": "bring_her_home",
+     "type": "go_to",
+     "hud": {"key": "m.e13n.o.bring_her_home", "en": "Bring her back to the bank", "hi": "उसे तट पर लौटा लाइए"},
+     "location": "loc_nr_g_bank",
+     "radius_m": 2.6,
+     "params": {"after": "he_sends_her", "comes": "kuhu"}
+    }
+   ],
+   "next": "the_last_light"
+  },
+  {
+   "id": "the_last_light",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "vyasa"},
+    {"do": "despawn", "id": "charu"},
+    {"do": "despawn", "id": "madhavi"},
+    {"do": "despawn", "id": "tara"},
+    {"do": "despawn", "id": "padma"},
+    {"do": "despawn", "id": "kuhu"},
+    {"do": "despawn", "id": "m_dhruva"},
+    {"do": "set_time", "hour": 5},
+    {"do": "set_weather", "value": "clear"},
+    {"do": "set_flag", "flag": "river.risen", "value": "on"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "1110"},
+    {"do": "set_flag", "flag": "river.lamp", "value": true},
+    {"do": "spawn_npc", "id": "kuhu", "npc": "npc_x_kuhu", "model": "village_girl", "location": "loc_nr_g_b5"},
+    {"do": "spawn_npc", "id": "charu", "npc": "npc_x_charu", "model": "village_woman", "location": "loc_nr_g_b3"},
+    {"do": "spawn_npc", "id": "madhavi", "npc": "npc_x_madhavi", "model": "townswoman", "location": "loc_nr_g_b1"},
+    {"do": "spawn_npc", "id": "tara", "npc": "npc_x_old_tara", "model": "village_woman_old", "location": "loc_nr_g_b2"},
+    {"do": "spawn_npc", "id": "padma", "npc": "npc_x_padma", "model": "village_woman", "location": "loc_nr_g_b4"},
+    {"do": "spawn_npc", "id": "vyasa", "npc": "npc_vyasa", "model": "sage_vyasa", "location": "loc_nr_vyasa"},
+    {"do": "set_music", "value": "silence", "seconds": 120}
+   ],
+   "objectives": [
+    {
+     "id": "let_them_go",
+     "type": "wait",
+     "hud": {"key": "m.e13n.o.let_them_go", "en": "They go back as they came. Hold up the lamp", "hi": "वे जैसे आए थे, वैसे ही लौटते हैं। दीया उठाए रखिए"},
+     "location": "loc_nr_g_bank",
+     "radius_m": 4,
+     "time_limit_s": 15,
+     "params": {"hands": "steady", "start_at": "loc_nr_g_bank", "start_near_m": 3, "river_is": "go"}
+    },
+    {
+     "id": "all_seven",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.all_seven", "en": "Count them", "hi": "उन्हें गिनिए"},
+     "show_blip": false,
+     "params": {"conversation": "c_seven", "after": "let_them_go"}
+    }
+   ],
+   "next": "the_wall"
+  },
+  {
+   "id": "the_wall",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "savitri"},
+    {"do": "despawn", "id": "vyasa"},
+    {"do": "despawn", "id": "charu"},
+    {"do": "despawn", "id": "madhavi"},
+    {"do": "despawn", "id": "tara"},
+    {"do": "despawn", "id": "padma"},
+    {"do": "despawn", "id": "kuhu"},
+    {"do": "despawn", "id": "kid_1"},
+    {"do": "despawn", "id": "kid_2"},
+    {"do": "set_time", "hour": 11.8},
+    {"do": "set_weather", "value": "clear"},
+    {"do": "set_flag", "flag": "river.risen", "value": "none"},
+    {"do": "set_flag", "flag": "river.lamps", "value": "0000"},
+    {"do": "set_flag", "flag": "river.lamp", "value": false},
+    {"do": "set_flag", "flag": "river.wrote", "value": false},
+    {"do": "set_flag", "flag": "river.hand", "value": false},
+    {"do": "spawn_npc", "id": "savitri", "npc": "npc_x_asking_mother", "model": "village_woman_old", "location": "loc_nr_p_savitri"},
+    {"do": "spawn_npc", "id": "charu", "npc": "npc_x_charu", "model": "village_woman", "location": "loc_nr_p_charu"},
+    {"do": "spawn_npc", "id": "kid_1", "npc": "npc_x_wall_boy", "model": "boy", "location": "loc_nr_p_kid_1"},
+    {"do": "spawn_npc", "id": "kid_2", "npc": "npc_x_wall_girl", "model": "girl", "location": "loc_nr_p_girl"},
+    {"do": "set_music", "value": "calm"},
+    {"do": "look", "seconds": 3, "m": 14, "location": "loc_nr_wall"}
+   ],
+   "objectives": [
+    {
+     "id": "whose_name",
+     "type": "choose",
+     "hud": {"key": "m.e13n.o.whose_name", "en": "One place on the wall is empty. Whose name?", "hi": "दीवार पर एक जगह ख़ाली है। किसका नाम?"},
+     "params": {"conversation": "c_whose", "great_choice": true, "start_at": "loc_nr_p_me", "start_near_m": 3}
+    },
+    {
+     "id": "write_it",
+     "type": "wait",
+     "hud": {"key": "m.e13n.o.write_it", "en": "Write it in red clay", "hi": "लाल मिट्टी से लिखिए"},
+     "location": "loc_nr_paint",
+     "radius_m": 2.4,
+     "params": {"after": "whose_name", "seconds": 6, "activity": "mark", "river_flag": "river.wrote"}
+    },
+    {
+     "id": "small_hand",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.small_hand", "en": "The girl cannot write yet", "hi": "लड़की को अभी लिखना नहीं आता"},
+     "show_blip": false,
+     "params": {"conversation": "c_girl", "after": "write_it", "river_flag": "river.hand"}
+    },
+    {
+     "id": "last_word",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13n.o.last_word", "en": "The House of Names", "hi": "नामों का घर"},
+     "show_blip": false,
+     "params": {"conversation": "c_end", "after": "small_hand"}
+    }
+   ],
+   "next": "pass"
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "c_door",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_asking_mother",
+     "mood": "calm",
+     "text": {"key": "d.e13n.door.1", "en": "They say you open this house for women who have nobody.", "hi": "सुना है, तुम यह घर उन स्त्रियों के लिए खोलती हो जिनका कोई नहीं।"}
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {"key": "d.e13n.door.2", "en": "Vidura never liked a shut door. Come in. It needs a broom first.", "hi": "विदुर को बंद दरवाज़ा कभी अच्छा नहीं लगा। आइए। पहले झाड़ू लगेगी।"}
+    }
+   ]
+  },
+  {
+   "id": "c_is_it_true",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_asking_mother",
+     "mood": "sad",
+     "text": {"key": "d.e13n.is_it_true.1", "en": "You were at the river, they say. Is it true? That night?", "hi": "कहते हैं, तुम नदी पर थीं। क्या वह सच है? वह रात?"}
+    },
+    {"speaker": "npc_x_asking_mother", "mood": "sad", "text": {"key": "d.e13n.is_it_true.2", "en": "I had a son. Nobody told me to come.", "hi": "मेरा एक बेटा था। मुझे किसी ने बुलाया ही नहीं।"}}
+   ],
+   "choices": [
+    {
+     "id": "true",
+     "text": {"key": "d.e13n.is_it_true.choice.true", "en": "It is true. I held the lamp.", "hi": "सच है। दीया मेरे हाथ में था।"},
+     "effects": [{"do": "set_flag", "flag": "river.told", "value": "true"}]
+    },
+    {
+     "id": "sit",
+     "text": {"key": "d.e13n.is_it_true.choice.sit", "en": "Sit down. It is long, and I will leave nothing out.", "hi": "बैठिए। बात लंबी है, और मैं कुछ नहीं छोड़ूँगी।"},
+     "effects": [{"do": "set_flag", "flag": "river.told", "value": "sit"}]
+    },
+    {"id": "name", "text": {"key": "d.e13n.is_it_true.choice.name", "en": "First tell me his name.", "hi": "पहले उसका नाम बताइए।"}, "effects": [{"do": "set_flag", "flag": "river.told", "value": "name"}]}
+   ]
+  },
+  {
+   "id": "c_promise",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_gandhari",
+     "mood": "sad",
+     "text": {"key": "d.e13n.promise.1", "en": "Sixteen years, and I have not slept one night. Let him see them once.", "hi": "सोलह बरस, और मैं एक रात नहीं सोई। ये उन्हें एक बार देख लें।"}
+    },
+    {
+     "speaker": "npc_vyasa",
+     "mood": "calm",
+     "text": {"key": "d.e13n.promise.2", "en": "Tonight you will see them all. Nobody will be angry. At dawn they go back.", "hi": "आज रात तुम सबको देखोगी। किसी में क्रोध न होगा। भोर में वे लौट जाएँगे।"}
+    },
+    {
+     "speaker": "npc_vyasa",
+     "mood": "calm",
+     "text": {"key": "d.e13n.promise.3", "en": "Vasanti. Many here do not know whom to ask. Take a lamp.", "hi": "वसंती। यहाँ कई हैं जो नहीं जानतीं, किससे पूछें। दीया लो।"}
+    }
+   ]
+  },
+  {
+   "id": "c_charu",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_charu",
+     "mood": "sad",
+     "text": {"key": "d.e13n.charu.1", "en": "Ruru. A cart broke his left foot. He drags it, and he is never late.", "hi": "रुरु। बैलगाड़ी ने उसका बायाँ पाँव तोड़ा था। घसीटता है, पर देर कभी नहीं करता।"}
+    }
+   ]
+  },
+  {
+   "id": "c_madhavi",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_madhavi",
+     "mood": "sad",
+     "text": {
+      "key": "d.e13n.madhavi.1",
+      "en": "Soma hummed one tune, always. It climbs, and then it comes home. I know no more.",
+      "hi": "सोमा हमेशा एक ही धुन गुनगुनाता। वह चढ़ती है, फिर घर लौट आती है। बस इतना जानती हूँ।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_tara",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_old_tara",
+     "mood": "sad",
+     "text": {"key": "d.e13n.tara.1", "en": "My Nandi fell on a sickle when he was four. Here, on the chin. Like a new moon.", "hi": "मेरा नंदी चार बरस का था, हँसिए पर गिरा। यहाँ, ठुड्डी पर। नए चाँद जैसा।"}
+    }
+   ]
+  },
+  {
+   "id": "c_call",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_vyasa",
+     "mood": "calm",
+     "text": {"key": "d.e13n.call.1", "en": "You who fell on both sides: come. Somebody waits for each of you.", "hi": "दोनों ओर के गिरे हुओ, आओ। तुममें से हर एक की राह कोई देखता है।"}
+    }
+   ]
+  },
+  {
+   "id": "c_came",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_dhritarashtra", "mood": "afraid", "text": {"key": "d.e13n.came.1", "en": "What is that light? Gandhari, I see. I SEE.", "hi": "यह कैसा उजाला? गांधारी, मुझे दिखता है। दिखता है!"}},
+    {"speaker": "npc_x_charu", "mood": "afraid", "text": {"key": "d.e13n.came.2", "en": "So many. They all smile. Which one is mine?", "hi": "इतने सारे। सब मुस्कुराते हैं। मेरा कौन-सा है?"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13n.came.3", "en": "Come. We shall look one by one.", "hi": "आओ। एक-एक करके देखेंगे।"}}
+   ]
+  },
+  {
+   "id": "c_go_charu",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_charu", "mood": "afraid", "text": {"key": "d.e13n.go_charu.1", "en": "I am behind you. Do not walk too fast.", "hi": "मैं आपके पीछे हूँ। बहुत तेज़ मत चलिए।"}}]
+  },
+  {
+   "id": "c_ruru",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_ruru", "mood": "amused", "text": {"key": "d.e13n.ruru.1", "en": "Charu! You are late. I have waited by the water since noon.", "hi": "चारु! देर कर दी। दोपहर से पानी के पास बैठा हूँ।"}},
+    {"speaker": "npc_x_charu", "mood": "amused", "text": {"key": "d.e13n.ruru.2", "en": "Sixteen years late. You still drag that foot!", "hi": "सोलह बरस की देर। तुम अब भी पाँव घसीटते हो!"}},
+    {"speaker": "npc_x_ruru", "mood": "calm", "text": {"key": "d.e13n.ruru.3", "en": "It does not hurt now. I kept it, so that you would know me.", "hi": "अब दुखता नहीं। रहने दिया, ताकि तुम पहचान लो।"}}
+   ]
+  },
+  {
+   "id": "c_go_madhavi",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_madhavi", "mood": "calm", "text": {"key": "d.e13n.go_madhavi.1", "en": "Do not use your eyes. Stand beside each and listen.", "hi": "आँखों से मत ढूँढ़िए। हर एक के पास रुककर सुनिए।"}}]
+  },
+  {
+   "id": "c_soma",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_madhavi",
+     "mood": "calm",
+     "text": {"key": "d.e13n.soma.1", "en": "There is a last note. You never sang it. You always fell asleep.", "hi": "इसका एक आख़िरी सुर है। तुमने कभी नहीं गाया। तुम हमेशा सो जाते थे।"}
+    },
+    {"speaker": "npc_x_soma_singer", "mood": "amused", "text": {"key": "d.e13n.soma.2", "en": "Sing it, then. I have all night.", "hi": "तो तुम गाओ। मेरे पास पूरी रात है।"}}
+   ]
+  },
+  {
+   "id": "c_he_sees",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_dhritarashtra",
+     "mood": "afraid",
+     "text": {"key": "d.e13n.he_sees.1", "en": "Water is silver. I never knew that. Woman with the lamp, lead me to my sons.", "hi": "पानी चाँदी जैसा है। मुझे कभी पता नहीं था। दीये वाली, मुझे मेरे बेटों तक ले चलो।"}
+    }
+   ]
+  },
+  {
+   "id": "c_which_son",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_dhritarashtra",
+     "mood": "calm",
+     "text": {
+      "key": "d.e13n.which_son.1",
+      "en": "I know their voices, not their faces. That one on the right, with the gentle eyes. Who is he?",
+      "hi": "मैं उनकी आवाज़ें जानता हूँ, चेहरे नहीं। वह दाएँ वाला, कोमल आँखों वाला। वह कौन है?"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "vikarna",
+     "text": {"key": "d.e13n.which_son.choice.vikarna", "en": "Vikarna. He alone stood up for Draupadi in the hall.", "hi": "विकर्ण। सभा में द्रौपदी के लिए अकेले वही खड़े हुए थे।"},
+     "effects": [{"do": "set_flag", "flag": "river.son", "value": "right"}]
+    },
+    {
+     "id": "duryodhana",
+     "text": {"key": "d.e13n.which_son.choice.duryodhana", "en": "Duryodhana, your eldest.", "hi": "दुर्योधन, आपके सबसे बड़े।"},
+     "effects": [{"do": "set_flag", "flag": "river.son", "value": "wrong"}]
+    },
+    {
+     "id": "ask",
+     "text": {"key": "d.e13n.which_son.choice.ask", "en": "Ask him, my king. He would like to hear you ask.", "hi": "उन्हीं से पूछिए, महाराज। आपका पूछना उन्हें अच्छा लगेगा।"},
+     "effects": [{"do": "set_flag", "flag": "river.son", "value": "wrong"}]
+    }
+   ]
+  },
+  {
+   "id": "c_vikarna",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_vikarna", "mood": "calm", "text": {"key": "d.e13n.vikarna.1", "en": "She remembers. I thought nobody would.", "hi": "इन्हें याद है। मैंने सोचा था, किसी को याद न होगा।"}}]
+  },
+  {
+   "id": "c_not_he",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_vikarna", "mood": "amused", "text": {"key": "d.e13n.not_he.1", "en": "I am Vikarna, father. The one who always talked back.", "hi": "मैं विकर्ण हूँ, पिताजी। वही, जो हमेशा टोकता था।"}}]
+  },
+  {
+   "id": "c_sons",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_duryodhana", "mood": "calm", "text": {"key": "d.e13n.sons.1", "en": "Father. You are smaller than I thought.", "hi": "पिताजी। आप मेरी सोच से छोटे हैं।"}},
+    {
+     "speaker": "npc_dhritarashtra",
+     "mood": "sad",
+     "text": {
+      "key": "d.e13n.sons.2",
+      "en": "And you are more beautiful. I should have said no to you, my son. Once would have been enough.",
+      "hi": "और तुम ज़्यादा सुंदर। मुझे तुम्हें मना करना था, बेटा। एक बार भी बहुत था।"
+     }
+    },
+    {"speaker": "npc_duryodhana", "mood": "calm", "text": {"key": "d.e13n.sons.3", "en": "I know. Come, all of them are here. Nobody is angry.", "hi": "जानता हूँ। आइए, सब यहीं हैं। कोई नाराज़ नहीं।"}}
+   ]
+  },
+  {
+   "id": "c_go_tara",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_old_tara", "mood": "calm", "text": {"key": "d.e13n.go_tara.1", "en": "My eyes are bad. Hold the lamp close to each chin.", "hi": "मेरी आँखें कमज़ोर हैं। हर ठुड्डी के पास दीया लाना।"}}]
+  },
+  {
+   "id": "c_nandi",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_nandi", "mood": "calm", "text": {"key": "d.e13n.nandi.1", "en": "Mother. You have become so small.", "hi": "माँ। तुम कितनी छोटी हो गई हो।"}},
+    {"speaker": "npc_x_old_tara", "mood": "calm", "text": {"key": "d.e13n.nandi.2", "en": "And you are still hungry. I can see it.", "hi": "और तुम अब भी भूखे हो। मुझे दिखता है।"}},
+    {"speaker": "npc_x_nandi", "mood": "amused", "text": {"key": "d.e13n.nandi.3", "en": "For your bread, always.", "hi": "तुम्हारी रोटी के लिए, हमेशा।"}}
+   ]
+  },
+  {
+   "id": "c_go_kunti",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_kunti",
+     "mood": "afraid",
+     "text": {"key": "d.e13n.go_kunti.1", "en": "He is there, in the gold light. My first. I put him into a river once.", "hi": "वह वहाँ है, सुनहरे उजाले में। मेरा पहला बेटा। एक बार मैंने उसे नदी में बहाया था।"}
+    }
+   ]
+  },
+  {
+   "id": "c_kunti",
+   "kind": "choice",
+   "lines": [{"speaker": "npc_kunti", "mood": "sad", "text": {"key": "d.e13n.kunti.1", "en": "What does one call a son whom one gave away?", "hi": "जिसे त्याग दिया हो, उस बेटे को क्या कहकर पुकारें?"}}],
+   "choices": [
+    {"id": "son", "text": {"key": "d.e13n.kunti.choice.son", "en": "Son. Only that.", "hi": "बेटा। बस इतना।"}, "effects": [{"do": "set_flag", "flag": "river.kunti", "value": "son"}]},
+    {
+     "id": "name",
+     "text": {"key": "d.e13n.kunti.choice.name", "en": "His name. Radha gave it to him with love.", "hi": "उनका नाम। राधा ने प्यार से रखा था।"},
+     "effects": [{"do": "set_flag", "flag": "river.kunti", "value": "name"}]
+    },
+    {
+     "id": "nothing",
+     "text": {"key": "d.e13n.kunti.choice.nothing", "en": "Nothing. Only go to him.", "hi": "कुछ नहीं। बस उनके पास जाइए।"},
+     "effects": [{"do": "set_flag", "flag": "river.kunti", "value": "nothing"}]
+    }
+   ]
+  },
+  {
+   "id": "c_karna",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_karna",
+     "mood": "calm",
+     "text": {"key": "d.e13n.karna.1", "en": "I heard you long ago, mother. I was only waiting for you to come nearer.", "hi": "मैंने आपको बहुत पहले सुन लिया था, माँ। बस आपके पास आने की राह देखता था।"}
+    },
+    {"speaker": "npc_kunti", "mood": "sad", "text": {"key": "d.e13n.karna.2", "en": "Are you still angry?", "hi": "अब भी नाराज़ हो?"}},
+    {
+     "speaker": "npc_karna",
+     "mood": "calm",
+     "text": {
+      "key": "d.e13n.karna.3",
+      "en": "Look behind me. Abhimanyu laughs with the men who killed him. Nobody is angry here.",
+      "hi": "मेरे पीछे देखिए। अभिमन्यु उन्हीं के साथ हँसता है जिन्होंने उसे मारा। यहाँ कोई नाराज़ नहीं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_two",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_padma",
+     "mood": "stern",
+     "text": {"key": "d.e13n.two.1", "en": "My Vasu fought for the Pandavas. Hers for the others. Keep us apart.", "hi": "मेरा वसु पांडवों की ओर था। इसका पति दूसरी ओर। हमें अलग रखिए।"}
+    },
+    {
+     "speaker": "npc_x_vipula",
+     "mood": "stern",
+     "text": {"key": "d.e13n.two.2", "en": "One of them killed the other, they say. They will not stand near each other.", "hi": "कहते हैं, एक ने दूसरे को मारा। वे पास-पास नहीं खड़े होंगे।"}
+    }
+   ]
+  },
+  {
+   "id": "c_laugh",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_padma", "mood": "afraid", "text": {"key": "d.e13n.laugh.1", "en": "That laugh. That is Vasu. But he is not alone.", "hi": "यह हँसी। यह वसु है। पर वह अकेला नहीं है।"}}]
+  },
+  {
+   "id": "c_side",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_vasu", "mood": "amused", "text": {"key": "d.e13n.side.1", "en": "Padma! This is Bala. He owes me a goat.", "hi": "पद्मा! यह बाला है। इस पर मेरी एक बकरी उधार है।"}},
+    {"speaker": "npc_x_bala", "mood": "amused", "text": {"key": "d.e13n.side.2", "en": "He killed me, and he wants a goat too!", "hi": "इसने मुझे मारा, और बकरी भी चाहिए!"}},
+    {"speaker": "npc_x_vipula", "mood": "sad", "text": {"key": "d.e13n.side.3", "en": "For sixteen years I hated a woman I did not know.", "hi": "सोलह बरस मैं एक अनजान स्त्री से नफ़रत करती रही।"}},
+    {"speaker": "npc_x_padma", "mood": "sad", "text": {"key": "d.e13n.side.4", "en": "Come and stand here. There is room.", "hi": "इधर आकर खड़ी हो जाओ। जगह है।"}}
+   ]
+  },
+  {
+   "id": "c_go_kuhu",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_kuhu", "mood": "afraid", "text": {"key": "d.e13n.go_kuhu.1", "en": "I was born after the war. How shall he know me?", "hi": "मैं युद्ध के बाद जन्मी। वे मुझे कैसे पहचानेंगे?"}}]
+  },
+  {
+   "id": "c_dhruva",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_dhruva", "mood": "afraid", "text": {"key": "d.e13n.dhruva.1", "en": "So it was a girl.", "hi": "तो बेटी हुई थी।"}},
+    {"speaker": "npc_x_kuhu", "mood": "calm", "text": {"key": "d.e13n.dhruva.2", "en": "Kuhu. Mother said you wanted a bird's name.", "hi": "कुहू। माँ ने कहा, आप चिड़िया का नाम चाहते थे।"}},
+    {"speaker": "npc_x_dhruva", "mood": "calm", "text": {"key": "d.e13n.dhruva.3", "en": "Say it again. Say it all night.", "hi": "फिर से कहो। सारी रात कहती रहो।"}}
+   ]
+  },
+  {
+   "id": "c_jaya",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_jaya",
+     "mood": "sad",
+     "text": {"key": "d.e13n.jaya.1", "en": "Leave me. I have forgotten his face. What woman forgets a face?", "hi": "मुझे छोड़ दीजिए। मैं उनका चेहरा भूल गई हूँ। कौन स्त्री चेहरा भूलती है?"}
+    }
+   ],
+   "choices": [
+    {"id": "he", "text": {"key": "d.e13n.jaya.choice.he", "en": "Then let him find you.", "hi": "तो उन्हें आपको ढूँढ़ने दीजिए।"}, "effects": [{"do": "set_flag", "flag": "river.jaya", "value": "he"}]},
+    {
+     "id": "all",
+     "text": {"key": "d.e13n.jaya.choice.all", "en": "All of us do. I have forgotten my mother's.", "hi": "हम सब भूलते हैं। मैं अपनी माँ का भूल गई हूँ।"},
+     "effects": [{"do": "set_flag", "flag": "river.jaya", "value": "all"}]
+    },
+    {"id": "walk", "text": {"key": "d.e13n.jaya.choice.walk", "en": "Come. Walk with me, that is all.", "hi": "आइए। बस मेरे साथ चलिए।"}, "effects": [{"do": "set_flag", "flag": "river.jaya", "value": "walk"}]}
+   ]
+  },
+  {
+   "id": "c_hari",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_hari", "mood": "urgent", "text": {"key": "d.e13n.hari.1", "en": "Jaya! Here! I knew your step before I saw the lamp.", "hi": "जया! इधर! दीये से पहले मैंने तुम्हारे क़दम पहचाने।"}},
+    {"speaker": "npc_x_jaya", "mood": "calm", "text": {"key": "d.e13n.hari.2", "en": "Oh. Of course. That is how you look.", "hi": "अरे। हाँ। ऐसे ही तो दिखते हो तुम।"}}
+   ]
+  },
+  {
+   "id": "c_last_lamp",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13n.last_lamp.1", "en": "Seven. And nobody asked whom I have lost.", "hi": "सात। और किसी ने नहीं पूछा, मैंने किसे खोया।"}}]
+  },
+  {
+   "id": "c_own_kshema",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_kshema",
+     "mood": "amused",
+     "text": {"key": "d.e13n.own_kshema.1", "en": "You carried a hundred letters, and not one was for you. So I came myself.", "hi": "तुमने सौ चिट्ठियाँ पहुँचाईं, एक भी तुम्हारे लिए नहीं थी। सो मैं ख़ुद आ गया।"}
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "sad",
+     "text": {"key": "d.e13n.own_kshema.2", "en": "Kshema. I did not think anyone would stand here for me.", "hi": "क्षेम। मैंने नहीं सोचा था कि यहाँ कोई मेरे लिए खड़ा होगा।"}
+    },
+    {
+     "speaker": "npc_o_kshema",
+     "mood": "calm",
+     "text": {"key": "d.e13n.own_kshema.3", "en": "Tell my friend I still guard his back. He will understand.", "hi": "मेरे मित्र से कहना, उसकी पीठ पर मैं अब भी हूँ। वह समझ जाएगा।"}
+    }
+   ]
+  },
+  {
+   "id": "c_own_scout",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_lost_scout",
+     "mood": "calm",
+     "text": {"key": "d.e13n.own_scout.1", "en": "I was the scout. The men who burned me did not know my name.", "hi": "मैं वही भेदिया हूँ। जिन्होंने मुझे अग्नि दी, उन्हें मेरा नाम पता नहीं था।"}
+    },
+    {"speaker": "p_vasanti", "mood": "sad", "text": {"key": "d.e13n.own_scout.2", "en": "I have asked for it ever since.", "hi": "तब से उसे ही पूछती रही हूँ।"}},
+    {"speaker": "npc_x_lost_scout", "mood": "calm", "text": {"key": "d.e13n.own_scout.3", "en": "Bhadrika. Write it down somewhere.", "hi": "भद्रिक। इसे कहीं लिख दीजिए।"}}
+   ]
+  },
+  {
+   "id": "c_own_abhimanyu",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_abhimanyu",
+     "mood": "amused",
+     "text": {"key": "d.e13n.own_abhimanyu.1", "en": "You gave me sweets through the kitchen window. You said: do not tell your mother.", "hi": "आप मुझे रसोई की खिड़की से मिठाई देती थीं। कहती थीं: माँ को मत बताना।"}
+    },
+    {"speaker": "p_vasanti", "mood": "sad", "text": {"key": "d.e13n.own_abhimanyu.2", "en": "And you told her, every time.", "hi": "और तुम हर बार बता देते थे।"}},
+    {
+     "speaker": "npc_abhimanyu",
+     "mood": "calm",
+     "text": {"key": "d.e13n.own_abhimanyu.3", "en": "I have a son, they say. Tell him about the sweets.", "hi": "सुना है, मेरा एक बेटा है। उसे मिठाई की बात बताना।"}
+    }
+   ]
+  },
+  {
+   "id": "c_before_dawn",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "urgent",
+     "text": {"key": "d.e13n.before_dawn.1", "en": "The sky grows grey. They go back with the night. Call the women!", "hi": "आकाश धुँधला हो रहा है। वे रात के साथ लौटेंगे। स्त्रियों को बुलाओ!"}
+    }
+   ]
+  },
+  {
+   "id": "c_back_padma",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_padma", "mood": "calm", "text": {"key": "d.e13n.back_padma.1", "en": "I come. Vipula sleeps on the bank already, on my shawl.", "hi": "आती हूँ। विपुला तट पर सो रही है, मेरी चादर पर।"}}]
+  },
+  {
+   "id": "c_back_charu",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_charu",
+     "mood": "sad",
+     "text": {"key": "d.e13n.back_charu.1", "en": "He says: go first, I am slow. He was never a good liar.", "hi": "वे कहते हैं: पहले तुम जाओ, मैं धीमा हूँ। झूठ उन्हें कभी नहीं आया।"}
+    }
+   ]
+  },
+  {
+   "id": "c_back_tara",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_old_tara", "mood": "calm", "text": {"key": "d.e13n.back_tara.1", "en": "I told him everything. Even the price of milk.", "hi": "मैंने उसे सब बता दिया। दूध का भाव भी।"}}]
+  },
+  {
+   "id": "c_back_kuhu",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_kuhu", "mood": "afraid", "text": {"key": "d.e13n.back_kuhu.1", "en": "No! I have had him for one night only!", "hi": "नहीं! मुझे वे बस एक रात मिले हैं!"}}]
+  },
+  {
+   "id": "c_runs",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_old_tara", "mood": "urgent", "text": {"key": "d.e13n.runs.1", "en": "The child! The water is deep there!", "hi": "बच्ची! वहाँ पानी गहरा है!"}}]
+  },
+  {
+   "id": "c_sends",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_dhruva",
+     "mood": "calm",
+     "text": {"key": "d.e13n.sends.1", "en": "Kuhu. I do not want you here. I want you old, with flour on your hands.", "hi": "कुहू। मैं तुम्हें यहाँ नहीं चाहता। मैं चाहता हूँ, तुम बूढ़ी हो, हाथों में आटा लगा हो।"}
+    },
+    {
+     "speaker": "npc_x_dhruva",
+     "mood": "calm",
+     "text": {"key": "d.e13n.sends.2", "en": "See everything for me. All of it. Then tell me, a long, long time from now.", "hi": "मेरे लिए सब कुछ देखना। सब। फिर मुझे बताना, बहुत, बहुत बरस बाद।"}
+    },
+    {"speaker": "npc_x_kuhu", "mood": "sad", "text": {"key": "d.e13n.sends.3", "en": "All of it. I promise.", "hi": "सब। वचन देती हूँ।"}}
+   ]
+  },
+  {
+   "id": "c_seven",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {"key": "d.e13n.seven.1", "en": "Seven women came with me. I count them. Seven go home.", "hi": "मेरे साथ सात स्त्रियाँ आई थीं। मैं गिनती हूँ। सातों घर लौटेंगी।"}
+    },
+    {"speaker": "npc_x_kuhu", "mood": "calm", "text": {"key": "d.e13n.seven.2", "en": "What shall we do now?", "hi": "अब हम क्या करेंगे?"}},
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {"key": "d.e13n.seven.3", "en": "We eat. Then you tell me all their names, so that I can write them down.", "hi": "खाना खाएँगे। फिर तुम मुझे सबके नाम बताना, ताकि मैं लिख लूँ।"}
+    }
+   ]
+  },
+  {
+   "id": "c_whose",
+   "kind": "choice",
+   "lines": [
+    {"speaker": "npc_x_asking_mother", "mood": "sad", "text": {"key": "d.e13n.whose.1", "en": "So it was true. And this wall?", "hi": "तो वह सच था। और यह दीवार?"}},
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {"key": "d.e13n.whose.2", "en": "Everyone who was missed by somebody. One place is free, at the height of my hand.", "hi": "हर वह, जिसकी किसी को याद आती है। एक जगह ख़ाली है, मेरे हाथ की ऊँचाई पर।"}
+    }
+   ],
+   "choices": [
+    {
+     "id": "son",
+     "text": {"key": "d.e13n.whose.choice.son", "en": "Savitri's son. Say his name to me.", "hi": "सावित्री का बेटा। उसका नाम मुझे बताइए।"},
+     "effects": [{"do": "set_flag", "flag": "river.name", "value": "son"}]
+    },
+    {"id": "own", "text": {"key": "d.e13n.whose.choice.own", "en": "The one who waited for me.", "hi": "उसका, जो मेरी राह देखता था।"}, "effects": [{"do": "set_flag", "flag": "river.name", "value": "own"}]},
+    {
+     "id": "vidura",
+     "text": {"key": "d.e13n.whose.choice.vidura", "en": "Vidura. It is his house.", "hi": "विदुर का। यह घर उन्हीं का है।"},
+     "effects": [{"do": "set_flag", "flag": "river.name", "value": "vidura"}]
+    }
+   ]
+  },
+  {
+   "id": "c_girl",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_wall_girl", "mood": "calm", "text": {"key": "d.e13n.girl.1", "en": "I cannot write yet. May I put my hand there?", "hi": "मुझे अभी लिखना नहीं आता। मैं वहाँ अपना हाथ लगा दूँ?"}},
+    {"speaker": "p_vasanti", "mood": "amused", "text": {"key": "d.e13n.girl.2", "en": "That is a very good name.", "hi": "यह तो बहुत अच्छा नाम है।"}}
+   ]
+  },
+  {
+   "id": "c_end",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_asking_mother", "mood": "calm", "text": {"key": "d.e13n.end.1", "en": "I shall sleep here tonight, if there is a mat.", "hi": "आज रात मैं यहीं सोऊँगी, अगर चटाई हो।"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13n.end.2", "en": "There is always a mat.", "hi": "चटाई हमेशा होती है।"}}
+   ]
+  }
+ ]
+}

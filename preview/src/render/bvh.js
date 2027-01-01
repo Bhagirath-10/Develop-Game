@@ -4,6 +4,8 @@
 import { MeshBVH } from 'three-mesh-bvh';
 import WORKER_SRC from '../workers/bvh.worker.gen.txt';
 
+// triangles in one box at the most.  Measured on the town by the palace (592 000 triangles): with 24 a ray takes as long as with 10 (5.4 us), and the boxes are 2.7 MB, not 5.7
+export const LEAF = 24, TREE = { maxLeafTris: LEAF };
 let worker = null, failed = false, nextId = 1;
 const jobs = new Map();
 function getWorker() {
@@ -36,7 +38,7 @@ export function positions(g) {
 // which three-mesh-bvh needs and the picture does not mind)
 export function buildBvh(geometry) {
   const w = getWorker();
-  if (!w) { geometry.computeBoundsTree(); return Promise.resolve(); }
+  if (!w) { geometry.computeBoundsTree(TREE); return Promise.resolve(); }
   const id = nextId++;
   const index = geometry.index ? geometry.index.array.slice() : null;
   return new Promise((ok) => {
@@ -44,8 +46,8 @@ export function buildBvh(geometry) {
       if (data.serialized) {
         try { geometry.boundsTree = MeshBVH.deserialize(data.serialized, geometry, { setIndex: true }); ok(); return; } catch { /* below */ }
       }
-      geometry.computeBoundsTree(); ok();
+      geometry.computeBoundsTree(TREE); ok();
     });
-    try { w.postMessage({ id, position: positions(geometry), index }, index ? [index.buffer] : []); } catch { jobs.delete(id); geometry.computeBoundsTree(); ok(); }
+    try { w.postMessage({ id, position: positions(geometry), index, leaf: LEAF }, index ? [index.buffer] : []); } catch { jobs.delete(id); geometry.computeBoundsTree(TREE); ok(); }
   });
 }

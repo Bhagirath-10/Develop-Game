@@ -1,0 +1,59 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "ka",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_one_last_door:0:door.keys=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "na",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_night_of_the_river:0:door.names=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "base",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_toll:0:door.ferry=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "basb",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_barley_wall:0:door.widows=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch18_end_one_last_door,ch18_end_the_night_of_the_river"
+   }
+  }
+ ]
+}

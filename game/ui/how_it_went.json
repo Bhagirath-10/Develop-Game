@@ -8,8 +8,9 @@
     "four_heads_missing": {"en": "You let the smith sell four of the arrowheads.", "hi": "आपने लोहार को बाण की चार नोकें बेचने दीं।"}
   },
   "ch01_raising_the_arena": {
-    "the_kings_field": {"en": "You fetched Vidura, and the benches stayed.", "hi": "आपने विदुर को बुलाया, और बेंचें वहीं रहीं।"},
-    "benches_moved": {"en": "You moved the benches for one nishka.", "hi": "आपने एक निष्क लेकर बेंचें हटा दीं।"}
+    "pin_vidura": {"en": "You saved the arena, and Vidura has the pin.", "hi": "आपने रंगभूमि बचाई, और काँटा विदुर के पास है।"},
+    "pin_drona": {"en": "You saved the arena. Drona gave you his knife.", "hi": "आपने रंगभूमि बचाई। द्रोण ने आपको अपना चाकू दिया।"},
+    "pin_kept": {"en": "You saved the arena, and you kept the pin.", "hi": "आपने रंगभूमि बचाई, और काँटा अपने पास रखा।"}
   },
   "ch01_school_of_arms": {
     "honest_boy": {"en": "You would not sell your teacher's words.", "hi": "आपने गुरु की बात बेचने से मना किया।"},
@@ -233,7 +234,8 @@
   },
   "ch10_the_doorkeeper": {
     "barred": {"en": "You barred the door against Duhshasana.", "hi": "आपने द्वार पर दुःशासन का रास्ता रोका।"},
-    "aside": {"en": "You stepped aside and let Duhshasana pass.", "hi": "आपने हटकर दुःशासन को जाने दिया।"}
+    "aside": {"en": "You stepped aside and let Duhshasana pass.", "hi": "आपने हटकर दुःशासन को जाने दिया।"},
+    "called": {"en": "You shouted for Vidura at the door.", "hi": "आपने द्वार पर विदुर को पुकारा।"}
   },
   "ch10_the_eve_of_the_game": {
     "warned": {"en": "You sent Draupadi a warning.", "hi": "आपने द्रौपदी तक चेतावनी पहुँचाई।"},
@@ -446,6 +448,18 @@
     "ending_dharma": {"en": "You became master of arms at the old school.", "hi": "आपने पुराने विद्यालय में शस्त्र-विद्या सिखाई।"},
     "ending_kuru": {"en": "You stayed to guard the boy king.", "hi": "आपने बालक राजा का पहरा दिया।"},
     "ending_soldier": {"en": "You went home to your mother's wheel.", "hi": "आपने घर लौटकर माँ का चाक सँभाला।"}
+  },
+  "ch18_end_one_last_door": {
+    "keeper": {"en": "You shut five doors, and nobody was hurt.", "hi": "आपने पाँच दरवाज़े बंद किए, और किसी को चोट न लगी।"}
+  },
+  "ch18_end_the_night_of_the_river": {
+    "names": {"en": "You held the lamp. All seven came home.", "hi": "दीया आपके हाथ में था। सातों घर लौटीं।"}
+  },
+  "ch18_end_the_barley_wall": {
+    "held": {"en": "You held the barley wall with the women.", "hi": "आपने स्त्रियों के साथ जौ की दीवार थामी।"}
+  },
+  "ch18_end_the_toll": {
+    "alone": {"en": "You owned the river and ate alone.", "hi": "नदी आपकी हुई, और आपने अकेले खाया।"}
   },
   "ch18_the_old_kings_gifts": {
     "widows": {"en": "You gave a cart of gifts to soldiers' widows.", "hi": "आपने भेंट की एक गाड़ी सैनिकों की विधवाओं को दी।"}

@@ -1,0 +1,1174 @@
+{
+ "schema_version": "1.0",
+ "id": "ch18_end_one_last_door",
+ "kind": "story",
+ "title": {"key": "m.e13k.title", "en": "One Last Door", "hi": "एक आख़िरी दरवाज़ा"},
+ "summary": {"key": "m.e13k.summary", "en": "Somebody wants to harm the child of the palace. Vasanti has five keys and no sword.", "hi": "कोई महल के बच्चे का बुरा चाहता है। वसंती के पास पाँच चाबियाँ हैं, तलवार नहीं।"},
+ "chapter": 18,
+ "kingdom": "kuru",
+ "tags": ["vasanti", "palace", "night", "stealth", "ending", "finale"],
+ "giver": {"npc": "npc_subhadra", "office": "wanderer", "location": "loc_kh_me", "blip": {"icon": "story", "letter": "K", "color": "gold"}},
+ "availability": {"requires": [{"type": "flag", "flag": "door.keys", "equals": true}], "hours": {"from": 6, "to": 20}, "repeatable": false, "max_kings_men": 0},
+ "trigger": {"type": "enter_blip", "location": "loc_kh_me", "radius_m": 5, "ask_to_start": true},
+ "player": {"start_as": "p_vasanti", "outfit": "night", "loadout": [], "keep_loadout_after": true},
+ "kings_men": {"allowed": false},
+ "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+ "fail_tips": {
+  "seen": {"key": "m.e13k.tip.seen", "en": "Stand behind the cloths. Walk when his lamp goes away.", "hi": "कपड़ों के पीछे रुकिए। वह दूर जाए, तब चलिए।"},
+  "out": {"key": "m.e13k.tip.out", "en": "Run to the red door first. Then read the signs on the keys.", "hi": "पहले लाल दरवाज़े तक दौड़िए। फिर चाबी का निशान देखिए।"}
+ },
+ "replay": {"allowed": false, "reason": "Its choices belong to the end of the story."},
+ "start_stage": "the_keys",
+ "est_minutes": 14,
+ "big": {
+  "id": "one_last_door",
+  "act": 1,
+  "of": 4,
+  "title": {"key": "m.e13k.title", "en": "One Last Door", "hi": "एक आख़िरी दरवाज़ा"},
+  "hook": {"key": "m.e13k.hook", "en": "Five doors, five keys, and one man who must not get out.", "hi": "पाँच दरवाज़े, पाँच चाबियाँ, और एक आदमी जो बाहर न निकले।"},
+  "acts": [
+   {"stage": "the_three", "title": {"key": "m.e13k.act2", "en": "Who Lies?", "hi": "झूठ कौन बोलता है?"}},
+   {"stage": "the_child", "title": {"key": "m.e13k.act3", "en": "Five Doors", "hi": "पाँच दरवाज़े"}},
+   {"stage": "the_corridor", "title": {"key": "m.e13k.act4", "en": "The Keys", "hi": "चाबियाँ"}}
+  ]
+ },
+ "medals": [
+  {"id": "true_ear", "text": {"key": "m.e13k.medal.true_ear", "en": "Find the lie at the first word", "hi": "झूठ पहली ही बार में पकड़िए"}, "check": {"type": "flag", "flag": "keys.found", "equals": true}},
+  {
+   "id": "shadow",
+   "text": {"key": "m.e13k.medal.shadow", "en": "Lead the child across and never be noticed", "hi": "बच्चे को ऐसे ले जाइए कि उसे शक भी न हो"},
+   "check": {"type": "not", "of": [{"type": "flag", "flag": "keys.half", "equals": true}]}
+  },
+  {
+   "id": "right_key",
+   "text": {"key": "m.e13k.medal.right_key", "en": "Shut all five doors with no wrong key", "hi": "पाँचों दरवाज़े बिना ग़लत चाबी के बंद कीजिए"},
+   "check": {"type": "flag", "flag": "keys.clean", "equals": true}
+  }
+ ],
+ "rewards": {"xp": 1500, "skill_xp": {"gudha": 40}, "standing": {"kuru": 2}},
+ "outcomes": [
+  {
+   "id": "keeper",
+   "actions": [
+    {"do": "set_flag", "flag": "ch18_end_one_last_door.done", "value": true},
+    {"do": "set_flag", "flag": "ch18.done", "value": true},
+    {"do": "set_flag", "flag": "ending.vasanti", "value": "keys"},
+    {"do": "set_flag", "flag": "ending", "value": "soldier"},
+    {"do": "set_flag", "flag": "game.complete", "value": true}
+   ]
+  }
+ ],
+ "cleanup": {"despawn_mission_entities": true, "keep": []},
+ "sources": [
+  {
+   "kind": "fact",
+   "note": "When the Pandavas leave, Subhadra stays in Hastinapura to guard the house and the young king, and Parikshit is set on the throne (Mahaprasthanika 1). Uttaraa is his mother, the widow of Abhimanyu (Drona 33 to 51; Sauptika 15 and 16)."
+  },
+  {
+   "kind": "design",
+   "note": "The keys, the five doors, the milk, the nurse, the porter, the girl Mala and the last night of Kanaka are ours. The child is the young king's small son; the epic names him Janamejaya and tells of no such night."
+  }
+ ],
+ "stages": [
+  {
+   "id": "the_keys",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "subhadra"},
+    {"do": "despawn", "id": "uttaraa"},
+    {"do": "despawn", "id": "mala"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "set_flag", "flag": "keys.liar", "value": "none"},
+    {"do": "set_flag", "flag": "keys.found", "value": false},
+    {"do": "set_flag", "flag": "keys.warned", "value": false},
+    {"do": "set_flag", "flag": "keys.nurse", "value": "none"},
+    {"do": "set_flag", "flag": "keys.trust", "value": "none"},
+    {"do": "set_flag", "flag": "keys.seen", "value": false},
+    {"do": "set_flag", "flag": "keys.half", "value": false},
+    {"do": "set_flag", "flag": "keys.slow", "value": false},
+    {"do": "set_flag", "flag": "keys.out", "value": false},
+    {"do": "set_flag", "flag": "keys.clean", "value": false},
+    {"do": "set_flag", "flag": "keys.ear", "value": false},
+    {"do": "set_flag", "flag": "keys.fate", "value": "none"},
+    {"do": "set_flag", "flag": "keys.past", "value": "none"},
+    {
+     "do": "set_flag",
+     "flag": "keys.past",
+     "value": "sold",
+     "if": {"type": "any", "of": [{"type": "flag", "flag": "ch05.sold_to_kanaka", "equals": true}, {"type": "flag", "flag": "ch14.hg_gold", "equals": "skimmed"}]}
+    },
+    {"do": "set_flag", "flag": "keys.past", "value": "warned", "if": {"type": "flag", "flag": "ch13.kanaka_fate", "equals": "warned"}},
+    {"do": "set_flag", "flag": "keys.past", "value": "vidura", "if": {"type": "flag", "flag": "ch13.kanaka_fate", "equals": "to_vidura"}},
+    {"do": "set_flag", "flag": "keys.past", "value": "beaten", "if": {"type": "flag", "flag": "ch13.kanaka_fate", "equals": "beaten"}},
+    {"do": "set_time", "hour": 18.5},
+    {"do": "set_weather", "value": "clear"},
+    {"do": "set_flag", "flag": "keys.doors", "value": "00000"},
+    {"do": "set_flag", "flag": "keys.lamps", "value": "11111"},
+    {"do": "set_flag", "flag": "keys.his_lamp", "value": false},
+    {"do": "spawn_npc", "id": "subhadra", "npc": "npc_subhadra", "model": "queen_mother_old", "location": "loc_kh_subhadra"},
+    {"do": "spawn_npc", "id": "uttaraa", "npc": "npc_uttaraa", "model": "queen_mother", "location": "loc_kh_uttaraa"},
+    {"do": "spawn_npc", "id": "mala", "npc": "npc_x_key_girl", "model": "village_girl", "location": "loc_kh_mala"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_well_maid", "model": "maid", "location": "loc_kh_champa"},
+    {"do": "perform", "id": "champa", "act": "sweep", "loop": true},
+    {"do": "set_music", "value": "calm"},
+    {"do": "look", "seconds": 3, "m": 14, "location": "loc_kh_d3"}
+   ],
+   "objectives": [
+    {
+     "id": "take_keys",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.take_keys", "en": "Two queens wait for you. Listen", "hi": "दो रानियाँ आपकी राह देखती हैं। सुनिए"},
+     "show_blip": false,
+     "params": {"conversation": "c_keys", "start_at": "loc_kh_me", "start_near_m": 4}
+    },
+    {
+     "id": "first_locks",
+     "type": "minigame",
+     "hud": {"key": "m.e13k.o.first_locks", "en": "Lock three doors. Each key has the sign of its door", "hi": "तीन दरवाज़े बंद कीजिए। हर चाबी पर अपने दरवाज़े का निशान है"},
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {"after": "take_keys", "e13": {"kind": "locks", "doors": [2, 1, 3], "by": "sign"}}
+    },
+    {
+     "id": "hear_mala",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.hear_mala", "en": "Mala can hear which key it is", "hi": "माला आवाज़ से चाबी पहचानती है"},
+     "show_blip": false,
+     "params": {"conversation": "c_rings", "after": "first_locks"}
+    }
+   ],
+   "next": "the_milk"
+  },
+  {
+   "id": "the_milk",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "subhadra"},
+    {"do": "despawn", "id": "uttaraa"},
+    {"do": "despawn", "id": "mala"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "revati"},
+    {"do": "despawn", "id": "child"},
+    {"do": "set_time", "hour": 20},
+    {"do": "set_flag", "flag": "keys.doors", "value": "01110"},
+    {"do": "set_flag", "flag": "keys.lamps", "value": "11111"},
+    {"do": "set_flag", "flag": "keys.his_lamp", "value": false},
+    {"do": "spawn_npc", "id": "uttaraa", "npc": "npc_uttaraa", "model": "queen_mother", "location": "loc_kh_r_uttaraa"},
+    {"do": "spawn_npc", "id": "child", "npc": "npc_x_small_prince", "model": "infant_in_arms", "location": "loc_kh_r_child"},
+    {"do": "perform", "id": "child", "act": "sleep", "loop": true},
+    {"do": "spawn_npc", "id": "mala", "npc": "npc_x_key_girl", "model": "village_girl", "location": "loc_kh_r_mala"},
+    {"do": "spawn_npc", "id": "revati", "npc": "npc_x_milk_nurse", "model": "nurse", "location": "loc_kh_r_revati"},
+    {"do": "perform", "id": "revati", "act": "carry_pot", "loop": true},
+    {"do": "set_music", "value": "calm"}
+   ],
+   "objectives": [
+    {
+     "id": "rock_child",
+     "type": "wait",
+     "hud": {"key": "m.e13k.o.rock_child", "en": "Sing the little prince to sleep. Softly", "hi": "नन्हे राजकुमार को सुलाइए। धीरे-धीरे"},
+     "location": "loc_kh_room",
+     "radius_m": 4,
+     "time_limit_s": 8,
+     "params": {"start_at": "loc_kh_room", "start_near_m": 4, "hands": "steady"}
+    },
+    {
+     "id": "the_smell",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.the_smell", "en": "The nurse brings warm milk", "hi": "धाय गरम दूध लाई है"},
+     "show_blip": false,
+     "params": {"conversation": "c_milk", "after": "rock_child"}
+    },
+    {
+     "id": "pour_out",
+     "type": "wait",
+     "hud": {"key": "m.e13k.o.pour_out", "en": "Pour the milk away, drop by drop. Smell it", "hi": "दूध उँडेल दीजिए, धीरे-धीरे। सूँघिए"},
+     "location": "loc_kh_room",
+     "radius_m": 4,
+     "params": {"after": "the_smell", "seconds": 4, "activity": "serve_water"}
+    },
+    {
+     "id": "who_was_it",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.who_was_it", "en": "Somebody in this house did it", "hi": "इसी घर में किसी ने यह किया है"},
+     "show_blip": false,
+     "params": {"conversation": "c_who", "after": "pour_out"}
+    }
+   ],
+   "next": "the_three"
+  },
+  {
+   "id": "the_three",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "uttaraa"},
+    {"do": "despawn", "id": "mala"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "revati"},
+    {"do": "despawn", "id": "porter"},
+    {"do": "despawn", "id": "child"},
+    {"do": "set_time", "hour": 20.3},
+    {"do": "set_flag", "flag": "keys.doors", "value": "01110"},
+    {"do": "set_flag", "flag": "keys.lamps", "value": "11111"},
+    {"do": "set_flag", "flag": "keys.his_lamp", "value": false},
+    {"do": "spawn_npc", "id": "revati", "npc": "npc_x_milk_nurse", "model": "nurse", "location": "loc_kh_revati"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_well_maid", "model": "maid", "location": "loc_kh_champa_2"},
+    {"do": "spawn_npc", "id": "porter", "npc": "npc_x_garden_porter", "model": "doorkeeper_old", "location": "loc_kh_porter"},
+    {"do": "spawn_npc", "id": "mala", "npc": "npc_x_key_girl", "model": "village_girl", "location": "loc_kh_mala"},
+    {"do": "set_npc_task", "id": "mala", "task": "follow_player"},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_go_look"}
+   ],
+   "objectives": [
+    {
+     "id": "see_hearth",
+     "type": "go_to",
+     "hud": {"key": "m.e13k.o.see_hearth", "en": "Look at the hearth. Is it warm?", "hi": "चूल्हा देखिए। क्या वह गरम है?"},
+     "location": "loc_kh_hearth",
+     "radius_m": 2.4,
+     "params": {"start_at": "loc_kh_e_start", "start_near_m": 60}
+    },
+    {
+     "id": "hear_hearth",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.hear_hearth", "en": "Put your hand in the ash", "hi": "राख में हाथ डालिए"},
+     "show_blip": false,
+     "params": {"conversation": "c_hearth", "after": "see_hearth"}
+    },
+    {
+     "id": "ask_revati",
+     "type": "talk_to",
+     "hud": {"key": "m.e13k.o.ask_revati", "en": "Ask the nurse where the milk was boiled", "hi": "धाय से पूछिए, दूध कहाँ उबला"},
+     "target": "revati",
+     "params": {"after": "hear_hearth", "conversation": "c_revati"}
+    },
+    {
+     "id": "ask_champa",
+     "type": "talk_to",
+     "hud": {"key": "m.e13k.o.ask_champa", "en": "Ask the maid at the well", "hi": "कुएँ पर दासी से पूछिए"},
+     "target": "champa",
+     "params": {"after": "ask_revati", "conversation": "c_champa"}
+    },
+    {
+     "id": "ask_porter",
+     "type": "talk_to",
+     "hud": {"key": "m.e13k.o.ask_porter", "en": "Ask the old porter by the flower basket", "hi": "फूलों की टोकरी के पास बूढ़े द्वारपाल से पूछिए"},
+     "target": "porter",
+     "params": {"after": "ask_champa", "conversation": "c_porter"}
+    }
+   ],
+   "next": "the_lie"
+  },
+  {
+   "id": "the_lie",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "mala"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "revati"},
+    {"do": "despawn", "id": "porter"},
+    {"do": "set_time", "hour": 20.6},
+    {"do": "set_flag", "flag": "keys.liar", "value": "none"},
+    {"do": "set_flag", "flag": "keys.found", "value": false},
+    {"do": "set_flag", "flag": "keys.warned", "value": false},
+    {"do": "set_flag", "flag": "keys.doors", "value": "01110"},
+    {"do": "set_flag", "flag": "keys.lamps", "value": "11111"},
+    {"do": "set_flag", "flag": "keys.his_lamp", "value": false},
+    {"do": "spawn_npc", "id": "revati", "npc": "npc_x_milk_nurse", "model": "nurse", "location": "loc_kh_t_revati"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_well_maid", "model": "maid", "location": "loc_kh_t_champa"},
+    {"do": "spawn_npc", "id": "porter", "npc": "npc_x_garden_porter", "model": "doorkeeper_old", "location": "loc_kh_t_porter"},
+    {"do": "spawn_npc", "id": "mala", "npc": "npc_x_key_girl", "model": "village_girl", "location": "loc_kh_t_mala"},
+    {"do": "set_music", "value": "tension"}
+   ],
+   "objectives": [
+    {
+     "id": "who_lies",
+     "type": "choose",
+     "hud": {"key": "m.e13k.o.who_lies", "en": "Three stories. One of them cannot be true. Which?", "hi": "तीन बातें। एक सच हो ही नहीं सकती। कौन-सी?"},
+     "params": {"conversation": "c_accuse", "start_at": "loc_kh_accuse", "start_near_m": 3}
+    },
+    {
+     "id": "it_is_her",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.it_is_her", "en": "She looks at the ground", "hi": "वह धरती की ओर देखती है"},
+     "show_blip": false,
+     "params": {"conversation": "c_right", "after": "who_lies"},
+     "if": {"type": "flag", "flag": "keys.liar", "equals": "revati"}
+    },
+    {
+     "id": "it_is_not",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.it_is_not", "en": "Mala pulls your sleeve", "hi": "माला आपकी बाँह खींचती है"},
+     "show_blip": false,
+     "params": {"conversation": "c_wrong", "after": "who_lies", "same_as": "it_is_her"},
+     "if": {"type": "not", "of": [{"type": "flag", "flag": "keys.liar", "equals": "revati"}]}
+    },
+    {
+     "id": "hear_revati",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.hear_revati", "en": "Now she tells the truth", "hi": "अब वह सच बोलती है"},
+     "show_blip": false,
+     "params": {"conversation": "c_debt", "after": "who_lies"}
+    },
+    {
+     "id": "spare_her",
+     "type": "choose",
+     "hud": {"key": "m.e13k.o.spare_her", "en": "Decide about the nurse", "hi": "धाय का क्या हो, तय कीजिए"},
+     "params": {"after": "hear_revati", "conversation": "c_mercy", "great_choice": true}
+    }
+   ],
+   "next": "the_net"
+  },
+  {
+   "id": "the_net",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "mala"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "revati"},
+    {"do": "despawn", "id": "porter"},
+    {"do": "set_time", "hour": 20.8},
+    {"do": "set_flag", "flag": "keys.trust", "value": "none"},
+    {"do": "set_flag", "flag": "keys.doors", "value": "01110"},
+    {"do": "set_flag", "flag": "keys.lamps", "value": "11111"},
+    {"do": "set_flag", "flag": "keys.his_lamp", "value": false},
+    {"do": "spawn_npc", "id": "revati", "npc": "npc_x_milk_nurse", "model": "nurse", "location": "loc_kh_t_revati", "if": {"type": "flag", "flag": "keys.nurse", "equals": "help"}},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_well_maid", "model": "maid", "location": "loc_kh_t_champa"},
+    {"do": "spawn_npc", "id": "porter", "npc": "npc_x_garden_porter", "model": "doorkeeper_old", "location": "loc_kh_t_porter"},
+    {"do": "spawn_npc", "id": "mala", "npc": "npc_x_key_girl", "model": "village_girl", "location": "loc_kh_t_mala"},
+    {"do": "set_music", "value": "tension"},
+    {"do": "look", "seconds": 2.5, "m": 14, "location": "loc_kh_k_west"}
+   ],
+   "objectives": [
+    {
+     "id": "whom_to_trust",
+     "type": "choose",
+     "hud": {"key": "m.e13k.o.whom_to_trust", "en": "He is still inside. Who shall bar the garden door?", "hi": "वह अभी भीतर है। बाग़ का दरवाज़ा कौन बंद करे?"},
+     "params": {"conversation": "c_trust", "start_at": "loc_kh_accuse", "start_near_m": 4}
+    },
+    {
+     "id": "it_is_barred",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.it_is_barred", "en": "Listen. The garden door", "hi": "सुनिए। बाग़ का दरवाज़ा"},
+     "show_blip": false,
+     "params": {"conversation": "c_bar_mala", "after": "whom_to_trust"},
+     "if": {"type": "flag", "flag": "keys.trust", "equals": "mala"}
+    },
+    {
+     "id": "it_is_barred_c",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.it_is_barred_c", "en": "Listen. The garden door", "hi": "सुनिए। बाग़ का दरवाज़ा"},
+     "show_blip": false,
+     "params": {"conversation": "c_bar_champa", "after": "whom_to_trust", "same_as": "it_is_barred"},
+     "if": {"type": "flag", "flag": "keys.trust", "equals": "champa"}
+    },
+    {
+     "id": "it_is_barred_g",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.it_is_barred_g", "en": "Listen. The garden door", "hi": "सुनिए। बाग़ का दरवाज़ा"},
+     "show_blip": false,
+     "params": {"conversation": "c_bar_porter", "after": "whom_to_trust", "same_as": "it_is_barred"},
+     "if": {"type": "flag", "flag": "keys.trust", "equals": "porter"}
+    },
+    {
+     "id": "cloth_1",
+     "type": "wait",
+     "hud": {"key": "m.e13k.o.cloth_1", "en": "Spread the wet cloths. They will hide the child", "hi": "गीले कपड़े फैलाइए। वे बच्चे को छिपाएँगे"},
+     "location": "loc_kh_cloth_1",
+     "radius_m": 2.6,
+     "params": {"after": "whom_to_trust", "seconds": 3.5, "activity": "arrange"}
+    },
+    {
+     "id": "cloth_2",
+     "type": "wait",
+     "hud": {"key": "m.e13k.o.cloth_2", "en": "The other line too", "hi": "दूसरी रस्सी पर भी"},
+     "location": "loc_kh_cloth_2",
+     "radius_m": 2.6,
+     "params": {"after": "cloth_1", "seconds": 3.5, "activity": "arrange"}
+    }
+   ],
+   "next": "the_child"
+  },
+  {
+   "id": "the_child",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "uttaraa"},
+    {"do": "despawn", "id": "mala"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "revati"},
+    {"do": "despawn", "id": "porter"},
+    {"do": "despawn", "id": "child"},
+    {"do": "despawn", "id": "kanaka"},
+    {"do": "set_flag", "flag": "keys.seen", "value": false},
+    {"do": "set_time", "hour": 21},
+    {"do": "set_flag", "flag": "keys.half", "value": false},
+    {"do": "set_flag", "flag": "keys.doors", "value": "01110"},
+    {"do": "set_flag", "flag": "keys.lamps", "value": "01110"},
+    {"do": "set_flag", "flag": "keys.his_lamp", "value": false},
+    {"do": "spawn_npc", "id": "mala", "npc": "npc_x_key_girl", "model": "village_girl", "location": "loc_kh_c_child"},
+    {"do": "spawn_npc", "id": "child", "npc": "npc_x_small_prince", "model": "infant_in_arms", "location": "loc_kh_c_child_2"},
+    {"do": "spawn_npc", "id": "uttaraa", "npc": "npc_uttaraa", "model": "queen_mother", "location": "loc_kh_c_uttaraa"},
+    {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "garland_seller_old", "location": "loc_kh_k_mid"},
+    {"do": "set_npc_task", "id": "mala", "task": "follow_player"},
+    {"do": "set_npc_task", "id": "child", "task": "follow_player"},
+    {"do": "set_music", "value": "tension", "sting": "swell"},
+    {"do": "look", "seconds": 2.6, "m": 15, "location": "loc_kh_k_mid"},
+    {"do": "play_dialogue", "conversation": "c_child"}
+   ],
+   "objectives": [
+    {
+     "id": "child_across",
+     "type": "reach_unseen",
+     "hud": {"key": "m.e13k.o.child_across", "en": "Lead the child behind the cloths to the guest room", "hi": "बच्चे को कपड़ों की आड़ से अतिथि कक्ष तक ले जाइए"},
+     "location": "loc_kh_safe",
+     "radius_m": 2.6,
+     "params": {
+      "start_at": "loc_kh_c_start",
+      "start_near_m": 8,
+      "watchers": ["kanaka"],
+      "detect_meter_s": 2.6,
+      "sight_m": 16,
+      "seen_flag": "keys.seen",
+      "half_seen_flag": "keys.half",
+      "comes_and_goes": {"who": "kanaka", "at": "loc_kh_k_mid", "to": "loc_kh_k_east", "gone_s": 9, "stay_s": 6}
+     }
+    },
+    {
+     "id": "child_safe",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.child_safe", "en": "The door is shut behind him", "hi": "उसके पीछे दरवाज़ा बंद है"},
+     "show_blip": false,
+     "params": {"conversation": "c_safe", "after": "child_across"}
+    }
+   ],
+   "fail": [
+    {
+     "id": "seen",
+     "when": {"type": "flag", "flag": "keys.seen", "equals": true},
+     "reason": {"key": "m.e13k.f.seen", "en": "He saw the child. Now he knows the way.", "hi": "उसने बच्चे को देख लिया। अब उसे रास्ता पता है।"}
+    }
+   ],
+   "next": "the_ears"
+  },
+  {
+   "id": "the_ears",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "uttaraa"},
+    {"do": "despawn", "id": "mala"},
+    {"do": "despawn", "id": "child"},
+    {"do": "despawn", "id": "kanaka"},
+    {"do": "set_time", "hour": 21.2},
+    {"do": "set_flag", "flag": "keys.slow", "value": false},
+    {"do": "set_flag", "flag": "keys.slow", "value": true, "if": {"type": "flag", "flag": "keys.nurse", "equals": "help"}},
+    {"do": "set_flag", "flag": "keys.doors", "value": "00000"},
+    {"do": "set_flag", "flag": "keys.lamps", "value": "11111"},
+    {"do": "set_flag", "flag": "keys.his_lamp", "value": false},
+    {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "garland_seller_old", "location": "loc_kh_k_mid"},
+    {"do": "spawn_npc", "id": "mala", "npc": "npc_x_key_girl", "model": "village_girl", "location": "loc_kh_e_mala"},
+    {"do": "set_npc_task", "id": "mala", "task": "follow_player"},
+    {"do": "set_music", "value": "silence", "seconds": 90},
+    {"do": "play_dialogue", "conversation": "c_listen"}
+   ],
+   "objectives": [
+    {
+     "id": "ear_1",
+     "type": "wait",
+     "hud": {"key": "m.e13k.o.ear_1", "en": "Put your ear to the lotus door. Keep still", "hi": "कमल वाले दरवाज़े पर कान लगाइए। हिलिए मत"},
+     "location": "loc_kh_e1",
+     "radius_m": 2,
+     "time_limit_s": 6,
+     "params": {"start_at": "loc_kh_e_start", "start_near_m": 12, "hands": "hush"}
+    },
+    {"id": "only_a_rat", "type": "watch_cutscene", "hud": {"key": "m.e13k.o.only_a_rat", "en": "What was that?", "hi": "वह क्या था?"}, "show_blip": false, "params": {"conversation": "c_rat", "after": "ear_1"}},
+    {
+     "id": "ear_2",
+     "type": "wait",
+     "hud": {"key": "m.e13k.o.ear_2", "en": "Now the moon door. Hold your breath", "hi": "अब चाँद वाला दरवाज़ा। साँस रोकिए"},
+     "location": "loc_kh_e3",
+     "radius_m": 2,
+     "time_limit_s": 6,
+     "params": {"after": "only_a_rat", "hands": "hush"}
+    },
+    {
+     "id": "two_dice",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.two_dice", "en": "You know that sound", "hi": "यह आवाज़ आप पहचानती हैं"},
+     "show_blip": false,
+     "params": {"conversation": "c_dice", "after": "ear_2"}
+    }
+   ],
+   "next": "the_doors"
+  },
+  {
+   "id": "the_doors",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "mala"},
+    {"do": "despawn", "id": "kanaka"},
+    {"do": "set_flag", "flag": "keys.out", "value": false},
+    {"do": "set_time", "hour": 21.4},
+    {"do": "set_flag", "flag": "keys.doors", "value": "00000"},
+    {"do": "set_flag", "flag": "keys.lamps", "value": "11111"},
+    {"do": "set_flag", "flag": "keys.his_lamp", "value": true},
+    {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "garland_seller_old", "location": "loc_kh_k_mid"},
+    {"do": "spawn_npc", "id": "mala", "npc": "npc_x_key_girl", "model": "village_girl", "location": "loc_kh_h_mala"},
+    {"do": "set_music", "value": "chase"},
+    {"do": "look", "seconds": 2, "m": 16, "location": "loc_kh_d3"},
+    {"do": "play_dialogue", "conversation": "c_hunt"}
+   ],
+   "objectives": [
+    {
+     "id": "five_doors",
+     "type": "minigame",
+     "hud": {"key": "m.e13k.o.five_doors", "en": "He runs from door to door. Lock each before he is out!", "hi": "वह दरवाज़े-दरवाज़े दौड़ता है। उससे पहले हर एक बंद कीजिए!"},
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {"start_at": "loc_kh_h_start", "start_near_m": 14, "lost_flag": "keys.out", "e13": {"kind": "hunt", "who": "kanaka", "from": "loc_kh_k_mid", "clean_flag": "keys.clean", "lost_flag": "keys.out"}}
+    }
+   ],
+   "fail": [{"id": "out", "when": {"type": "flag", "flag": "keys.out", "equals": true}, "reason": {"key": "m.e13k.f.out", "en": "He climbed out through an open door.", "hi": "वह खुले दरवाज़े से निकल गया।"}}],
+   "next": "the_corridor"
+  },
+  {
+   "id": "the_corridor",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "mala"},
+    {"do": "despawn", "id": "kanaka"},
+    {"do": "despawn", "id": "guard_1"},
+    {"do": "set_time", "hour": 21.7},
+    {"do": "set_flag", "flag": "keys.doors", "value": "11111"},
+    {"do": "set_flag", "flag": "keys.lamps", "value": "11111"},
+    {"do": "set_flag", "flag": "keys.his_lamp", "value": true},
+    {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "garland_seller_old", "location": "loc_kh_l_kanaka"},
+    {"do": "perform", "id": "kanaka", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "guard_1", "npc": "npc_x_house_guard", "model": "guard_palace", "location": "loc_kh_l_guard_1"},
+    {"do": "spawn_npc", "id": "mala", "npc": "npc_x_key_girl", "model": "village_girl", "location": "loc_kh_l_mala"},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_old_beaten", "if": {"type": "flag", "flag": "keys.past", "equals": "beaten"}},
+    {"do": "play_dialogue", "conversation": "c_old_vidura", "if": {"type": "flag", "flag": "keys.past", "equals": "vidura"}},
+    {"do": "play_dialogue", "conversation": "c_old_warned", "if": {"type": "flag", "flag": "keys.past", "equals": "warned"}},
+    {"do": "play_dialogue", "conversation": "c_old_sold", "if": {"type": "flag", "flag": "keys.past", "equals": "sold"}},
+    {"do": "play_dialogue", "conversation": "c_old_none", "if": {"type": "flag", "flag": "keys.past", "equals": "none"}}
+   ],
+   "objectives": [
+    {
+     "id": "face_him",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.face_him", "en": "He has nowhere to go. Hear him", "hi": "अब वह कहीं नहीं जा सकता। सुनिए"},
+     "show_blip": false,
+     "params": {"conversation": "c_caught", "start_at": "loc_kh_l_me", "start_near_m": 2}
+    }
+   ],
+   "next": "the_fate"
+  },
+  {
+   "id": "the_fate",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "mala"},
+    {"do": "despawn", "id": "kanaka"},
+    {"do": "despawn", "id": "guard_1"},
+    {"do": "set_time", "hour": 21.8},
+    {"do": "set_flag", "flag": "keys.doors", "value": "11111"},
+    {"do": "set_flag", "flag": "keys.lamps", "value": "11111"},
+    {"do": "set_flag", "flag": "keys.his_lamp", "value": true},
+    {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "garland_seller_old", "location": "loc_kh_l_kanaka"},
+    {"do": "perform", "id": "kanaka", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "guard_1", "npc": "npc_x_house_guard", "model": "guard_palace", "location": "loc_kh_l_guard_1"},
+    {"do": "spawn_npc", "id": "mala", "npc": "npc_x_key_girl", "model": "village_girl", "location": "loc_kh_l_mala"},
+    {"do": "set_music", "value": "silence", "seconds": 90}
+   ],
+   "objectives": [
+    {
+     "id": "his_fate",
+     "type": "choose",
+     "hud": {"key": "m.e13k.o.his_fate", "en": "The keys are in your hand. Decide about him", "hi": "चाबियाँ आपके हाथ में हैं। उसका क्या हो, तय कीजिए"},
+     "params": {"conversation": "c_fate", "great_choice": true, "start_at": "loc_kh_l_me", "start_near_m": 3}
+    },
+    {
+     "id": "fate_judge",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.fate_judge", "en": "He gives you something", "hi": "वह आपको कुछ देता है"},
+     "show_blip": false,
+     "params": {"conversation": "c_to_judge", "after": "his_fate"},
+     "if": {"type": "flag", "flag": "keys.fate", "equals": "judge"}
+    },
+    {
+     "id": "fate_gate",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.fate_gate", "en": "He gives you something", "hi": "वह आपको कुछ देता है"},
+     "show_blip": false,
+     "params": {"conversation": "c_to_gate", "after": "his_fate", "same_as": "fate_judge"},
+     "if": {"type": "flag", "flag": "keys.fate", "equals": "gate"}
+    },
+    {
+     "id": "fate_room",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.fate_room", "en": "He gives you something", "hi": "वह आपको कुछ देता है"},
+     "show_blip": false,
+     "params": {"conversation": "c_to_room", "after": "his_fate", "same_as": "fate_judge"},
+     "if": {"type": "flag", "flag": "keys.fate", "equals": "room"}
+    }
+   ],
+   "next": "the_round"
+  },
+  {
+   "id": "the_round",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "subhadra"},
+    {"do": "despawn", "id": "uttaraa"},
+    {"do": "despawn", "id": "mala"},
+    {"do": "despawn", "id": "revati"},
+    {"do": "despawn", "id": "child"},
+    {"do": "despawn", "id": "kanaka"},
+    {"do": "despawn", "id": "guard_1"},
+    {"do": "set_time", "hour": 22.6},
+    {"do": "set_weather", "value": "clear_night"},
+    {"do": "set_flag", "flag": "keys.doors", "value": "00000"},
+    {"do": "set_flag", "flag": "keys.lamps", "value": "11111"},
+    {"do": "set_flag", "flag": "keys.his_lamp", "value": false},
+    {"do": "spawn_npc", "id": "mala", "npc": "npc_x_key_girl", "model": "village_girl", "location": "loc_kh_n_mala"},
+    {"do": "set_npc_task", "id": "mala", "task": "follow_player"},
+    {"do": "spawn_npc", "id": "subhadra", "npc": "npc_subhadra", "model": "queen_mother_old", "location": "loc_kh_n_subhadra"},
+    {"do": "spawn_npc", "id": "uttaraa", "npc": "npc_uttaraa", "model": "queen_mother", "location": "loc_kh_n_uttaraa"},
+    {"do": "spawn_npc", "id": "child", "npc": "npc_x_small_prince", "model": "infant_in_arms", "location": "loc_kh_n_child"},
+    {"do": "perform", "id": "child", "act": "sleep", "loop": true},
+    {"do": "spawn_npc", "id": "revati", "npc": "npc_x_milk_nurse", "model": "nurse", "location": "loc_kh_n_revati", "if": {"type": "not", "of": [{"type": "flag", "flag": "keys.nurse", "equals": "guards"}]}},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_round"}
+   ],
+   "objectives": [
+    {
+     "id": "last_round",
+     "type": "minigame",
+     "hud": {"key": "m.e13k.o.last_round", "en": "Your first round. Lock all five doors by ear", "hi": "आपका पहला फेरा। पाँचों दरवाज़े आवाज़ से बंद कीजिए"},
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {"start_at": "loc_kh_n_start", "start_near_m": 14, "e13": {"kind": "locks", "doors": [0, 1, 2, 3, 4], "by": "ear", "dark": true, "clean_flag": "keys.ear"}}
+    },
+    {
+     "id": "to_queens",
+     "type": "go_to",
+     "hud": {"key": "m.e13k.o.to_queens", "en": "The house is dark. Go to the queens", "hi": "घर में अँधेरा है। रानियों के पास जाइए"},
+     "location": "loc_kh_n_end",
+     "radius_m": 2.6,
+     "params": {"after": "last_round"}
+    },
+    {
+     "id": "last_word",
+     "type": "watch_cutscene",
+     "hud": {"key": "m.e13k.o.last_word", "en": "The last door", "hi": "आख़िरी दरवाज़ा"},
+     "show_blip": false,
+     "params": {"conversation": "c_end", "after": "to_queens"}
+    }
+   ],
+   "next": "pass"
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "c_keys",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_subhadra",
+     "mood": "calm",
+     "text": {"key": "d.e13k.keys.1", "en": "Five doors, Vasanti. Five keys. From tonight they are yours.", "hi": "पाँच दरवाज़े, वसंती। पाँच चाबियाँ। आज रात से ये तुम्हारी हैं।"}
+    },
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.keys.2", "en": "Mine? I carried water here, my queen.", "hi": "मेरी? मैं तो यहाँ पानी ढोती थी, महारानी।"}},
+    {"speaker": "npc_subhadra", "mood": "proud", "text": {"key": "d.e13k.keys.3", "en": "You carried this house. Take them.", "hi": "तुमने यह घर ढोया है। लो।"}},
+    {"speaker": "npc_uttaraa", "mood": "calm", "text": {"key": "d.e13k.keys.4", "en": "And this comb. Old Sharada kept it for you.", "hi": "और यह कंघी। बूढ़ी शारदा ने तुम्हारे लिए रखी थी।"}},
+    {"speaker": "npc_subhadra", "mood": "calm", "text": {"key": "d.e13k.keys.5", "en": "The little prince is afraid at night. Shut the doors.", "hi": "नन्हा राजकुमार रात को डरता है। दरवाज़े बंद कर दो।"}}
+   ]
+  },
+  {
+   "id": "c_rings",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_key_girl",
+     "mood": "proud",
+     "text": {"key": "d.e13k.rings.1", "en": "Two bells: the lotus. Rain: the fish. One deep note: the moon!", "hi": "दो घंटियाँ: कमल। बारिश: मछली। एक गहरा सुर: चाँद!"}
+    },
+    {"speaker": "p_vasanti", "mood": "amused", "text": {"key": "d.e13k.rings.2", "en": "And the other two?", "hi": "और बाकी दो?"}},
+    {
+     "speaker": "npc_x_key_girl",
+     "mood": "proud",
+     "text": {"key": "d.e13k.rings.3", "en": "Bronze is the sun. Dry leaves are the leaf. I know them in the dark.", "hi": "काँसा सूरज है। सूखे पत्ते, पत्ता। मैं इन्हें अँधेरे में पहचानती हूँ।"}
+    },
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.rings.4", "en": "Then you know more than I do. Teach me.", "hi": "तब तो तुम मुझसे ज़्यादा जानती हो। मुझे सिखाओ।"}}
+   ]
+  },
+  {
+   "id": "c_milk",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_milk_nurse", "mood": "calm", "text": {"key": "d.e13k.milk.1", "en": "Warm milk for the little prince. He will sleep well.", "hi": "नन्हे राजकुमार के लिए गरम दूध। अच्छी नींद आएगी।"}},
+    {"speaker": "p_vasanti", "mood": "stern", "text": {"key": "d.e13k.milk.2", "en": "Wait. Give it to me first.", "hi": "रुको। पहले मुझे दो।"}},
+    {"speaker": "p_vasanti", "mood": "afraid", "text": {"key": "d.e13k.milk.3", "en": "It smells bitter. Nobody drinks this.", "hi": "इसमें कड़वी गंध है। इसे कोई नहीं पिएगा।"}},
+    {"speaker": "npc_uttaraa", "mood": "afraid", "text": {"key": "d.e13k.milk.4", "en": "Poison? In this house? He is three years old!", "hi": "विष? इस घर में? वह तीन साल का है!"}}
+   ]
+  },
+  {
+   "id": "c_who",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "stern",
+     "text": {"key": "d.e13k.who.1", "en": "Say nothing to the guards. Whoever did it must think we sleep.", "hi": "पहरेदारों से कुछ मत कहिए। जिसने किया, वह समझे कि हम सो रहे हैं।"}
+    },
+    {"speaker": "npc_uttaraa", "mood": "afraid", "text": {"key": "d.e13k.who.2", "en": "I lost his grandfather to a ring of men. Not him too.", "hi": "इसके दादा को मैंने घेरे में खोया। इसे नहीं।"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.who.3", "en": "Bar this door from inside, my lady. I will find him.", "hi": "यह दरवाज़ा भीतर से बंद कर लीजिए। मैं उसे ढूँढ़ लूँगी।"}}
+   ]
+  },
+  {
+   "id": "c_go_look",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_key_girl", "mood": "afraid", "text": {"key": "d.e13k.go_look.1", "en": "Three people were in the court tonight. I saw them.", "hi": "आज रात आँगन में तीन लोग थे। मैंने देखा।"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.go_look.2", "en": "First the hearth. A hearth cannot lie.", "hi": "पहले चूल्हा। चूल्हा झूठ नहीं बोलता।"}}
+   ]
+  },
+  {
+   "id": "c_hearth",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.hearth.1", "en": "Cold. Nobody has made a fire here since noon.", "hi": "ठंडा। दोपहर से यहाँ किसी ने आग नहीं जलाई।"}}]
+  },
+  {
+   "id": "c_revati",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.revati.1", "en": "Revati, where does the milk come from?", "hi": "रेवती, दूध कहाँ से आया?"}},
+    {
+     "speaker": "npc_x_milk_nurse",
+     "mood": "afraid",
+     "text": {"key": "d.e13k.revati.2", "en": "I boiled it just now, on the hearth in the court. Then I came straight to you.", "hi": "मैंने अभी आँगन के चूल्हे पर उबाला। फिर सीधे आपके पास आई।"}
+    }
+   ]
+  },
+  {
+   "id": "c_champa",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.champa.1", "en": "Whose wet foot is this, Champa? It is a man's.", "hi": "चंपा, यह गीला पाँव किसका है? यह पुरुष का है।"}},
+    {
+     "speaker": "npc_x_well_maid",
+     "mood": "calm",
+     "text": {"key": "d.e13k.champa.2", "en": "An old man washed his feet here at dusk. He had flowers on his arm.", "hi": "साँझ को एक बूढ़े ने यहाँ पाँव धोए। उसकी बाँह पर फूल थे।"}
+    }
+   ]
+  },
+  {
+   "id": "c_porter",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.porter.1", "en": "A full basket, Gopa, and nobody who sells it?", "hi": "भरी टोकरी, गोपा, और बेचने वाला कोई नहीं?"}},
+    {
+     "speaker": "npc_x_garden_porter",
+     "mood": "calm",
+     "text": {"key": "d.e13k.porter.2", "en": "One garland seller went in, old as I am. He has not come out again.", "hi": "एक माला वाला भीतर गया, मेरे जितना बूढ़ा। वह अब तक बाहर नहीं आया।"}
+    }
+   ]
+  },
+  {
+   "id": "c_accuse",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_key_girl",
+     "mood": "afraid",
+     "text": {"key": "d.e13k.accuse.1", "en": "Cold ash. A wet foot. A full basket. And three people who talk.", "hi": "ठंडी राख। गीला पाँव। भरी टोकरी। और तीन लोगों की बातें।"}
+    },
+    {"speaker": "p_vasanti", "mood": "stern", "text": {"key": "d.e13k.accuse.2", "en": "One of you has not told me the truth.", "hi": "तुममें से एक ने मुझसे सच नहीं कहा।"}}
+   ],
+   "choices": [
+    {
+     "id": "revati",
+     "text": {"key": "d.e13k.accuse.choice.revati", "en": "The nurse: \"I boiled the milk just now.\"", "hi": "धाय: \"दूध मैंने अभी उबाला।\""},
+     "effects": [{"do": "set_flag", "flag": "keys.liar", "value": "revati"}, {"do": "set_flag", "flag": "keys.found", "value": true}]
+    },
+    {
+     "id": "champa",
+     "text": {"key": "d.e13k.accuse.choice.champa", "en": "The maid: \"An old man washed his feet.\"", "hi": "दासी: \"एक बूढ़े ने पाँव धोए।\""},
+     "effects": [{"do": "set_flag", "flag": "keys.liar", "value": "champa"}, {"do": "set_flag", "flag": "keys.warned", "value": true}]
+    },
+    {
+     "id": "porter",
+     "text": {"key": "d.e13k.accuse.choice.porter", "en": "The porter: \"He has not come out.\"", "hi": "द्वारपाल: \"वह बाहर नहीं आया।\""},
+     "effects": [{"do": "set_flag", "flag": "keys.liar", "value": "porter"}, {"do": "set_flag", "flag": "keys.warned", "value": true}]
+    }
+   ]
+  },
+  {
+   "id": "c_right",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "stern",
+     "text": {"key": "d.e13k.right.1", "en": "The ash is cold, Revati. Nobody boiled milk there tonight.", "hi": "राख ठंडी है, रेवती। आज रात वहाँ किसी ने दूध नहीं उबाला।"}
+    }
+   ]
+  },
+  {
+   "id": "c_wrong",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_key_girl",
+     "mood": "afraid",
+     "text": {"key": "d.e13k.wrong.1", "en": "No! The hearth was cold. How can milk boil on cold ash?", "hi": "नहीं! चूल्हा तो ठंडा था। ठंडी राख पर दूध कैसे उबलेगा?"}
+    },
+    {"speaker": "p_vasanti", "mood": "sad", "text": {"key": "d.e13k.wrong.2", "en": "You are right. And now he has heard us talk.", "hi": "तुम ठीक कहती हो। और अब उसने हमारी आवाज़ सुन ली।"}}
+   ]
+  },
+  {
+   "id": "c_debt",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_milk_nurse",
+     "mood": "sad",
+     "text": {"key": "d.e13k.debt.1", "en": "He gave me the jug. \"It only makes the child sleep,\" he said.", "hi": "घड़ा उसने दिया। बोला, \"इससे बच्चा बस सो जाएगा।\""}
+    },
+    {
+     "speaker": "npc_x_milk_nurse",
+     "mood": "sad",
+     "text": {"key": "d.e13k.debt.2", "en": "My brother lost at dice. This man holds his debt.", "hi": "मेरा भाई पासों में हार गया। कर्ज़ इसी आदमी के हाथ में है।"}
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "stern",
+     "text": {"key": "d.e13k.debt.3", "en": "Old, flowers on his arm, dice in his hand. I know that man.", "hi": "बूढ़ा, बाँह पर फूल, हाथ में पासे। मैं उस आदमी को जानती हूँ।"}
+    }
+   ]
+  },
+  {
+   "id": "c_mercy",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_milk_nurse",
+     "mood": "afraid",
+     "text": {"key": "d.e13k.mercy.1", "en": "I did not know. I swear it. What will you do with me?", "hi": "मुझे पता नहीं था। सौगंध से। अब आप मेरा क्या करेंगी?"}
+    }
+   ],
+   "choices": [
+    {
+     "id": "help",
+     "text": {"key": "d.e13k.mercy.choice.help", "en": "Help me catch him. Call to him through the wall.", "hi": "उसे पकड़ने में मेरी मदद करो। दीवार के पार उसे पुकारो।"},
+     "effects": [{"do": "set_flag", "flag": "keys.nurse", "value": "help"}]
+    },
+    {
+     "id": "wait",
+     "text": {"key": "d.e13k.mercy.choice.wait", "en": "Go to your room. We talk when the sun is up.", "hi": "अपने कमरे में जाओ। सूरज निकलने पर बात करेंगे।"},
+     "effects": [{"do": "set_flag", "flag": "keys.nurse", "value": "wait"}]
+    },
+    {
+     "id": "guards",
+     "text": {"key": "d.e13k.mercy.choice.guards", "en": "You carried poison to a child. The guards will keep you.", "hi": "तुम बच्चे के लिए विष लाईं। पहरेदार तुम्हें रखेंगे।"},
+     "effects": [{"do": "set_flag", "flag": "keys.nurse", "value": "guards"}]
+    }
+   ]
+  },
+  {
+   "id": "c_trust",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {"key": "d.e13k.trust.1", "en": "He sits in the long corridor and waits. One way leads out: the garden door.", "hi": "वह लंबे गलियारे में बैठा राह देखता है। बाहर का एक ही रास्ता है: बाग़ का दरवाज़ा।"}
+    },
+    {"speaker": "p_vasanti", "mood": "stern", "text": {"key": "d.e13k.trust.2", "en": "Somebody must bar it. Now, and quietly.", "hi": "कोई उसे बंद करे। अभी, और चुपचाप।"}}
+   ],
+   "choices": [
+    {
+     "id": "mala",
+     "text": {"key": "d.e13k.trust.choice.mala", "en": "Mala. Nobody ever looks at a girl.", "hi": "माला। लड़की पर किसी की नज़र नहीं जाती।"},
+     "effects": [{"do": "set_flag", "flag": "keys.trust", "value": "mala"}]
+    },
+    {
+     "id": "champa",
+     "text": {"key": "d.e13k.trust.choice.champa", "en": "Champa. She is strong and quick.", "hi": "चंपा। वह मज़बूत है और तेज़।"},
+     "effects": [{"do": "set_flag", "flag": "keys.trust", "value": "champa"}]
+    },
+    {
+     "id": "porter",
+     "text": {"key": "d.e13k.trust.choice.porter", "en": "Gopa. He is honest, but his bolt is loud.", "hi": "गोपा। वह सच्चा है, पर उसकी कुंडी बहुत बजती है।"},
+     "effects": [{"do": "set_flag", "flag": "keys.trust", "value": "porter"}, {"do": "set_flag", "flag": "keys.warned", "value": true}]
+    }
+   ]
+  },
+  {
+   "id": "c_bar_mala",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_key_girl",
+     "mood": "proud",
+     "text": {"key": "d.e13k.bar_mala.1", "en": "It is barred. He was so near that I smelled his flowers.", "hi": "बंद कर दिया। वह इतना पास था कि मुझे उसके फूलों की महक आई।"}
+    },
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.bar_mala.2", "en": "You are braver than I was at your age.", "hi": "तुम्हारी उम्र में मैं इतनी बहादुर नहीं थी।"}}
+   ]
+  },
+  {
+   "id": "c_bar_champa",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_well_maid", "mood": "proud", "text": {"key": "d.e13k.bar_champa.1", "en": "Barred. I put the big water jar before it too.", "hi": "बंद। मैंने बड़ा घड़ा भी आगे रख दिया।"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.bar_champa.2", "en": "Good. Now he has only my five doors.", "hi": "अच्छा। अब उसके पास सिर्फ़ मेरे पाँच दरवाज़े हैं।"}}
+   ]
+  },
+  {
+   "id": "c_bar_porter",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_garden_porter", "mood": "sad", "text": {"key": "d.e13k.bar_porter.1", "en": "It is barred. But it cried out like a goat.", "hi": "बंद कर दिया। पर वह बकरी की तरह चिल्लाया।"}},
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {"key": "d.e13k.bar_porter.2", "en": "He heard it. He will be quick tonight. We must be quicker.", "hi": "उसने सुन लिया। आज रात वह तेज़ होगा। हमें और तेज़ होना है।"}
+    }
+   ]
+  },
+  {
+   "id": "c_child",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_key_girl", "mood": "afraid", "text": {"key": "d.e13k.child.1", "en": "He looks through the lattice. He looks for the child!", "hi": "वह जाली से झाँक रहा है। वह बच्चे को ढूँढ़ता है!"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.child.2", "en": "When he walks away, we walk. Hold his hand.", "hi": "जब वह हटे, तब हम चलेंगे। इसका हाथ पकड़ो।"}}
+   ]
+  },
+  {
+   "id": "c_safe",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_uttaraa", "mood": "calm", "text": {"key": "d.e13k.safe.1", "en": "He did not even wake up. Who is out there?", "hi": "यह तो जागा भी नहीं। बाहर कौन है?"}},
+    {"speaker": "p_vasanti", "mood": "stern", "text": {"key": "d.e13k.safe.2", "en": "One man. And I have five keys.", "hi": "एक आदमी। और मेरे पास पाँच चाबियाँ हैं।"}}
+   ]
+  },
+  {
+   "id": "c_listen",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.listen.1", "en": "Where is he now? Ears, Mala. Not eyes.", "hi": "अब वह कहाँ है? कान से, माला। आँख से नहीं।"}}]
+  },
+  {
+   "id": "c_rat",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_key_girl", "mood": "calm", "text": {"key": "d.e13k.rat.1", "en": "Small feet. Four of them. A rat!", "hi": "छोटे पाँव। चार। चूहा!"}}]
+  },
+  {
+   "id": "c_dice",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "stern",
+     "text": {"key": "d.e13k.dice.1", "en": "Two dice, turning in a closed hand. Only one man does that.", "hi": "बंद मुट्ठी में घूमते दो पासे। ऐसा एक ही आदमी करता है।"}
+    },
+    {"speaker": "npc_o_kanaka", "mood": "amused", "text": {"key": "d.e13k.dice.2", "en": "Vasanti. Thirty years, and you still walk like a servant.", "hi": "वसंती। तीस बरस, और तुम अब भी दासी की तरह चलती हो।"}},
+    {"speaker": "p_vasanti", "mood": "stern", "text": {"key": "d.e13k.dice.3", "en": "And you still count before you run, Kanaka.", "hi": "और तुम अब भी भागने से पहले गिनते हो, कनक।"}}
+   ]
+  },
+  {
+   "id": "c_hunt",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_kanaka", "mood": "amused", "text": {"key": "d.e13k.hunt.1", "en": "Five doors, old woman. You have two feet.", "hi": "पाँच दरवाज़े, बुढ़िया। तुम्हारे पाँव दो हैं।"}},
+    {"speaker": "npc_x_key_girl", "mood": "urgent", "text": {"key": "d.e13k.hunt.2", "en": "I can see his lamp! Look where it goes!", "hi": "उसका दीया दिख रहा है! देखिए, किधर जाता है!"}}
+   ]
+  },
+  {
+   "id": "c_caught",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_kanaka", "mood": "sad", "text": {"key": "d.e13k.caught.1", "en": "Five locks. I counted them. I never lost a count before.", "hi": "पाँच ताले। मैंने गिने। मेरी गिनती कभी नहीं चूकी थी।"}},
+    {"speaker": "p_vasanti", "mood": "stern", "text": {"key": "d.e13k.caught.2", "en": "Who paid for the child?", "hi": "बच्चे के लिए पैसे किसने दिए?"}},
+    {
+     "speaker": "npc_o_kanaka",
+     "mood": "calm",
+     "text": {
+      "key": "d.e13k.caught.3",
+      "en": "A lord far away, who thinks a dead child makes him king. You will have his name.",
+      "hi": "दूर का एक सामंत, जो समझता है कि मरा बच्चा उसे राजा बना देगा। नाम तुम्हें मिल जाएगा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_old_beaten",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_kanaka",
+     "mood": "stern",
+     "text": {"key": "d.e13k.old_beaten.1", "en": "You had me beaten on the envoy's road. My knee still tells me the weather.", "hi": "दूत के रास्ते पर तुमने मुझे पिटवाया था। मेरा घुटना अब भी मौसम बताता है।"}
+    },
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.old_beaten.2", "en": "Nobody will beat you tonight.", "hi": "आज रात तुम्हें कोई नहीं मारेगा।"}}
+   ]
+  },
+  {
+   "id": "c_old_vidura",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_kanaka",
+     "mood": "calm",
+     "text": {
+      "key": "d.e13k.old_vidura.1",
+      "en": "You gave me to Vidura once. He gave me bread, and he asked nothing. I hated that.",
+      "hi": "तुमने एक बार मुझे विदुर को सौंपा था। उन्होंने रोटी दी और कुछ नहीं पूछा। मुझे उससे चिढ़ थी।"
+     }
+    },
+    {"speaker": "p_vasanti", "mood": "sad", "text": {"key": "d.e13k.old_vidura.2", "en": "I miss him too.", "hi": "मुझे भी उनकी याद आती है।"}}
+   ]
+  },
+  {
+   "id": "c_old_warned",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_kanaka",
+     "mood": "calm",
+     "text": {"key": "d.e13k.old_warned.1", "en": "You let me go once. You said: there will be no second time.", "hi": "तुमने एक बार मुझे छोड़ दिया था। कहा था: दूसरी बार नहीं।"}
+    },
+    {"speaker": "p_vasanti", "mood": "stern", "text": {"key": "d.e13k.old_warned.2", "en": "This is the second time.", "hi": "यह दूसरी बार है।"}}
+   ]
+  },
+  {
+   "id": "c_old_sold",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_kanaka",
+     "mood": "amused",
+     "text": {"key": "d.e13k.old_sold.1", "en": "You sold me a secret once. We are the same, you and I.", "hi": "तुमने एक बार मुझे भेद बेचा था। हम दोनों एक जैसे हैं।"}
+    },
+    {"speaker": "p_vasanti", "mood": "sad", "text": {"key": "d.e13k.old_sold.2", "en": "I was. Then I put it down.", "hi": "थी। फिर मैंने वह छोड़ दिया।"}}
+   ]
+  },
+  {
+   "id": "c_old_none",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_kanaka",
+     "mood": "amused",
+     "text": {"key": "d.e13k.old_none.1", "en": "All these years I knew there was somebody with ears. I never thought of the maid.", "hi": "इतने बरस मुझे पता था, किसी के कान खुले हैं। दासी का ख़याल कभी नहीं आया।"}
+    },
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.old_none.2", "en": "Nobody ever does.", "hi": "किसी को नहीं आता।"}}
+   ]
+  },
+  {
+   "id": "c_fate",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_o_kanaka",
+     "mood": "calm",
+     "text": {"key": "d.e13k.fate.1", "en": "I am old. I have a dice bag and nobody. Well? What is a man like me worth?", "hi": "मैं बूढ़ा हूँ। एक पासों की थैली है, और कोई नहीं। तो? मेरे जैसे का क्या मोल?"}
+    }
+   ],
+   "choices": [
+    {
+     "id": "judge",
+     "text": {"key": "d.e13k.fate.choice.judge", "en": "The king will judge you. In daylight, before all.", "hi": "राजा तुम्हारा न्याय करेंगे। दिन में, सबके सामने।"},
+     "effects": [{"do": "set_flag", "flag": "keys.fate", "value": "judge"}]
+    },
+    {
+     "id": "gate",
+     "text": {"key": "d.e13k.fate.choice.gate", "en": "Give me the debts you hold, and the name. Then walk out of the gate.", "hi": "सारे कर्ज़-पत्र और वह नाम दो। फिर द्वार से निकल जाओ।"},
+     "effects": [{"do": "set_flag", "flag": "keys.fate", "value": "gate"}]
+    },
+    {
+     "id": "room",
+     "text": {"key": "d.e13k.fate.choice.room", "en": "A room with a window, and food. And a lock.", "hi": "खिड़की वाला एक कमरा, और भोजन। और एक ताला।"},
+     "effects": [{"do": "set_flag", "flag": "keys.fate", "value": "room"}]
+    }
+   ]
+  },
+  {
+   "id": "c_to_judge",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_kanaka", "mood": "stern", "text": {"key": "d.e13k.to_judge.1", "en": "In daylight. I have not stood in it for years.", "hi": "दिन में। बरसों से उसमें खड़ा नहीं हुआ।"}},
+    {"speaker": "npc_x_house_guard", "mood": "stern", "text": {"key": "d.e13k.to_judge.2", "en": "Come, grandfather. Mind the step.", "hi": "चलिए, बाबा। सीढ़ी देखकर।"}}
+   ]
+  },
+  {
+   "id": "c_to_gate",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_kanaka", "mood": "sad", "text": {"key": "d.e13k.to_gate.1", "en": "The name. And the debts: the nurse's brother, and forty more.", "hi": "यह नाम। और ये कर्ज़: धाय का भाई, और चालीस और।"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.to_gate.2", "en": "Mala, give them to the kitchen fire.", "hi": "माला, इन्हें रसोई की आग में डाल दो।"}}
+   ]
+  },
+  {
+   "id": "c_to_room",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_kanaka", "mood": "amused", "text": {"key": "d.e13k.to_room.1", "en": "A window! What does it look at?", "hi": "खिड़की! वहाँ से क्या दिखता है?"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.to_room.2", "en": "The garden. You may see who buys garlands.", "hi": "बाग़। वहाँ से देखना, माला कौन ख़रीदता है।"}}
+   ]
+  },
+  {
+   "id": "c_round",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_key_girl", "mood": "calm", "text": {"key": "d.e13k.round.1", "en": "I hid the signs with cloth. Now only your ears!", "hi": "मैंने निशान कपड़े से ढक दिए। अब सिर्फ़ आपके कान!"}},
+    {
+     "speaker": "p_vasanti",
+     "mood": "amused",
+     "text": {"key": "d.e13k.round.2", "en": "Two bells, rain, one deep note, bronze, dry leaves. Come.", "hi": "दो घंटियाँ, बारिश, एक गहरा सुर, काँसा, सूखे पत्ते। चलो।"}
+    }
+   ]
+  },
+  {
+   "id": "c_end",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_subhadra", "mood": "calm", "text": {"key": "d.e13k.end.1", "en": "It is so quiet. Who watches now?", "hi": "कितनी शांति है। अब पहरा कौन देता है?"}},
+    {"speaker": "p_vasanti", "mood": "calm", "text": {"key": "d.e13k.end.2", "en": "I do. And she does.", "hi": "मैं। और यह।"}},
+    {"speaker": "npc_uttaraa", "mood": "calm", "text": {"key": "d.e13k.end.3", "en": "He asked if somebody is at the door. I said: always.", "hi": "इसने पूछा, दरवाज़े पर कोई है? मैंने कहा: हमेशा।"}},
+    {"speaker": "npc_x_key_girl", "mood": "proud", "text": {"key": "d.e13k.end.4", "en": "That was the leaf. I heard it!", "hi": "वह पत्ते वाली थी। मैंने सुना!"}}
+   ]
+  }
+ ]
+}

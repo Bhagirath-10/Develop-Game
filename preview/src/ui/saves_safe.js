@@ -11,6 +11,7 @@
 // Hooks: ui.js loadSlot / continueGame / saveTo / autosave / enterPlay call the functions here.
 import * as SV from './saves.js';
 import { ENDING_IDS, addEnding, foundEndings, noteReached, reachedChapter } from '../game/campaign.js';
+import { cleanNotes, endingNotes, keepNotes } from './ending_notes.js';          // when and how each ending was found (the page of endings)
 
 const W = {
   en: { opened_copy: 'Broken save: its copy opened', opened_older: 'Broken save: older one opened', load_failed: 'This save could not be opened. Your saves are kept.',
@@ -23,10 +24,10 @@ export const AUTOSAVE_QUIET_S = 300;
 export const LOAD_STUCK_S = 40;
 
 // a whole save in this slot: the file, else its copy; { save, copy } or { why } ('none' | 'broken' | 'newer')
-export async function readWhole(slot) {
+export async function readWhole(slot, road = SV.roadNow()) {
   let why = 'none';
   for (const [name, copy] of [[slot, false], [slot + '.bak', true]]) {
-    const raw = SV.readSlot(name); if (!raw) continue;
+    const raw = SV.readSlot(name, road); if (!raw) { if (SV.hasSlot(name, road)) why = 'broken'; continue; }
     if (raw.format === SV.FORMAT && (raw.format_version ?? 0) > SV.FORMAT_VERSION) { why = 'newer'; continue; }
     if (!(await SV.verify(raw))) { why = why === 'newer' ? why : 'broken'; continue; }
     const m = SV.migrate(raw); if (!m) { why = 'broken'; continue; }
@@ -35,23 +36,23 @@ export async function readWhole(slot) {
   return { why };
 }
 // the save Continue opens: the newest whole one (its copy if the file is broken, else the one before it)
-export async function pickContinue(nManual = 16, nAuto = 3) {
-  const slots = [...SV.autoSlots(nAuto), ...SV.manualSlots(nManual), SV.SUSPEND];
+export async function pickContinue(nManual = 16, nAuto = 3, road = SV.roadNow()) {
+  const slots = [...SV.autoSlots(nAuto), ...SV.manualSlots(nManual), ...SV.LOOSE];
   const list = [];
   for (const slot of slots) {
-    const h = SV.readSlot(slot) || SV.readSlot(slot + '.bak');          // (a file that no longer parses: its copy's date)
+    const h = SV.readSlot(slot, road) || SV.readSlot(slot + '.bak', road);          // (a file that no longer parses: its copy's date)
     if (h && h.header) list.push({ slot, head: h });
   }
   list.sort((a, b) => (SV.newer(a.head, b.head) ? -1 : SV.newer(b.head, a.head) ? 1 : 0));
   for (let i = 0; i < list.length; i++) {
-    const r = await readWhole(list[i].slot);
+    const r = await readWhole(list[i].slot, road);
     if (r.save) return { slot: list[i].slot, save: r.save, note: r.copy ? 'copy' : i > 0 ? 'older' : null };
   }
   return null;
 }
 // a slot the player chose (Load, a chapter): the file or its copy, never another save in its place
-export async function pickSlot(slot) {
-  const r = await readWhole(slot);
+export async function pickSlot(slot, road = SV.roadNow()) {
+  const r = await readWhole(slot, road);
   return r.save ? { slot, save: r.save, note: r.copy ? 'copy' : null } : { slot, why: r.why };
 }
 
@@ -176,14 +177,18 @@ const FW = { en: { to_file: 'To a file', from_file: 'From a file', file_q: 'Repl
 const fw = (lang, k) => (FW[lang] || FW.en)[k] || FW.en[k];
 export const FILE_MAX = 16 * 1024 * 1024;                  // bytes (SaveFiles.java has the same); the browser's storage holds about 5 million characters
 const SLOT = /^(manual_(0[1-9]|1[0-6])|auto_[1-3]|suspend|chapter_\d{2}|eve)$/;
+// (`kept` and the second road (again.js) stand in the file under a name of their own, so that an older game reads the story as before)
 const fileSlots = () => [...SV.autoSlots(), ...SV.manualSlots(), SV.SUSPEND, 'eve', ...Array.from({ length: 99 }, (_, i) => `chapter_${String(i + 1).padStart(2, '0')}`)];
 export async function savesFile() {
-  const saves = {};
-  for (const slot of fileSlots()) {
-    const r = await readWhole(slot); if (!r.save) continue;          // (a broken save: its copy goes into the file)
-    saves[slot] = r.save.checksum ? r.save : { ...r.save, checksum: SV.fnv1a(SV.canonical(r.save.body)) };
-  }
-  return { format: 'rathayuga.saves', format_version: 1, written_at: new Date().toISOString(), story: { reached: reachedChapter(), endings: foundEndings() }, saves };
+  const whole = async (slots, road) => { const out = {};
+    for (const slot of slots) {
+      const r = await readWhole(slot, road); if (!r.save) continue;          // (a broken save: its copy goes into the file)
+      out[slot] = r.save.checksum ? r.save : { ...r.save, checksum: SV.fnv1a(SV.canonical(r.save.body)) };
+    }
+    return out; };
+  const saves = await whole(fileSlots(), SV.STORY), again = await whole(fileSlots(), SV.AGAIN), kept = (await whole([SV.KEPT], SV.STORY))[SV.KEPT];
+  return { format: 'rathayuga.saves', format_version: 1, written_at: new Date().toISOString(), story: { reached: reachedChapter(), endings: foundEndings(), of: endingNotes() }, saves,
+    ...(kept || Object.keys(again).length ? { again: { road: SV.roadInfo(), kept: kept || null, saves: again } } : {}) };
 }
 // a header with plain values only: the Load screen builds its cards from it (the picture goes into the page as it is)
 const PICTURE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -208,20 +213,23 @@ export async function readSavesFile(text) {
   if (!isObj(j) || j.format !== 'rathayuga.saves') return { why: 'bad' };
   if (j.format_version > 1) return { why: 'newer' };
   if (!isObj(j.saves)) return { why: 'bad' };
-  const saves = {}; let left = 0, newer = 0;
-  for (const [slot, save] of Object.entries(j.saves).slice(0, 200)) {
+  const saves = {}, second = {}; let left = 0, newer = 0; const A = isObj(j.again) ? j.again : {};
+  const all = Object.entries(j.saves).slice(0, 200).map((x) => [...x, saves]).concat(Object.entries(isObj(A.saves) ? A.saves : {}).slice(0, 200).map((x) => [...x, second]), isObj(A.kept) ? [[SV.KEPT, A.kept, saves]] : []);
+  for (const [slot, save, into] of all) {
     let ok = null;
     try {
-      if (SLOT.test(slot) && isObj(save) && isObj(save.header) && isObj(save.body) && isObj(save.checksum) && Object.keys(save.checksum).length) {
+      if ((SLOT.test(slot) || save === A.kept) && isObj(save) && isObj(save.header) && isObj(save.body) && isObj(save.checksum) && Object.keys(save.checksum).length) {
         if (save.format === SV.FORMAT && save.format_version > SV.FORMAT_VERSION) newer++;
         else if (!SV.canonical(save.body).includes('<') && (await SV.verify(save))) ok = SV.migrate(save);   // (no save of the game holds page code)
       }
     } catch { ok = null; }                                          // (a body nested too deep, say)
-    if (ok) saves[slot] = { ...ok, header: cleanHeader(ok.header, slot) }; else left++;
+    if (ok) into[slot] = { ...ok, header: cleanHeader(ok.header, slot) }; else left++;
   }
   if (!Object.keys(saves).length) return { why: newer ? 'newer' : 'bad' };
   const st = isObj(j.story) ? j.story : {};
-  return { saves, left, story: { reached: Number.isInteger(st.reached) && st.reached > 0 && st.reached < 100 ? st.reached : 1, endings: Array.isArray(st.endings) ? st.endings.filter((x) => ENDING_IDS.includes(x)) : [] } };
+  const R = isObj(A.road) ? A.road : {}, has = Object.keys(second).length > 0;
+  return { saves, left, again: has ? second : null, road: { on: has && R.on === true, door: ENDING_IDS.includes(R.door) ? R.door : null, slot: SLOT.test(R.slot) ? R.slot : null },
+    story: { of: cleanNotes(st.of), reached: Number.isInteger(st.reached) && st.reached > 0 && st.reached < 100 ? st.reached : 1, endings: Array.isArray(st.endings) ? st.endings.filter((x) => ENDING_IDS.includes(x)) : [] } };
 }
 export function fileRow(u, body) {
   savesCss();
@@ -247,8 +255,9 @@ export function fileRow(u, body) {
     const r = await readSavesFile(text ?? '');
     if (!r.saves) { say(r.why === 'newer' ? 'newer' : 'file_' + r.why); return; }
     u.confirm(fw(u.lang, 'file_q'), () => {
-      const ok = SV.replaceSlots(r.saves);
-      if (ok) { noteReached(r.story.reached); r.story.endings.forEach(addEnding); u.lastFileRead = Object.keys(r.saves); if (u.render) u.render(); }
+      const ok = SV.replaceSlots(r.saves, r.again);
+      if (ok) { keepNotes(r.story.of); if (u.mode === 'menu' || u.mode === 'title') SV.setRoad(r.again ? r.road : { ...SV.roadInfo(), on: false });          // (while he plays, the road under his feet stays the same)
+        noteReached(r.story.reached); r.story.endings.forEach(addEnding); u.lastFileRead = Object.keys(r.saves); if (u.render) u.render(); }
       say(!ok ? 'file_full' : r.left ? 'file_part' : 'file_ok');
     });
   });
