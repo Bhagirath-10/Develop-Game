@@ -1,0 +1,217 @@
+{
+ "started": "2027-01-01T03:18:25.835Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch18_end_one_last_door": {
+    "status": "softlock",
+    "stage": "the_child",
+    "why": "child_across: waiting in cover till nobody looks (13 m to go)",
+    "sim_s": 972,
+    "total": 4,
+    "bodies": 1,
+    "measured": 3,
+    "by": {
+     "person/person": {
+      "count": 4,
+      "seconds": 0.7,
+      "worstCm": 13.9,
+      "worst": {
+       "type": "person/person",
+       "a": "mission:npc21",
+       "b": "mission:npc22",
+       "cm": 13.9,
+       "s": 0.1,
+       "from": 924,
+       "mission": "ch18_end_one_last_door",
+       "stage": "the_child",
+       "cine": false,
+       "where": {
+        "x_km": 8.9296,
+        "y_km": 9.6143,
+        "y": 5.26
+       },
+       "names": [
+        "npc_x_key_girl",
+        "npc_x_small_prince"
+       ]
+      }
+     }
+    },
+    "exempt": {
+     "robot": 9709,
+     "dark": 6
+    },
+    "events": [
+     {
+      "type": "person/person",
+      "a": "mission:npc21",
+      "b": "mission:npc22",
+      "cm": 13.9,
+      "s": 0.1,
+      "from": 924,
+      "mission": "ch18_end_one_last_door",
+      "stage": "the_child",
+      "cine": false,
+      "where": {
+       "x_km": 8.9296,
+       "y_km": 9.6143,
+       "y": 5.26
+      },
+      "names": [
+       "npc_x_key_girl",
+       "npc_x_small_prince"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc21",
+      "b": "mission:npc22",
+      "cm": 11.4,
+      "s": 0.4,
+      "from": 350.4,
+      "mission": "ch18_end_one_last_door",
+      "stage": "the_child",
+      "cine": false,
+      "where": {
+       "x_km": 8.9301,
+       "y_km": 9.6151,
+       "y": 5.26
+      },
+      "names": [
+       "npc_x_key_girl",
+       "npc_x_small_prince"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc21",
+      "b": "mission:npc22",
+      "cm": 7.2,
+      "s": 0.1,
+      "from": 580.6,
+      "mission": "ch18_end_one_last_door",
+      "stage": "the_child",
+      "cine": false,
+      "where": {
+       "x_km": 8.9294,
+       "y_km": 9.6156,
+       "y": 5.26
+      },
+      "names": [
+       "npc_x_key_girl",
+       "npc_x_small_prince"
+      ]
+     },
+     {
+      "type": "person/person",
+      "a": "mission:npc21",
+      "b": "mission:npc22",
+      "cm": 6.1,
+      "s": 0.1,
+      "from": 900.3,
+      "mission": "ch18_end_one_last_door",
+      "stage": "the_child",
+      "cine": false,
+      "where": {
+       "x_km": 8.9296,
+       "y_km": 9.6144,
+       "y": 5.26
+      },
+      "names": [
+       "npc_x_key_girl",
+       "npc_x_small_prince"
+      ]
+     }
+    ],
+    "headway": {
+     "held": 11,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch18_end_the_night_of_the_river": {
+    "status": "softlock",
+    "stage": "the_tune",
+    "why": "find_soma: seek",
+    "sim_s": 988,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 9715,
+     "dark": 160
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 1
+ },
+ "checks": [
+  {
+   "name": "m_ch18_end_one_last_door: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch18_end_the_night_of_the_river: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "missions: each of the 2 was played to its end",
+   "ok": false,
+   "detail": [
+    "ch18_end_one_last_door/the_child: softlock (child_across: waiting in cover till nobody looks (13 m to go))",
+    "ch18_end_the_night_of_the_river/the_tune: softlock (find_soma: seek)"
+   ],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 2 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": false,
+   "detail": {
+    "ch18_end_one_last_door": [
+     [
+      "person/person",
+      [
+       "npc_x_key_girl",
+       "npc_x_small_prince"
+      ],
+      11.4,
+      0.4,
+      "the_child"
+     ]
+    ]
+   },
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 363,
+ "passes": 4,
+ "failed": true
+}
