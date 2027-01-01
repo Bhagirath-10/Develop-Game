@@ -4,6 +4,7 @@
 // Fire: one draw call for all flames, sparks, smoke and the light on the ground (instanced cards that turn to the
 // camera; the vertex shader moves them, nothing is worked out on the processor).  A house on fire is 3 draw calls and
 // about 3,000 triangles, a line of fire 70 m long 2 draw calls and 1,700.  Our own shapes, no files.
+import { smallBeast } from './acting_rules.js';
 import { burns } from '../render/burning.js';
 import * as THREE from 'three';
 import { bedView } from './arrow_bed.js';
@@ -124,7 +125,8 @@ function lacHouse(mode) {
     W(HW * 2, high, 0.35, CX, high / 2, back); W(0.35, high, HD * 2, CX - HW, high / 2, CZ); W(0.35, high, HD * 2, CX + HW, high / 2, CZ); W(DOOR - 1.6 - CX + HW, high, 0.35, (DOOR - 1.6 + CX - HW) / 2, high / 2, front); W(CX + HW - DOOR - 1.6, high, 0.35, (CX + HW + DOOR + 1.6) / 2, high / 2, front); W(HW * 2 + 2, 0.5, HD * 2 + 5, CX, high + 0.1, CZ + 1.6); }
   if (mode === 'burning') g.add(makeFire([[CX, 0.3, CZ, 9, 5, 5.5, 5], [CX, high, CZ, 10, 5.5, 5, 6], [CX, high, front, 10, 0.4, 2.6, 3], [CX, 2.9, front + 2.4, 10, 0.3, 1.8, 2], [CX - HW, 1, CZ, 0.3, 5, 3, 1], [CX + HW, 1, CZ, 0.3, 5, 3, 1]],
     { flames: 190, smoke: 34, sparks: 60, rise: 34, glow: [[CX, front + 6, 26], [CX, CZ, 30]] }));
-  if (ash) g.add(makeFire([[CX, 0.1, CZ, 9, 5, 0.5, 1]], { flames: 16, smoke: 16, sparks: 14, rise: 14, power: 0.55, glow: [[CX - 3, CZ, 4], [CX + 5, CZ - 2, 3]] }));
+  if (ash) g.add(makeFire([[CX - 7.4, 0.1, CZ + 3, 1.6, 1, 0.5, 1], [CX - 3, 0.1, CZ - 5, 2, 0.5, 0.5, 1], [CX + 2.6, 0.1, CZ - 5, 1.6, 0.5, 0.5, 1], [CX + 9, 0.1, CZ + 2.4, 0.6, 2, 0.5, 1], [CX - 1.6, 0.1, CZ + 4.6, 1.2, 0.5, 0.5, 1]], { flames: 16,          // (along the walls: nobody walks through embers there)
+    smoke: 16, sparks: 14, rise: 14, power: 0.55, glow: [[CX - 3, CZ, 4], [CX + 5, CZ - 2, 3]] }));
   return g;
 }
 
@@ -375,11 +377,11 @@ export function viewShot(g, w) {
     const n = g.npcByMission(line.view), p = n ? null : [...g.props.values()].find((x) => x.localId === line.view), km = n || p ? null : g.location(line.view); const at = n ? n.pos : p ? p.pos : km ? g.onGround(g.kmToF0(km)) : null; if (!at) return null;
     if (n && n.arrowBed) { w.view = { ...bedView(g, n), of: n, t: performance.now() }; return viewShot(g, w); }          // Bhishma on his arrows: the pillow, the spring
     if (n && n.rig && (n.rideOn || n.mountObj)) { w.view = aboardView(g, n, line.view_m || 3.6); w.view.of = n; return viewShot(g, w); }
-    const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const [back, up, look, side] = n ? (liesThere(n) ? [4.2, 1.7, 0.4] : [4.2, 1.9, 1.1]) : viewOf(p ? p.model : ''); const m = line.view_m || back;
+    const mid = p && p.look && p.look.userData.mid; const c = at.clone(); if (mid) c.add(V(...mid)); const dog = n && n.animalObj && /_dog|dog_/.test(n.npcId || ''), low = dog || (!!n && smallBeast(n)), [back, up, look, side] = dog ? [2.6, 1.1, 0.5] : low ? [1.9, 0.75, 0.15] : n ? (liesThere(n) ? [4.2, 1.7, 0.4] : [4.2, 1.9, 1.1]) : viewOf(p ? p.model : ''); const m = line.view_m || back;
     const far = (x) => Math.hypot(x.pos.x - at.x, x.pos.z - at.z), o = told && n ? [...g.npcs.values()].filter((x) => x !== n && x.animalObj && !x.gone && x.pos && far(x) < 6).sort((x, y) => far(x) - far(y))[0] : null;
     const to = o && o.pos.clone().sub(at).setY(0); if (to) { c.addScaledVector(to, 0.5); c.y = at.y; }          // (from the side, with the player beyond them, not before them)
-    const d = g.heroF0().sub(c).setY(0); if (to && to.length() > 0.5) { const past = d.x * to.z - d.z * to.x > 0 ? -1 : 1; d.set(to.z * past, 0, -to.x * past); } else if (side) d.set(side[0], 0, side[1]); else if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
-    const from = (a, high = 0) => { const cam = c.clone().add(d.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(m)); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + 1.5) + high; return cam; };
+    const d = g.heroF0().sub(c).setY(0); if (to && to.length() > 0.5) { const past = d.x * to.z - d.z * to.x > 0 ? -1 : 1; d.set(to.z * past, 0, -to.x * past); } else if (dog) d.set(Math.sin(n.yaw + 0.8), 0, Math.cos(n.yaw + 0.8)); else if (side) d.set(side[0], 0, side[1]); else if (d.length() < 2 || mid) d.set(0.45, 0, 1); d.normalize(); const eye = c.clone().add(V(0, look, 0));
+    const from = (a, high = 0) => { const cam = c.clone().add(d.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(m)); const gy = g.ground(cam); cam.y = Math.max(c.y + up * Math.max(0.6, m / back), (gy ?? c.y) + (dog ? 0.9 : low ? 0.35 : 1.5)) + high; return cam; };
     // a person or a beast: past the pillar of a hall, from where nobody stands between; round it on the hero's side first, then
     // from higher up; a person not from behind.  Is no side free, the first that is open, as before
     const near = [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1], round = [...near, 1.6, -1.6, 2.2, -2.2, Math.PI], ways = n ? [[near, 0], [round, 0], [round, 1.1]].flatMap(([l, high]) => l.map((a) => [a, high])) : [];

@@ -11,8 +11,10 @@
 // Phone first: at most 2 of them near the hero on the phone tier (3 elsewhere), far ones are taken away.
 // ?rides=0 turns them off.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { inPicture } from '../comings.js';
 import { gltfLoader } from '../../gltf.js';
+import { coatLook } from '../../render/people_look.js';
 import { loadHorse, makeHorse, animateHorse, makeChariot, CHARIOT, HORSE_SPEED } from './mount.js';
 import { MOVES, applyPose, skipped } from './body.js';
 import { saddleOf, sitOn, wearRiding, swayRiding } from './riding.js';
@@ -52,6 +54,7 @@ function loadBullock(base, world) {
 }
 
 export const inWar = (g) => !!(g && g.army && g.army.on && g.army.state !== 'none');
+const _turn = new THREE.Vector3();
 export class Rides {
   constructor(h) {
     this.h = h;
@@ -179,7 +182,7 @@ export class Rides {
         if (!route) return null;
         R.route = route; pos = route.a.clone(); yaw = Math.atan2(route.b.x - route.a.x, route.b.z - route.a.z);
       }
-      if (h.world.heightAt(pos, false) === null || h.moves.waterDepth(pos) > 0.4) return null;
+      if (h.world.heightAt(pos, false) === null || h.moves.waterDepth(pos) > (role === 'tether' ? 0 : 0.4)) return null;          // (nobody ties a horse in the river: at the ferry it stood on the water, its keeper beside it)
       // never in a room of the story, nor in the palace's hall (render/doorways.js place.halls): a pack horse stood tied in the assembly hall
       const hall = [...h.world.tiles.values()].some((e) => ((e.place && e.place.halls) || []).some((H) => Math.abs(pos.x - e.group.position.x - H.x) < H.w / 2 + 2 && Math.abs(e.group.position.z - pos.z - H.y) < H.d / 2 + 2));
       if (hall || (g && g.places && g.root && g.places.outside(pos.clone().sub(g.root.position)))) return null;
@@ -190,7 +193,7 @@ export class Rides {
         const O = OWNER[role];
         const id = g.spawnNpc({ npcId: O.body, model: 'rides', localId: 'rides_owner', entityId: `rides_${R.id}`, location: null });
         const n = g.npcs.get(id); n.npcId = O.name; n.rides = R; R.owner = n; R.cloth = O.cloth;
-        if (role === 'tether') { R.os = 'hold'; const side = V(Math.cos(yaw), 0, -Math.sin(yaw)); g.placeNpc(n, h.freeSpot(pos.clone().addScaledVector(side, 1.3), 2, 0.4).sub(g.root.position)); }
+        if (role === 'tether') { R.os = 'hold'; const side = V(Math.cos(yaw), 0, -Math.sin(yaw)); if (h.moves.waterDepth(pos.clone().addScaledVector(side, 1.3)) > 0) side.negate(); g.placeNpc(n, h.freeSpot(pos.clone().addScaledVector(side, 1.3), 2, 0.4).sub(g.root.position)); }
         else R.os = role === 'rider' ? 'ride' : 'drive';
       }
       R.born = this.t; this.list.push(R);
@@ -218,12 +221,12 @@ export class Rides {
   // a pack horse carries two bundles; each horse its own coat (the copy's own material, the same shader)
   dress(H, kind) {
     const tint = new THREE.Color(KINDS[kind].tint); const done = new Map();
-    H.o.traverse((c) => { if (!c.isMesh || !c.material || Array.isArray(c.material)) return; let m = done.get(c.material); if (!m) { m = c.material.clone(); if (m.color) m.color.multiply(tint); done.set(c.material, m); } c.material = m; });
+    H.o.traverse((c) => { if (!c.isMesh || !c.material || Array.isArray(c.material)) return; let m = done.get(c.material); if (!m) { m = c.material.clone(); if (m.color) m.color.multiply(tint); done.set(c.material, m); } c.material = m; }); coatLook(H.o);          // (a copy of a material loses its hair: people_look.js)
     if (kind === 'pack') {
       // two small jute bundles over the hindquarters, behind where the rider sits
       const g = new THREE.SphereGeometry(0.16, 7, 5).scale(0.65, 1, 1.2); const mat = new THREE.MeshStandardMaterial({ color: 0x7d6740, roughness: 0.95 });
       const zc = H.minZ + (H.maxZ - H.minZ) * 0.3;
-      for (const x of [-0.22, 0.22]) { const b = new THREE.Mesh(g, mat); b.position.set(x, H.height * 0.6, zc); b.castShadow = true; H.o.add(b); }
+      const b = new THREE.Mesh(mergeGeometries([-0.22, 0.22].map((x) => g.clone().translate(x, 0, 0)), false), mat); g.dispose(); b.name = 'pack'; b.position.set(0, H.height * 0.6, zc); b.castShadow = true; H.o.add(b);          // (both are one draw)
     }
   }
   // a tie post of the village (a prop of the tile's street life) within r metres of p (scene)
@@ -250,7 +253,7 @@ export class Rides {
     for (let k = -back; k < len + nose; k += 4) for (const s of [half, half / 2, 0, -half / 2, -half]) { p.copy(a).addScaledVector(d, k); p.x += d.z * s; p.z -= d.x * s; p.y = w.heightAt(p, false) ?? a.y; if (h.wallAhead(p, d, 4.2)) return false; p.addScaledVector(d, 4.2); p.y = w.heightAt(p, false) ?? a.y; if (h.wallAhead(p, q.copy(d).negate(), 4.2)) return false; }
     for (const e of [0, len]) for (let i = 0; i < 12; i++) {
       q.set(Math.sin(i * Math.PI / 6), 0, Math.cos(i * Math.PI / 6)); p.copy(a).addScaledVector(d, e); p.y = w.heightAt(p, false) ?? a.y;
-      if (h.wallAhead(p, q, nose + 0.3)) return false; if (solidAt(w, p.addScaledVector(q, nose - half + 0.3), half)) return false;
+      if (h.wallAhead(p, q, nose + 0.3)) return false; for (let r = nose - half + 0.3; r > half; r -= half * 1.6) if (solidAt(w, _turn.copy(p).addScaledVector(q, r), half)) return false;          // (all the way out: a thin post stands between two of the lines)
     }
     return true;
   }

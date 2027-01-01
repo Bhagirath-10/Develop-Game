@@ -1,0 +1,83 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "kb",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_the_sunken_wheel:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "5",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "kh",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_the_sunken_wheel:1:ch16.sr_answer=respect",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "10",
+    "DRAWS": "1",
+    "DIFF": "maharathi"
+   }
+  },
+  {
+   "name": "ka",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_shalya_takes_the_reins:1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "10",
+    "DRAWS": "1",
+    "DIFF": "maharathi"
+   }
+  },
+  {
+   "name": "tw",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch16_the_sunken_wheel",
+    "THUMB_NAME": "karna_w"
+   }
+  },
+  {
+   "name": "tb",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch16_shalya_takes_the_reins",
+    "THUMB_NAME": "karna_b",
+    "THUMB_FROM": "duhshasana:loc_field_middle"
+   }
+  },
+  {
+   "name": "ks",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch16_shalya_takes_the_reins,ch16_the_sunken_wheel"
+   }
+  },
+  {
+   "name": "kn",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_shalya_takes_the_reins:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "5",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "ac",
+   "file": "test_acts_chain.mjs",
+   "env": {}
+  }
+ ]
+}

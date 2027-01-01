@@ -27,9 +27,10 @@ def world():
     meets, talk = collections.Counter(), {}
     for f in sorted(glob.glob(os.path.join(ROOT, 'game/missions/*.json'))):
         m = json.load(open(f, encoding='utf-8'))
+        talks = {bare(l['speaker']) for c in m.get('dialogue', []) for l in c['lines']} | {bare(p['speaker']) for p in m.get('payoffs', []) if p.get('speaker')}   # a silent body says nothing about the voice
         def walk(o):
             if isinstance(o, dict):
-                if o.get('do') == 'spawn_npc' and o.get('npc'): model[bare(o['npc'])].add(o.get('model') or '')
+                if o.get('do') == 'spawn_npc' and o.get('npc') and bare(o['npc']) in talks: model[bare(o['npc'])].add(o.get('model') or '')
                 for v in o.values(): walk(v)
             elif isinstance(o, list):
                 for v in o: walk(v)
