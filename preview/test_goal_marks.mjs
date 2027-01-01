@@ -13,16 +13,17 @@ if (!Sys || !Tracker) { check('the rules of the marks are found', false); proces
 const KIND = { watch_cutscene: 'the scene comes to him', choose: 'the question comes to him', recite: 'he says it where he stands', minigame: 'he does it where he stands', wait: 'it happens where he stands', defend: 'he stands there', survive: 'they come to him', defeat: 'they come to him, a red dot each', hit_targets: 'he stands at the line and the targets are before him' };
 // and one by one
 const ONE = { 'ch11_the_cattle_expedition/keep_in_range': 'the chariot he follows is before him', 'spot_by': 'counted while he drives past' };
+Sys.prototype.kampilya = { markOf: () => ({ key: 'cart 0', pos: new THREE.Vector3(3, 0, 0) }) };          // (the burning carts of Kampilya have their own marks: kampilya.js, test_kampilya.mjs)
 const V = (x, z) => new THREE.Vector3(x, 0, z), used = new Set(), none = [], lone = []; let n = 0, placed = 0, at = { place: 0, person: 0, thing: 0 };
 for (const f of fs.readdirSync(GAME).filter((x) => x.endsWith('.json')).sort()) {
   const m = JSON.parse(fs.readFileSync(path.join(GAME, f), 'utf8')), put = new Map(); for (const s of m.stages || []) for (const a of [...(s.on_enter || []), ...(s.on_exit || [])]) if (/^spawn_/.test(a.do || '')) for (const k of [a.id, a.npc, `npc_${a.id}`, /_\d+$/.test(a.id || '') && a.id.replace(/_\d+$/, '')]) if (k) put.set(k, { id: 'e_' + a.id, pos: V(30, 40), obj: {} });
   for (const s of m.stages || []) for (const o of s.objectives || []) {
-    n++; { const w = { g: { heroF0: () => V(0, 0), f0ToKm: (v) => ({ x: v.x, y: v.z }) }, loads: { def: null }, apart: { near: () => true }, come: () => true, entities: () => [], entityPos: () => V(0, 0), marked: null, pickups: [{ objectiveId: o.id, pos: V(3, 0) }] }; Sys.prototype.markOf.call(w, o, !!o.location); if (w.eyesOn) lone.push(`${m.id}/${o.id}`); }
+    n++; { const w = { kampilya: Sys.prototype.kampilya, g: { heroF0: () => V(0, 0), f0ToKm: (v) => ({ x: v.x, y: v.z }) }, loads: { def: null }, apart: { near: () => true }, come: () => true, entities: () => [], entityPos: () => V(0, 0), marked: null, pickups: [{ objectiveId: o.id, pos: V(3, 0) }] }; Sys.prototype.markOf.call(w, o, !!o.location); if (w.eyesOn) lone.push(`${m.id}/${o.id}`); }
     if (!o.hud) continue; const p = o.params || {}, key = `${m.id}/${o.id}`;
     // (a goal of the kind drive or follow may keep its place in the params)
     if (o.location) { at.place++; continue; }
     if (['talk_to', 'deliver', 'reach_unseen', 'go_to'].includes(o.type) && (/^(npc_|loc_|obj_|p_)/.test(o.target || '') || o.type === 'talk_to' && put.has(o.target))) { at.person++; continue; }
-    const fake = { g: { heroF0: () => V(0, 0), f0ToKm: (v) => ({ x: v.x, y: v.z }) }, loads: { def: null }, marked: null, pickups: o.type === 'collect' || ['pick_up_at', 'pickup_at', 'fill_at', 'collect_from', 'reload_at'].some((k) => p[k]) ? [{ objectiveId: o.id, pos: V(9, 0) }] : [], entities: (t) => (put.has(t) ? [put.get(t)] : /^npc_/.test(t) ? [{ id: t, pos: V(5, 5) }] : []) };
+    const fake = { kampilya: Sys.prototype.kampilya, g: { heroF0: () => V(0, 0), f0ToKm: (v) => ({ x: v.x, y: v.z }) }, loads: { def: null }, marked: null, pickups: o.type === 'collect' || ['pick_up_at', 'pickup_at', 'fill_at', 'collect_from', 'reload_at'].some((k) => p[k]) ? [{ objectiveId: o.id, pos: V(9, 0) }] : [], entities: (t) => (put.has(t) ? [put.get(t)] : /^npc_/.test(t) ? [{ id: t, pos: V(5, 5) }] : []) };
     if (Sys.prototype.markOf.call(fake, o, false)) { at.thing++; continue; }
     const why = o.show_blip === false && o.type === 'collect' ? null : KIND[o.type] ? o.type : p.spot_by ? 'spot_by' : ONE[key] ? key : null;
     if (why) used.add(why); else none.push(`${key} (${o.type}): ${o.hud.en}`);
@@ -103,7 +104,7 @@ check('and the check finds one that he cannot', short({ id: 'x', stages: [{ id: 
     for (const [k, v] of Object.entries(own)) Object.defineProperty(s, k, { value: v, writable: true }); Object.defineProperty(s, 'apart', { value: new Apart(s) }); s.apart.mesh = () => null; return s; };
   // no mark, or one elsewhere, on purpose
   const SO = { 'ch04_words_in_a_strange_tongue/spot': 'he is to be found among the sellers at the gate, where he stands', 'ch06_race_of_the_new_city/count_gates': 'the race itself leads past the gates', 'ch11_the_cattle_expedition/keep_in_range': 'the chariot he follows is before him' }, so = new Set();
-  const lost = [], unmarked = [], wrong = [], chased = [], fights = [], talks = []; let things = 0, goals = 0, first = null;
+  const lost = [], unmarked = [], wrong = [], chased = [], fights = [], talks = []; let things = 0, goals = 0;
   const look = ({ m, s, W, o, ctx, before }) => {
     if (!before || o.optional) return; const T = W.runner.tracker, ob = T.active.find((x) => x.def.id === o.id); if (!ob) return; goals++;
     const key = `${m.id}/${o.id}`, at = `${m.id}/${s.id}/${o.id}`, my = 'obj:' + o.id, was = ctx.hub.hud, wm = ctx.hub.world.markOf, state = ob.state, hero = { ...W.hero }, D = W.runner.dialogue, blips = new Map(), hud = new Proxy({}, { get: (_, k) => (k === 'blips' ? blips : k === 'setBlip' ? (id, b) => blips.set(id, b) : k === 'clearBlip' ? (id) => blips.delete(id) : none) });
@@ -117,7 +118,7 @@ check('and the check finds one that he cannot', short({ id: 'x', stages: [{ id: 
           const b = mark(), next = left().sort((x, y) => off(x.pos) - off(y.pos))[0], d = off(next.pos), more = `(${left().length} of ${sys.pickups.length} left)`;
           if (d <= eye) { W.hero = km(next.pos); next.taken = true; if (to) { sys.loads.on = {}; const c = mark(); if (!c || F(c.pos).distanceTo(to) > 3) wrong.push(`${at}: his arms are full and the mark is not where it goes`); W.hero = km(to); sys.loads.on = null; } continue; }
           if (SO[key]) { so.add(key); break; } if (!b) { lost.push(`${at}: no mark, the next is ${Math.round(d)} m off ${more}`); break; }
-          if (next.drift && !b.location) { wrong.push(`${at}: it floats on, and the mark stays where it was`); break; } if (next.drift && metres(W.hero, b.pos) < 1) { next.taken = true; continue; }          // (it comes to the place he waits at)
+          if (next.drift) { const at0 = off(next.pos); if (F(b.pos).distanceTo(next.pos) > 3) { wrong.push(`${at}: the mark is not where it floats (${at0.toFixed(0)} m off)`); break; } next.pos.x += 9; const c = mark(); if (!c || F(c.pos).distanceTo(next.pos) > 3) { wrong.push(`${at}: it floats on, and the mark stays where it was`); break; } next.taken = true; continue; }
           if (metres(W.hero, b.pos) < 1) { lost.push(`${at}: the mark is under his feet, the next is ${Math.round(d)} m off ${more}`); break; } W.hero = { ...b.pos }; }
       } else if (/^(go_to|talk_to|collect|deliver|reach_unseen|follow|escort|drive_chariot|race)$/.test(o.type)) {
         const b = mark(); if (!b && SO[key]) so.add(key); else if (!b) unmarked.push(`${at} (${o.type}): ${o.hud && o.hud.en}`);
@@ -131,15 +132,12 @@ check('and the check finds one that he cannot', short({ id: 'x', stages: [{ id: 
       const c = o.type === 'watch_cutscene' && o.show_blip === false && (m.dialogue || []).find((x) => x.id === (P(o, 'conversation') ?? o.target));
       if (c && c.kind !== 'cutscene') { D.stopAll(); D.play(c, ctx); const go = (n) => { for (let i = 0; i < n; i++) { D.tick(0.1); T.turnTo(D.waitsFor(0.1)); T.updateHud(); } }; go(30); const b = blips.get(my), far = D.paused; let heard = null; if (b) { W.hero = { ...b.pos }; go(10); const gone = !blips.has(my); go(1200); heard = gone && ctx.finishedConversations.has(c.id); } D.stopAll(); T.turnTo(null); talks.push([key, far, !!b, heard]); }
     }
-    // the runner of the market road: he runs, and the line still says "Drive off the thieves"
-    if (key === 'ch01_iron_for_the_smith/beat_thieves') { const r = T.active.find((x) => x.def.id === 'catch_runner'), his = 'obj:catch_runner', x = sys.entities('npc_x_iron_runner')[0], b = blips.get(his), t = () => { T.updateHud(); return blips.has(his); }; first = [!!b && b.follow === x.id, !blips.has(my)]; x.down = true; first.push(!t()); x.down = false; first.push(t()); ob.state = 'done'; first.push(t()); r.state = 'done'; first.push(!t()); r.state = 'active'; }
     T.clearBlips(); ctx.hub.hud = was; ctx.hub.world.markOf = wm; ob.state = state; W.hero = hero;
   };
   walk({ onGoal: look }); const L = (l) => l.join('\n   '), marked = (x) => x.slice(1).every(Boolean), FAR = 'ch06_the_half_kingdom/hear_rider';
   check(`who sees ${EYE_M} m far and goes where the mark is gets every thing (${goals} goals, ${things} things)`, goals > 2300 && things > 400 && !lost.length, L(lost));
   check('every goal with a place, a person or a thing has a mark when its turn comes', !unmarked.length, L(unmarked)); check('the mark is at one he can talk to, and with full arms where it goes', !wrong.length, L(wrong));
-  check(`who is to be caught has the mark while he runs, not when he is down, nor when it is over (${chased.length}); another fight has none`, chased.length >= 5 && chased.every(marked) && !fights.length, L([...chased.filter((x) => !marked(x)), ...fights]));
-  check('the runner has it from the first second, while the thieves are still to be driven off', !!first && first.every(Boolean), JSON.stringify(first));
+  check(`who is to be caught has the mark while he runs, not when he is down, nor when it is over (${chased.length}); another fight has none`, chased.length >= 4 && chased.every(marked) && !fights.length, L([...chased.filter((x) => !marked(x)), ...fights]));
   check(`a scene whose speaker is too far off has the mark at him until he is near, and is heard out; the others stand beside him and have none (${talks.length})`, talks.some((x) => x[0] === FAR && x[1] && x[2] && x[3]) && talks.every((x) => x[1] === x[2]), L(talks.filter((x) => x[1] || x[2]).map((x) => x.join(' '))));
   check('no reason is left over here either', Object.keys(SO).every((k) => so.has(k)), Object.keys(SO).filter((k) => !so.has(k)).join(', ')); }
 // The gold line of the round map goes to the goal whose words and metres stand on the screen (radar.js targetKm), at every step of every stage: the

@@ -1,0 +1,81 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "ctla",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "ctlb",
+   "file": "test_controls.mjs",
+   "env": {
+    "CONTROLS_ONLY": "phone"
+   }
+  },
+  {
+   "name": "cues",
+   "file": "test_mission_cues.mjs",
+   "env": {}
+  },
+  {
+   "name": "doora",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_deed_captive_kings",
+    "THUMB_NAME": "da",
+    "THUMB_FROM": "hold_the_door:loc_yard_stand",
+    "THUMB_TO": "the_warder",
+    "THUMB_MAX": "500",
+    "THUMB_FIGHT": "1"
+   }
+  },
+  {
+   "name": "doorb",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_deed_captive_kings",
+    "THUMB_NAME": "db",
+    "THUMB_FROM": "hold_the_door:loc_yard_stand",
+    "THUMB_TO": "the_warder",
+    "THUMB_MAX": "500",
+    "THUMB_FIGHT": "1"
+   }
+  },
+  {
+   "name": "doorc",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_deed_captive_kings",
+    "THUMB_NAME": "dc",
+    "THUMB_FROM": "hold_the_door:loc_yard_stand",
+    "THUMB_TO": "the_warder",
+    "THUMB_MAX": "500",
+    "THUMB_FIGHT": "1"
+   }
+  },
+  {
+   "name": "doord",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch07_deed_captive_kings",
+    "THUMB_NAME": "dd",
+    "THUMB_FROM": "hold_the_door:loc_yard_stand",
+    "THUMB_TO": "the_warder",
+    "THUMB_MAX": "500",
+    "THUMB_FIGHT": "1"
+   }
+  },
+  {
+   "name": "combat",
+   "file": "test_combat.mjs",
+   "env": {}
+  }
+ ]
+}
