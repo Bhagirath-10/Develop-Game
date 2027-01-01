@@ -1,0 +1,38 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "bha",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRIES": "6",
+    "BALANCE_DIFF": "hard",
+    "BALANCE_FIGHTS": "ch18_end_the_last_lesson/the_gate"
+   }
+  },
+  {
+   "name": "bhb",
+   "file": "test_combat.mjs",
+   "env": {
+    "COMBAT_PART": "balance",
+    "BALANCE_PHONE": "1",
+    "BALANCE_TRIES": "6",
+    "BALANCE_DIFF": "hard",
+    "BALANCE_FIGHTS": "ch18_end_the_last_lesson/the_chief,ch18_end_the_last_lesson/the_gate"
+   }
+  },
+  {
+   "name": "lh",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_last_lesson:1:door.dharma=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DIFF": "maharathi"
+   }
+  }
+ ]
+}

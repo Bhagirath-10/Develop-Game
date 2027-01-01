@@ -57,6 +57,7 @@ jobs:
           python tests/test_game_data.py
           python tests/test_texts.py
           python tests/test_speech.py
+          python tests/check_endings.py      # which endings a player can earn: every one, on both sides (docs/design/28-endings.md)
       - name: The Unreal project's files (no engine; its own workflow is started by hand only)
         run: |
           pip install -q "$(grep -i '^numpy' requirements.txt)"
@@ -95,8 +96,11 @@ jobs:
           node test_first_bow.mjs
           node test_phone_stays.mjs
           SHARP_ONLY=rules node test_sharp.mjs
+          SKIN_ONLY=rules node test_skin.mjs
           node test_hand_reach.mjs
           node test_runs_on.mjs
+          node test_threads.mjs
+          node test_doors.mjs
           node test_heroes_rules.mjs
           node test_elephant_rules.mjs
           node test_wild_mind.mjs
@@ -134,6 +138,8 @@ jobs:
           node test_wade.mjs
           node test_island.mjs
           node test_goal_marks.mjs
+          node test_landforms.mjs
+          FAR_ONLY=rules node test_farworld.mjs
           node test_dry.mjs
           node test_dry_people.mjs
           node test_scene_speakers.mjs
@@ -143,12 +149,15 @@ jobs:
           node test_lookout.mjs
           node test_old_meadow.mjs
           node test_aboard.mjs
+          node test_play_it.mjs
           node test_own_wheel.mjs
           node test_teams.mjs
           node test_woods_dye.mjs
           node test_place_name.mjs
+          node test_regions.mjs
           node test_marker.mjs
           node test_first_hour.mjs
+          node test_cart_thief.mjs
           node test_chase.mjs
           node test_carried.mjs
           node test_lying_patch.mjs
@@ -156,6 +165,11 @@ jobs:
           node test_crowds.mjs
           node test_talk_there.mjs
           node test_foes_come.mjs
+          node test_mission_fights.mjs
+          node test_dice_hall.mjs
+          node test_house_of_lac.mjs
+          node test_captive_kings.mjs
+          node test_night_of_the_dice.mjs
           node test_comes_goes.mjs
           node test_raw_names.mjs
           node test_press.mjs
@@ -163,7 +177,14 @@ jobs:
           node test_goal_words.mjs
           node test_in_arms.mjs
           node test_company.mjs
+          node test_day_of_arms.mjs
           node test_quiver.mjs
+          node test_land_apart.mjs
+          node test_town_streets.mjs
+          node test_roads_dry.mjs
+          node test_sea.mjs
+          node test_town_life.mjs
+          node test_things_apart.mjs
           node test_ages.mjs
           node test_block_turns.mjs
           node test_chase_start.mjs
@@ -174,6 +195,10 @@ jobs:
           node test_wide_look.mjs
           node test_drive_chase.mjs
           node test_waits.mjs
+          node test_last_missions.mjs
+          node test_last_lesson_water.mjs
+          node test_reined_in.mjs
+          node test_one_list.mjs
           node test_hold_left.mjs
           node test_seen_goals.mjs
           node test_sightcut.mjs
@@ -204,6 +229,7 @@ jobs:
           node test_known_points.mjs
           node test_report_rules.mjs
           node test_voices.mjs
+          node test_clean_edges.mjs
 
   engine-core:
     # public repositories only: no job runs in a private repository (owner's rule)

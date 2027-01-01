@@ -63,8 +63,8 @@
           "pattern": "^[a-z][a-z0-9_]*$"
         },
         "set_turn": {
-          "description": "A quarter turn of the set piece, in degrees (90, 180, 270): its door looks south without it, east with 90.",
-          "enum": [90, 180, 270]
+          "description": "A turn of the set piece, in degrees: its door looks south without it, east with 90. Mostly a quarter turn; the miner's tunnel runs the way its hill does (19.8).",
+          "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 360
         },
         "spot": {
           "description": "true: a place for one person (a seat at the dice mat); the first who is put here stands exactly on it, not in the ring round it.",

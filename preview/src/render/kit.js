@@ -4,6 +4,7 @@
 // Every model is added to a Bins (one list of pieces per material); bins.meshes() merges each list into one mesh, so a
 // whole dressed place is a handful of draw calls.  Textures are the shared PBR sets of the tiles (tiles/textures/),
 // with plain colours when those are missing.
+import { PictureLoader } from './pictures.js';
 import * as THREE from 'three';
 import { cutout } from './quality.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -21,7 +22,7 @@ export function rng(seed) {              // small fixed random numbers: the same
 let MATS = null;
 export function kitMaterials(base, manifest) {
   if (MATS) return MATS;
-  const tl = new THREE.TextureLoader();
+  const tl = new PictureLoader();
   const have = new Set((manifest.pbr_textures && manifest.pbr_textures.files) || []);
   const dir = base + ((manifest.pbr_textures && manifest.pbr_textures.dir) || 'tiles/textures/');
   const tex = (f, colour) => {
