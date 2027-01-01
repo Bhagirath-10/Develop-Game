@@ -100,6 +100,9 @@
         { "do": "set_time", "hour": 10 },
         { "do": "set_npc_task", "id": "karna", "task": "follow_player" },
         { "do": "play_dialogue", "conversation": "c_road" },
+        {"do": "play_dialogue", "conversation": "c_struck_gold", "if": {"type": "flag", "flag": "ch10.bhanu_struck_share", "equals": true}},
+        {"do": "play_dialogue", "conversation": "c_clean_hands", "if": {"type": "all", "of": [{"type": "flag", "flag": "npc.karna.proud_of_bhanu", "equals": true}, {"type": "flag", "flag": "ch10.bhanu_refused_share", "equals": true}, {"type": "flag", "flag": "ch10.bhanu_struck_share", "equals": false}]}},
+        {"do": "play_dialogue", "conversation": "c_dice_gold", "if": {"type": "flag", "flag": "npc.shakuni.owns_bhanu", "equals": true}},
         {
           "do": "show_hint",
           "text": {
@@ -320,6 +323,9 @@
   ],
 
   "dialogue": [
+    {"id": "c_struck_gold", "kind": "scripted", "interrupt": "drop", "lines": [{"speaker": "npc_karna", "mood": "amused", "text": {"key": "d.ch11_karnas_conquest.c_struck_gold.1", "en": "You struck Kanaka's gold into the straw, I hear. The stable boys still dig there.", "hi": "सुना है तुमने कनक का सोना भूसे में गिरा दिया। अस्तबल के लड़के अब भी वहाँ खोदते हैं।"}}]},
+    {"id": "c_clean_hands", "kind": "scripted", "interrupt": "drop", "lines": [{"speaker": "npc_karna", "mood": "calm", "text": {"key": "d.ch11_karnas_conquest.c_clean_hands.1", "en": "You would not touch the dice gold, I hear. Good. I like clean hands on my reins.", "hi": "सुना है तुमने जुए के सोने को छुआ तक नहीं। अच्छा किया। मेरी लगाम पर मुझे साफ़ हाथ पसंद हैं।"}}]},
+    {"id": "c_dice_gold", "kind": "scripted", "interrupt": "drop", "lines": [{"speaker": "npc_karna", "mood": "stern", "text": {"key": "d.ch11_karnas_conquest.c_dice_gold.1", "en": "Kanaka tells me you took a share of the dice gold. Buy the horses something with it. Not yourself.", "hi": "कनक कहता है कि तुमने जुए के सोने में हिस्सा लिया। उससे घोड़ों के लिए कुछ लेना। अपने लिए नहीं।"}}]},
     {
       "id": "c_vow",
       "kind": "cutscene",

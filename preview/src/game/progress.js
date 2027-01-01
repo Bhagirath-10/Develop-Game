@@ -37,7 +37,7 @@ export class ProgressGuard {
   // free play: no mission, no card, no ending, no cold open
   free() {
     const g = this.g;
-    return !g.runner.busy && !g.passResult && !g.passShown && !g.failInfo && !g.endingRunning && !g.coldOpen && !g.cine && !g.choice;
+    return !g.runner.busy && !g.passResult && !g.passShown && !g.failInfo && !g.endingRunning && !g.coldOpen && !g.cine && !g.choice && !(g.acts && g.acts.flow);
   }
 
   tick(dt) {
@@ -45,6 +45,7 @@ export class ProgressGuard {
     this.screens(dt);
     this.acc += dt; if (this.acc < 1) return; const step = this.acc; this.acc = 0;
     const lv = syncLevel(g); if (lv) this.note('level', lv);           // the level and rank follow the XP
+    if (g.acts) g.acts.guard(step);           // the next act of a big mission did not come: it waits on the map (acts_chain.js)
     if (cam.complete() || g.endingRunning || g.runner.busy) { this.noneT = 0; this.insideT = 0; return; }
     if (!this.free()) { this.insideT = 0; return; }
     const nx = cam.next();

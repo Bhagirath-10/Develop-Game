@@ -59,6 +59,8 @@ export const KINDS = {
 // robbers and thugs by the story: chapters 1-3 as above; 4-9 hired men who mean it (two of them took 7 of 100 prana);
 // 10-18 men who ran from an army, with its arms and its training
 const BANDITS = [KINDS.bandit, { ...KINDS.bandit, hp: 80, light: 9, heavy: 19, pHeavy: 0.28, block: 0.18, poise: 48, flee: 0.55, retreatAt: 0.3 }, { ...KINDS.bandit, hp: 90, light: 9, heavy: 20, pHeavy: 0.3, block: 0.25, poise: 55, flee: 0.45, retreatAt: 0.25 }];
+// the boar of the first hunt: his tusks are felt (he took 8 from a hero of 100, and nobody stepped aside for him)
+const BOAR = { ...KINDS.beast, light: 11, heavy: 22, pHeavy: 0.45 };
 // ---- the difficulty (Settings > Difficulty: katha / yoddha / maharathi)
 export const DIFF = {
   easy: { attackers: 1, archers: 1, riders: 1, maxEngaged: 3, windup: 1.0, heavyWindup: 1.4, aim: 1.6, open: 1.4, gap: [2.2, 3.4], dmg: 0.6, hp: 0.85, react: 0.42, block: 0.5, dodge: 0.5,
@@ -177,7 +179,7 @@ export class Tactics {
   }
   init(n) {
     const bare = !!(this.h.fair && this.h.fair.empty && this.h.fair.empty(n)); let kind = this.kindOf(n); if (bare && kind === 'archer') kind = 'bandit';          // (fists only, fair_fight.js: a hunter without his bow is a man with two fists)
-    let K = kind === 'bandit' ? BANDITS[this.tier()] : KINDS[kind]; if (bare && K.weapon) { n.unarmed = true; K = { ...K, weapon: 'fists', shield: false }; } const D = this.D;
+    let K = kind === 'bandit' ? BANDITS[this.tier()] : kind === 'beast' && /boar/.test(n.npcId || n.model || '') ? BOAR : KINDS[kind]; if (bare && K.weapon) { n.unarmed = true; K = { ...K, weapon: 'fists', shield: false }; } const D = this.D;
     const own = this.h.fair && this.h.fair.numbers ? this.h.fair.numbers(n) : {}; if (own.men_hp || own.men_poise) K = { ...K, hp: own.men_hp || K.hp, poise: own.men_poise || K.poise };
     // health: the kind's (a 100 nobody set is the old default); a number a system set (an encounter's 60) is kept
     const base = n.hp == null || (n.hp === 100 && !n.hurt) ? K.hp : n.hp;
@@ -194,7 +196,7 @@ export class Tactics {
   }
   // one body of a defeat objective that counts more men than it has bodies (systems.damage gets him up as the next)
   standsForMany(n) {
-    if (n.standsFor > 1) return true; const sys = this.g && this.g.sys; if (!sys || !sys.activeDefeat) return false;
+    if (n.standsFor > 1) return true; if (n.oneMan) return false; const sys = this.g && this.g.sys; if (!sys || !sys.activeDefeat) return false;
     const o = sys.activeDefeat().find((x) => sys.defeatEntities(x.def).includes(n));
     return !!(o && (o.def.count || 1) > sys.defeatEntities(o.def).length);
   }
@@ -248,11 +250,13 @@ export class Tactics {
     if (!b) { b = { key: n.tac.band, leader: null, fell: false, calledAt: -99, hinted: false }; this.bands.set(n.tac.band, b); }
     return b;
   }
+  // the fight is against one man: he leads nobody (the captain of the valley carried a flag on his back, "The man with the flag leads them")
+  alone() { const o = (this.g.sys.activeDefeat && this.g.sys.activeDefeat()) || []; return o.length > 0 && o.every((x) => x.def && x.def.count === 1); }
   pickLeader(b, members) {
-    if (b.leader || b.fell) return;
+    if (b.leader || b.fell || members.length < 2 && this.alone()) return;
     const named = members.find((m) => m.tac.kind === 'champion') || members.find((m) => isLeader(m.npcId, m.localId, m.id));
     const L = named || (members.length >= 3 ? members.find((m) => m.tac.kind === 'soldier') || members.find((m) => m.tac.kind === 'bandit') : null);
-    if (!L) return;
+    if (!L || (!named && this.h.fair && this.h.fair.rule && this.h.fair.rule())) return;          // (nobody carries a flag into a brawl with fists)
     b.leader = L; L.tac.leader = true;
     if (L.obj) { const f = flagMesh(); f.position.set(-0.12, 1.15, -0.2); L.obj.add(f); L.tac.flag = f; }
     if (L.tac.kind !== 'champion') { L.maxHp = Math.round(L.maxHp * 1.25); L.hp = Math.max(L.hp, L.maxHp); }
@@ -297,6 +301,7 @@ export class Tactics {
     n.faceTarget = hero.clone();
     if (heroDown) { this.release(n); if (d < 4) g.sys.step(n, flat(n.pos).addScaledVector(dir, -2), dt, 1.4, 0); return true; }
     if (T.mounted) return this.rider(n, hero, dt, d, dir);
+    if (this.cutOff(n, d)) { this.release(n); T.state = 'circle'; g.sys.step(n, hero, dt, K.speed, 1.3); return true; }
     switch (T.state) {
       case 'idle': this.toCircle(n); break;
       case 'call':
@@ -312,6 +317,8 @@ export class Tactics {
         // to his own spot at blow range round the hero (tick spreads the strikers' angles): they stop there, side by
         // side round him, never on top of him or of each other
         const reach = K.reach - 0.25;
+        // (his spot behind a wall: the side he was on when his turn came; then from where he stands now, or he went out by the gate again)
+        if (T.atkA != null && now() > (T.spotAt || 0)) { T.spotAt = now() + 0.3; if (wallBetween(this.h.wallAhead, this.h.state.pos, g.sceneOf(V(hero.x + Math.sin(T.atkA) * (reach + 0.4), n.pos.y, hero.z + Math.cos(T.atkA) * (reach + 0.4))))) T.atkA = Math.atan2(n.pos.x - hero.x, n.pos.z - hero.z); }
         const a = T.atkA ?? Math.atan2(n.pos.x - hero.x, n.pos.z - hero.z);
         const spot = flat(hero).add(V(Math.sin(a), 0, Math.cos(a)).multiplyScalar(reach - 0.1));
         const off = flat(n.pos).distanceTo(spot);
@@ -393,6 +400,16 @@ export class Tactics {
   }
   others(n) { return this.g.sys.foes().filter((m) => m !== n && m.task === 'fight_player' && (m.tac ? m.tac.band : (m.group || m.localId || m.hostileFor || 'all')) === n.tac.band); }
   toCircle(n) { const T = n.tac; T.state = 'circle'; T.t = 0; }
+  // A wall stands between him and the hero (the last jailer of the Captive Kings stood 6 m off behind the yard's wall, beside its open
+  // gate, for 17 minutes: near enough by the measure, and his place round the hero was out there): after a second of it he comes to the
+  // hero himself, by the gate, and goes back to his place round him only when he stands on the hero's side and near.  Not the archers:
+  // they look for a clear shot, some of them from a wall
+  cutOff(n, d) {
+    const T = n.tac; if (T.kind === 'archer' || d > 40 || !['circle', 'reserve', 'approach'].includes(T.state)) { T.cutAt = null; return T.comes = false; }
+    if (now() > (T.cutAsk || 0)) { T.cutAsk = now() + 0.3; if (this.wallTo(n)) { T.cutAt = T.cutAt ?? now(); T.clear = 0; } else { T.cutAt = null; T.clear = (T.clear || 0) + 1; if (d < 3.4 && T.clear > 2) T.comes = false; } }          // (close to the wall one look may miss it: three clear ones)
+    if (!T.comes && T.cutAt != null && now() - T.cutAt > 1) { T.comes = true; this.log.push('comes_round ' + n.id); }
+    return !!T.comes;
+  }
   // a clear line from his eyes to the hero's chest (walls and the ground), asked four times a second
   seesHero(n) {
     const T = n.tac, g = this.g, t = now();
@@ -463,15 +480,15 @@ export class Tactics {
     return (own != null ? Number(own) || 0 : many ? RIDERS_PAUSE : 0) * (this.diff === 'easy' ? 1.5 : this.diff === 'hard' ? 0.75 : 1);
   }
   // a fight that is too hard says itself how many may strike at once, on Normal (params.strikes_at_once of its goal; one more on
-  // Hard, on Easy never more than Easy allows): the others stay round him.  From chapter 10 on two is the rule: with three
+  // Hard, or strikes_on_hard; on Easy never more than Easy allows): the others stay round him.  From chapter 10 on two is the rule: with three
   // the axemen of the elephant screen won 3 of 3; the six fights on foot that had to be made easier all came right with two
   // a goal that is held out for a time says it the same way (the three sons at the ford, chapter 11: 0, 0 and 33 prana with two at a time)
   // a drive through a battle says it with its own goal (the cattle battle of chapter 11: one blow and one arrow at a time, or it was lost by where the car stood)
   driveCap() { const r = this.g.runner, o = r && r.ctx && r.tracker && r.tracker.active.find((x) => x.state === 'active' && x.def.type === 'drive_chariot' && x.def.params && x.def.params.strikes_at_once > 0); return o ? Number(o.def.params.strikes_at_once) + (this.diff === 'hard' ? 1 : 0) : 99; }
   holds() { const r = this.g.runner; return ((r && r.tracker && r.tracker.active) || []).filter((o) => o.state === 'active' && (o.def.type === 'survive' || o.def.type === 'defend')); }
   strikesCap() {
-    const drive = this.driveCap ? this.driveCap() : 99; if (drive < 99) return drive; const sys = this.g.sys, own = [...((sys.activeDefeat && sys.activeDefeat()) || []), ...(this.holds ? this.holds() : [])].map((o) => Number(o.def.params && o.def.params.strikes_at_once)).filter((n) => n > 0);
-    return own.length ? Math.min(...own) + (this.diff === 'hard' ? 1 : 0) : this.diff !== 'hard' && this.tier() >= 2 ? 2 : 99;
+    const drive = this.driveCap ? this.driveCap() : 99; if (drive < 99) return drive; const sys = this.g.sys, own = [...((sys.activeDefeat && sys.activeDefeat()) || []), ...(this.holds ? this.holds() : [])].map((o) => o.def.params || {}).filter((p) => p.strikes_at_once > 0).map((p) => (this.diff === 'hard' ? Number(p.strikes_on_hard) || Number(p.strikes_at_once) + 1 : Number(p.strikes_at_once)));          // (strikes_on_hard: twelve men with three at a time felled him in 15 s, 0 of 3)
+    return own.length ? Math.min(...own) : this.diff !== 'hard' && this.tier() >= 2 ? 2 : 99;
   }
   turnFree(kind, n) {
     const D = this.D; const cap = kind === 'archers' ? Math.min(D.archers, this.driveCap()) : kind === 'riders' ? D.riders : this.fromCar() && this.diff !== 'hard' ? 1 : D.attackers;      // (at the wheels of his car one strikes at a time)
@@ -501,6 +518,9 @@ export class Tactics {
     if (slot == null) { if (d > R + 0.5) g.sys.step(n, hero, dt, K.speed, R); return; }
     const want = flat(hero).add(V(Math.sin(slot), 0, Math.cos(slot)).multiplyScalar(R));
     const gap = flat(n.pos).distanceTo(want);
+    // (his place is on the other side of a wall: he stays on the hero's side of it)
+    if (now() > (T.slotAt || 0)) { T.slotAt = now() + 0.5; T.slotShut = wallBetween(this.h.wallAhead, this.h.state.pos, g.sceneOf(want.clone().setY(n.pos.y))); }
+    if (T.slotShut && d >= 2.4) { if (d > 3.6) g.sys.step(n, hero, dt, K.speed, 3.2); else n.speed = 0; return; }
     // the hero came up to him: he stands his ground (his turn comes as before) rather
     // than walking off to his slot; a hero who walked up to strike found the man gone out of reach every time
     // (and walks round him at that distance, guard up, rather than standing in one bunch with the others)

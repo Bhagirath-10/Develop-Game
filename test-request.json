@@ -1,0 +1,39 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "cues",
+   "file": "test_mission_cues.mjs",
+   "env": {}
+  },
+  {
+   "name": "look",
+   "file": "test_regionlook.mjs",
+   "env": {}
+  },
+  {
+   "name": "squares",
+   "file": "test_squares_look.mjs",
+   "env": {}
+  },
+  {
+   "name": "walk",
+   "file": "test_walk_places.mjs",
+   "env": {}
+  },
+  {
+   "name": "speed",
+   "file": "test_long_frames.mjs",
+   "env": {
+    "ONLY": "parts",
+    "PARTS": "first_town,market",
+    "WHY": "1"
+   }
+  },
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {}
+  }
+ ]
+}
