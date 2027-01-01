@@ -1,0 +1,57 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "cues",
+   "file": "test_cues.mjs",
+   "env": {}
+  },
+  {
+   "name": "later",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch11_kirmiras_road_p:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "8"
+   }
+  },
+  {
+   "name": "wheel",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_the_sunken_wheel:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "12"
+   }
+  },
+  {
+   "name": "reins",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch16_shalya_takes_the_reins:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "OWN": "12"
+   }
+  },
+  {
+   "name": "broom",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "broom"
+   }
+  },
+  {
+   "name": "walk",
+   "file": "test_walk_places.mjs",
+   "env": {}
+  },
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  }
+ ]
+}

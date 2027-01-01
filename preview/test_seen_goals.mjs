@@ -22,13 +22,11 @@ const fight = 'its clock runs beside the fight of the same stage, whose line ("b
 const ends = 'it is over with the fight beside it (until_objective), so that nobody stands there with nobody left to fight; the fight\'s line stands first, and a hint or a talk of the stage says what he guards';
 const brief = 'twenty seconds beside the fight, so that the words said there are over before the next stage: a quick hand reads this line, for a slow one the fight\'s line stands in its place';
 const LEFT = {
-  'ch02_crowd_guard/both_sides/hold_again': ends,
   'ch12_deed_herds_of_matsya/stampede/drums_now': ends,
   'ch12_deed_herds_of_matsya/hold_ford/hold': ends,
-  'ch03_march_of_the_levy/night_raid/save_carts': ends,
-  'ch03_march_of_the_levy/second_wave/carts_again': ends,
   'ch06_race_of_the_new_city/ashus_grooms/keep_chariot': ends,
-  'ch07_deed_captive_kings/hold_the_door/hold': brief,
+  'ch07_deed_captive_kings/hold_the_door/hold': ends,
+  'ch07_deed_captive_kings/the_warder/hold_2': ends,
   'ch13_sanjayas_embassy_p/the_crowd/protect': brief,
   'ch14_the_eighth_day_k/gap/gap_hold': ends,
   'ch15_the_elephant_screen_p/hold_gap/hold': ends,
@@ -42,7 +40,6 @@ const LEFT = {
   'ch13_sanjayas_embassy_p/dawn_road/chariot_safe': ends,
   'ch14_the_first_morning_p/clash/keep_slot': fight,
   'ch15_the_elephant_screen_k/bhima/mahout_safe': fight,
-  'ch03_karnas_charge/the_streets/survive_streets': 'it runs beside the bringing of the arrows through the same streets, whose line stands first',
   'ch03_word_to_hastinapura/the_trade/fresh_horses': later + ': ten seconds under the talk with the horse dealer',
   'side_w_horse_trader/the_road/wolves': later + ': the wolves come while he drives, and the line says only "Drive"',
   'ch03_the_new_border/ambush/guard_carts': fight,
@@ -51,8 +48,6 @@ const LEFT = {
   'ch15_ashvatthama_is_dead_k/dawn/wheels': fight,
   'ch15_outside_the_wheel_p/the_wall/push': fight,
   'ch16_the_search_at_the_lake_k/the_rout/rout': fight,
-  'ch03_karnas_charge/the_roofs/hold_car': fight,
-  'ch03_the_second_assault/the_flank/keep_line': fight,
   'ch04_purochanas_mule_car/closed_mouths/keep_car': fight,
   'ch05_karna_at_the_bow/the_wheel_men/keep_horses': fight,
   'ch11_kirmiras_road_p/hold_the_carts/defend_carts': 'its line comes when the four are beaten and there are torches left to light: the fight stands before it',
@@ -74,8 +69,6 @@ const LEFT = {
 };
 const near = 'it counts only once he has been there, and the goal before it brings him there', there = 'the fight before it is at that very place, and honest plays win the medal', stays = 'who is led keeps to him and does not go ahead while he does the goal before', told = 'the fight before it tells him itself what he guards ("Guard the last cart: ..."), so he is not to leave it from the first second';
 const FAIR = {
-  'ch03_march_of_the_levy/night_raid/save_carts': there,
-  'ch03_march_of_the_levy/second_wave/carts_again': there,
   'ch10_the_invitation/the_road/escort_vidura': stays,
   'ch11_the_gandharva_grove/p_free/ladies': stays,
   'ch11_kirmiras_road_p/hold_the_carts/defend_carts': told,
