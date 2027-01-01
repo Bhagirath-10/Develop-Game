@@ -18,6 +18,7 @@
 //     (music.js).  The description, the lines the guards call and the hot places are heat_eyes.js's (doc 18 HUD6).
 // Others only read `game.heat` ({ level, seen, lastSeen, searchRadius, guards() }) and listen to `HeatChanged`.
 // Nothing here is saved; a new game, a load and a mission's retry clear it.
+import { indoor } from '../indoor.js';
 import * as THREE from 'three';
 import { hw } from './heat_words.js';
 import { actorsNear } from './actors.js';
@@ -186,7 +187,7 @@ export class Heat {
       } else {
         if (this.seen && this.standingCount()) this.shout('shout_search');
         const out = fd(hero, this.lastSeen) > this.searchRadius;
-        this.unseenT += dt * (out ? 2 : 1) * this.eyes.loseK();
+        this.unseenT += dt * (out ? 2 : 1) * this.eyes.loseK() * (indoor.on && indoor.on.hold ? 0 : 1);
         if (this.unseenT >= HEAT.lose(this.level)) { this.clear(false); }
       }
       if (now !== this.seen && this.level > 0) { this.seen = now; this.emit(); }
@@ -302,6 +303,7 @@ export class Heat {
     }
     if (g.inputLocked() || this.busting || this.level === 0) { n.faceTarget = null; return true; }
     if (this.parley) { this.look(n, hero); return true; }
+    if (indoor.on && indoor.on.hold) { n.sees = false; return g.doors.holds(n, dt); }          // (he went into a house before their eyes: they stand at its door, town_doors.js)
     n.losT -= dt;
     if (n.losT <= 0) { n.losT = 0.3 + Math.random() * 0.1; n.sees = this.sees(n, d); if (n.sees) (n.sawAt || (n.sawAt = V())).copy(hero); }
     const L = this.level; const run = HEAT.speed(L);
@@ -333,6 +335,7 @@ export class Heat {
   // does this watchman see the hero?  in his view within 45 m (game.watcherSees, which sneaking shortens to 20 m), or
   // within 12 m with a clear line (crouched there: only within 8 m), or close enough to touch
   sees(n, d) {
+    if (indoor.on) return false;          // (nobody sees through a door)
     const g = this.g; const h = this.hero();
     if (d < 2.5) return !wallBetween(g.c.wallAhead, g.sceneOf(n.pos), g.state.pos) && g.lineOfSight(g.headOf(n), _c.copy(g.state.pos).add({ x: 0, y: 1.0, z: 0 }));    // close, but not through a wall (doc 21 C5)
     if (d > HEAT.seeM) return false;

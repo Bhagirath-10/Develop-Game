@@ -1,0 +1,194 @@
+{
+"version": 1,
+"about": "What the world is like when the player goes on after one of the 14 endings (docs/design/28-endings.md part 4, package E15; read by preview/src/game/afterwards.js, the words are in afterwards_words.js). The whole of it is [DESIGN]: daily life after the endings is ours; who is alive, and where the epic says somebody is, is kept. One entry for each door of endings.json. home: where he wakes [place, metres east, metres north], or a point inside a room of ours (room: [x, z] of the room), the hour, the way he looks (0 north, 90 east). dress: linear colours of the cloths, old: grey hair, bare: no weapon and no gold on him. mood, quiet: how much of the grey light and of the empty streets after the war is left (1 = as after the old endings). people: who stands where (only: before / after the way back out of a dark ending; if / not: flags of the save; hours; follows: walks with him). things: what has grown after `n` days of work. work: one thing a day; days: taken in turn, each a list of steps; a step may have a small game, a question (ask: the words have it) or a fight. back: the way out of a dark ending, its steps in order.",
+"lives": {
+ "dharma": {
+  "hero": "p_sainik", "mood": 0.3, "quiet": 0.15,
+  "home": {"at": ["loc_ll_shanku", 4, -4], "hour": 6.6, "deg": 300},
+  "dress": {"old": true, "bare": true, "dye": {"Dhoti": [0.74, 0.68, 0.55], "Uttariya": [0.52, 0.2, 0.05], "Sash": [0.3, 0.12, 0.05]}},
+  "people": [
+   {"id": "shanku", "npc": "npc_o_armoury_master", "model": "guru_armoury", "at": ["loc_ll_shanku", 0, 0], "act": "stately", "old": true},
+   {"id": "titu", "npc": "npc_x_boy_titu", "model": "boy_small", "at": ["loc_ll_b_1", 0, 0], "act": "hold_bow", "hours": [6, 19]},
+   {"id": "ten", "npc": "npc_x_ten_fingers", "model": "boy_small", "at": ["loc_ll_b_3", 0, 0], "act": "attend", "hours": [6, 19], "mute": true}],
+  "things": [{"n": 2, "model": "archery_target", "at": ["loc_ll_stand", -9, 5]}],
+  "work": {"dharma": 1, "standing": 1, "days": [
+   [{"at": ["loc_ll_stand", 0, 0], "game": ["wrestling", ""]}],
+   [{"at": ["loc_ll_stand", 0, 0], "game": ["chariot_race", "hold_steady"]}],
+   [{"at": ["loc_ll_stand", 0, 0], "game": ["dice", "watch_hands"]}]]}
+ },
+ "kuru": {
+  "hero": "p_sainik", "mood": 0.8, "quiet": 0.3,
+  "home": {"at": ["loc_hastinapura_palace_gate", 5, -4], "hour": 18.3, "deg": 200},
+  "dress": {"old": true, "dye": {"Dhoti": [0.12, 0.13, 0.17], "Uttariya": [0.34, 0.03, 0.03], "Sash": [0.45, 0.28, 0.05]}},
+  "people": [
+   {"id": "guard", "npc": "npc_x_after_young_guard", "char": "b_padati_1", "model": "guard", "at": ["loc_hastinapura_palace_gate", -3.5, -3], "act": "spear_guard"},
+   {"id": "kripa", "npc": "npc_kripa", "model": "guru", "at": ["loc_hastinapura_palace_gate", 9, -6], "act": "stately", "hours": [6, 21]}],
+  "work": {"pay": 1, "standing": 1, "hours": [18, 5], "days": [
+   [{"at": ["loc_hastinapura_palace_gate_west", 0, 0]}, {"at": ["loc_hastinapura_palace_gate_east", 0, 0]}, {"at": ["loc_hastinapura_palace_gate", 1, -5], "game": ["dice", "watch_hands"], "hour": 2}],
+   [{"at": ["loc_hastinapura_palace_gate_east", 0, 0]}, {"at": ["loc_hastinapura_palace_gate_west", 0, 0], "ask": "cart"}, {"at": ["loc_hastinapura_palace_gate", 1, -5], "hour": 2}]]}
+ },
+ "soldier": {
+  "hero": "p_sainik", "mood": 0.3, "quiet": 0.15,
+  "home": {"at": ["loc_wc_yard", 5, -6], "hour": 7, "deg": 330},
+  "dress": {"old": true, "bare": true, "dye": {"Dhoti": [0.42, 0.3, 0.19], "Uttariya": [0.5, 0.42, 0.3], "Sash": [0.35, 0.16, 0.08]}},
+  "people": [
+   {"id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "at": ["loc_wc_gauri", 0, 0], "act": "sit", "old": true},
+   {"id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "at": ["loc_wc_well", 3, 2], "act": "carry_pot", "old": true, "if": {"npc.o_kshema.alive_after_war": true}, "not": {"npc.o_kshema.uneasy_with_sainik": true}},
+   {"id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "at": ["loc_wc_well", 3, 2], "act": "sit", "not": {"npc.o_kshema.alive_after_war": true}},
+   {"id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "at": ["loc_wc_gauri", -2.2, 2.4], "act": "sit", "mute": true, "hours": [7, 19]}],
+  "things": [{"n": 1, "model": "jar_row_x3", "at": ["loc_wc_yard", 6, 3]}, {"n": 3, "model": "new_hut_a", "at": ["loc_wc_h_1", 9, 8]}, {"n": 6, "model": "new_hut_b", "at": ["loc_wc_door_1", 10, -9]}],
+  "work": {"pay": 0.5, "standing": 1, "days": [
+   [{"at": ["loc_wc_wheel", -1.5, -1.5], "game": ["chariot_race", "hold_steady"]}],
+   [{"at": ["loc_wc_wheel", -1.5, -1.5], "game": ["chariot_race", "hold_steady"]}, {"at": ["loc_wc_door_1", 2, -3]}]]}
+ },
+ "widows": {
+  "hero": "p_sainik", "mood": 0.3, "quiet": 0.1,
+  "home": {"at": ["loc_bw_yard", 3, 4], "hour": 6.6, "deg": 90},
+  "dress": {"old": true, "dye": {"Dhoti": [0.6, 0.55, 0.42], "Uttariya": [0.2, 0.26, 0.1], "Sash": [0.3, 0.2, 0.08]}},
+  "people": [
+   {"id": "vimala", "npc": "npc_x_widow_vimala", "model": "widow", "at": ["loc_bw_yard", -2, 1], "act": "tend", "if": {"widows.suti_down": true}},
+   {"id": "suti", "npc": "npc_x_widow_suti", "model": "widow_young", "at": ["loc_bw_yard", -2, 1], "act": "tend", "not": {"widows.suti_down": true}},
+   {"id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "at": ["loc_bw_store", -3, -3], "act": "hammer", "hours": [6, 20]},
+   {"id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "at": ["loc_bw_gap", 1, 3], "act": "spear_guard", "mute": true, "if": {"re.deserter.choice": "hide"}}],
+  "things": [{"n": 2, "model": "new_hut_a", "at": ["loc_bw_yard", 16, 14]}, {"n": 4, "model": "school_bench", "at": ["loc_bw_yard", 7, 9]}, {"n": 6, "model": "new_hut_b", "at": ["loc_bw_yard", -15, 16]}],
+  "work": {"standing": 1, "dharma": 1, "gift": "item_apupa", "days": [
+   [{"at": ["loc_bw_yard", 6, 6], "game": ["lift_heavy", "lift_out"]}],
+   [{"at": ["loc_bw_store", 2, -4], "game": ["chariot_race", "hold_steady"]}],
+   [{"at": ["loc_bw_gap", 0, 0], "fight": 2}]]}
+ },
+ "ferry": {
+  "hero": "p_sainik", "mood": 1, "quiet": 0.5,
+  "home": {"at": ["loc_shakuni_house", 0, 0], "room": [0, 2], "hour": 8, "deg": 270},
+  "dress": {"old": true, "bare": true, "dye": {"Dhoti": [0.7, 0.45, 0.08], "Uttariya": [0.3, 0.02, 0.1], "Sash": [0.62, 0.4, 0.05], "Turban": [0.3, 0.02, 0.1]}},
+  "people": [
+   {"id": "pulina", "npc": "npc_x_ferry_head", "model": "ferryman", "at": ["loc_tl_seat", -2, 1], "act": "attend", "hours": [6, 20], "later": true},
+   {"id": "stick", "npc": "npc_x_stick_man", "model": "guard", "at": ["home", 0, 0], "follows": true, "mute": true, "only": "before"},
+   {"id": "hungry", "npc": "npc_x_hungry", "model": "farmer_poor", "at": ["loc_tl_kitchen", -2, -2], "act": "receive", "mute": true, "only": "after"}],
+  "things": [{"n": 0, "model": "rice_sack_x3", "at": ["loc_tl_rice", 0, 1.5]}],
+  "work": {"only": "before", "pay": 3, "standing": -1, "dharma": -1, "days": [[{"at": ["loc_tl_payer", 0, 0]}]]},
+  "later": {"dharma": 1, "standing": 1, "days": [[{"at": ["loc_tl_kitchen", 0, 0], "game": ["lift_heavy", "lift_out"]}]]},
+  "back": [{"at": ["loc_tl_rice", 1.5, 0]}]
+ },
+ "shadow": {
+  "hero": "p_sainik", "mood": 1.15, "quiet": 0.85,
+  "home": {"at": ["loc_kurukshetra_middle", 3, -2], "hour": 5.4, "deg": 20},
+  "dress": {"old": true, "bare": true, "dye": {"Dhoti": [0.1, 0.09, 0.08], "Uttariya": [0.13, 0.11, 0.1], "Sash": [0.07, 0.06, 0.05]}},
+  "people": [
+   {"id": "door", "npc": "npc_x_after_door_woman", "char": "b_old_woman", "model": "village_woman_old", "at": ["loc_lodging_lane_well", 5, 4], "act": "beckon", "only": "after"}],
+  "things": [{"n": 0, "model": "new_hut_a", "at": ["loc_kurukshetra_middle", 9, 7]}, {"n": 0, "model": "campfire", "at": ["loc_kurukshetra_middle", 0, 4]}],
+  "work": {"pay": 0.3, "days": [[{"at": ["loc_kurukshetra_middle", -14, 9], "game": ["lift_heavy", "lift_out"]}]]},
+  "back": [
+   {"at": ["loc_hastina_steps", 0, 0]},
+   {"at": ["loc_kurukshetra_middle", 18, -12], "game": ["lift_heavy", "lift_out"]},
+   {"at": ["loc_field_well", 2, 1], "game": ["lift_heavy", "rope_on_rim"]},
+   {"at": ["loc_furrows", 3, 2], "game": ["lift_heavy", "lever_out"]},
+   {"at": ["loc_hastinapura_west_gate", -9, 5], "game": ["lift_heavy", "lift_out"]},
+   {"at": ["loc_lodging_lane_well", 1.5, 0], "game": ["chariot_race", "hold_steady"]},
+   {"at": ["loc_hastina_steps", 2, 3], "ask": "last"}]
+ },
+ "dogroad": {
+  "hero": "p_sainik", "mood": 0.5, "quiet": 0.2,
+  "home": {"at": ["loc_gangadvara_forest", 3, -4], "hour": 7, "deg": 340},
+  "dress": {"old": true, "bare": true, "dye": {"Dhoti": [0.3, 0.19, 0.1], "Uttariya": [0.42, 0.36, 0.28], "Sash": [0.2, 0.12, 0.06]}},
+  "people": [
+   {"id": "pilgrim", "npc": "npc_x_after_pilgrim", "char": "b_brahmin", "model": "pilgrim", "at": ["loc_gangadvara_forest", -4, 2], "act": "receive", "hours": [6, 20]},
+   {"id": "pilgrim2", "npc": "npc_x_after_pilgrim_2", "char": "b_old_woman", "model": "pilgrim", "at": ["loc_gangadvara_forest", -7, -1], "act": "sit", "hours": [7, 19]},
+   {"id": "dog", "npc": "npc_x_after_dog", "model": "dog", "at": ["loc_gangadvara_forest", 5, -1], "mute": true}],
+  "things": [{"n": 0, "model": "new_hut_a", "at": ["loc_gangadvara_forest", 10, 6]}, {"n": 0, "model": "well_old", "at": ["loc_gangadvara_forest", 0, 7]}, {"n": 0, "model": "campfire", "at": ["loc_gangadvara_forest", 7, 1]}],
+  "work": {"dharma": 1, "gift": "item_fruit_jujube", "days": [
+   [{"at": ["loc_gangadvara_forest", 0, 3.5], "game": ["chariot_race", "hold_steady"]}, {"at": ["loc_gangadvara_forest", -5, 3]}],
+   [{"at": ["loc_gangadvara_forest", -62, -48]}, {"at": ["loc_gangadvara_forest", -6, 0.5]}]]}
+ },
+ "lamps": {
+  "hero": "p_sainik", "mood": 0.25, "quiet": 0.1,
+  "home": {"at": ["loc_hastina_steps", -6, -3], "hour": 6.7, "deg": 90},
+  "dress": {"old": true, "bare": true, "dye": {"Dhoti": [0.68, 0.6, 0.42], "Uttariya": [0.55, 0.3, 0.04], "Sash": [0.05, 0.2, 0.24]}},
+  "people": [
+   {"id": "bhanu", "npc": "npc_p_bhanu", "char": "p_bhanu", "model": "hero", "at": ["loc_hastina_steps", -3, 1.5], "act": "sit", "old": true, "joins": true},
+   {"id": "vasanti", "npc": "npc_p_vasanti", "char": "p_vasanti", "model": "hero", "at": ["loc_hastina_steps", -5, 3.5], "act": "attend", "old": true, "joins": true}],
+  "work": {"standing": 1, "days": [
+   [{"at": ["loc_palace_store", 3, 3], "game": ["chariot_race", "muffle"], "gift": "item_honey"}, {"at": ["loc_hastina_steps", -3, 0]}],
+   [{"at": ["loc_hastina_steps", 0, 0]}]]}
+ },
+ "song": {
+  "hero": "p_bhanu", "mood": 0.3, "quiet": 0.15,
+  "home": {"at": ["loc_suta_quarter", 5, -5], "hour": 6, "deg": 120},
+  "dress": {"old": true, "dye": {"Dhoti": [0.7, 0.55, 0.2], "Uttariya": [0.62, 0.26, 0.02], "Sash": [0.4, 0.05, 0.03]}},
+  "people": [
+   {"id": "son", "npc": "npc_x_vrishaketu", "char": "b_noble_young", "model": "young_warrior_anga", "at": ["loc_karna_prayer_place", -3, 2], "act": "pray", "hours": [5, 19]},
+   {"id": "neighbour", "npc": "npc_x_after_neighbour", "char": "b_old_woman", "model": "village_woman_old", "at": ["loc_suta_quarter", -3, -3], "act": "cook", "hours": [5, 21]}],
+  "work": {"pay": 0.5, "standing": 1, "gift": "item_apupa", "days": [
+   [{"at": ["loc_karna_prayer_place", 0, 0], "ask": "verse1"}],
+   [{"at": ["loc_suta_quarter", 0, 2], "ask": "verse2"}],
+   [{"at": ["loc_hastinapura_west_gate", 10, 4], "ask": "verse3"}]]}
+ },
+ "golden": {
+  "hero": "p_bhanu", "mood": 0.8, "quiet": 0.4,
+  "home": {"at": ["loc_market_lane", -12, -14], "hour": 9, "deg": 45},
+  "dress": {"old": true, "dye": {"Dhoti": [0.72, 0.5, 0.06], "Uttariya": [0.6, 0.38, 0.03], "Sash": [0.45, 0.02, 0.05], "Turban": [0.45, 0.02, 0.05]}},
+  "people": [
+   {"id": "ashu", "npc": "npc_o_ashu", "model": "suta", "at": ["loc_suta_quarter", 2, 4], "act": "stern", "old": true, "later": true, "hours": [6, 21]},
+   {"id": "washer", "npc": "npc_x_after_washerwoman", "char": "b_village_woman", "model": "village_woman", "at": ["loc_karna_prayer_place", 4, 3], "act": "wash", "hours": [6, 20]}],
+  "things": [{"n": 0, "model": "chariot_gold", "at": ["loc_market_lane", -20, -18]}],
+  "work": {"only": "before", "pay": 2, "dharma": -1, "days": [[{"at": ["loc_hastinapura_palace_gate", 2, -6], "ask": "court"}]]},
+  "later": {"dharma": 1, "standing": 1, "pay": 0.3, "days": [[{"at": ["loc_suta_quarter", 0, 2], "ask": "verse2"}]]},
+  "back": [
+   {"at": ["loc_hastina_steps", 0, 0]},
+   {"at": ["loc_karna_prayer_place", 0, 0]},
+   {"at": ["loc_hastina_steps", 1, 2], "ask": "second", "hour": 1}]
+ },
+ "race": {
+  "hero": "p_bhanu", "mood": 0.2, "quiet": 0.1,
+  "home": {"at": ["loc_royal_stables", 9, -8], "hour": 7, "deg": 320},
+  "dress": {"old": true, "bare": true, "dye": {"Dhoti": [0.5, 0.34, 0.16], "Uttariya": [0.06, 0.24, 0.12], "Sash": [0.5, 0.06, 0.03]}},
+  "people": [
+   {"id": "ashu", "npc": "npc_o_ashu", "model": "suta", "at": ["loc_royal_stables", 6, -11], "act": "proud", "old": true},
+   {"id": "driver", "npc": "npc_x_after_young_driver", "char": "b_groom", "model": "suta", "at": ["loc_royal_stables", 2, -8], "act": "grip", "hours": [6, 20]}],
+  "work": {"pay": 1, "standing": 1, "days": [
+   [{"at": ["loc_royal_stables", 4, -7], "game": ["chariot_race", "calm_team"]}],
+   [{"at": ["loc_arena_road_start", -4, -4], "game": ["wheel_fitting", "pre_race_check"]}],
+   [{"at": ["loc_royal_stables", 4, -7], "game": ["wheel_fitting", "yoke_pin"]}]]}
+ },
+ "keys": {
+  "hero": "p_vasanti", "mood": 0.4, "quiet": 0.2,
+  "home": {"at": ["loc_maids_hall", 0, 0], "room": [0.2, 1], "hour": 6.3, "deg": 180},
+  "dress": {"old": true, "dye": {"Dhoti": [0.55, 0.5, 0.42], "Choli": [0.16, 0.03, 0.12], "Veil": [0.6, 0.55, 0.45], "Uttariya": [0.6, 0.55, 0.45], "Sash": [0.45, 0.3, 0.05]}},
+  "people": [
+   {"id": "subhadra", "npc": "npc_subhadra", "model": "queen_mother", "at": ["loc_palace_corridor_women", 2, 2], "act": "stately", "old": true, "hours": [7, 21]},
+   {"id": "girl", "npc": "npc_x_after_key_girl", "char": "b_girl", "model": "village_girl", "at": ["loc_hastinapura_palace_gate", -4, -4], "act": "attend", "hours": [7, 20]}],
+  "work": {"pay": 1, "standing": 1, "days": [
+   [{"at": ["loc_palace_store", 3, 3], "ask": "ghee"}],
+   [{"at": ["loc_palace_corridor_women", 0, 0], "ask": "lamp"}],
+   [{"at": ["loc_hastinapura_palace_gate", 2, -5], "ask": "milk"}],
+   [{"at": ["loc_palace_store", 3, 3], "ask": "door"}]]}
+ },
+ "names": {
+  "hero": "p_vasanti", "mood": 0.4, "quiet": 0.2,
+  "home": {"at": ["loc_vidura_house", 0, 0], "room": [-3.15, 4.6], "hour": 6.8, "deg": 90},
+  "dress": {"old": true, "bare": true, "dye": {"Dhoti": [0.72, 0.68, 0.58], "Choli": [0.3, 0.1, 0.05], "Veil": [0.75, 0.7, 0.6], "Uttariya": [0.75, 0.7, 0.6], "Sash": [0.45, 0.14, 0.05]}},
+  "people": [
+   {"id": "widow", "npc": "npc_x_after_wall_woman", "char": "b_widow", "model": "widow", "at": ["loc_vidura_house", 12, -3], "act": "attend", "hours": [7, 20]},
+   {"id": "child", "npc": "npc_x_after_wall_child", "char": "b_girl", "model": "village_girl", "at": ["loc_vidura_house", 13, 2], "act": "sit", "mute": true, "hours": [7, 19]}],
+  "work": {"dharma": 1, "standing": 1, "days": [
+   [{"at": ["loc_vidura_house", 11, -1]}, {"at": ["loc_royal_stables", 5, -8]}, {"at": ["loc_vidura_house", 10, 0]}],
+   [{"at": ["loc_vidura_house", 11, -1]}, {"at": ["loc_hastinapura_west_gate", 8, 5]}, {"at": ["loc_vidura_house", 10, 0]}],
+   [{"at": ["loc_vidura_house", 11, -1]}, {"at": ["loc_hastina_steps", -3, 0]}, {"at": ["loc_vidura_house", 10, 0]}],
+   [{"at": ["loc_vidura_house", 11, -1]}, {"at": ["loc_kurukshetra_middle", 5, 5]}, {"at": ["loc_vidura_house", 10, 0]}]]}
+ },
+ "seller": {
+  "hero": "p_vasanti", "mood": 1, "quiet": 0.45,
+  "home": {"at": ["loc_maids_hall", 0, 0], "room": [0.2, 1], "hour": 16, "deg": 180},
+  "dress": {"old": true, "dye": {"Dhoti": [0.16, 0.02, 0.05], "Choli": [0.06, 0.02, 0.07], "Veil": [0.14, 0.03, 0.1], "Uttariya": [0.14, 0.03, 0.1], "Sash": [0.6, 0.4, 0.05]}},
+  "people": [
+   {"id": "girl1", "npc": "npc_x_after_screen_girl", "char": "b_girl", "model": "village_girl", "at": ["loc_maids_hall", 9, -9], "act": "attend", "until": 1},
+   {"id": "girl2", "npc": "npc_x_after_screen_girl_2", "char": "town_water_ganga", "model": "village_girl", "at": ["loc_maids_hall", 11, -8], "act": "wash", "until": 2, "mute": true},
+   {"id": "girl3", "npc": "npc_x_after_screen_girl_3", "char": "b_maid", "model": "village_girl", "at": ["loc_maids_hall", 12.5, -10], "act": "attend", "until": 3, "mute": true},
+   {"id": "watcher", "npc": "npc_x_after_watcher", "char": "b_townsman_2", "model": "townsman", "at": ["loc_market_lane", -5, 4], "act": "think", "only": "before"}],
+  "work": {"only": "before", "pay": 3, "less": 1, "dharma": -1, "standing": -1, "days": [
+   [{"at": ["loc_market_lane", 0, 2], "ask": "sell1"}],
+   [{"at": ["loc_hastinapura_palace_gate", 3, -6], "ask": "sell2"}]]},
+  "later": {"dharma": 1, "standing": 1, "days": [[{"at": ["loc_market_lane", 0, 2]}], [{"at": ["loc_hastinapura_palace_gate", 3, -6]}]]},
+  "back": [{"at": ["loc_maids_hall", 9, -7.5]}, {"at": ["loc_maids_hall", 10.5, -7]}, {"at": ["loc_maids_hall", 12, -8]}]
+ }
+}
+}

@@ -8,6 +8,8 @@ export const AIR = {
   dust_storm: { col: [0.80, 0.60, 0.34], near: 0.62, sky: 1.6, glow: 0.12, sun: 0.5, gain: [1.05, 0.99, 0.86] },
   forest_fire: { col: [0.37, 0.26, 0.17], near: 0.17, sky: 1.5, glow: 0.35, sun: 0.5, gain: [1.04, 0.97, 0.84] },
   storm_far: { col: [0.40, 0.44, 0.50], near: 0.06, sky: 0.95, glow: 0.35, sun: 0.7, gain: [0.97, 0.95, 0.90] },
+  // a night in which the player has much to do away from any torch (the flood): the whole picture lifted, so that he sees himself on a phone
+  bright_night: { col: [0.10, 0.13, 0.20], near: 0.03, sky: 0.8, glow: 1, sun: 1.15, lift: 1.55, gain: [1, 1, 1] },
 };
 export const airOf = (name) => (Object.hasOwn(AIR, name || '') ? name : null);
 const EASE_S = 3;                       // it rises and falls in so many seconds
@@ -16,7 +18,7 @@ const mix = (a, b, k) => a + (b - a) * k;
 export function airOver(t, name, k) {
   const A = AIR[name]; if (!A || !(k > 0)) return t;
   const dim = Math.min(1, Math.max(...t.fog) / 0.7), d = -Math.log(1 - A.near) / 60;
-  return { ...t, fog: t.fog.map((v, i) => mix(v, A.col[i] * dim, k)), fogD: mix(t.fogD, Math.max(d, t.fogD), k), skyHaze: mix(t.skyHaze, Math.max(A.sky, t.skyHaze), k), glow: mix(t.glow, t.glow * A.glow, k), sunI: mix(t.sunI, t.sunI * A.sun, k), ...(t.grade ? { grade: { ...t.grade, gain: t.grade.gain.map((v, i) => v * mix(1, A.gain[i], k * (1 - (t.night || 0)))) } } : {}) };
+  return { ...t, fog: t.fog.map((v, i) => mix(v, A.col[i] * dim, k)), fogD: mix(t.fogD, Math.max(d, t.fogD), k), skyHaze: mix(t.skyHaze, Math.max(A.sky, t.skyHaze), k), glow: mix(t.glow, t.glow * A.glow, k), sunI: mix(t.sunI, t.sunI * A.sun, k), ...(A.lift && t.night ? { exposure: mix(t.exposure, t.exposure * mix(1, A.lift, t.night), k) } : {}), ...(t.grade ? { grade: { ...t.grade, gain: t.grade.gain.map((v, i) => v * mix(1, A.gain[i], k * (1 - (t.night || 0)))) } } : {}) };
 }
 // which air is shown, and how far it has risen
 export class Air {

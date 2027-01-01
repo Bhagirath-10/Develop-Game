@@ -13,9 +13,10 @@
 // a staff by the story).  "weapons_allowed": what he may hold all the same (the goad of a driver).  "unarmed": true, the men have
 // none, and his own does not come out by itself: if he draws it, that is his deed (params.weapon_drawn_flag).
 // Three numbers of such a fight, where the usual ones do not fit it: "men_hp" and "men_poise" (tactics.js KINDS: what a man stands,
-// and what it takes to make him reel), "blow" (what is left of his blow in a fight nobody dies in, 0.5 without it).
+// and what it takes to make him reel), "blow" (what is left of his blow in a fight nobody dies in, 0.5 without it; "blow_hard" the same on Hard).
 import * as THREE from 'three';
 import { W } from './words.js';
+import { onHard } from '../mission.js';
 import { glow } from '../../ui/glow.js';
 
 export const FAIR = {
@@ -36,7 +37,7 @@ export class FairFight {
     this.h = h; this.g = h.game; this.men = []; this.turn = null; this.rest = 0; this.down = null; this.stopped = 0; this.downs = 0; this.talked = 0;
     const g = this.g, sys = g.sys;
     const hurt = sys.hurtHero.bind(sys);
-    sys.hurtHero = (n) => { if (!this.on()) return hurt(n); if (this.down) return undefined; const R = this.rule(); return hurt(this.mine ? n : n * ((R && R.params.blow) || FAIR.soft)); };
+    sys.hurtHero = (n) => { if (!this.on()) return hurt(n); if (this.down) return undefined; const R = this.rule() || this.objective(); const q = (R && R.params) || {}; return hurt(this.mine ? n : n * ((q.blow_hard && onHard() ? q.blow_hard : q.blow) || FAIR.soft)); };
     const task = sys.npcTask.bind(sys);
     sys.npcTask = (n, hero, dt) => (n.task === 'fight_player' && n.loaded && !n.ai && !n.down && !n.dead && this.isMan(n) ? this.move(n, hero, dt) : task(n, hero, dt));
     g.bus.on('MissionRetry', () => this.clear());
@@ -48,11 +49,13 @@ export class FairFight {
     return o ? o.def : null;
   }
   on() { return !!this.objective(); }
+  // "can_lose": true, nobody dies in it, but he can be beaten all the same (a chief of robbers, not a friend): no floor under him, and the card says so
+  floored() { const d = this.objective(); return !!d && d.params.can_lose !== true; }
   fists() { const d = this.objective(); return d && d.params.fists === true ? d : null; }          // (the lesson)
   // the goal of a fight with fists, a lesson or not, to the death or not
   rule() { const sys = this.g.sys; if (this.g.coldFight || !sys.ctx) return null; const o = sys.activeDefeat().find((x) => { const p = x.def.params || {}; return p.fists || p.unarmed === true; }); return o ? o.def : null; }
   // the numbers of his fight, if the mission gives any
-  numbers(n) { const d = this.rule(); return d && this.g.sys.defeatEntities(d).includes(n) ? d.params : {}; }
+  numbers(n) { const d = this.rule() || this.objective(); return d && this.g.sys.defeatEntities(d).includes(n) ? d.params : {}; }
   // does this man fight with empty hands?  (tactics.js asks before he takes his weapon)
   empty(n) { const d = this.rule(); return !!d && (d.params.fists === 'all' || d.params.unarmed === true) && this.g.sys.defeatEntities(d).includes(n); }
   // may the hero hold what he has drawn?
@@ -119,7 +122,7 @@ export class FairFight {
 
   // ---------------------------------------------------------------- every frame (hero.js update, after the bodies were posed)
   update(dt) {
-    const g = this.g, h = this.h, sys = g.sys, on = this.on();
+    const g = this.g, h = this.h, sys = g.sys, on = this.floored();
     // he cannot fall in it: the floor of the cold open's fight (systems.js hpFloor)
     if (on && !sys.hpFloor) { sys.hpFloor = 1; this.floor = true; } else if (!on && this.floor) { if (!g.coldFight) sys.hpFloor = 0; this.floor = false; }
     if (this.men.length) this.talked += dt;

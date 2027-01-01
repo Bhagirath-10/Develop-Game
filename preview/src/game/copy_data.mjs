@@ -9,6 +9,7 @@ const REPO = path.resolve(HERE, '../../..');
 const OUT = path.resolve(HERE, '../../site/assets/game');
 const copy = [
   ['game/world/locations.json', 'world/locations.json'],
+  ['game/world/afterwards.json', 'world/afterwards.json'],      // the life after each ending (afterwards.js)
   ['game/items/items.json', 'items/items.json'],
   ['game/world/regions.json', 'world/regions.json'],            // places off the built tiles (stand-in ground, systems.js)
   ['game/characters/roster.json', 'characters/roster.json'],    // who stands in for a person not built (systems.js)
@@ -23,6 +24,7 @@ const LEFT_OUT = {
   'missions/': [['', ['sources']]],
   'characters/roster.json': [['characters', ['notes', 'sources', 'style_spec']], ['ambient', ['notes', 'sources', 'style_spec']], ['animals', ['notes', 'sources']]],
   'world/locations.json': [['locations', ['note']]],
+  'world/afterwards.json': [['', ['about']]],
   'items/items.json': [['items', ['period']], ['shops', ['period']]],
 };
 let n = 0;

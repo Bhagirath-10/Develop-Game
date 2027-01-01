@@ -14,10 +14,13 @@
 //         quiet world (Stri and Shanti Parva): the picture duller, flatter and cooler (render/look.js setMood), half the
 //         townsfolk stay indoors by day too (townlife.js quiet), and now and then someone near him speaks of the dead.
 //         A card on the way in: "After the war", "Endings found n / 4".  The eve of the last day is ui/eve.js.
+//         After one of the fourteen last missions the life that follows is told by afterwards.js: its own share of that quiet world, its own
+//         people, words and work; the cards and the voices in the street are lent from here.
 import { EW, NAME, ew } from './endcards_words.js';
 import { dharmaWheelSvg } from './hud.js';
-import { foundEndings } from './campaign.js';
+import { foundEndings, endingsShown } from './campaign.js';
 import { audio } from '../audio/audio.js';
+import { Afterwards, FLAG_OF } from './afterwards.js';
 
 export const OB6 = { lineSeen: false };            // the title card after the cold open showed the line (ui.js)
 const CITY = 'hastinapura', CITY_KM = { x: 9.0, y: 9.4 };
@@ -76,7 +79,7 @@ export class EndCards {
     this.gate = { was: null, last: null, t: 0, shown: 0, skipped: 0, at: null };
     this.wheel = { shown: 0, el: null, line: null };
     this.after = { on: false, t: 0, next: rnd(10, 18), said: 0, last: null, cards: 0 };
-    endcardsCss();
+    endcardsCss(); this.life = new Afterwards(g, this);
     g.bus.on('ChoiceOffered', (e) => this.onChoice(e));
     g.bus.on('ChoiceMade', () => this.afterChoice());
     if (g.campaign) g.campaign.on('Dharma', (e) => this.needle(e.to));
@@ -100,7 +103,7 @@ export class EndCards {
     // (an answer that ends the mission: "Mission passed" comes in the same place)
     if (this.wheel.el && (this.g.passResult || this.g.passShown || this.g.failInfo)) { const el = this.wheel.el; this.dropWheel(); el.remove(); }
     if (this.wheel.el && this.gate.t === 0) this.placeWheel();
-    this.afterWar(dt);
+    this.afterWar(dt); this.life.tick(dt);
   }
 
   // ---------------------------------------------------------------- OB2: the title card at the gate
@@ -186,7 +189,7 @@ export class EndCards {
     const g = this.g, A = this.after;
     const on = !!g.flags.get('game.complete') && !g.endingRunning && !g.coldOpen && !this.menus();
     if (on !== A.on) this.setAfter(on);
-    if (!on) return;
+    if (!on || this.life.id) return;          // (his own life goes on: afterwards.js)
     A.t += dt;
     if (A.t < A.next || !this.quiet()) return;
     A.next = A.t + rnd(MOURN_S[0], MOURN_S[1]);
@@ -194,32 +197,44 @@ export class EndCards {
   }
   setAfter(on) {
     const g = this.g, A = this.after; A.on = on; this.log.push(on ? 'after the war' : 'the war not over');
-    const looks = g.c.looks; if (looks && looks.setMood) looks.setMood(on ? MOOD : null);
-    const town = g.townlife; if (town && town.setQuiet) town.setQuiet(on ? QUIET : 0);
-    if (on) { A.t = 0; A.next = rnd(10, 18); this.afterCard(); }
+    this.applyAfter();
+    if (on) { A.t = 0; A.next = rnd(10, 18); if (!g.flags.get(FLAG_OF[(g.heroes && g.heroes.active) || 'p_sainik'])) this.afterCard(); }
+  }
+  // the light and the empty streets: all of it after the old endings, a share of it after the fourteen (afterwards.json)
+  applyAfter() {
+    const g = this.g, on = this.after.on, s = this.life.share(), k = s.mood, to = (a, b) => a + (b - a) * k;
+    const looks = g.c.looks; if (looks && looks.setMood) looks.setMood(!on ? null : k === 1 ? MOOD : { sat: to(1, MOOD.sat), contrast: to(1, MOOD.contrast), warm: to(0, MOOD.warm), exposure: to(1, MOOD.exposure), gain: MOOD.gain.map((x) => to(1, x)) });
+    const town = g.townlife; if (town && town.setQuiet) town.setQuiet(!on ? 0 : s.quiet ?? QUIET);
+  }
+  // where he lives now, and how: the same card (afterwards.js)
+  lifeCard(place, title, line) {
+    const b = this.g.hud.chapterBox; if (!b) return; this.after.cards++; b.innerHTML = `<small>${esc(place)}</small><h1>${esc(title)}</h1><em>${esc(line)}</em>`; b.dataset.ui = 'life_card';
+    b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(this.afterT); this.afterT = setTimeout(() => b.classList.remove('on'), 7000);
   }
   // "After the war" and the endings found so far, once on the way in
   afterCard() {
     const b = this.g.hud.chapterBox; if (!b) return;
     const n = foundEndings().length; this.after.cards++;
-    b.innerHTML = `<small>${esc(this.w('place'))}</small><h1>${esc(this.w('after'))}</h1><em>${esc(this.w('found'))} ${n} / 4</em>`;
+    b.innerHTML = `<small>${esc(this.w('place'))}</small><h1>${esc(this.w('after'))}</h1><em>${esc(this.w('found'))} ${n} / ${endingsShown().length}</em>`;
     b.dataset.ui = 'after_card';
     b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
     clearTimeout(this.afterT); this.afterT = setTimeout(() => b.classList.remove('on'), 7000);
   }
   // someone near him speaks of the dead (a townsperson of the street, townlife.js people)
-  mourn() {
+  mourn() { return this.call(null); }
+  // text: what he says; without it a line of the dead.  The people of the street are asked too when it is about his own life (range)
+  call(words, range = 0) {
     const h = this.hc, town = this.g.townlife; if (!h || !town || !h.social) return false;
-    const me = h.state.pos; let best = null, bd = 12;
-    for (const n of town.people()) {
-      if (n.away || n.busy || !n.obj.visible) continue;
+    const me = h.state.pos, city = range && this.g.city; let best = null, bd = range || 12;
+    for (const n of city ? [...town.people(), ...city.people()] : town.people()) {
+      if (n.away || n.busy || !n.obj || !n.obj.visible || (range && n.c && /gopu|boy|girl/.test(n.c.id || ''))) continue;
       const d = Math.hypot(n.obj.position.x - me.x, n.obj.position.z - me.z); if (d < bd) { bd = d; best = n; }
     }
-    if (!best) return false;
-    const L = EW[this.lang()].mourn; let text = L[Math.floor(Math.random() * L.length)];
-    if (text === this.after.last) text = L[(L.indexOf(text) + 1) % L.length];
-    h.social.say(h.actorFor('walker', best), text);
-    this.after.last = text; this.after.said++; this.log.push('mourning: ' + text);
+    const near = !best && words ? this.life.nearest(me, range) : null; if (!best && !near) return false;
+    const L = EW[this.lang()].mourn; let text = words || L[Math.floor(Math.random() * L.length)];
+    if (!words && text === this.after.last) text = L[(L.indexOf(text) + 1) % L.length];
+    h.social.say(best ? h.actorFor('walker', best) : h.actorFor('mission', near), text);
+    this.after.last = text; this.after.said++; this.log.push((words ? 'calls: ' : 'mourning: ') + text);
     return true;
   }
 
