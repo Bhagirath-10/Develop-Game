@@ -1,0 +1,170 @@
+{
+ "started": "2026-12-31T23:17:49.608Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_last_lesson/the_kennels, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_last_lesson",
+      "stage": "the_kennels",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       69,
+       84,
+       84
+      ],
+      "median": 84
+     }
+    },
+    {
+     "name": "balance ch18_end_the_last_lesson/the_kitchen, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_last_lesson",
+      "stage": "the_kitchen",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       62,
+       71,
+       86
+      ],
+      "median": 71
+     }
+    },
+    {
+     "name": "balance ch18_end_the_last_lesson/the_gate, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_last_lesson",
+      "stage": "the_gate",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       87,
+       87,
+       88
+      ],
+      "median": 87
+     }
+    },
+    {
+     "name": "balance ch18_end_the_last_lesson/the_chief, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_last_lesson",
+      "stage": "the_chief",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       33,
+       47,
+       48
+      ],
+      "median": 47
+     }
+    },
+    {
+     "name": "balance ch18_end_the_last_lesson/gate_trouble, normal: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_last_lesson",
+      "stage": "gate_trouble",
+      "diff": "normal",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       82,
+       84,
+       100
+      ],
+      "median": 84
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_last_lesson/the_kennels": {
+     "mission": "ch18_end_the_last_lesson",
+     "stage": "the_kennels",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      69,
+      84,
+      84
+     ],
+     "median": 84
+    },
+    "ch18_end_the_last_lesson/the_kitchen": {
+     "mission": "ch18_end_the_last_lesson",
+     "stage": "the_kitchen",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      62,
+      71,
+      86
+     ],
+     "median": 71
+    },
+    "ch18_end_the_last_lesson/the_gate": {
+     "mission": "ch18_end_the_last_lesson",
+     "stage": "the_gate",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      87,
+      87,
+      88
+     ],
+     "median": 87
+    },
+    "ch18_end_the_last_lesson/the_chief": {
+     "mission": "ch18_end_the_last_lesson",
+     "stage": "the_chief",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      33,
+      47,
+      48
+     ],
+     "median": 47
+    },
+    "ch18_end_the_last_lesson/gate_trouble": {
+     "mission": "ch18_end_the_last_lesson",
+     "stage": "gate_trouble",
+     "diff": "normal",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      82,
+      84,
+      100
+     ],
+     "median": 84
+    }
+   }
+  }
+ },
+ "passed": true
+}

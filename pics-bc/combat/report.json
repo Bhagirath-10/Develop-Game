@@ -1,0 +1,140 @@
+{
+ "started": "2026-12-31T23:17:39.333Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_last_lesson/the_chief, hard: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_last_lesson",
+      "stage": "the_chief",
+      "diff": "hard",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       22,
+       26,
+       32
+      ],
+      "median": 26
+     }
+    },
+    {
+     "name": "balance ch18_end_the_last_lesson/chief_helped, hard: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_last_lesson",
+      "stage": "chief_helped",
+      "diff": "hard",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       45,
+       47,
+       65
+      ],
+      "median": 47
+     }
+    },
+    {
+     "name": "balance ch18_end_the_last_lesson/gate_trouble, hard: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_last_lesson",
+      "stage": "gate_trouble",
+      "diff": "hard",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       58,
+       72,
+       79
+      ],
+      "median": 72
+     }
+    },
+    {
+     "name": "balance ch18_end_the_last_lesson/kitchen_trouble, hard: 3 of 3 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_last_lesson",
+      "stage": "kitchen_trouble",
+      "diff": "hard",
+      "wins": 3,
+      "tries": 3,
+      "lows": [
+       100,
+       100,
+       100
+      ],
+      "median": 100
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_last_lesson/the_chief": {
+     "mission": "ch18_end_the_last_lesson",
+     "stage": "the_chief",
+     "diff": "hard",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      22,
+      26,
+      32
+     ],
+     "median": 26
+    },
+    "ch18_end_the_last_lesson/chief_helped": {
+     "mission": "ch18_end_the_last_lesson",
+     "stage": "chief_helped",
+     "diff": "hard",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      45,
+      47,
+      65
+     ],
+     "median": 47
+    },
+    "ch18_end_the_last_lesson/gate_trouble": {
+     "mission": "ch18_end_the_last_lesson",
+     "stage": "gate_trouble",
+     "diff": "hard",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      58,
+      72,
+      79
+     ],
+     "median": 72
+    },
+    "ch18_end_the_last_lesson/kitchen_trouble": {
+     "mission": "ch18_end_the_last_lesson",
+     "stage": "kitchen_trouble",
+     "diff": "hard",
+     "wins": 3,
+     "tries": 3,
+     "lows": [
+      100,
+      100,
+      100
+     ],
+     "median": 100
+    }
+   }
+  }
+ },
+ "passed": true
+}
