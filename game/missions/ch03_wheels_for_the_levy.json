@@ -73,11 +73,11 @@
   "fail_tips": {
     "hurt_friend": { "key": "m.ch03_wheels_for_the_levy.tip.hurt_friend", "en": "Never strike the people you serve.", "hi": "जिनकी सेवा करें, उन पर वार नहीं।" },
     "died": { "key": "m.ch03_wheels_for_the_levy.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
-    "levy_left": { "key": "m.ch03_wheels_for_the_levy.tip.levy_left", "en": "Go straight from the maker to the school.", "hi": "रथकार से सीधे शस्त्रशाला जाओ।" },
+    "levy_left": { "key": "m.ch03_wheels_for_the_levy.tip.levy_left", "en": "Go straight from the maker to the school.", "hi": "रथकार से सीधे शस्त्रशाला जाएँ।" },
     "wheel_lost": {
       "key": "m.ch03_wheels_for_the_levy.tip.wheel_lost",
       "en": "Sprint at once. A wheel slows him down.",
-      "hi": "तुरंत दौड़ो। पहिया उसे धीमा करता है।"
+      "hi": "तुरंत दौड़ें। पहिया उसे धीमा करता है।"
     }
   },
   "replay": {
@@ -114,7 +114,7 @@
           "hud": {
             "key": "m.ch03_wheels_for_the_levy.o.watch_brief",
             "en": "Hear Karna.",
-            "hi": "कर्ण की बात सुनो।"
+            "hi": "कर्ण की बात सुनिए।"
           },
           "show_blip": false,
           "params": {
@@ -128,6 +128,7 @@
       "id": "wheel",
       "checkpoint": true,
       "on_enter": [
+        { "do": "play_dialogue", "conversation": "c_the_favour" },
         {
           "do": "spawn_npc",
           "id": "wright",
@@ -172,7 +173,7 @@
           "hud": {
             "key": "m.ch03_wheels_for_the_levy.o.ask_wright",
             "en": "Ask the chariot-maker for a wheel.",
-            "hi": "रथकार से पहिया माँगो।"
+            "hi": "रथकार से पहिया माँगिए"
           },
           "target": "npc_x_wheelwright",
           "location": "loc_suta_quarter",
@@ -184,7 +185,7 @@
           "hud": {
             "key": "m.ch03_wheels_for_the_levy.o.take_wheel",
             "en": "Take the new wheel.",
-            "hi": "नया पहिया उठाओ।"
+            "hi": "नया पहिया उठाइए"
           },
           "target": "obj_wheel",
           "count": 1,
@@ -197,7 +198,7 @@
           "hud": {
             "key": "m.ch03_wheels_for_the_levy.o.buy_pins",
             "en": "Buy new wheel pins in the market.",
-            "hi": "बाज़ार से पहियों की नई कीलें ख़रीदो।"
+            "hi": "बाज़ार से पहियों की नई कीलें ख़रीदिए"
           },
           "optional": true,
           "target": "obj_pins",
@@ -234,7 +235,7 @@
         {
           "id": "catch_snatcher",
           "type": "follow",
-          "hud": { "key": "m.ch03w.o.snatch", "en": "A groom took the wheel! Catch him", "hi": "एक साईस पहिया ले भागा! पकड़ो" },
+          "hud": { "key": "m.ch03w.o.snatch", "en": "A groom took the wheel! Catch him", "hi": "एक साईस पहिया ले भागा! पकड़िए" },
           "target": "obj_snatcher",
           "location": "loc_market_lane",
           "radius_m": 8,
@@ -314,7 +315,7 @@
           "hud": {
             "key": "m.ch03_wheels_for_the_levy.o.answer_karna",
             "en": "Answer Karna.",
-            "hi": "कर्ण को उत्तर दो।"
+            "hi": "कर्ण को उत्तर दीजिए"
           },
           "params": {
             "conversation": "c_karna"
@@ -373,6 +374,14 @@
   ],
   "dialogue": [
     {
+      "id": "c_the_favour",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {"speaker": "npc_karna", "mood": "proud", "text": {"key": "d.ch03_wheels_for_the_levy.c_brief.4", "en": "The chariot-maker in the sutas' quarter owes your father a favour. Spend it.", "hi": "सूतों के मोहल्ले का रथकार तुम्हारे पिता का एहसान मानता है। आज वह एहसान काम में लो।"}}
+      ]
+    },
+    {
       "id": "c_brief",
       "kind": "cutscene",
       "lines": [
@@ -419,15 +428,6 @@
             "key": "d.ch03_wheels_for_the_levy.c_brief.3b",
             "en": "My left wheel rings like a cracked pot. Get me a sound one.",
             "hi": "मेरा बायाँ पहिया फूटे घड़े-सा बजता है। मुझे एक पक्का पहिया लाकर दो।"
-          }
-        },
-        {
-          "speaker": "npc_karna",
-          "mood": "proud",
-          "text": {
-            "key": "d.ch03_wheels_for_the_levy.c_brief.4",
-            "en": "The chariot-maker in the sutas' quarter owes your father a favour. Spend it.",
-            "hi": "सूतों के मोहल्ले का रथकार तुम्हारे पिता का एहसान मानता है। आज वह एहसान काम में लो।"
           }
         }
       ]

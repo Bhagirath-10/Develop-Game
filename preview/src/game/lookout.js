@@ -18,8 +18,9 @@ export class Lookout {
     if (typeof window !== 'undefined') window.addEventListener('pointerdown', (e) => { if (!(e.target && e.target.closest && e.target.closest('button, .ui-pausebtn'))) this.tap(); }, true);
   }
   // place: a place's id; done: what follows (the mark counts)
+  // (place may also be { km }, a spot without a name: the look of a mission at a person or thing far off, mission_cues.js)
   show(place, seconds, done, behind = null, m = 0) {
-    const g = this.sys.g, km = g.location(place), s = g.state; if (!km || this.on || g.cine) { done(); return; }
+    const g = this.sys.g, km = place && place.km ? place.km : g.location(place), s = g.state; if (!km || this.on || g.cine) { done(); return; }
     const at = g.kmToF0(km), b = behind && g.location(behind), to = (b ? at.clone().sub(g.kmToF0(b)) : g.heroF0().sub(at)).setY(0); if (to.length() < 1) to.set(0, 0, 1); to.normalize();
     this.on = { place, km, at, to, eye: null, done, t: 0, hold: Math.max(2.5, Number(seconds) || 0), all: 0, m: Number(m) || 62, phase: 'dark', ready: false, ctx: g.runner.ctx, last: performance.now(), hero: g.heroF0(), yaw: s.camYaw, pitch: s.camPitch, dist: s.camDist };
     s.speed = 0; this.dark(true);
@@ -53,7 +54,7 @@ export class Lookout {
     else if (o.phase === 'there') {
       if (o.ready && !o.sets) { o.sets = true; if (g.places && g.places.ensure) g.places.ensure(o.km, 170); return; }          // (what the story built there: the prison, the drums; on the ground that is there now)
       const ok = o.sets && o.t > 0.6 && this.there(o.km); if (!ok && o.t < this.wait_s - DARK) return;
-      g.hud.toast(g.text(g.locs.get(o.place).name), o.hold); o.t = 0;
+      const L = g.locs.get(o.place); if (L) g.hud.toast(g.text(L.name), o.hold); o.t = 0;
       if (ok) { o.phase = 'look'; o.hold = Math.min(o.hold, this.most_s - o.all - DARK - 0.4); this.dark(false); this.seen++; } else { this.missed++; o.phase = 'leave'; g.hub.log(`lookout: ${o.place} was not there after ${this.wait_s} s`); }
     } else if (o.phase === 'look' && o.t > o.hold) { o.phase = 'leave'; o.t = 0; this.dark(true); }
     else if (o.phase === 'leave' && o.t > DARK) { o.phase = 'back'; g.camOverride = null; g.hud.letterboxOn(false); this.wait(g.f0ToKm(o.hero), 1); }

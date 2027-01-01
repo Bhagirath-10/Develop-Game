@@ -1,0 +1,83 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "ga",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_better_song:0:door.golden=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "gb",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_better_song:1:door.golden=true,nishka=60,ch05.sang_lie=true,ch16.sw_secret=told",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DIFF": "maharathi",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "sa",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_price_of_a_name:0:door.seller=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "sb",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_price_of_a_name:1:door.seller=true,ch05.sold_to_kanaka=true,ch14.hg_gold=skimmed",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DIFF": "maharathi",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch18_end_the_better_song,ch18_end_the_price_of_a_name"
+   }
+  },
+  {
+   "name": "base",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_toll:0:door.ferry=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "basb",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_barley_wall:0:door.widows=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1"
+   }
+  }
+ ]
+}

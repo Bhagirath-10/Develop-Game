@@ -4,6 +4,7 @@
 // The horse is about 0.9 m across with the rider's legs, the chariot 1.9 m over its wheels: points along the body are
 // tested with that half width.  And the follow camera is kept out of the tree crowns (crownLimit, main.js camera).
 // One grid of circles per tile (8 m cells), made the first time it is asked for: cheap lookups every frame.
+import { roomAt, bumpRoom, stepRoom, roomSolids } from '../indoor.js';          // (one of the twelve rooms of the town: town_doors.js)
 import * as THREE from 'three';
 
 const CELL = 8;
@@ -33,7 +34,7 @@ function gridOf(e) {
       put(crowns, t.pos[0], t.pos[1], cr, { x: t.pos[0], y: t.pos[1], z: (t.z ?? 0) + h * 0.68, rh: cr, rv: h * 0.28 });
     }
   }
-  for (const s of P.dressSolids || []) put(cells, s.x, s.y, s.r, { x: s.x, y: s.y, r: s.r, kind: 'solid' });
+  for (const s of P.dressSolids || []) put(cells, s.x, s.y, s.r + 0.3, s.kind === 'solid' ? s : { x: s.x, y: s.y, r: s.r, kind: 'solid' });          // (0.3: a man beside it over the cell's edge)
   for (const d of P.dressTrees || []) put(crowns, d.x, d.y, d.r, { x: d.x, y: d.y, z: 4 + d.r * 0.5, rh: d.r * 0.9, rv: 2.6 + d.r * 0.25, ground: true });
   for (const l of P.life || []) {
     if (l.type !== 'prop') continue; const r = PROP_R[l.id]; if (!r) continue;
@@ -48,6 +49,7 @@ const lenOf = (e) => ((e.place && e.place.trees) || []).length * 7 + ((e.place &
 
 // a circle of radius `pad` at the scene point p hits a trunk, a solid or a prop: its kind, else null
 export function solidAt(world, p, pad) {
+  const R = roomAt(p); if (R) return bumpRoom(R, p, pad);
   const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return world.land ? world.land.treeAt(p, pad) : null;       // off the tiles: the trunks of the land (src/land)
   const lx = p.x - e.group.position.x, ly = -(p.z - e.group.position.z);
   const g = gridOf(e); const a = g.cells.get(Math.floor(lx / CELL) * 4096 + Math.floor(ly / CELL)); if (!a) return null;
@@ -58,7 +60,7 @@ export function solidAt(world, p, pad) {
 // does anything of the street stand or lie within r of the scene point p: a trunk, a stall, but a mat, a bed of pots or a basket too
 // (ridden over they are no wall; a team that is brought and stands does not stand in them)
 export function thingAt(world, p, r) {
-  if (solidAt(world, p, r)) return true;
+  if (solidAt(world, p, r)) return true; if (roomAt(p)) return false;
   const km = world.toWorldKm(p), e = world.tileAt(km.x, km.y); if (!e || !e.place) return false; const lx = p.x - e.group.position.x, ly = -(p.z - e.group.position.z), k = r + 0.35;
   for (const l of e.place.life || []) if (l.type === 'prop' && (l.pos[0] - lx) ** 2 + (l.pos[1] - ly) ** 2 < k * k) return true;
   return false;
@@ -66,6 +68,7 @@ export function thingAt(world, p, r) {
 
 // the trunks, solids and props of the cell round the scene point p (tile coordinates: x east, y north), and p in them
 export function solidsRound(world, p) {
+  const R = roomAt(p); if (R) return roomSolids(R, p);
   const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return null;
   const lx = p.x - e.group.position.x, ly = -(p.z - e.group.position.z);
   const a = gridOf(e).cells.get(Math.floor(lx / CELL) * 4096 + Math.floor(ly / CELL)); return a ? { list: a, lx, ly } : null;
@@ -73,6 +76,7 @@ export function solidsRound(world, p) {
 // the trunk, solid or prop a person at the scene point p stands in (trunks and solids widened by pad, props by
 // propPad: their radius in the list is a horse's): { x, z (scene), r, kind } or null
 export function solidHit(world, p, pad = 0, propPad = -0.45) {
+  const R = roomAt(p); if (R) { const q = roomSolids(R, p); for (const s of q.list) { const r = s.r + pad; if ((s.x - q.lx) ** 2 + (s.y - q.ly) ** 2 < r * r) { const c = Math.cos(R.turn), n = Math.sin(R.turn), a = s.x - q.lx, b = q.ly - s.y; return { x: p.x + a * c + b * n, z: p.z + b * c - a * n, r, kind: 'solid' }; } } return null; }
   const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return null;
   const ox = e.group.position.x, oz = e.group.position.z; const lx = p.x - ox, ly = -(p.z - oz);
   const g = gridOf(e); const a = g.cells.get(Math.floor(lx / CELL) * 4096 + Math.floor(ly / CELL)); if (!a) return null;
@@ -83,6 +87,7 @@ export function solidHit(world, p, pad = 0, propPad = -0.45) {
 // a step of a man on foot from `from` to p into a trunk, a post, a hut or a cart.  Already in one (put there, pushed, or a set that
 // came in round him): the steps out of it are free, and where several stand into each other every step is, else he could not leave
 export function bumpSolid(world, treeAt, p, from) {
+  const R = roomAt(p); if (R) return stepRoom(R, p, from);
   const t = solidHit(world, p, 0, -0.45), hit = t ? t.kind : treeAt(p);          // (treeAt: off the grid's cells nothing; kept for the school's own solids)
   if (!hit || (t && (t.x - p.x) ** 2 + (t.z - p.z) ** 2 >= (t.x - from.x) ** 2 + (t.z - from.z) ** 2)) return null;
   const f = solidHit(world, from, 0, -0.45); return (f ? !t || f.x !== t.x || f.z !== t.z : !t && treeAt(from)) ? null : hit;

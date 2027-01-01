@@ -10,8 +10,14 @@
 // the Yamuna meeting the Ganga at Prayaga.  The far realms of regions.json (Magadha, Anarta, Gandhara) are journeys:
 // their towns stand where regions.json puts them, x 18..22, east of the heartland (a stand-in: not the real direction);
 // the great roads leave the heartland at its gates and go on to the edge of the drawn land.
-import { hash2, clamp, vnoise } from './noise.js';
+import { hash2, clamp, vnoise, smooth } from './noise.js';
 import { TILE_RIVERS, TILES, HOLD, REACH } from './tile_rivers.js';
+import { planForms } from './forms.js';
+import { planSea } from './sea.js';
+import { windingStreet } from './town_viratanagara.js';
+import { planSites } from './sites.js';
+import { planLooks } from './region_look.js';
+import { dryLine } from './road_lines.js';
 
 export const DOMAIN = { x0: -24, y0: -20, x1: 40, y1: 44 };       // the drawn land (km)
 export const HEART = { x0: 0, y0: 0, x1: 16, y1: 16 };            // the heartland of regions.json
@@ -150,7 +156,8 @@ export function outerBiome(cx, cy) {
 export const CLEAR_KM = 0.035;
 export const greenPlace = (kind, id) => /lair|thicket|tunnel|fire_start|gangadvara_forest|maya_escape|watch_tree|deer_hollow|barley|furrow|potters_field|kitchen_garden|rhino_grass|netline|horse_village/.test(id);
 
-export function makeSpec(regions, locs) {
+export function makeSpec(regions, locs, { asWas = false } = {}) {          // (asWas: the roads as the map data has them, some of them in the rivers; for test_roads_dry.mjs)
+  const dry = asWas ? (id, pts) => pts : dryLine;
   const spec = { domain: DOMAIN, heart: HEART, rivers: [], roads: [], settlements: [], pois: [], fords: [], ferries: [], spots: [], biome: new Map() };
   // biomes of the heartland squares
   for (const t of regions.tiles || []) spec.biome.set(t.x + ',' + t.y, FAR_BIOME[t.biome] || t.biome);
@@ -208,10 +215,22 @@ export function makeSpec(regions, locs) {
     }
     return pts;
   };
+  // the capitals with a plan of their own (town_plans.js): their streets run straight from the gates to the middle, and so do the roads on them (one that
+  // swung 18 m aside ran through a gate tower and through houses)
+  const PLANNED = new Set(['kampilya', 'indraprastha', 'mathura', 'ahichchhatra', 'dwaraka', 'girivraja', 'viratanagara', 'takshashila']), planned = walled.filter((t) => PLANNED.has(t.id));
+  // (Viratanagara's main street winds, and the king's road with it: a point each 12 m)
+  const wind = (pts) => { const t = planned.find((q) => q.id === 'viratanagara'), S = t ? t.size * 0.43 : 0, on = (p) => t && Math.abs(p[1] - t.y) < 0.03 && Math.abs(p[0] - t.x) < S + 0.002, out = []; for (let i = 0; i < pts.length; i++) { if (i && on(pts[i - 1]) && on(pts[i])) { const a = pts[i - 1], b = pts[i], n = Math.ceil(Math.abs(b[0] - a[0]) / 0.012); for (let k = 1; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, t.y]); } out.push(pts[i]); } return t ? out.map((p) => (on(p) ? [p[0], t.y + windingStreet((p[0] - t.x) * 1000) / 1000, ...p.slice(2)] : p)) : pts; };
+  const onStreet = (pts) => wind(pts.map((p) => {
+    for (const t of planned) {
+      const dx = p[0] - t.x, dy = p[1] - t.y, a = Math.max(Math.abs(dx), Math.abs(dy)), S = t.size * 0.5 * 0.86, k = 1 - smooth(S + 0.02, S + 0.1, a); if (a > S + 0.1 || Math.min(Math.abs(dx), Math.abs(dy)) > 0.03) continue;
+      return Math.abs(dx) < Math.abs(dy) ? [p[0] - dx * k, p[1], ...p.slice(2)] : [p[0], p[1] - dy * k, ...p.slice(2)];
+    }
+    return p;
+  }));
   for (const r of feat.roads || []) {
     // (one that goes on past a walled town, Gandhara's: in at one gate and out at another)
     const P = [...r.points.map((p) => [p[0], p[1]]), ...(ROAD_EXT[r.id] || [])], mid = P[0][0] > 16.5 ? P.findIndex((p, i) => i && i < P.length - 1 && walled.some((s) => s.x === p[0] && s.y === p[1])) : -1;
-    for (const [k, leg] of (mid < 0 ? [P] : [P.slice(0, mid + 1), P.slice(mid)]).entries()) spec.roads.push({ id: r.id + (k ? '_on' : ''), name: r.name || r.id, cls: r.cls, pts: meander(chaikin(toGates(leg), 2), r.cls === 'kings_road' ? 0.02 : 0.035, r.id.length), ...(P[0][0] > 16.5 && { far: true }) });
+    for (const [k, leg] of (mid < 0 ? [P] : [P.slice(0, mid + 1), P.slice(mid)]).entries()) spec.roads.push({ id: r.id + (k ? '_on' : ''), name: r.name || r.id, cls: r.cls, pts: dry(r.id + (k ? '_on' : ''), onStreet(meander(chaikin(toGates(leg), 2), r.cls === 'kings_road' ? 0.02 : 0.035, r.id.length))), ...(P[0][0] > 16.5 && { far: true }) });
   }
   // a quick index of the river legs (1 km cells) for the distances below
   const rgrid = new Map(), rkey = (i, j) => i * 4096 + j;
@@ -241,16 +260,16 @@ export function makeSpec(regions, locs) {
 
   // tracks: every place not on a road gets a cart track to the nearest road (a bend in the middle); the heartland's keep
   // to the heartland's roads
-  const onRoad = (x, y) => { let best = null; for (const r of spec.roads) { if (r.cls === 'track' || (r.far && x < 17)) continue; for (let i = 0; i < r.pts.length - 1; i++) { const a = r.pts[i], b = r.pts[i + 1]; if (best && (Math.min(a[0], b[0]) - x > best.d || x - Math.max(a[0], b[0]) > best.d || Math.min(a[1], b[1]) - y > best.d || y - Math.max(a[1], b[1]) > best.d)) continue; const [d, t] = segDist(x, y, a[0], a[1], b[0], b[1]); if (!best || d < best.d) best = { d, x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t }; } } return best; };
-  // (the road's nearest point lies within the walls of a far city: out at its gate, not through the wall)
-  const inFar = (r) => walled.find((t) => t.x > 16.5 && Math.max(Math.abs(r.x - t.x), Math.abs(r.y - t.y)) < t.size * 0.5 * 0.86 + 0.07);
+  const onRoad = (x, y) => { let best = null; for (const r of spec.roads) { if (r.cls === 'track' || (r.far && x < 17)) continue; for (let i = 0; i < r.pts.length - 1; i++) { const a = r.pts[i], b = r.pts[i + 1]; if (best && (Math.min(a[0], b[0]) - x > best.d || x - Math.max(a[0], b[0]) > best.d || Math.min(a[1], b[1]) - y > best.d || y - Math.max(a[1], b[1]) > best.d)) continue; const [d, t] = segDist(x, y, a[0], a[1], b[0], b[1]); if (best && d >= best.d) continue; const q = { d, x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t }; if (!asWas && (d > 0.12 || r.cls === 'pilgrim_path')) { const [e, w] = riverDist(q.x, q.y); if (w > 0.02 && e < w * 0.36 + 0.012) continue; } best = q; } } return best; };          // (a track does not begin in the middle of a river)
+  // (the road's nearest point lies within the walls of a far city, or of one with streets of its own: out at its gate, not through the wall)
+  const inFar = (r) => walled.find((t) => (t.x > 16.5 || PLANNED.has(t.id)) && Math.max(Math.abs(r.x - t.x), Math.abs(r.y - t.y)) < t.size * 0.5 * 0.86 + (t.x > 16.5 ? 0.07 : 0));
   const fromGate = (t, s) => { const p = toGates([[t.x, t.y], [s.x, s.y]]); return p[1][1] > t.y + 0.1 ? p.slice(1) : p; };          // (the king's house stands north of the middle)
   const byDist = spec.settlements.filter((s) => s.kind !== 'war_camp').map((s) => ({ s, r: onRoad(s.x, s.y) })).sort((a, b) => a.r.d - b.r.d);
   for (const { s } of byDist) {
     const r = onRoad(s.x, s.y); if (!r || r.d < 0.12 || r.d > 9) continue;
     const mx = (s.x + r.x) / 2 + (hash2(s.x * 100, s.y * 100, 5) - 0.5) * r.d * 0.25, my = (s.y + r.y) / 2 + (hash2(s.x * 100, s.y * 100, 6) - 0.5) * r.d * 0.25;
     const cls = s.kind === 'ashrama' ? 'pilgrim_path' : s.made ? 'track' : 'village_track';
-    spec.roads.push({ id: 'track_' + s.id, name: null, cls, pts: chaikin(inFar(r) ? fromGate(inFar(r), s) : s.from && walled.includes(s) ? toGates([[r.x, r.y], [s.x, s.y]]) : [[r.x, r.y], [mx, my], [s.x, s.y]], 2), to: s.id, ...(s.x >= 17 && { far: true }) });
+    spec.roads.push({ id: 'track_' + s.id, name: null, cls, pts: dry('track_' + s.id, chaikin(inFar(r) ? fromGate(inFar(r), s) : s.from && walled.includes(s) ? toGates([[r.x, r.y], [s.x, s.y]]) : [[r.x, r.y], [mx, my], [s.x, s.y]], 2)), to: s.id, ...(s.x >= 17 && { far: true }) });
   }
 
   // a ring road round each walled capital, a little outside its moat (the race of ch06 goes twice round the walls)
@@ -290,6 +309,7 @@ export function makeSpec(regions, locs) {
         if (walked >= mile) { mile += 3.2; spec.roadside.push({ x: x - uy * (hw + 0.003) * side, y: y + ux * (hw + 0.003) * side, kind: 'mile', rot }); }
         if (walked < next) continue;
         next = walked + 0.17 + hash2(k, 2, 74) * 0.08;
+        if (planned.some((t) => Math.max(Math.abs(px - t.x), Math.abs(py - t.y)) < t.size * 0.5 * 0.86)) continue;          // (in the streets of a capital: its own plan)
         const near = spec.settlements.some((s) => Math.hypot(s.x - px, s.y - py) < s.size * 0.5 + 0.25);
         const h = hash2(k, 3, 75), kind = near ? (h < 0.5 ? 'stall' : h < 0.75 ? 'cart' : 'well') : h < 0.28 ? 'well' : h < 0.5 ? 'cart' : h < 0.7 ? 'shrine' : h < 0.85 ? 'seat' : 'grove';
         spec.roadside.push({ x: px, y: py, kind, rot });
@@ -346,7 +366,10 @@ export function makeSpec(regions, locs) {
     // every place of the missions and the world (a town's houses keep off them: towns.js)
     spec.spots = [];
     // (the sixth: the place is meant to lie in crops or among trees, so they are left round it: GREEN_PLACE)
-    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id, l.clear_radius_m || 0, greenPlace(l.kind, l.id), !!l.in_water, l.trodden_m || 0]); }      // (the seventh: it lies in the water, height.js; the eighth: so far round it no plant stands, green_place.js)
+    for (const l of locs.locations) { const p = pos(l); if (p) spec.spots.push([p[0], p[1], l.kind || 'other', l.id, l.clear_radius_m || 0, greenPlace(l.kind, l.id), !!l.in_water, l.trodden_m || 0, l.set ? (l.clear_radius_m || 0) + 2 : 0]); }      // (the seventh: it lies in the water, height.js; the ninth: so much room the yard, the hamlet or the market takes that stands there, scene_places.js; the eighth: so far round it no plant stands, green_place.js)
+    // (nor does a stall, a well or a cart by the road stand in such a place, or in a mission's open ground: a seller's awning stood in the
+    // snake people's yard and one in Maya's hall)
+    { const room = spec.spots.filter((q) => q[8] || q[4]), free = (x, y) => !room.some((q) => Math.hypot(q[0] - x, q[1] - y) * 1000 < Math.max(q[8] || 0, q[4] || 0) + 2.5); spec.roadside = spec.roadside.filter((t) => free(t.x, t.y)); spec.roadTrees = spec.roadTrees.filter((t) => !t[3] || free(t[3][0], t[3][1])); }
     // the race road of the arena (ch02): a straight track from its start past its turning post, a stand beside it
     const at = (id) => spec.spots.find((q) => q[3] === id);
     const st = at('loc_arena_road_start'), po = at('loc_arena_road_post'), sd = at('loc_arena_road_stand');
@@ -369,5 +392,6 @@ export function makeSpec(regions, locs) {
     }
   }
   for (const [id, x, y] of TILE_ENDS) { const r = spec.roads.find((q) => q.id === id); if (r) r.pts = leadTo(r.pts, x, y); }
+  for (const plan of [planForms, planSea, planSites, planLooks]) plan(spec, regions, locs);          // (the better map, docs/design/27: each in its own file)
   return spec;
 }

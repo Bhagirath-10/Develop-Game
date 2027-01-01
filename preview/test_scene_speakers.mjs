@@ -38,6 +38,7 @@ check(`whoever speaks in a scene was called in before it (${n.looked} speakers)`
 function beasts(m, k = {}) {
   const says = new Set((m.dialogue || []).flatMap((d) => (d.lines || []).map((l) => l.speaker))), out = [];
   walk(m, (a) => { if (a.do !== 'spawn_npc' || !/^npc_/.test(a.npc || '')) return; const r = roleOf(a.model, a.id, a.npc); k.spawned = (k.spawned || 0) + 1; if (says.has(a.npc)) k.speak = (k.speak || 0) + 1;
+    if (a.npc === 'npc_x_mongoose') return;          // (the one beast that speaks, in the epic too: the half golden mongoose at the feast, Ashvamedhika Parva 90)
     if (r.animal && r.animal !== 'chariot' && (says.has(a.npc) || (/^npc_[as]_/.test(a.npc) && a.npc !== 'npc_s_elephant_crew'))) out.push(`${m.id}: ${a.npc} (${a.model}) is drawn as ${r.animal}`); });
   return out;
 }

@@ -36,7 +36,7 @@ export class FairFight {
     this.h = h; this.g = h.game; this.men = []; this.turn = null; this.rest = 0; this.down = null; this.stopped = 0; this.downs = 0; this.talked = 0;
     const g = this.g, sys = g.sys;
     const hurt = sys.hurtHero.bind(sys);
-    sys.hurtHero = (n) => { if (!this.on()) return hurt(n); if (this.down) return undefined; const R = this.rule(); return hurt(this.mine ? n : n * ((R && R.params.blow) || FAIR.soft)); };
+    sys.hurtHero = (n) => { if (!this.on()) return hurt(n); if (this.down) return undefined; const R = this.rule() || this.objective(); return hurt(this.mine ? n : n * ((R && R.params && R.params.blow) || FAIR.soft)); };
     const task = sys.npcTask.bind(sys);
     sys.npcTask = (n, hero, dt) => (n.task === 'fight_player' && n.loaded && !n.ai && !n.down && !n.dead && this.isMan(n) ? this.move(n, hero, dt) : task(n, hero, dt));
     g.bus.on('MissionRetry', () => this.clear());
@@ -52,7 +52,7 @@ export class FairFight {
   // the goal of a fight with fists, a lesson or not, to the death or not
   rule() { const sys = this.g.sys; if (this.g.coldFight || !sys.ctx) return null; const o = sys.activeDefeat().find((x) => { const p = x.def.params || {}; return p.fists || p.unarmed === true; }); return o ? o.def : null; }
   // the numbers of his fight, if the mission gives any
-  numbers(n) { const d = this.rule(); return d && this.g.sys.defeatEntities(d).includes(n) ? d.params : {}; }
+  numbers(n) { const d = this.rule() || this.objective(); return d && this.g.sys.defeatEntities(d).includes(n) ? d.params : {}; }
   // does this man fight with empty hands?  (tactics.js asks before he takes his weapon)
   empty(n) { const d = this.rule(); return !!d && (d.params.fists === 'all' || d.params.unarmed === true) && this.g.sys.defeatEntities(d).includes(n); }
   // may the hero hold what he has drawn?

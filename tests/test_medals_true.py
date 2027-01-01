@@ -31,6 +31,7 @@ def mission_params():
     unseen = {p for p in of(body['Unseen']) if p != 'fail_flag'}
     for t in out: out[t] |= unseen                     # any objective with a seen / half seen parameter has watchers (Unseen.for)
     for t in ('wait', 'defend'): out[t] |= of(body['Post'])
+    out['wait'] |= of(read('game', 'wait_hands.js'))          # (what his hands did while he waited)
     out['race'].add('lead_flag'); out['reach_unseen'].add('fail_flag')
     return out
 
@@ -147,7 +148,7 @@ def is_there(m, t):
 
 # fail rules that can never come true: nothing in the game sets what they ask.  The player is only spared a loss, no goal hangs on them; to be decided after
 # the APK (the thing itself built, or the rule taken out).  A new one fails here, and so does an entry that is no longer so.
-NEVER = {('ch03_karnas_charge', 'hurt_citizen_child'), ('ch03_karnas_charge', 'hurt_child_roofs'), ('ch07_prep_gate_servant', 'ring_out'), ('ch08_the_elephant_king', 'child_hurt'),
+NEVER = {('ch07_prep_gate_servant', 'ring_out'), ('ch08_the_elephant_king', 'child_hurt'),
          ('ch08_word_from_anga', 'lost_race'), ('ch12_deed_herds_of_matsya', 'trampled'), ('ch12_prep_chariot_wheels', 'wheel_off'),
          ('ch17_the_last_chariot', 'caught'), ('ch18_the_forest_fire', 'called_out'),
          ('ch04_the_cart_for_baka', 'child'), ('ch17_water_for_karna', 'cart_rough'), ('side_act_wrestling_bout', 'weapon')}

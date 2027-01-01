@@ -2,6 +2,7 @@
 // where the player is (position, time of day, the mission and its last checkpoint, things carried, money, what was
 // passed) and put a save back.  It works on the mission slice (src/game/game.js) from outside, through the same
 // runner calls the slice's own retry uses (MissionRunner.restoreTo, then MissionRetry and enterStage).
+import { indoor } from '../game/indoor.js';
 import { cpToJson, cpFromJson } from './saves.js';
 import { activeProfile } from './profiles.js';
 import { readHeroes } from '../game/heroes_rules.js';
@@ -70,6 +71,11 @@ export class Session {
     return g.triggers.accept(id || g.def.id);
   }
 
+  // a mission that begins anew after all: what it had put in his hands goes (it gives it again; two bundles of bows, one of them for ever)
+  takeBack(def, cp) {
+    const g = this.game, gives = new Set(def.stages.flatMap((s) => [...(s.on_enter || []), ...(s.on_exit || [])]).filter((a) => a.do === 'give_item').map((a) => a.item));
+    for (const [i, n] of cp.items || []) if (gives.has(i) || i === 'item_bow_bundle' || i === 'item_wooden_bird') g.hub.inventory.take(i, n);
+  }
   missionNow() {
     const g = this.game; if (!g) return null;
     const r = g.runner; if (!r.ctx || (r.state !== 'stage' && r.state !== 'failed')) return null;
@@ -82,12 +88,13 @@ export class Session {
     const g = this.game, st = this.c.state, w = this.c.world;
     const km = w.toWorldKm(st.pos);
     let position = { region: null, x_km: +km.x.toFixed(5), y_km: +km.y.toFixed(5), z_m: +st.pos.y.toFixed(2), heading_deg: +yawToDeg(st.yaw).toFixed(1) };
+    if (indoor.on) position = { region: null, ...indoor.on.outside };          // (saved in a room of the town: he comes back before its door, town_doors.js)
     let active = null;
     const r = this.missionNow();
     if (r) {
       // inside a mission the save keeps its last checkpoint (doc 11 C11.4): the player goes on from there
       const cp = r.cp || r.startCp;
-      active = { id: r.ctx.def.id, checkpoint_stage: cp.stageId, stage_now: r.ctx.stageId, checkpoint: cpToJson(cp) };
+      active = { id: r.ctx.def.id, checkpoint_stage: cp.stageId, stage_now: r.ctx.stageId, checkpoint: cpToJson(cp), elapsed: Math.round(r.ctx.elapsed) };
       if (g.cpHero && g.cpHero.stage === cp.stageId) {
         const k = g.f0ToKm(g.cpHero.pos);
         position = { region: null, x_km: +k.x.toFixed(5), y_km: +k.y.toFixed(5), z_m: +g.cpHero.pos.y.toFixed(2), heading_deg: +yawToDeg(g.cpHero.yaw).toFixed(1) };
@@ -162,14 +169,15 @@ export class Session {
     else if (this.c.world.land) { await this.c.world.land.ready({ x: pos.x_km, y: pos.y_km }, 15000); this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg); }
     const a = b.missions.active;
     if (g && g.campaign && a && !g.runner.missions[a.id]) await g.campaign.load(a.id);
-    let mission = null; if (g) g.setMoon(true);
+    let mission = null, restarted = false; if (g) g.setMoon(true);
     if (g && a && g.runner.missions[a.id]) {
-      const r = g.runner; const def = r.missions[a.id];
-      r.start(a.id);
+      const r = g.runner; const def = r.missions[a.id], cp = cpFromJson(a.checkpoint);
+      // the mission file changed since and that stage is no longer in it: the mission from its start, at its place and hour (it failed with "no stage")
+      const gone = !!cp && !def.stages.some((s) => s.id === cp.stageId);
+      if (gone) { this.takeBack(def, cp); if (g.acts && g.acts.st) g.acts.st.held = null; await this.startMission(a.id); restarted = true; } else r.start(a.id);
       // the save goes on with a mission that was started before: no start card (the runner's MissionStarted shows it)
       g.hud.card.classList.remove('on'); g.hud.cardLeft = 0;
-      const cp = cpFromJson(a.checkpoint);
-      if (cp && cp.stageId !== def.start_stage) {
+      if (!gone && cp && cp.stageId !== def.start_stage) {
         g.endCine(true);
         const p = g.onGround(g.kmToF0({ x: pos.x_km, y: pos.y_km })); if (pos.z_m != null) p.y = Math.max(p.y, pos.z_m);
         g.cpHero = { stage: cp.stageId, pos: p, yaw: degToYaw(pos.heading_deg || 0) };
@@ -177,13 +185,14 @@ export class Session {
         g.bus.emit('MissionRetry', { missionId: a.id, stageId: cp.stageId });
         r.enterStage(cp.stageId);
       }
-      mission = { id: a.id, stage: r.ctx ? r.ctx.stageId : null };
+      if (!gone && r.ctx && a.elapsed > 0) r.ctx.elapsed = a.elapsed;          // (the time of the record goes on too)
+      mission = { id: a.id, stage: r.ctx ? r.ctx.stageId : null, ...(gone ? { gone: cp.stageId } : {}) };
     } else if (a) mission = { id: a.id, missing: true };
     if (g && !mission && g.walledIn) g.walledIn.ask();          // (an old save: a house may stand there now)
     // the time of day of the save (after the mission's own start, which sets its hour)
-    if (g && b.world.minute != null) g.setHour(b.world.minute / 60);
+    if (g && !restarted && b.world.minute != null) g.setHour(b.world.minute / 60);
     // (a time shown by its name against the clock, a story's; a save from before the night was called evening then)
-    const was = b.world.time, now = this.c.timeName(); if (was && was !== now && !(was === 'evening' && now === 'night')) this.c.setTimeName(was);
+    const was = restarted ? null : b.world.time, now = this.c.timeName(); if (was && was !== now && !(was === 'evening' && now === 'night')) this.c.setTimeName(was);
     if (g && g.heroes) await g.heroes.settle();        // his body is on before the loading screen goes
     progress(1);
     return { mission };

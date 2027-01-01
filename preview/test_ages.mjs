@@ -17,4 +17,5 @@ for (const f of fs.readdirSync(path.join(GAME, 'missions')).filter((x) => x.ends
 } }
 say('who is a child has a child\'s body', grownKid, { people: all, children: kids }); say('nobody with a grown body is made small and plays', small, 'none'); say('a girl has a girl\'s body', girl, 'all'); say('nobody who is called young is forty or more', old, { young }); say('one young person has one body in all stages of his mission', two, 'all');
 { const req = { npcId: 'npc_x_sindhu_grandson', model: 'infant_in_arms', localId: 'grandson' }, b = castFor({ npcs: new Map(), c: {} }, req, {}, null).char, ok = b === 'b_boy_small' && roleOf(req.model, 'grandson', req.npcId).infant === true; say('a baby has the smallest body there is, made smaller (acting.js)', ok ? [] : [b], b); }
+say('those who carry a stretcher stand and carry (they lay on the ground)', ['stretcher', 'stretcher_pair_white_cloth'].filter((m) => roleOf(m, 'bearers', 'npc_s_stretcher').act !== 'carry'), 'all');
 console.log(failed ? `FAILED: ${failed}` : 'PASSED'); process.exit(failed ? 1 : 0);

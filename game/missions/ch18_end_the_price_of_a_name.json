@@ -1,0 +1,9619 @@
+{
+ "schema_version": "1.0",
+ "id": "ch18_end_the_price_of_a_name",
+ "kind": "story",
+ "title": {
+  "key": "m.pn.title",
+  "en": "The Price of a Name",
+  "hi": "एक नाम का दाम"
+ },
+ "summary": {
+  "key": "m.pn.summary",
+  "en": "Three buyers want one name, and it is yours. Sell it to them without saying it.",
+  "hi": "तीन ख़रीदार एक ही नाम चाहते हैं, और वह आपका है। कहे बिना उन्हें बेचिए।"
+ },
+ "chapter": 18,
+ "kingdom": "kuru",
+ "tags": [
+  "vasanti",
+  "ending",
+  "finale",
+  "stealth",
+  "night"
+ ],
+ "giver": {
+  "npc": "npc_x_pn_porter",
+  "office": "wanderer",
+  "location": "loc_pn_door",
+  "blip": {
+   "icon": "story",
+   "letter": "N",
+   "color": "gold"
+  }
+ },
+ "availability": {
+  "requires": [
+   {
+    "type": "flag",
+    "flag": "door.seller",
+    "equals": true
+   }
+  ],
+  "hours": {
+   "from": 17,
+   "to": 23
+  },
+  "repeatable": false,
+  "max_kings_men": 0
+ },
+ "trigger": {
+  "type": "enter_blip",
+  "location": "loc_pn_door",
+  "radius_m": 5,
+  "ask_to_start": true
+ },
+ "player": {
+  "start_as": "p_vasanti",
+  "outfit": "own",
+  "keep_loadout_after": true
+ },
+ "kings_men": {
+  "allowed": false
+ },
+ "retry": {
+  "from": "checkpoint",
+  "skip_after_fails": 2,
+  "on_death": "fail_mission"
+ },
+ "fail_tips": {
+  "all_out": {
+   "key": "m.pn.tip.all_out",
+   "en": "Watch the hands. A liar pays; an honest guest wants a higher price. Go to the lowest lamp.",
+   "hi": "हाथ देखिए। झूठा पकड़े जाने पर देता है; सच्चे से ऊँचा दाम कहिए। सबसे नीचे दीये पर जाइए।"
+  },
+  "stones": {
+   "key": "m.pn.tip.stones",
+   "en": "Use the merchant to drive the price. Sell to another.",
+   "hi": "व्यापारी से दाम बढ़वाइए। बेचिए किसी और को।"
+  },
+  "seen_w": {
+   "key": "m.pn.tip.seen_w",
+   "en": "Go when the torch walks away.",
+   "hi": "जब मशाल दूर जाए तब चलिए।"
+  },
+  "seen_c": {
+   "key": "m.pn.tip.seen_c",
+   "en": "Count to three after the driver turns his back.",
+   "hi": "गाड़ीवान पीठ फेरे, तब तीन तक गिनकर चलिए।"
+  }
+ },
+ "replay": {
+  "allowed": false,
+  "reason": "Its choices belong to the end of the story."
+ },
+ "start_stage": "the_ring",
+ "big": {
+  "id": "price_of_a_name",
+  "act": 1,
+  "of": 3,
+  "title": {
+   "key": "m.pn.title",
+   "en": "The Price of a Name",
+   "hi": "एक नाम का दाम"
+  },
+  "hook": {
+   "key": "m.pn.hook",
+   "en": "Kanaka's chair is empty. Three people will pay for one name tonight.",
+   "hi": "कनक की कुर्सी ख़ाली है। आज रात तीन लोग एक नाम का दाम देंगे।"
+  },
+  "acts": [
+   {
+    "stage": "first_ear",
+    "title": {
+     "key": "m.pn.act2",
+     "en": "Three Lamps",
+     "hi": "तीन दीये"
+    }
+   },
+   {
+    "stage": "the_seal",
+    "title": {
+     "key": "m.pn.act3",
+     "en": "The Price",
+     "hi": "दाम"
+    }
+   }
+  ]
+ },
+ "global_fail": [
+  {
+   "id": "fled",
+   "when": {
+    "type": "distance_greater",
+    "location": "loc_pn_chair",
+    "meters": 260
+   },
+   "reason": {
+    "key": "m.pn.f.fled",
+    "en": "You left the house, and another took the chair.",
+    "hi": "आपने घर छोड़ा, और कुर्सी किसी और ने ले ली।"
+   },
+   "warn_first": {
+    "key": "m.pn.w.fled",
+    "en": "Go back to the house with the screen.",
+    "hi": "परदे वाले घर में लौटिए।"
+   },
+   "warn_seconds": 15
+  },
+  {
+   "id": "died",
+   "when": {
+    "type": "player_dead"
+   },
+   "reason": {
+    "key": "m.pn.f.died",
+    "en": "You fell in the lane behind the hall.",
+    "hi": "आप भवन के पीछे की गली में गिर गईं।"
+   }
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "c_ring",
+   "kind": "cutscene",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_porter",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.ring.1",
+      "en": "Kanaka will not come back. Nobody asks where he is.",
+      "hi": "कनक अब नहीं लौटेगा। कोई पूछता भी नहीं कि वह कहाँ है।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.ring.2",
+      "en": "And his house?",
+      "hi": "और उसका घर?"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_porter",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.ring.3",
+      "en": "Three girls who hear everything. One screen. One empty chair.",
+      "hi": "तीन लड़कियाँ जो सब सुनती हैं। एक परदा। एक ख़ाली कुर्सी।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.ring.4",
+      "en": "Chairs do not stay empty in this city.",
+      "hi": "इस नगर में कुर्सियाँ ख़ाली नहीं रहतीं।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_porter",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.ring.5",
+      "en": "No. That is why I sent for you, and for nobody else.",
+      "hi": "नहीं। इसीलिए मैंने तुम्हें बुलाया, और किसी को नहीं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_cord_potter",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.cord_potter.1",
+      "en": "This cord is mine. One knot for the potter's house. Two nishka he paid.",
+      "hi": "यह डोरी मेरी है। एक गाँठ कुम्हार के घर की। उसने दो निष्क दिए थे।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_cord_cup",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.cord_cup.1",
+      "en": "This cord is mine. The first knot is one cup of water, and what I heard.",
+      "hi": "यह डोरी मेरी है। पहली गाँठ: एक प्याला पानी, और जो मैंने सुना।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_cord_gold",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.cord_gold.1",
+      "en": "A knot for gold. It was for others. Some of it stayed in my sleeve.",
+      "hi": "एक गाँठ सोने की। वह औरों का था। कुछ मेरी आस्तीन में रह गया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_cord_price",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.cord_price.1",
+      "en": "A knot for every day I asked first: what is it worth?",
+      "hi": "हर उस दिन की गाँठ जब मैंने पहले पूछा: इसका दाम क्या है?"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_cord_lie",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.cord_lie.1",
+      "en": "A knot for the friend who asked me the truth. I gave him something smoother.",
+      "hi": "एक गाँठ उस मित्र की जिसने सच पूछा था। मैंने कुछ चिकना कह दिया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_cord_silent",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.cord_silent.1",
+      "en": "A knot for each time I knew, and told nobody.",
+      "hi": "हर उस बार की गाँठ जब मैं जानती थी और किसी को नहीं बताया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_chair",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_porter",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.chair.1",
+      "en": "The ring is there. He never let another hand touch it.",
+      "hi": "अँगूठी वहाँ है। उसने किसी और हाथ को उसे छूने न दिया।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.chair.2",
+      "en": "It is only brass under the gold.",
+      "hi": "सोने के नीचे तो यह पीतल ही है।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "wear",
+     "text": {
+      "key": "d.pn.chair.choice.wear",
+      "en": "Put it on. It fits.",
+      "hi": "पहन लो। ठीक बैठती है।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.ring",
+       "value": "worn"
+      }
+     ]
+    },
+    {
+     "id": "cord",
+     "text": {
+      "key": "d.pn.chair.choice.cord",
+      "en": "Tie it on my cord, not on my hand.",
+      "hi": "हाथ में नहीं, अपनी डोरी में बाँधो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.ring",
+       "value": "cord"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_girls",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_porter",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.girls.1",
+      "en": "The girls are waiting. Kanaka never asked their names.",
+      "hi": "लड़कियाँ राह देख रही हैं। कनक ने कभी उनके नाम नहीं पूछे।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_lata",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_lata",
+     "mood": "proud",
+     "text": {
+      "key": "d.pn.lata.1",
+      "en": "Look! I wrote it in the dust. La. Ta. Is it right?",
+      "hi": "देखिए! मैंने धूल में लिखा। ल। ता। ठीक है?"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_lata",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.lata.2",
+      "en": "Nobody in my village can write her name.",
+      "hi": "मेरे गाँव में कोई अपना नाम नहीं लिख सकती।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "teach",
+     "text": {
+      "key": "d.pn.lata.choice.teach",
+      "en": "It is right. Tomorrow I teach you a second word.",
+      "hi": "ठीक है। कल दूसरा शब्द सिखाऊँगी।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.lata",
+       "value": "taught"
+      }
+     ]
+    },
+    {
+     "id": "wipe",
+     "text": {
+      "key": "d.pn.lata.choice.wipe",
+      "en": "It is right. Now wipe it out. Names are not left lying.",
+      "hi": "ठीक है। अब मिटा दो। नाम पड़े नहीं छोड़े जाते।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.lata",
+       "value": "wiped"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_manda",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_manda",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.manda.1",
+      "en": "This is my mother's comb. I lose everything. Will you keep it for me?",
+      "hi": "यह मेरी माँ की कंघी है। मुझसे सब खो जाता है। आप रख लेंगी?"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_manda",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.manda.2",
+      "en": "And may the small lamp stay lit? I do not sleep well in the dark.",
+      "hi": "और छोटा दीया जलता रहे? अँधेरे में मुझे नींद नहीं आती।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "keep",
+     "text": {
+      "key": "d.pn.manda.choice.keep",
+      "en": "Give it to me. And the lamp stays.",
+      "hi": "लाओ। और दीया जलता रहेगा।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.manda",
+       "value": "kept"
+      }
+     ]
+    },
+    {
+     "id": "no",
+     "text": {
+      "key": "d.pn.manda.choice.no",
+      "en": "Keep your own things. But the lamp may stay.",
+      "hi": "अपनी चीज़ ख़ुद रखो। पर दीया जल सकता है।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.manda",
+       "value": "own"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_hema",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_hema",
+     "mood": "amused",
+     "text": {
+      "key": "d.pn.hema.1",
+      "en": "I can hear who it is by the steps. Nobody has come past me yet.",
+      "hi": "मैं क़दमों से पहचान लेती हूँ कौन है। अब तक कोई मुझसे बचकर नहीं निकला।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_hema",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.hema.2",
+      "en": "If I were ever in trouble, you would say a word for me?",
+      "hi": "मैं कभी मुसीबत में पड़ूँ तो आप मेरे लिए बोलेंगी न?"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "yes",
+     "text": {
+      "key": "d.pn.hema.choice.yes",
+      "en": "I would.",
+      "hi": "हाँ, बोलूँगी।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.hema",
+       "value": "promised"
+      }
+     ]
+    },
+    {
+     "id": "learn",
+     "text": {
+      "key": "d.pn.hema.choice.learn",
+      "en": "Learn to need nobody. That is safer.",
+      "hi": "ऐसी बनो कि किसी की ज़रूरत न पड़े। वही सुरक्षित है।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.hema",
+       "value": "alone"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_dare",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_hema",
+     "mood": "amused",
+     "text": {
+      "key": "d.pn.dare.1",
+      "en": "I shut my eyes. You come from the back door to me. Do not tread on the loose board!",
+      "hi": "मैं आँखें बंद करती हूँ। आप पिछले दरवाज़े से मुझ तक आइए। ढीले तख़्ते पर पाँव मत रखिए!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_dare_won",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_hema",
+     "mood": "amused",
+     "text": {
+      "key": "d.pn.dare_won.1",
+      "en": "There you are! I heard nothing. How do you do that?",
+      "hi": "अरे, आप आ गईं! मैंने कुछ नहीं सुना। कैसे करती हैं?"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.dare_won.2",
+      "en": "Thirty years of not being seen.",
+      "hi": "तीस साल, किसी को न दिखने के।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_dare_lost",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_hema",
+     "mood": "amused",
+     "text": {
+      "key": "d.pn.dare_lost.1",
+      "en": "Eleven steps, and one on the board. You walk like a tax collector!",
+      "hi": "ग्यारह क़दम, और एक तख़्ते पर। आप तो कर वसूलने वाले जैसी चलती हैं!"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "amused",
+     "text": {
+      "key": "d.pn.dare_lost.2",
+      "en": "Then I have learned something today.",
+      "hi": "तो आज मैंने कुछ सीखा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_three",
+   "kind": "cutscene",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_porter",
+     "mood": "urgent",
+     "text": {
+      "key": "d.pn.three.1",
+      "en": "Three guests tonight. A lord's steward. A lady from Gandhara. A merchant.",
+      "hi": "आज रात तीन मेहमान। एक सरदार का भंडारी। गांधार की एक महिला। एक व्यापारी।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.three.2",
+      "en": "What do they want to buy?",
+      "hi": "वे क्या ख़रीदना चाहते हैं?"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_porter",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.three.3",
+      "en": "All three the same. A name. The woman who once watched for Vidura.",
+      "hi": "तीनों एक ही चीज़। एक नाम। वह स्त्री जो कभी विदुर के लिए नज़र रखती थी।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "afraid",
+     "text": {
+      "key": "d.pn.three.4",
+      "en": "What for?",
+      "hi": "किसलिए?"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_porter",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.three.5",
+      "en": "She heard things in those years. Somebody wants her ears. Or wants them closed.",
+      "hi": "उन बरसों में उसने बहुत सुना। किसी को उसके कान चाहिए। या वे बंद चाहिए।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_porter",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.three.6",
+      "en": "Do you know her?",
+      "hi": "क्या तुम उसे जानती हो?"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.three.7",
+      "en": "I know everyone. First I want to know them.",
+      "hi": "मैं सबको जानती हूँ। पहले मुझे उन तीनों को जानना है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_ear_w",
+   "kind": "scripted",
+   "from_afar": true,
+   "max_distance_m": 40,
+   "lines": [
+    {
+     "speaker": "npc_x_pn_clerk",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.ear_w.1",
+      "en": "How much may we give, sir?",
+      "hi": "हम कितना दे सकते हैं, श्रीमान?"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_steward",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.ear_w.2",
+      "en": "A hundred and ninety. But tell her thirty is the end of it.",
+      "hi": "एक सौ नब्बे। पर उससे कहना, तीस से आगे कुछ नहीं।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_clerk",
+     "mood": "amused",
+     "text": {
+      "key": "d.pn.ear_w.3",
+      "en": "You stroke your beard again, sir. You always do, before you say a thing like that.",
+      "hi": "आप फिर दाढ़ी सहला रहे हैं। ऐसी बात कहने से पहले आप हमेशा यही करते हैं।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_steward",
+     "mood": "stern",
+     "text": {
+      "key": "d.pn.ear_w.4",
+      "en": "Be quiet and count.",
+      "hi": "चुप रहो और गिनो।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_ear_e",
+   "kind": "scripted",
+   "from_afar": true,
+   "max_distance_m": 40,
+   "lines": [
+    {
+     "speaker": "npc_x_pn_rider",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.ear_e.1",
+      "en": "If she does not sell tonight, lady?",
+      "hi": "अगर वह आज न बेचे, देवी?"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_envoy",
+     "mood": "urgent",
+     "text": {
+      "key": "d.pn.ear_e.2",
+      "en": "Then my house is angry with me. I must have it before sunrise.",
+      "hi": "तो मेरा घराना मुझ पर बिगड़ेगा। सूर्योदय से पहले मुझे यह चाहिए।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_envoy",
+     "mood": "amused",
+     "text": {
+      "key": "d.pn.ear_e.3",
+      "en": "Ha! I will tell her I have all the time in the world.",
+      "hi": "हा! मैं उससे कहूँगी कि मेरे पास समय ही समय है।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_rider",
+     "mood": "amused",
+     "text": {
+      "key": "d.pn.ear_e.4",
+      "en": "You laugh first, lady. At home they know you by it.",
+      "hi": "आप पहले हँसती हैं, देवी। घर में सब इसी से पहचान लेते हैं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_stones",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.stones.1",
+      "en": "River stones. A whole chest of river stones, and one row of coins on top.",
+      "hi": "नदी के पत्थर। पूरा संदूक पत्थरों का, और ऊपर सिक्कों की एक परत।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.stones.2",
+      "en": "He cannot pay. But the other two do not know that.",
+      "hi": "वह दाम दे नहीं सकता। पर बाक़ी दो यह नहीं जानते।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_holes",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.holes.1",
+      "en": "Kanaka never looked at their faces. He looked at what their hands did.",
+      "hi": "कनक कभी चेहरा नहीं देखता था। वह देखता था कि हाथ क्या करते हैं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_bids",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "stern",
+     "text": {
+      "key": "d.pn.bids.1",
+      "en": "Three windows, three lamps. One of them will pay for all.",
+      "hi": "तीन खिड़कियाँ, तीन दीये। उनमें से एक सबका दाम देगा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_close",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_porter",
+     "mood": "urgent",
+     "text": {
+      "key": "d.pn.close.1",
+      "en": "They have said their last. Who gets the name?",
+      "hi": "उन्होंने आख़िरी दाम कह दिया। नाम किसे मिलेगा?"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "steward",
+     "text": {
+      "key": "d.pn.close.choice.steward",
+      "en": "The steward. He wants her silent, and he pays in gold.",
+      "hi": "भंडारी को। उसे उसकी चुप्पी चाहिए, और वह सोना देता है।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.buyer",
+       "value": "steward"
+      }
+     ],
+     "requires": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "pn.out_steward",
+        "equals": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "envoy",
+     "text": {
+      "key": "d.pn.close.choice.envoy",
+      "en": "The lady from Gandhara. She wants ears, far away from here.",
+      "hi": "गांधार की महिला को। उसे कान चाहिए, यहाँ से दूर।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.buyer",
+       "value": "envoy"
+      }
+     ],
+     "requires": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "pn.out_envoy",
+        "equals": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "merchant",
+     "text": {
+      "key": "d.pn.close.choice.merchant",
+      "en": "The merchant. He names the highest price.",
+      "hi": "व्यापारी को। वह सबसे ऊँचा दाम बोलता है।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.buyer",
+       "value": "merchant"
+      }
+     ],
+     "requires": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "pn.out_merchant",
+        "equals": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_cheated",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_porter",
+     "mood": "angry",
+     "text": {
+      "key": "d.pn.cheated.1",
+      "en": "His chest is full of river stones! And the others have gone home.",
+      "hi": "उसके संदूक में नदी के पत्थर हैं! और बाक़ी दो घर चले गए।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_name_st",
+   "kind": "scripted",
+   "from_afar": true,
+   "lines": [
+    {
+     "speaker": "npc_x_pn_steward",
+     "mood": "stern",
+     "text": {
+      "key": "d.pn.name_st.1",
+      "en": "The gold is on your table. Now the name of the woman.",
+      "hi": "सोना आपकी चौकी पर है। अब उस स्त्री का नाम।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_name_en",
+   "kind": "scripted",
+   "from_afar": true,
+   "lines": [
+    {
+     "speaker": "npc_x_pn_envoy",
+     "mood": "urgent",
+     "text": {
+      "key": "d.pn.name_en.1",
+      "en": "The gold is on your table. Now her name. It will soon be light.",
+      "hi": "सोना आपकी चौकी पर है। अब उसका नाम। सवेरा होने को है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_whose",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.whose.1",
+      "en": "They will believe me. They always believe the one behind the screen.",
+      "hi": "वे मान लेंगे। परदे के पीछे वाले की बात सब मानते हैं।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "own",
+     "text": {
+      "key": "d.pn.whose.choice.own",
+      "en": "Say the true name. Your own.",
+      "hi": "सच्चा नाम कहो। अपना।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.own",
+       "value": true
+      }
+     ],
+     "requires": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "pn.own",
+        "equals": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "lata",
+     "text": {
+      "key": "d.pn.whose.choice.lata",
+      "en": "\"The old one is dead. But she taught a girl. Lata.\"",
+      "hi": "\"वह बूढ़ी मर गई। पर उसने एक लड़की को सिखाया। लता।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.sold",
+       "value": "lata"
+      }
+     ]
+    },
+    {
+     "id": "manda",
+     "text": {
+      "key": "d.pn.whose.choice.manda",
+      "en": "\"The old one is dead. But she taught a girl. Manda.\"",
+      "hi": "\"वह बूढ़ी मर गई। पर उसने एक लड़की को सिखाया। मंदा।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.sold",
+       "value": "manda"
+      }
+     ]
+    },
+    {
+     "id": "hema",
+     "text": {
+      "key": "d.pn.whose.choice.hema",
+      "en": "\"The old one is dead. But she taught a girl. Hema.\"",
+      "hi": "\"वह बूढ़ी मर गई। पर उसने एक लड़की को सिखाया। हेमा।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.sold",
+       "value": "hema"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_whose_2",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.whose_2.1",
+      "en": "Then another one.",
+      "hi": "तो किसी और का।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "lata",
+     "text": {
+      "key": "d.pn.whose_2.choice.lata",
+      "en": "\"She taught a girl. Lata.\"",
+      "hi": "\"उसने एक लड़की को सिखाया। लता।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.sold",
+       "value": "lata"
+      }
+     ]
+    },
+    {
+     "id": "manda",
+     "text": {
+      "key": "d.pn.whose_2.choice.manda",
+      "en": "\"She taught a girl. Manda.\"",
+      "hi": "\"उसने एक लड़की को सिखाया। मंदा।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.sold",
+       "value": "manda"
+      }
+     ]
+    },
+    {
+     "id": "hema",
+     "text": {
+      "key": "d.pn.whose_2.choice.hema",
+      "en": "\"She taught a girl. Hema.\"",
+      "hi": "\"उसने एक लड़की को सिखाया। हेमा।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.sold",
+       "value": "hema"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_no_sound",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "afraid",
+     "text": {
+      "key": "d.pn.no_sound.1",
+      "en": "My name is ...",
+      "hi": "मेरा नाम है ..."
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.no_sound.2",
+      "en": "No sound comes. I have kept this mouth shut for too long.",
+      "hi": "आवाज़ नहीं निकलती। यह मुँह मैंने बहुत दिन बंद रखा है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_proof",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_porter",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.proof.1",
+      "en": "They want a proof. Her old token, the clay seal of Vidura's house.",
+      "hi": "उन्हें सबूत चाहिए। उसकी पुरानी निशानी, विदुर के घर की मिट्टी की मुहर।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.proof.2",
+      "en": "Yes. I have that.",
+      "hi": "हाँ। वह मेरे पास है।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.proof.3",
+      "en": "It goes in her bundle. They must all be asleep.",
+      "hi": "वह उसकी गठरी में जाएगी। सब सोई होनी चाहिए।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_wakes_lata",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_lata",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.wakes_lata.1",
+      "en": "Is it morning? I dreamed I wrote a whole letter.",
+      "hi": "सवेरा हो गया? मैंने सपना देखा, मैंने पूरी चिट्ठी लिखी।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_lata",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.wakes_lata.2",
+      "en": "Is something wrong?",
+      "hi": "कुछ हुआ है?"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "sleep",
+     "text": {
+      "key": "d.pn.wakes_lata.choice.sleep",
+      "en": "Nothing. I was only counting you. Sleep.",
+      "hi": "कुछ नहीं। मैं बस तुम्हें गिन रही थी। सो जाओ।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.woke",
+       "value": "lied"
+      }
+     ]
+    },
+    {
+     "id": "silent",
+     "text": {
+      "key": "d.pn.wakes_lata.choice.silent",
+      "en": "Say nothing. Draw the cloth over her.",
+      "hi": "कुछ मत कहो। उस पर चादर खींच दो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.woke",
+       "value": "silent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_wakes_manda",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_manda",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.wakes_manda.1",
+      "en": "The lamp is still lit. You did not forget.",
+      "hi": "दीया अब भी जल रहा है। आप भूलीं नहीं।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_manda",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.wakes_manda.2",
+      "en": "Is something wrong?",
+      "hi": "कुछ हुआ है?"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "sleep",
+     "text": {
+      "key": "d.pn.wakes_manda.choice.sleep",
+      "en": "Nothing. I was only counting you. Sleep.",
+      "hi": "कुछ नहीं। मैं बस तुम्हें गिन रही थी। सो जाओ।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.woke",
+       "value": "lied"
+      }
+     ]
+    },
+    {
+     "id": "silent",
+     "text": {
+      "key": "d.pn.wakes_manda.choice.silent",
+      "en": "Say nothing. Draw the cloth over her.",
+      "hi": "कुछ मत कहो। उस पर चादर खींच दो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.woke",
+       "value": "silent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_wakes_hema",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_hema",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.wakes_hema.1",
+      "en": "That was you. Nobody else walks like nothing at all.",
+      "hi": "आप ही थीं। और कोई इतना बेआवाज़ नहीं चलता।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_hema",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.wakes_hema.2",
+      "en": "Is something wrong?",
+      "hi": "कुछ हुआ है?"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "sleep",
+     "text": {
+      "key": "d.pn.wakes_hema.choice.sleep",
+      "en": "Nothing. I was only counting you. Sleep.",
+      "hi": "कुछ नहीं। मैं बस तुम्हें गिन रही थी। सो जाओ।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.woke",
+       "value": "lied"
+      }
+     ]
+    },
+    {
+     "id": "silent",
+     "text": {
+      "key": "d.pn.wakes_hema.choice.silent",
+      "en": "Say nothing. Draw the cloth over her.",
+      "hi": "कुछ मत कहो। उस पर चादर खींच दो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.woke",
+       "value": "silent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_go_lata",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_lata",
+     "mood": "amused",
+     "text": {
+      "key": "d.pn.go_lata.1",
+      "en": "They say I have a place in a great house! Did you do this for me?",
+      "hi": "कहते हैं मुझे बड़े घर में जगह मिली है! यह आपने मेरे लिए किया?"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_lata",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.go_lata.2",
+      "en": "I will write you a letter. My first one. You will read it?",
+      "hi": "मैं आपको चिट्ठी लिखूँगी। अपनी पहली। आप पढ़ेंगी न?"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "nothing",
+     "text": {
+      "key": "d.pn.go_lata.choice.nothing",
+      "en": "Say nothing.",
+      "hi": "कुछ मत कहो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.bye",
+       "value": "nothing"
+      }
+     ]
+    },
+    {
+     "id": "wage",
+     "text": {
+      "key": "d.pn.go_lata.choice.wage",
+      "en": "\"Her wages go to her mother. Every month. I will see to it.\"",
+      "hi": "\"इसका वेतन हर महीने इसकी माँ को जाएगा। मैं देखूँगी।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.bye",
+       "value": "wage"
+      },
+      {
+       "do": "add_nishka",
+       "amount": -10
+      }
+     ],
+     "requires": {
+      "type": "nishka_at_least",
+      "value": 10
+     }
+    },
+    {
+     "id": "word",
+     "text": {
+      "key": "d.pn.go_lata.choice.word",
+      "en": "\"Write only to me. Write it small.\"",
+      "hi": "\"सिर्फ़ मुझे लिखना। छोटे अक्षरों में।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.bye",
+       "value": "word"
+      }
+     ],
+     "requires": {
+      "type": "flag",
+      "flag": "pn.lata",
+      "equals": "taught"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_go_manda",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_manda",
+     "mood": "afraid",
+     "text": {
+      "key": "d.pn.go_manda.1",
+      "en": "So far away? Is there a lamp in that house?",
+      "hi": "इतनी दूर? उस घर में दीया जलता है?"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_manda",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.go_manda.2",
+      "en": "They found a seal in my things. It is not mine. Will you tell them?",
+      "hi": "मेरी चीज़ों में एक मुहर मिली। वह मेरी नहीं है। आप उन्हें बताएँगी?"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "nothing",
+     "text": {
+      "key": "d.pn.go_manda.choice.nothing",
+      "en": "Say nothing.",
+      "hi": "कुछ मत कहो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.bye",
+       "value": "nothing"
+      }
+     ]
+    },
+    {
+     "id": "wage",
+     "text": {
+      "key": "d.pn.go_manda.choice.wage",
+      "en": "\"Her wages go to her mother. Every month. I will see to it.\"",
+      "hi": "\"इसका वेतन हर महीने इसकी माँ को जाएगा। मैं देखूँगी।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.bye",
+       "value": "wage"
+      },
+      {
+       "do": "add_nishka",
+       "amount": -10
+      }
+     ],
+     "requires": {
+      "type": "nishka_at_least",
+      "value": 10
+     }
+    },
+    {
+     "id": "comb",
+     "text": {
+      "key": "d.pn.go_manda.choice.comb",
+      "en": "Give her the comb back.",
+      "hi": "उसकी कंघी लौटा दो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.bye",
+       "value": "comb"
+      }
+     ],
+     "requires": {
+      "type": "flag",
+      "flag": "pn.manda",
+      "equals": "kept"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_go_hema",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_hema",
+     "mood": "afraid",
+     "text": {
+      "key": "d.pn.go_hema.1",
+      "en": "They found a seal in my things. Somebody put it there.",
+      "hi": "मेरी चीज़ों में एक मुहर मिली। किसी ने रख दी।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_hema",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.go_hema.2",
+      "en": "I heard no step. And there is only one whose step I cannot hear.",
+      "hi": "मैंने कोई क़दम नहीं सुना। और सिर्फ़ एक ही है जिसका क़दम मैं नहीं सुन पाती।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "nothing",
+     "text": {
+      "key": "d.pn.go_hema.choice.nothing",
+      "en": "Say nothing.",
+      "hi": "कुछ मत कहो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.bye",
+       "value": "nothing"
+      }
+     ]
+    },
+    {
+     "id": "wage",
+     "text": {
+      "key": "d.pn.go_hema.choice.wage",
+      "en": "\"Her wages go to her mother. Every month. I will see to it.\"",
+      "hi": "\"इसका वेतन हर महीने इसकी माँ को जाएगा। मैं देखूँगी।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.bye",
+       "value": "wage"
+      },
+      {
+       "do": "add_nishka",
+       "amount": -10
+      }
+     ],
+     "requires": {
+      "type": "nishka_at_least",
+      "value": 10
+     }
+    },
+    {
+     "id": "eyes",
+     "text": {
+      "key": "d.pn.go_hema.choice.eyes",
+      "en": "Look at her. Let her see that it was you.",
+      "hi": "उसकी ओर देखो। उसे देखने दो कि तुम थीं।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.bye",
+       "value": "eyes"
+      }
+     ],
+     "requires": {
+      "type": "flag",
+      "flag": "pn.hema",
+      "equals": "promised"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_cart_st",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_steward",
+     "mood": "stern",
+     "text": {
+      "key": "d.pn.cart_st.1",
+      "en": "She will keep our accounts, and keep quiet. Get up on the cart.",
+      "hi": "यह हमारा हिसाब रखेगी, और चुप रहेगी। गाड़ी पर बैठो।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_cart_en",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_envoy",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.cart_en.1",
+      "en": "She will serve at table, and tell me what they say. Get up on the cart.",
+      "hi": "यह भोजन परोसेगी, और मुझे बताएगी कि वे क्या कहते हैं। गाड़ी पर बैठो।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_letter",
+   "kind": "cutscene",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_boy",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.letter.1",
+      "en": "Your letter to the singer Bhanu. He gave it back.",
+      "hi": "गायक भानु को आपकी चिट्ठी। उन्होंने लौटा दी।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.letter.2",
+      "en": "He did not open it.",
+      "hi": "उसने खोली भी नहीं।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_boy",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.letter.3",
+      "en": "He asked whose ring was on your hand.",
+      "hi": "उन्होंने पूछा कि आपके पास किसकी अँगूठी है।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.letter.4",
+      "en": "And what did you say?",
+      "hi": "और तुमने क्या कहा?"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_boy",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.letter.5",
+      "en": "Nothing. He knew.",
+      "hi": "कुछ नहीं। वे जानते थे।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_bhanu",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "urgent",
+     "text": {
+      "key": "d.pn.bhanu.1",
+      "en": "Bhanu! Wait.",
+      "hi": "भानु! रुको।"
+     }
+    },
+    {
+     "speaker": "npc_p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.bhanu.2",
+      "en": "No. I do not take this lane any more.",
+      "hi": "नहीं। अब मैं इस गली से नहीं जाता।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "let",
+     "text": {
+      "key": "d.pn.bhanu.choice.let",
+      "en": "Let him go.",
+      "hi": "उसे जाने दो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.bhanu",
+       "value": "let"
+      }
+     ]
+    },
+    {
+     "id": "call",
+     "text": {
+      "key": "d.pn.bhanu.choice.call",
+      "en": "\"We carried water together, once.\"",
+      "hi": "\"कभी हम साथ पानी ढोते थे।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.bhanu",
+       "value": "called"
+      }
+     ],
+     "then": "c_bhanu_2"
+    }
+   ]
+  },
+  {
+   "id": "c_bhanu_2",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "npc_p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.bhanu_2.1",
+      "en": "That girl carried water. Tell her I still look for her.",
+      "hi": "पानी तो वह लड़की ढोती थी। उससे कहना, मैं अब भी उसे ढूँढ़ता हूँ।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_uncle",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_uncle",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.uncle.1",
+      "en": "My brother's girl. Eleven mouths at home. She needs a place.",
+      "hi": "मेरे भाई की बेटी है। घर में ग्यारह खाने वाले। इसे काम चाहिए।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.uncle.2",
+      "en": "What can she do?",
+      "hi": "यह क्या कर सकती है?"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_uncle",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.uncle.3",
+      "en": "Nobody notices her. And she notices everything.",
+      "hi": "इस पर किसी का ध्यान नहीं जाता। और इसका ध्यान सब पर रहता है।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_girl",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.uncle.4",
+      "en": "The third board from the door is loose. You did not step on it.",
+      "hi": "दरवाज़े से तीसरा तख़्ता ढीला है। आपने उस पर पाँव नहीं रखा।"
+     }
+    },
+    {
+     "speaker": "npc_x_pn_uncle",
+     "mood": "neutral",
+     "text": {
+      "key": "d.pn.uncle.5",
+      "en": "What wage do you pay a listener?",
+      "hi": "सुनने वाली को आप क्या वेतन देती हैं?"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "wage",
+     "text": {
+      "key": "d.pn.uncle.choice.wage",
+      "en": "Two measures of rice a month, a mat, and a lamp.",
+      "hi": "महीने के दो माप चावल, एक चटाई और एक दीया।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.girl",
+       "value": "wage"
+      }
+     ]
+    },
+    {
+     "id": "name",
+     "text": {
+      "key": "d.pn.uncle.choice.name",
+      "en": "First her name. What are you called?",
+      "hi": "पहले इसका नाम। तुम्हें क्या कहते हैं?"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.girl",
+       "value": "name"
+      }
+     ],
+     "then": "c_girl_name"
+    },
+    {
+     "id": "home",
+     "text": {
+      "key": "d.pn.uncle.choice.home",
+      "en": "There is nothing for her here. Take her home.",
+      "hi": "यहाँ इसके लिए कुछ नहीं। इसे घर ले जाओ।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "pn.girl",
+       "value": "home"
+      }
+     ],
+     "then": "c_girl_home"
+    }
+   ]
+  },
+  {
+   "id": "c_girl_name",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_girl",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.girl_name.1",
+      "en": "Ketaki.",
+      "hi": "केतकी।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.girl_name.2",
+      "en": "Do not say it to anyone in this house again.",
+      "hi": "इस घर में इसे फिर किसी से मत कहना।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_girl_home",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_pn_uncle",
+     "mood": "stern",
+     "text": {
+      "key": "d.pn.girl_home.1",
+      "en": "Then I take her to the next house with a screen. There are three in this lane.",
+      "hi": "तो मैं इसे परदे वाले अगले घर ले जाता हूँ। इस गली में तीन हैं।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.girl_home.2",
+      "en": "... Leave her here.",
+      "hi": "... इसे यहीं छोड़ जाओ।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_cup",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "from_afar": true,
+   "lines": [
+    {
+     "speaker": "p_vasanti",
+     "mood": "sad",
+     "text": {
+      "key": "d.pn.cup.1",
+      "en": "She washes the cup. She does not look up. She hears me breathe.",
+      "hi": "वह प्याला धोती है। ऊपर नहीं देखती। वह मेरी साँस सुनती है।"
+     }
+    },
+    {
+     "speaker": "p_vasanti",
+     "mood": "calm",
+     "text": {
+      "key": "d.pn.cup.2",
+      "en": "That is how I stood. That is exactly how I stood.",
+      "hi": "मैं ऐसे ही खड़ी होती थी। बिल्कुल ऐसे ही।"
+     }
+    }
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "id": "the_ring",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.ring",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.lata",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.manda",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.hema",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.hema_heard",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.buyer",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.own",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.sold",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.woke",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.bye",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.bhanu",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.girl",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.caught_w",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.caught_e",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.caught_c",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.all_out",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.out_steward",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.out_envoy",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.out_merchant",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.clean",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.paid",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.wrong",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.night_seen",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 18.4
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_porter_door"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_ring",
+     "model": "gold_ring",
+     "location": "loc_pn_ring"
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    },
+    {
+     "do": "play_cutscene",
+     "conversation": "c_ring"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_porter",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.pn.o.hear_porter",
+      "en": "Hear the door keeper.",
+      "hi": "द्वारपाल की बात सुनिए।"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_ring",
+      "start_at": "loc_pn_door",
+      "start_near_m": 12
+     }
+    },
+    {
+     "id": "take_ring",
+     "type": "collect",
+     "hud": {
+      "key": "m.pn.o.take_ring",
+      "en": "Take Kanaka's ring from his chair.",
+      "hi": "कनक की कुर्सी से उसकी अँगूठी उठाइए।"
+     },
+     "target": "obj_ring",
+     "count": 1,
+     "location": "loc_pn_ring",
+     "radius_m": 2
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_cords"
+  },
+  {
+   "id": "the_cords",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_time",
+     "hour": 18.6
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_porter"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cord_potter",
+     "if": {
+      "type": "flag",
+      "flag": "ch05.sold_to_kanaka",
+      "equals": true
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cord_cup",
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "ch05.sold_to_kanaka",
+        "equals": true
+       }
+      ]
+     }
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "cord_1",
+     "type": "go_to",
+     "hud": {
+      "key": "m.pn.o.cord_1",
+      "en": "Find your own cord on the wall.",
+      "hi": "दीवार पर अपनी डोरी ढूँढ़िए।"
+     },
+     "location": "loc_pn_cord_1",
+     "radius_m": 1.3
+    },
+    {
+     "id": "cord_2",
+     "type": "go_to",
+     "hud": {
+      "key": "m.pn.o.cord_2",
+      "en": "Find the next knot.",
+      "hi": "अगली गाँठ देखिए।"
+     },
+     "location": "loc_pn_cord_2",
+     "radius_m": 1.3,
+     "params": {
+      "after": "cord_1"
+     }
+    },
+    {
+     "id": "cord_3",
+     "type": "go_to",
+     "hud": {
+      "key": "m.pn.o.cord_3",
+      "en": "Find the last knot.",
+      "hi": "आख़िरी गाँठ देखिए।"
+     },
+     "location": "loc_pn_cord_3",
+     "radius_m": 1.3,
+     "params": {
+      "after": "cord_2"
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_chair"
+  },
+  {
+   "id": "the_chair",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_porter"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cord_gold",
+     "if": {
+      "type": "any",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "ch14.hg_gold",
+        "equals": "skimmed"
+       },
+       {
+        "type": "flag",
+        "flag": "ch06.gold_skimmed",
+        "equals": true
+       },
+       {
+        "type": "flag",
+        "flag": "ch18.og_gifts",
+        "equals": "pocket"
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cord_price",
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "any",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "ch14.hg_gold",
+          "equals": "skimmed"
+         },
+         {
+          "type": "flag",
+          "flag": "ch06.gold_skimmed",
+          "equals": true
+         },
+         {
+          "type": "flag",
+          "flag": "ch18.og_gifts",
+          "equals": "pocket"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cord_lie",
+     "if": {
+      "type": "any",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "ch13.km_adhiratha",
+        "equals": "lied"
+       },
+       {
+        "type": "flag",
+        "flag": "ch11.gp_vidura",
+        "equals": "lied"
+       },
+       {
+        "type": "flag",
+        "flag": "ch13.km_adhiratha",
+        "equals": "paid"
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cord_silent",
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "any",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "ch13.km_adhiratha",
+          "equals": "lied"
+         },
+         {
+          "type": "flag",
+          "flag": "ch11.gp_vidura",
+          "equals": "lied"
+         },
+         {
+          "type": "flag",
+          "flag": "ch13.km_adhiratha",
+          "equals": "paid"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_chair"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "ring_choice",
+     "type": "choose",
+     "hud": {
+      "key": "m.pn.o.ring_choice",
+      "en": "What do you do with the ring?",
+      "hi": "अँगूठी का क्या करेंगी?"
+     },
+     "params": {
+      "conversation": "c_chair",
+      "start_at": "loc_pn_chair",
+      "start_near_m": 12
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "three_girls"
+  },
+  {
+   "id": "three_girls",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_time",
+     "hour": 18.8
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_porter"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lata",
+     "npc": "npc_x_pn_lata",
+     "model": "maid_young",
+     "location": "loc_pn_mat_1"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "manda",
+     "npc": "npc_x_pn_manda",
+     "model": "maid",
+     "location": "loc_pn_mat_2"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hema",
+     "npc": "npc_x_pn_hema",
+     "model": "village_girl",
+     "location": "loc_pn_mat_3"
+    },
+    {
+     "do": "perform",
+     "id": "lata",
+     "act": "read_scroll",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "manda",
+     "act": "tend",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "hema",
+     "act": "listen",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_girls"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "talk_lata",
+     "type": "talk_to",
+     "hud": {
+      "key": "m.pn.o.talk_lata",
+      "en": "Talk to the three girls: Lata.",
+      "hi": "तीनों लड़कियों से बात कीजिए: लता।"
+     },
+     "target": "lata",
+     "params": {
+      "conversation": "c_lata",
+      "start_at": "loc_pn_chair",
+      "start_near_m": 14
+     }
+    },
+    {
+     "id": "talk_manda",
+     "type": "talk_to",
+     "hud": {
+      "key": "m.pn.o.talk_manda",
+      "en": "Talk to the three girls: Manda.",
+      "hi": "तीनों लड़कियों से बात कीजिए: मंदा।"
+     },
+     "target": "manda",
+     "params": {
+      "conversation": "c_manda",
+      "after": "talk_lata"
+     }
+    },
+    {
+     "id": "talk_hema",
+     "type": "talk_to",
+     "hud": {
+      "key": "m.pn.o.talk_hema",
+      "en": "Talk to the three girls: Hema.",
+      "hi": "तीनों लड़कियों से बात कीजिए: हेमा।"
+     },
+     "target": "hema",
+     "params": {
+      "conversation": "c_hema",
+      "after": "talk_manda"
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_dare"
+  },
+  {
+   "id": "the_dare",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.hema_heard",
+     "value": false
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hema",
+     "npc": "npc_x_pn_hema",
+     "model": "village_girl",
+     "location": "loc_pn_hema_sits",
+     "faces": "loc_pn_w_mid"
+    },
+    {
+     "do": "perform",
+     "id": "hema",
+     "act": "listen",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lata",
+     "npc": "npc_x_pn_lata",
+     "model": "maid_young",
+     "location": "loc_pn_mat_1"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "manda",
+     "npc": "npc_x_pn_manda",
+     "model": "maid",
+     "location": "loc_pn_mat_2"
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_dare"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "past_hema",
+     "type": "reach_unseen",
+     "hud": {
+      "key": "m.pn.o.past_hema",
+      "en": "Creep to Hema. Keep off the loose board.",
+      "hi": "झुककर हेमा तक जाइए। ढीले तख़्ते से बचिए।"
+     },
+     "location": "loc_pn_hema_near",
+     "radius_m": 1.5,
+     "params": {
+      "start_at": "loc_pn_door",
+      "start_near_m": 4,
+      "watchers": [
+       "hema"
+      ],
+      "sight_m": 9,
+      "detect_meter_s": 2.6,
+      "seen_flag": "pn.hema_heard",
+      "board": {
+       "at": "loc_pn_board",
+       "m": 0.7,
+       "flag": "pn.hema_heard"
+      }
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": [
+    {
+     "if": {
+      "type": "flag",
+      "flag": "pn.hema_heard",
+      "equals": true
+     },
+     "goto": "the_dare_lost"
+    },
+    {
+     "goto": "the_dare_won"
+    }
+   ]
+  },
+  {
+   "id": "the_dare_won",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hema",
+     "npc": "npc_x_pn_hema",
+     "model": "village_girl",
+     "location": "loc_pn_hema_sits"
+    },
+    {
+     "do": "perform",
+     "id": "hema",
+     "act": "cheer",
+     "seconds": 3
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lata",
+     "npc": "npc_x_pn_lata",
+     "model": "maid_young",
+     "location": "loc_pn_mat_1"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "manda",
+     "npc": "npc_x_pn_manda",
+     "model": "maid",
+     "location": "loc_pn_mat_2"
+    },
+    {
+     "do": "play_cutscene",
+     "conversation": "c_dare_won"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "dare_won",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.pn.o.dare_won",
+      "en": "Hear Hema.",
+      "hi": "हेमा की बात सुनिए।"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_dare_won",
+      "start_at": "loc_pn_hema_near",
+      "start_near_m": 6
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_name"
+  },
+  {
+   "id": "the_dare_lost",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hema",
+     "npc": "npc_x_pn_hema",
+     "model": "village_girl",
+     "location": "loc_pn_hema_sits"
+    },
+    {
+     "do": "perform",
+     "id": "hema",
+     "act": "laugh",
+     "seconds": 3
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lata",
+     "npc": "npc_x_pn_lata",
+     "model": "maid_young",
+     "location": "loc_pn_mat_1"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "manda",
+     "npc": "npc_x_pn_manda",
+     "model": "maid",
+     "location": "loc_pn_mat_2"
+    },
+    {
+     "do": "play_cutscene",
+     "conversation": "c_dare_lost"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "dare_lost",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.pn.o.dare_lost",
+      "en": "Hear Hema.",
+      "hi": "हेमा की बात सुनिए।"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_dare_lost",
+      "start_at": "loc_pn_hema_near",
+      "start_near_m": 6
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_name"
+  },
+  {
+   "id": "the_name",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_time",
+     "hour": 19.6
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_porter"
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 6
+    },
+    {
+     "do": "play_cutscene",
+     "conversation": "c_three"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_three",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.pn.o.hear_three",
+      "en": "The door keeper has news.",
+      "hi": "द्वारपाल ख़बर लाया है।"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_three",
+      "start_at": "loc_pn_chair",
+      "start_near_m": 6
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "first_ear"
+  },
+  {
+   "id": "first_ear",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.caught_w",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 20
+    },
+    {
+     "do": "spawn_npc",
+     "id": "torchman",
+     "npc": "npc_x_pn_torchman",
+     "model": "soldier_torch",
+     "location": "loc_pn_torch_w"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_cart_w",
+     "model": "ox_cart_covered",
+     "location": "loc_pn_cart_w"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_ear_st",
+     "faces": "loc_pn_ear_cl"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "clerk",
+     "npc": "npc_x_pn_clerk",
+     "model": "tally_clerk",
+     "location": "loc_pn_ear_cl",
+     "faces": "loc_pn_ear_st"
+    },
+    {
+     "do": "perform",
+     "id": "steward",
+     "act": "talk",
+     "target": "clerk",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "clerk",
+     "act": "nod",
+     "target": "steward",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "creep_west",
+     "type": "reach_unseen",
+     "hud": {
+      "key": "m.pn.o.creep_west",
+      "en": "The steward: creep behind the cart, past the torch.",
+      "hi": "भंडारी: मशाल से बचकर गाड़ी के पीछे जाइए।"
+     },
+     "location": "loc_pn_hide_w",
+     "radius_m": 1.5,
+     "params": {
+      "start_at": "loc_pn_west_in",
+      "start_near_m": 4,
+      "watchers": [
+       "torchman"
+      ],
+      "sight_m": 10,
+      "detect_meter_s": 2.0,
+      "seen_flag": "pn.caught_w",
+      "comes_and_goes": {
+       "who": "torchman",
+       "at": "loc_pn_torch_w",
+       "to": "loc_pn_torch_w_far",
+       "gone_s": 11,
+       "stay_s": 5
+      }
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "first_words",
+   "fail": [
+    {
+     "id": "seen_w",
+     "when": {
+      "type": "flag",
+      "flag": "pn.caught_w",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.pn.f.seen_w",
+      "en": "The torch found you. The steward went home.",
+      "hi": "मशाल ने आपको देख लिया। भंडारी घर चला गया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "first_words",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.caught_w",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 20
+    },
+    {
+     "do": "spawn_npc",
+     "id": "torchman",
+     "npc": "npc_x_pn_torchman",
+     "model": "soldier_torch",
+     "location": "loc_pn_torch_w"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_cart_w",
+     "model": "ox_cart_covered",
+     "location": "loc_pn_cart_w"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_ear_st",
+     "faces": "loc_pn_ear_cl"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "clerk",
+     "npc": "npc_x_pn_clerk",
+     "model": "tally_clerk",
+     "location": "loc_pn_ear_cl",
+     "faces": "loc_pn_ear_st"
+    },
+    {
+     "do": "perform",
+     "id": "steward",
+     "act": "talk",
+     "target": "clerk",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "clerk",
+     "act": "listen",
+     "target": "steward",
+     "loop": true
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_ear_w"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_west",
+     "type": "wait",
+     "hud": {
+      "key": "m.pn.o.hear_west",
+      "en": "Listen. Keep still while the eye is open.",
+      "hi": "सुनिए। जब तक आँख खुली है, हिलिए मत।"
+     },
+     "location": "loc_pn_hide_w",
+     "radius_m": 4,
+     "time_limit_s": 15,
+     "params": {
+      "hands": "hush",
+      "watch": "steward",
+      "hands_fail_flag": "pn.caught_w",
+      "hands_misses": 3,
+      "start_at": "loc_pn_hide_w",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "second_ear",
+   "fail": [
+    {
+     "id": "seen_w2",
+     "when": {
+      "type": "flag",
+      "flag": "pn.caught_w",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.pn.f.seen_w2",
+      "en": "They heard you behind the cart.",
+      "hi": "गाड़ी के पीछे उन्होंने आपकी आहट सुन ली।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "second_ear",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.caught_e",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 20.3
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_ear_en",
+     "faces": "loc_pn_ear_ri"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "rider",
+     "npc": "npc_x_pn_rider",
+     "model": "guard",
+     "location": "loc_pn_ear_ri",
+     "faces": "loc_pn_ear_en"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_trough",
+     "model": "water_jar",
+     "location": "loc_pn_pour"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_jar",
+     "model": "water_jar",
+     "location": "loc_pn_jar"
+    },
+    {
+     "do": "perform",
+     "id": "envoy",
+     "act": "talk",
+     "target": "rider",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "rider",
+     "act": "nod",
+     "target": "envoy",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "take_jar",
+     "type": "collect",
+     "hud": {
+      "key": "m.pn.o.take_jar",
+      "en": "The lady: take the jar, like a servant.",
+      "hi": "महिला: दासी की तरह घड़ा उठाइए।"
+     },
+     "target": "obj_jar",
+     "count": 1,
+     "location": "loc_pn_jar",
+     "radius_m": 2,
+     "params": {
+      "start_at": "loc_pn_east_in",
+      "start_near_m": 5
+     }
+    },
+    {
+     "id": "carry_jar",
+     "type": "deliver",
+     "hud": {
+      "key": "m.pn.o.carry_jar",
+      "en": "Carry it past them. Walk, do not run.",
+      "hi": "उनके पास से ले जाइए। चलिए, दौड़िए मत।"
+     },
+     "target": "obj_jar",
+     "location": "loc_pn_pour_at",
+     "radius_m": 1.5,
+     "params": {
+      "after": "take_jar",
+      "walk_only": true,
+      "servant": {
+       "who": [
+        "envoy",
+        "rider"
+       ],
+       "m": 12,
+       "flag": "pn.caught_e"
+      }
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "second_words",
+   "fail": [
+    {
+     "id": "seen_e",
+     "when": {
+      "type": "flag",
+      "flag": "pn.caught_e",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.pn.f.seen_e",
+      "en": "A servant who runs is looked at. They fell silent.",
+      "hi": "दौड़ती दासी पर नज़र जाती है। वे चुप हो गए।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "second_words",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.caught_e",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 20.3
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_ear_en",
+     "faces": "loc_pn_ear_ri"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "rider",
+     "npc": "npc_x_pn_rider",
+     "model": "guard",
+     "location": "loc_pn_ear_ri",
+     "faces": "loc_pn_ear_en"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_trough",
+     "model": "water_jar",
+     "location": "loc_pn_pour"
+    },
+    {
+     "do": "perform",
+     "id": "envoy",
+     "act": "talk",
+     "target": "rider",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "rider",
+     "act": "listen",
+     "target": "envoy",
+     "loop": true
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_ear_e"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "pour",
+     "type": "wait",
+     "hud": {
+      "key": "m.pn.o.pour",
+      "en": "Pour the water slowly and listen.",
+      "hi": "धीरे-धीरे पानी उँडेलिए और सुनिए।"
+     },
+     "location": "loc_pn_pour_at",
+     "radius_m": 4,
+     "time_limit_s": 15,
+     "params": {
+      "hands": "steady",
+      "watch": "envoy",
+      "hands_fail_flag": "pn.caught_e",
+      "hands_misses": 3,
+      "start_at": "loc_pn_pour_at",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "third_ear",
+   "fail": [
+    {
+     "id": "seen_e2",
+     "when": {
+      "type": "flag",
+      "flag": "pn.caught_e",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.pn.f.seen_e2",
+      "en": "You spilled the water. They looked at you and fell silent.",
+      "hi": "पानी छलक गया। उन्होंने आपको देखा और चुप हो गए।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "third_ear",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.caught_c",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 20.6
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_cart_n",
+     "model": "cart_merchant_covered",
+     "location": "loc_pn_cart_n"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "driver",
+     "npc": "npc_x_pn_driver",
+     "model": "suta_driver",
+     "location": "loc_pn_driver"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_chest",
+     "model": "chest",
+     "location": "loc_pn_chest"
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "to_chest",
+     "type": "reach_unseen",
+     "hud": {
+      "key": "m.pn.o.to_chest",
+      "en": "The merchant: creep to his money chest.",
+      "hi": "व्यापारी: झुककर उसके संदूक तक जाइए।"
+     },
+     "target": "obj_chest",
+     "location": "loc_pn_chest_at",
+     "radius_m": 1.5,
+     "params": {
+      "start_at": "loc_pn_yard_in",
+      "start_near_m": 4,
+      "watchers": [
+       "driver"
+      ],
+      "sight_m": 11,
+      "detect_meter_s": 1.9,
+      "seen_flag": "pn.caught_c",
+      "comes_and_goes": {
+       "who": "driver",
+       "at": "loc_pn_driver",
+       "to": "loc_pn_driver_far",
+       "gone_s": 13,
+       "stay_s": 5
+      }
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_stones",
+   "fail": [
+    {
+     "id": "seen_c",
+     "when": {
+      "type": "flag",
+      "flag": "pn.caught_c",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.pn.f.seen_c",
+      "en": "The driver saw you. The chest is shut now.",
+      "hi": "गाड़ीवान ने देख लिया। अब संदूक बंद है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_stones",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_time",
+     "hour": 20.6
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_cart_n",
+     "model": "cart_merchant_covered",
+     "location": "loc_pn_cart_n"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_chest",
+     "model": "chest",
+     "location": "loc_pn_chest"
+    },
+    {
+     "do": "set_music",
+     "value": "tension",
+     "sting": "swell"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_stones"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "open_chest",
+     "type": "wait",
+     "hud": {
+      "key": "m.pn.o.open_chest",
+      "en": "Lift the lid. Slowly.",
+      "hi": "ढक्कन उठाइए। धीरे से।"
+     },
+     "location": "loc_pn_chest_at",
+     "radius_m": 4,
+     "time_limit_s": 9,
+     "params": {
+      "hands": "steady",
+      "start_at": "loc_pn_chest_at",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_holes"
+  },
+  {
+   "id": "the_holes",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_time",
+     "hour": 21.2
+    },
+    {
+     "do": "spawn_npc",
+     "id": "merchant",
+     "npc": "npc_x_pn_merchant",
+     "model": "merchant_fat",
+     "location": "loc_pn_g_west",
+     "faces": "loc_pn_w_west"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_g_mid",
+     "faces": "loc_pn_w_mid"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_g_east",
+     "faces": "loc_pn_w_east"
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.wrong",
+     "value": 0
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_holes"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "read_them",
+     "type": "minigame",
+     "hud": {
+      "key": "m.pn.o.read_them",
+      "en": "Look through each window. Judge what they say.",
+      "hi": "हर खिड़की से देखिए। परखिए, वे क्या कहते हैं।"
+     },
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {
+      "panel": "tells",
+      "guests": [
+       {
+        "who": "steward",
+        "at": "loc_pn_w_mid",
+        "name": {
+         "key": "m.pn.p.t.0.name",
+         "en": "Steward",
+         "hi": "भंडारी"
+        },
+        "sign": {
+         "act": "think",
+         "t": {
+          "key": "m.pn.p.t.0.sign.t",
+          "en": "He strokes his beard.",
+          "hi": "वह दाढ़ी सहलाता है।"
+         }
+        },
+        "honest": {
+         "act": "stately",
+         "t": {
+          "key": "m.pn.p.t.0.honest.t",
+          "en": "His hands are still.",
+          "hi": "उसके हाथ शांत हैं।"
+         }
+        },
+        "says": [
+         {
+          "t": {
+           "key": "m.pn.p.t.0.says.0.t",
+           "en": "My lord gives thirty. There is no more.",
+           "hi": "मेरे स्वामी तीस देंगे। और कुछ नहीं।"
+          },
+          "lie": true,
+          "why": {
+           "key": "m.pn.p.t.0.says.0.why",
+           "en": "He has a hundred and ninety. And his hand was at his beard.",
+           "hi": "उसके पास एक सौ नब्बे हैं। और हाथ दाढ़ी पर था।"
+          }
+         },
+         {
+          "t": {
+           "key": "m.pn.p.t.0.says.1.t",
+           "en": "I came with one clerk.",
+           "hi": "मैं एक ही मुनीम के साथ आया हूँ।"
+          },
+          "lie": false,
+          "why": {
+           "key": "m.pn.p.t.0.says.1.why",
+           "en": "You saw the clerk. His hands did not move.",
+           "hi": "मुनीम को आपने देखा। उसके हाथ नहीं हिले।"
+          }
+         }
+        ]
+       },
+       {
+        "who": "envoy",
+        "at": "loc_pn_w_east",
+        "name": {
+         "key": "m.pn.p.t.1.name",
+         "en": "Lady of Gandhara",
+         "hi": "गांधार की महिला"
+        },
+        "sign": {
+         "act": "laugh",
+         "t": {
+          "key": "m.pn.p.t.1.sign.t",
+          "en": "She laughs before she speaks.",
+          "hi": "वह बोलने से पहले हँसती है।"
+         }
+        },
+        "honest": {
+         "act": "nod",
+         "t": {
+          "key": "m.pn.p.t.1.honest.t",
+          "en": "She leans close to the screen.",
+          "hi": "वह परदे के पास झुकती है।"
+         }
+        },
+        "says": [
+         {
+          "t": {
+           "key": "m.pn.p.t.1.says.0.t",
+           "en": "I have time. A week, a month!",
+           "hi": "मेरे पास समय है। सप्ताह, महीना!"
+          },
+          "lie": true,
+          "why": {
+           "key": "m.pn.p.t.1.says.0.why",
+           "en": "She needs it before sunrise. She laughed first.",
+           "hi": "उसे सूर्योदय से पहले चाहिए। वह पहले हँसी।"
+          }
+         },
+         {
+          "t": {
+           "key": "m.pn.p.t.1.says.1.t",
+           "en": "My house is waiting for this name.",
+           "hi": "मेरा घराना इस नाम की राह देख रहा है।"
+          },
+          "lie": false,
+          "why": {
+           "key": "m.pn.p.t.1.says.1.why",
+           "en": "True. And she did not laugh.",
+           "hi": "सच है। और वह हँसी नहीं।"
+          }
+         }
+        ]
+       },
+       {
+        "who": "merchant",
+        "at": "loc_pn_w_west",
+        "name": {
+         "key": "m.pn.p.t.2.name",
+         "en": "Merchant",
+         "hi": "व्यापारी"
+        },
+        "sign": {
+         "act": "vow",
+         "t": {
+          "key": "m.pn.p.t.2.sign.t",
+          "en": "He swears by his sons.",
+          "hi": "वह बेटों की क़सम खाता है।"
+         }
+        },
+        "honest": {
+         "act": "attend",
+         "t": {
+          "key": "m.pn.p.t.2.honest.t",
+          "en": "He wipes his neck.",
+          "hi": "वह गर्दन पोंछता है।"
+         }
+        },
+        "says": [
+         {
+          "t": {
+           "key": "m.pn.p.t.2.says.0.t",
+           "en": "My chest is full of gold!",
+           "hi": "मेरा संदूक सोने से भरा है!"
+          },
+          "lie": true,
+          "why": {
+           "key": "m.pn.p.t.2.says.0.why",
+           "en": "River stones. He swears when he lies.",
+           "hi": "नदी के पत्थर। झूठ पर वह क़सम खाता है।"
+          }
+         },
+         {
+          "t": {
+           "key": "m.pn.p.t.2.says.1.t",
+           "en": "I have not eaten since noon.",
+           "hi": "मैंने दोपहर से कुछ नहीं खाया।"
+          },
+          "lie": false,
+          "why": {
+           "key": "m.pn.p.t.2.says.1.why",
+           "en": "That is true. Nobody swears about hunger.",
+           "hi": "यह सच है। भूख की कोई क़सम नहीं खाता।"
+          }
+         }
+        ]
+       }
+      ],
+      "wrong_flag": "pn.wrong",
+      "start_at": "loc_pn_chair",
+      "start_near_m": 12
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_bids"
+  },
+  {
+   "id": "the_bids",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_time",
+     "hour": 21.6
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.all_out",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.out_steward",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.out_envoy",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.out_merchant",
+     "value": false
+    },
+    {
+     "do": "spawn_npc",
+     "id": "merchant",
+     "npc": "npc_x_pn_merchant",
+     "model": "merchant_fat",
+     "location": "loc_pn_g_west",
+     "faces": "loc_pn_w_west"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_g_mid",
+     "faces": "loc_pn_w_mid"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_g_east",
+     "faces": "loc_pn_w_east"
+    },
+    {
+     "do": "set_music",
+     "value": "chase"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_bids"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "play_them",
+     "type": "minigame",
+     "hud": {
+      "key": "m.pn.o.play_them",
+      "en": "Drive the price up. Keep two lamps burning.",
+      "hi": "दाम बढ़ाइए। दो दीये जलते रहें।"
+     },
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {
+      "panel": "bids",
+      "guests": [
+       {
+        "who": "merchant",
+        "at": "loc_pn_w_west",
+        "name": {
+         "key": "m.pn.p.b.0.name",
+         "en": "Merchant",
+         "hi": "व्यापारी"
+        },
+        "sign": {
+         "act": "vow",
+         "t": {
+          "key": "m.pn.p.b.0.sign.t",
+          "en": "He swears by his sons.",
+          "hi": "वह बेटों की क़सम खाता है।"
+         }
+        },
+        "honest": {
+         "act": "attend",
+         "t": {
+          "key": "m.pn.p.b.0.honest.t",
+          "en": "He wipes his neck.",
+          "hi": "वह गर्दन पोंछता है।"
+         }
+        },
+        "says": [
+         {
+          "t": {
+           "key": "m.pn.p.b.0.says.0.t",
+           "en": "I pay in gold, tonight!",
+           "hi": "मैं आज ही सोना दूँगा!"
+          },
+          "lie": true
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.0.says.1.t",
+           "en": "I want to sell the name again.",
+           "hi": "मैं यह नाम आगे बेचूँगा।"
+          },
+          "lie": false
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.0.says.2.t",
+           "en": "The king himself sent me.",
+           "hi": "मुझे स्वयं राजा ने भेजा है।"
+          },
+          "lie": true
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.0.says.3.t",
+           "en": "I go higher. I must have it.",
+           "hi": "मैं दाम बढ़ाता हूँ। मुझे चाहिए।"
+          },
+          "lie": false
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.0.says.4.t",
+           "en": "I know the name already.",
+           "hi": "नाम तो मैं जानता हूँ।"
+          },
+          "lie": true
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.0.says.5.t",
+           "en": "My cart stands behind the house.",
+           "hi": "मेरी गाड़ी घर के पीछे खड़ी है।"
+          },
+          "lie": false
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.0.says.6.t",
+           "en": "The lady has gone home.",
+           "hi": "वह महिला घर चली गई।"
+          },
+          "lie": true
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.0.says.7.t",
+           "en": "I do not like this house.",
+           "hi": "मुझे यह घर पसंद नहीं।"
+          },
+          "lie": false
+         }
+        ],
+        "purse": 9999,
+        "stones": true
+       },
+       {
+        "who": "steward",
+        "at": "loc_pn_w_mid",
+        "name": {
+         "key": "m.pn.p.b.1.name",
+         "en": "Steward",
+         "hi": "भंडारी"
+        },
+        "sign": {
+         "act": "think",
+         "t": {
+          "key": "m.pn.p.b.1.sign.t",
+          "en": "He strokes his beard.",
+          "hi": "वह दाढ़ी सहलाता है।"
+         }
+        },
+        "honest": {
+         "act": "stately",
+         "t": {
+          "key": "m.pn.p.b.1.honest.t",
+          "en": "His hands are still.",
+          "hi": "उसके हाथ शांत हैं।"
+         }
+        },
+        "says": [
+         {
+          "t": {
+           "key": "m.pn.p.b.1.says.0.t",
+           "en": "That was my last price.",
+           "hi": "यह मेरा आख़िरी दाम था।"
+          },
+          "lie": true
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.1.says.1.t",
+           "en": "My lord fears what she heard.",
+           "hi": "मेरे स्वामी डरते हैं, उसने क्या सुना।"
+          },
+          "lie": false
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.1.says.2.t",
+           "en": "We can find her without you.",
+           "hi": "हम उसे आपके बिना खोज लेंगे।"
+          },
+          "lie": true
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.1.says.3.t",
+           "en": "I may go a little higher.",
+           "hi": "मैं थोड़ा और दे सकता हूँ।"
+          },
+          "lie": false
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.1.says.4.t",
+           "en": "I do not care who buys.",
+           "hi": "कोई भी ख़रीदे, मुझे क्या।"
+          },
+          "lie": true
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.1.says.5.t",
+           "en": "I will not leave without it.",
+           "hi": "मैं इसे लिए बिना नहीं जाऊँगा।"
+          },
+          "lie": false
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.1.says.6.t",
+           "en": "My lord has forgotten this matter.",
+           "hi": "मेरे स्वामी यह बात भूल चुके हैं।"
+          },
+          "lie": true
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.1.says.7.t",
+           "en": "The gold is here, in this house.",
+           "hi": "सोना यहीं है, इसी घर में।"
+          },
+          "lie": false
+         }
+        ],
+        "purse": 190
+       },
+       {
+        "who": "envoy",
+        "at": "loc_pn_w_east",
+        "name": {
+         "key": "m.pn.p.b.2.name",
+         "en": "Lady of Gandhara",
+         "hi": "गांधार की महिला"
+        },
+        "sign": {
+         "act": "laugh",
+         "t": {
+          "key": "m.pn.p.b.2.sign.t",
+          "en": "She laughs before she speaks.",
+          "hi": "वह बोलने से पहले हँसती है।"
+         }
+        },
+        "honest": {
+         "act": "nod",
+         "t": {
+          "key": "m.pn.p.b.2.honest.t",
+          "en": "She leans close to the screen.",
+          "hi": "वह परदे के पास झुकती है।"
+         }
+        },
+        "says": [
+         {
+          "t": {
+           "key": "m.pn.p.b.2.says.0.t",
+           "en": "I can come back tomorrow.",
+           "hi": "मैं कल फिर आ सकती हूँ।"
+          },
+          "lie": true
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.2.says.1.t",
+           "en": "My horses are saddled.",
+           "hi": "मेरे घोड़े कसे खड़े हैं।"
+          },
+          "lie": false
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.2.says.2.t",
+           "en": "I have no more gold with me.",
+           "hi": "मेरे पास और सोना नहीं।"
+          },
+          "lie": true
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.2.says.3.t",
+           "en": "I want her ears, not her life.",
+           "hi": "मुझे उसके कान चाहिए, प्राण नहीं।"
+          },
+          "lie": false
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.2.says.4.t",
+           "en": "It is only a game to me.",
+           "hi": "मेरे लिए यह बस खेल है।"
+          },
+          "lie": true
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.2.says.5.t",
+           "en": "I go higher.",
+           "hi": "मैं दाम बढ़ाती हूँ।"
+          },
+          "lie": false
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.2.says.6.t",
+           "en": "The steward offered me half.",
+           "hi": "भंडारी ने मुझे आधा देने को कहा।"
+          },
+          "lie": true
+         },
+         {
+          "t": {
+           "key": "m.pn.p.b.2.says.7.t",
+           "en": "I must ride before it is light.",
+           "hi": "उजाला होने से पहले मुझे जाना है।"
+          },
+          "lie": false
+         }
+        ],
+        "purse": 200
+       }
+      ],
+      "goal": [
+       90,
+       120,
+       140
+      ],
+      "lamp_s": [
+       72,
+       50,
+       40
+      ],
+      "step": [
+       9,
+       8,
+       8
+      ],
+      "out_flag": "pn.out_",
+      "clean_flag": "pn.clean",
+      "paid_flag": "pn.paid",
+      "lost_flag": "pn.all_out",
+      "start_at": "loc_pn_w_mid",
+      "start_near_m": 8
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_close",
+   "fail": [
+    {
+     "id": "all_out",
+     "when": {
+      "type": "flag",
+      "flag": "pn.all_out",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.pn.f.all_out",
+      "en": "Two guests went home. Nobody buys alone.",
+      "hi": "दो मेहमान चले गए। अकेला कोई नहीं ख़रीदता।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_close",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.buyer",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.cheated",
+     "value": false
+    },
+    {
+     "do": "spawn_npc",
+     "id": "merchant",
+     "npc": "npc_x_pn_merchant",
+     "model": "merchant_fat",
+     "location": "loc_pn_g_west",
+     "faces": "loc_pn_w_west",
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "pn.out_merchant",
+        "equals": true
+       }
+      ]
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_g_mid",
+     "faces": "loc_pn_w_mid",
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "pn.out_steward",
+        "equals": true
+       }
+      ]
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_g_east",
+     "faces": "loc_pn_w_east",
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "pn.out_envoy",
+        "equals": true
+       }
+      ]
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_porter"
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 8
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_close"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "sell_to",
+     "type": "choose",
+     "hud": {
+      "key": "m.pn.o.sell_to",
+      "en": "Who gets the name?",
+      "hi": "नाम किसे मिलेगा?"
+     },
+     "params": {
+      "conversation": "c_close",
+      "start_at": "loc_pn_chair",
+      "start_near_m": 12
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": [
+    {
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "merchant"
+     },
+     "goto": "the_cheat"
+    },
+    {
+     "goto": "whose_name"
+    }
+   ]
+  },
+  {
+   "id": "the_cheat",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_chest",
+     "model": "chest",
+     "location": "loc_pn_chest_in"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_porter"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cheated"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "see_stones",
+     "type": "wait",
+     "hud": {
+      "key": "m.pn.o.see_stones",
+      "en": "Open his chest.",
+      "hi": "उसका संदूक खोलिए।"
+     },
+     "location": "loc_pn_chair",
+     "radius_m": 12,
+     "time_limit_s": 6,
+     "params": {
+      "hands": "steady"
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_close_again"
+  },
+  {
+   "id": "the_close_again",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "set_flag",
+     "flag": "pn.cheated",
+     "value": true
+    }
+   ],
+   "objectives": [
+    {
+     "id": "lost_all",
+     "type": "wait",
+     "hud": {
+      "key": "m.pn.o.lost_all",
+      "en": "Look for the others.",
+      "hi": "बाक़ी दो को देखिए।"
+     },
+     "time_limit_s": 3
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_close",
+   "fail": [
+    {
+     "id": "stones",
+     "when": {
+      "type": "flag",
+      "flag": "pn.cheated",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.pn.f.stones",
+      "en": "The merchant paid in river stones. You had seen his chest.",
+      "hi": "व्यापारी ने नदी के पत्थर दिए। उसका संदूक आप देख चुकी थीं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "whose_name",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.sold",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 22
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_g_mid",
+     "faces": "loc_pn_w_mid",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_g_mid",
+     "faces": "loc_pn_w_mid",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_name_st",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "pn.buyer",
+        "equals": "steward"
+       },
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "pn.own",
+          "equals": true
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_name_en",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "pn.buyer",
+        "equals": "envoy"
+       },
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "pn.own",
+          "equals": true
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_whose"
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 12
+    }
+   ],
+   "objectives": [
+    {
+     "id": "say_name",
+     "type": "choose",
+     "hud": {
+      "key": "m.pn.o.say_name",
+      "en": "Which name do you say?",
+      "hi": "आप कौन-सा नाम कहेंगी?"
+     },
+     "params": {
+      "conversation": "c_whose",
+      "cannot_skip": true,
+      "start_at": "loc_pn_w_mid",
+      "start_near_m": 2.5
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": [
+    {
+     "if": {
+      "type": "flag",
+      "flag": "pn.sold",
+      "equals": false
+     },
+     "goto": "no_sound"
+    },
+    {
+     "goto": "the_seal"
+    }
+   ]
+  },
+  {
+   "id": "no_sound",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_g_mid",
+     "faces": "loc_pn_w_mid",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_g_mid",
+     "faces": "loc_pn_w_mid",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    },
+    {
+     "do": "play_cutscene",
+     "conversation": "c_no_sound"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "no_voice",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.pn.o.no_voice",
+      "en": "Say it.",
+      "hi": "कहिए।"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_no_sound"
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "whose_name_2"
+  },
+  {
+   "id": "whose_name_2",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_g_mid",
+     "faces": "loc_pn_w_mid",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_g_mid",
+     "faces": "loc_pn_w_mid",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_whose_2"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "say_other",
+     "type": "choose",
+     "hud": {
+      "key": "m.pn.o.say_other",
+      "en": "Which name do you say?",
+      "hi": "आप कौन-सा नाम कहेंगी?"
+     },
+     "params": {
+      "conversation": "c_whose_2",
+      "cannot_skip": true,
+      "start_at": "loc_pn_w_mid",
+      "start_near_m": 2.5
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_seal"
+  },
+  {
+   "id": "the_seal",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_time",
+     "hour": 23.6
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_porter"
+    },
+    {
+     "do": "play_cutscene",
+     "conversation": "c_proof"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lata",
+     "npc": "npc_x_pn_lata",
+     "model": "maid_young",
+     "location": "loc_pn_bed_1"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "manda",
+     "npc": "npc_x_pn_manda",
+     "model": "maid",
+     "location": "loc_pn_bed_2"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hema",
+     "npc": "npc_x_pn_hema",
+     "model": "village_girl",
+     "location": "loc_pn_bed_3"
+    },
+    {
+     "do": "perform",
+     "id": "lata",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "manda",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "hema",
+     "act": "sleep",
+     "loop": true
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_proof",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.pn.o.hear_proof",
+      "en": "They want a proof.",
+      "hi": "उन्हें सबूत चाहिए।"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_proof",
+      "start_at": "loc_pn_chair",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": [
+    {
+     "if": {
+      "type": "flag",
+      "flag": "pn.sold",
+      "equals": "lata"
+     },
+     "goto": "the_bundle_lata"
+    },
+    {
+     "if": {
+      "type": "flag",
+      "flag": "pn.sold",
+      "equals": "manda"
+     },
+     "goto": "the_bundle_manda"
+    },
+    {
+     "goto": "the_bundle_hema"
+    }
+   ]
+  },
+  {
+   "id": "the_bundle_lata",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.night_seen",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 23.8
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lata",
+     "npc": "npc_x_pn_lata",
+     "model": "maid_young",
+     "location": "loc_pn_bed_1"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "manda",
+     "npc": "npc_x_pn_manda",
+     "model": "maid",
+     "location": "loc_pn_bed_2"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hema",
+     "npc": "npc_x_pn_hema",
+     "model": "village_girl",
+     "location": "loc_pn_bed_3"
+    },
+    {
+     "do": "perform",
+     "id": "lata",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "manda",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "hema",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "to_bundle_lata",
+     "type": "go_to",
+     "hud": {
+      "key": "m.pn.o.to_bundle_lata",
+      "en": "Walk slowly to Lata's bundle. Wake nobody.",
+      "hi": "धीरे चलकर लता की गठरी तक जाइए। कोई न जागे।"
+     },
+     "location": "loc_pn_bundle_1",
+     "radius_m": 0.9,
+     "params": {
+      "start_at": "loc_pn_night_in",
+      "start_near_m": 3,
+      "walk_only": true,
+      "servant": {
+       "who": [
+        "lata",
+        "manda",
+        "hema"
+       ],
+       "m": 9,
+       "mps": 1.75,
+       "say": "soft",
+       "flag": "pn.night_seen"
+      },
+      "board": {
+       "at": "loc_pn_board",
+       "m": 0.7,
+       "flag": "pn.night_seen"
+      }
+     }
+    },
+    {
+     "id": "tuck_lata",
+     "type": "wait",
+     "hud": {
+      "key": "m.pn.o.tuck_lata",
+      "en": "Push it in. Slowly, slowly.",
+      "hi": "भीतर सरकाइए। धीरे, बहुत धीरे।"
+     },
+     "location": "loc_pn_bundle_1",
+     "radius_m": 4,
+     "time_limit_s": 9,
+     "params": {
+      "after": "to_bundle_lata",
+      "hands": "steady",
+      "watch": "lata",
+      "hands_fail_flag": "pn.night_seen",
+      "hands_misses": 3
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "she_wakes_lata",
+   "fail": [
+    {
+     "id": "woke_lata",
+     "when": {
+      "type": "flag",
+      "flag": "pn.night_seen",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.pn.f.woke_lata",
+      "en": "The house woke up. Everyone saw you there.",
+      "hi": "घर जाग गया। सबने आपको वहाँ देख लिया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "she_wakes_lata",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lata",
+     "npc": "npc_x_pn_lata",
+     "model": "maid_young",
+     "location": "loc_pn_bed_1"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "manda",
+     "npc": "npc_x_pn_manda",
+     "model": "maid",
+     "location": "loc_pn_bed_2"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hema",
+     "npc": "npc_x_pn_hema",
+     "model": "village_girl",
+     "location": "loc_pn_bed_3"
+    },
+    {
+     "do": "perform",
+     "id": "lata",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "manda",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "hema",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lata",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 10
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_wakes_lata"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "wakes_lata",
+     "type": "choose",
+     "hud": {
+      "key": "m.pn.o.wakes_lata",
+      "en": "She is awake.",
+      "hi": "वह जाग गई है।"
+     },
+     "params": {
+      "conversation": "c_wakes_lata",
+      "start_at": "loc_pn_bundle_1",
+      "start_near_m": 3
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_cart_lata"
+  },
+  {
+   "id": "the_bundle_manda",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.night_seen",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 23.8
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lata",
+     "npc": "npc_x_pn_lata",
+     "model": "maid_young",
+     "location": "loc_pn_bed_1"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "manda",
+     "npc": "npc_x_pn_manda",
+     "model": "maid",
+     "location": "loc_pn_bed_2"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hema",
+     "npc": "npc_x_pn_hema",
+     "model": "village_girl",
+     "location": "loc_pn_bed_3"
+    },
+    {
+     "do": "perform",
+     "id": "lata",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "manda",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "hema",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "to_bundle_manda",
+     "type": "go_to",
+     "hud": {
+      "key": "m.pn.o.to_bundle_manda",
+      "en": "Walk slowly to Manda's bundle. Wake nobody.",
+      "hi": "धीरे चलकर मंदा की गठरी तक जाइए। कोई न जागे।"
+     },
+     "location": "loc_pn_bundle_2",
+     "radius_m": 0.9,
+     "params": {
+      "start_at": "loc_pn_night_in",
+      "start_near_m": 3,
+      "walk_only": true,
+      "servant": {
+       "who": [
+        "lata",
+        "manda",
+        "hema"
+       ],
+       "m": 9,
+       "mps": 1.75,
+       "say": "soft",
+       "flag": "pn.night_seen"
+      },
+      "board": {
+       "at": "loc_pn_board",
+       "m": 0.7,
+       "flag": "pn.night_seen"
+      }
+     }
+    },
+    {
+     "id": "tuck_manda",
+     "type": "wait",
+     "hud": {
+      "key": "m.pn.o.tuck_manda",
+      "en": "Push it in. Slowly, slowly.",
+      "hi": "भीतर सरकाइए। धीरे, बहुत धीरे।"
+     },
+     "location": "loc_pn_bundle_2",
+     "radius_m": 4,
+     "time_limit_s": 9,
+     "params": {
+      "after": "to_bundle_manda",
+      "hands": "steady",
+      "watch": "manda",
+      "hands_fail_flag": "pn.night_seen",
+      "hands_misses": 3
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "she_wakes_manda",
+   "fail": [
+    {
+     "id": "woke_manda",
+     "when": {
+      "type": "flag",
+      "flag": "pn.night_seen",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.pn.f.woke_manda",
+      "en": "The house woke up. Everyone saw you there.",
+      "hi": "घर जाग गया। सबने आपको वहाँ देख लिया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "she_wakes_manda",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lata",
+     "npc": "npc_x_pn_lata",
+     "model": "maid_young",
+     "location": "loc_pn_bed_1"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "manda",
+     "npc": "npc_x_pn_manda",
+     "model": "maid",
+     "location": "loc_pn_bed_2"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hema",
+     "npc": "npc_x_pn_hema",
+     "model": "village_girl",
+     "location": "loc_pn_bed_3"
+    },
+    {
+     "do": "perform",
+     "id": "lata",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "manda",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "hema",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "manda",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 10
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_wakes_manda"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "wakes_manda",
+     "type": "choose",
+     "hud": {
+      "key": "m.pn.o.wakes_manda",
+      "en": "She is awake.",
+      "hi": "वह जाग गई है।"
+     },
+     "params": {
+      "conversation": "c_wakes_manda",
+      "start_at": "loc_pn_bundle_2",
+      "start_near_m": 3
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_cart_manda"
+  },
+  {
+   "id": "the_bundle_hema",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_flag",
+     "flag": "pn.night_seen",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 23.8
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lata",
+     "npc": "npc_x_pn_lata",
+     "model": "maid_young",
+     "location": "loc_pn_bed_1"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "manda",
+     "npc": "npc_x_pn_manda",
+     "model": "maid",
+     "location": "loc_pn_bed_2"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hema",
+     "npc": "npc_x_pn_hema",
+     "model": "village_girl",
+     "location": "loc_pn_bed_3"
+    },
+    {
+     "do": "perform",
+     "id": "lata",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "manda",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "hema",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "to_bundle_hema",
+     "type": "go_to",
+     "hud": {
+      "key": "m.pn.o.to_bundle_hema",
+      "en": "Walk slowly to Hema's bundle. Wake nobody.",
+      "hi": "धीरे चलकर हेमा की गठरी तक जाइए। कोई न जागे।"
+     },
+     "location": "loc_pn_bundle_3",
+     "radius_m": 0.9,
+     "params": {
+      "start_at": "loc_pn_night_in",
+      "start_near_m": 3,
+      "walk_only": true,
+      "servant": {
+       "who": [
+        "lata",
+        "manda",
+        "hema"
+       ],
+       "m": 9,
+       "mps": 1.75,
+       "say": "soft",
+       "flag": "pn.night_seen"
+      },
+      "board": {
+       "at": "loc_pn_board",
+       "m": 0.7,
+       "flag": "pn.night_seen"
+      }
+     }
+    },
+    {
+     "id": "tuck_hema",
+     "type": "wait",
+     "hud": {
+      "key": "m.pn.o.tuck_hema",
+      "en": "Push it in. Slowly, slowly.",
+      "hi": "भीतर सरकाइए। धीरे, बहुत धीरे।"
+     },
+     "location": "loc_pn_bundle_3",
+     "radius_m": 4,
+     "time_limit_s": 9,
+     "params": {
+      "after": "to_bundle_hema",
+      "hands": "steady",
+      "watch": "hema",
+      "hands_fail_flag": "pn.night_seen",
+      "hands_misses": 3
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "she_wakes_hema",
+   "fail": [
+    {
+     "id": "woke_hema",
+     "when": {
+      "type": "flag",
+      "flag": "pn.night_seen",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.pn.f.woke_hema",
+      "en": "The house woke up. Everyone saw you there.",
+      "hi": "घर जाग गया। सबने आपको वहाँ देख लिया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "she_wakes_hema",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lata",
+     "npc": "npc_x_pn_lata",
+     "model": "maid_young",
+     "location": "loc_pn_bed_1"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "manda",
+     "npc": "npc_x_pn_manda",
+     "model": "maid",
+     "location": "loc_pn_bed_2"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hema",
+     "npc": "npc_x_pn_hema",
+     "model": "village_girl",
+     "location": "loc_pn_bed_3"
+    },
+    {
+     "do": "perform",
+     "id": "lata",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "manda",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "hema",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "hema",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 10
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_wakes_hema"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "wakes_hema",
+     "type": "choose",
+     "hud": {
+      "key": "m.pn.o.wakes_hema",
+      "en": "She is awake.",
+      "hi": "वह जाग गई है।"
+     },
+     "params": {
+      "conversation": "c_wakes_hema",
+      "start_at": "loc_pn_bundle_3",
+      "start_near_m": 3
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_cart_hema"
+  },
+  {
+   "id": "the_cart_lata",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_time",
+     "hour": 6.1
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_far_cart",
+     "model": "ox_cart_covered",
+     "location": "loc_pn_cart_far"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_cart_buyer",
+     "faces": "loc_pn_cart_girl",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_cart_buyer",
+     "faces": "loc_pn_cart_girl",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_cart_porter"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lata",
+     "npc": "npc_x_pn_lata",
+     "model": "maid_young",
+     "location": "loc_pn_cart_girl",
+     "faces": "loc_pn_front"
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 14
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cart_st",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cart_en",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_go_lata"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "bye_lata",
+     "type": "choose",
+     "hud": {
+      "key": "m.pn.o.bye_lata",
+      "en": "She is waiting for a word.",
+      "hi": "वह आपके एक शब्द की राह देख रही है।"
+     },
+     "params": {
+      "conversation": "c_go_lata",
+      "start_at": "loc_pn_front",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_road_lata"
+  },
+  {
+   "id": "the_road_lata",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_far_cart",
+     "model": "ox_cart_covered",
+     "location": "loc_pn_cart_far"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_cart_buyer",
+     "faces": "loc_pn_cart_girl",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_cart_buyer",
+     "faces": "loc_pn_cart_girl",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_cart_porter"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lata",
+     "npc": "npc_x_pn_lata",
+     "model": "maid_young",
+     "location": "loc_pn_cart_girl",
+     "faces": "loc_pn_front"
+    },
+    {
+     "do": "set_npc_task",
+     "id": "lata",
+     "task": "walk_to",
+     "location": "loc_pn_road_end"
+    },
+    {
+     "do": "set_npc_task",
+     "id": "steward",
+     "task": "walk_to",
+     "location": "loc_pn_road_end_2",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "set_npc_task",
+     "id": "envoy",
+     "task": "walk_to",
+     "location": "loc_pn_road_end_2",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    }
+   ],
+   "objectives": [
+    {
+     "id": "watch_lata",
+     "type": "wait",
+     "hud": {
+      "key": "m.pn.o.watch_lata",
+      "en": "Stand and look. She turns round once.",
+      "hi": "खड़ी रहिए और देखिए। वह एक बार मुड़ती है।"
+     },
+     "location": "loc_pn_front",
+     "radius_m": 8,
+     "time_limit_s": 11,
+     "params": {
+      "hands": "hush",
+      "watch": "lata",
+      "turns_back": {
+       "who": "lata",
+       "at_s": 5
+      }
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_letter"
+  },
+  {
+   "id": "the_cart_manda",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_time",
+     "hour": 6.1
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_far_cart",
+     "model": "ox_cart_covered",
+     "location": "loc_pn_cart_far"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_cart_buyer",
+     "faces": "loc_pn_cart_girl",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_cart_buyer",
+     "faces": "loc_pn_cart_girl",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_cart_porter"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "manda",
+     "npc": "npc_x_pn_manda",
+     "model": "maid",
+     "location": "loc_pn_cart_girl",
+     "faces": "loc_pn_front"
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 14
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cart_st",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cart_en",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_go_manda"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "bye_manda",
+     "type": "choose",
+     "hud": {
+      "key": "m.pn.o.bye_manda",
+      "en": "She is waiting for a word.",
+      "hi": "वह आपके एक शब्द की राह देख रही है।"
+     },
+     "params": {
+      "conversation": "c_go_manda",
+      "start_at": "loc_pn_front",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_road_manda"
+  },
+  {
+   "id": "the_road_manda",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_far_cart",
+     "model": "ox_cart_covered",
+     "location": "loc_pn_cart_far"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_cart_buyer",
+     "faces": "loc_pn_cart_girl",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_cart_buyer",
+     "faces": "loc_pn_cart_girl",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_cart_porter"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "manda",
+     "npc": "npc_x_pn_manda",
+     "model": "maid",
+     "location": "loc_pn_cart_girl",
+     "faces": "loc_pn_front"
+    },
+    {
+     "do": "set_npc_task",
+     "id": "manda",
+     "task": "walk_to",
+     "location": "loc_pn_road_end"
+    },
+    {
+     "do": "set_npc_task",
+     "id": "steward",
+     "task": "walk_to",
+     "location": "loc_pn_road_end_2",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "set_npc_task",
+     "id": "envoy",
+     "task": "walk_to",
+     "location": "loc_pn_road_end_2",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    }
+   ],
+   "objectives": [
+    {
+     "id": "watch_manda",
+     "type": "wait",
+     "hud": {
+      "key": "m.pn.o.watch_manda",
+      "en": "Stand and look. She turns round once.",
+      "hi": "खड़ी रहिए और देखिए। वह एक बार मुड़ती है।"
+     },
+     "location": "loc_pn_front",
+     "radius_m": 8,
+     "time_limit_s": 11,
+     "params": {
+      "hands": "hush",
+      "watch": "manda",
+      "turns_back": {
+       "who": "manda",
+       "at_s": 5
+      }
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_letter"
+  },
+  {
+   "id": "the_cart_hema",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_time",
+     "hour": 6.1
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_far_cart",
+     "model": "ox_cart_covered",
+     "location": "loc_pn_cart_far"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_cart_buyer",
+     "faces": "loc_pn_cart_girl",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_cart_buyer",
+     "faces": "loc_pn_cart_girl",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_cart_porter"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hema",
+     "npc": "npc_x_pn_hema",
+     "model": "village_girl",
+     "location": "loc_pn_cart_girl",
+     "faces": "loc_pn_front"
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 14
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cart_st",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cart_en",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_go_hema"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "bye_hema",
+     "type": "choose",
+     "hud": {
+      "key": "m.pn.o.bye_hema",
+      "en": "She is waiting for a word.",
+      "hi": "वह आपके एक शब्द की राह देख रही है।"
+     },
+     "params": {
+      "conversation": "c_go_hema",
+      "start_at": "loc_pn_front",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_road_hema"
+  },
+  {
+   "id": "the_road_hema",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_far_cart",
+     "model": "ox_cart_covered",
+     "location": "loc_pn_cart_far"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "steward",
+     "npc": "npc_x_pn_steward",
+     "model": "steward",
+     "location": "loc_pn_cart_buyer",
+     "faces": "loc_pn_cart_girl",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "envoy",
+     "npc": "npc_x_pn_envoy",
+     "model": "noble_lady",
+     "location": "loc_pn_cart_buyer",
+     "faces": "loc_pn_cart_girl",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    },
+    {
+     "do": "spawn_npc",
+     "id": "porter",
+     "npc": "npc_x_pn_porter",
+     "model": "servant",
+     "location": "loc_pn_cart_porter"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "hema",
+     "npc": "npc_x_pn_hema",
+     "model": "village_girl",
+     "location": "loc_pn_cart_girl",
+     "faces": "loc_pn_front"
+    },
+    {
+     "do": "set_npc_task",
+     "id": "hema",
+     "task": "walk_to",
+     "location": "loc_pn_road_end"
+    },
+    {
+     "do": "set_npc_task",
+     "id": "steward",
+     "task": "walk_to",
+     "location": "loc_pn_road_end_2",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "steward"
+     }
+    },
+    {
+     "do": "set_npc_task",
+     "id": "envoy",
+     "task": "walk_to",
+     "location": "loc_pn_road_end_2",
+     "if": {
+      "type": "flag",
+      "flag": "pn.buyer",
+      "equals": "envoy"
+     }
+    }
+   ],
+   "objectives": [
+    {
+     "id": "watch_hema",
+     "type": "wait",
+     "hud": {
+      "key": "m.pn.o.watch_hema",
+      "en": "Stand and look. She turns round once.",
+      "hi": "खड़ी रहिए और देखिए। वह एक बार मुड़ती है।"
+     },
+     "location": "loc_pn_front",
+     "radius_m": 8,
+     "time_limit_s": 11,
+     "params": {
+      "hands": "hush",
+      "watch": "hema",
+      "turns_back": {
+       "who": "hema",
+       "at_s": 5
+      }
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_letter"
+  },
+  {
+   "id": "the_letter",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_time",
+     "hour": 7.5
+    },
+    {
+     "do": "spawn_npc",
+     "id": "boy",
+     "npc": "npc_x_pn_boy",
+     "model": "boy_street",
+     "location": "loc_pn_boy"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "bhanu",
+     "npc": "npc_p_bhanu",
+     "model": "suta",
+     "location": "loc_pn_bhanu_1"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "play_cutscene",
+     "conversation": "c_letter"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "read_letter",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.pn.o.read_letter",
+      "en": "A boy brings your letter back.",
+      "hi": "एक लड़का आपकी चिट्ठी लौटा लाया है।"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_letter",
+      "start_at": "loc_pn_lane",
+      "start_near_m": 5
+     }
+    },
+    {
+     "id": "to_bhanu",
+     "type": "go_to",
+     "hud": {
+      "key": "m.pn.o.to_bhanu",
+      "en": "There he is! Run after him.",
+      "hi": "वह रहा! उसके पीछे जाइए।"
+     },
+     "location": "loc_pn_bhanu_near",
+     "radius_m": 4,
+     "params": {
+      "after": "read_letter"
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_lane"
+  },
+  {
+   "id": "the_lane",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "boy",
+     "npc": "npc_x_pn_boy",
+     "model": "boy_street",
+     "location": "loc_pn_boy"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "bhanu",
+     "npc": "npc_p_bhanu",
+     "model": "suta",
+     "location": "loc_pn_bhanu_1",
+     "faces": "loc_pn_bhanu_near"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_bhanu"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "bhanu_word",
+     "type": "choose",
+     "hud": {
+      "key": "m.pn.o.bhanu_word",
+      "en": "Bhanu stands at the corner.",
+      "hi": "भानु मोड़ पर खड़ा है।"
+     },
+     "params": {
+      "conversation": "c_bhanu",
+      "start_at": "loc_pn_bhanu_near",
+      "start_near_m": 6
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_turn"
+  },
+  {
+   "id": "the_turn",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "bhanu",
+     "npc": "npc_p_bhanu",
+     "model": "suta",
+     "location": "loc_pn_bhanu_1"
+    },
+    {
+     "do": "set_npc_task",
+     "id": "bhanu",
+     "task": "walk_to",
+     "location": "loc_pn_bhanu_2"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "he_goes",
+     "type": "wait",
+     "hud": {
+      "key": "m.pn.o.he_goes",
+      "en": "Look after him.",
+      "hi": "उसे जाते देखिए।"
+     },
+     "time_limit_s": 6,
+     "params": {
+      "watch": "bhanu",
+      "hands": "hush"
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "quick_eyes"
+  },
+  {
+   "id": "quick_eyes",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_time",
+     "hour": 8.2
+    },
+    {
+     "do": "spawn_npc",
+     "id": "uncle",
+     "npc": "npc_x_pn_uncle",
+     "model": "townsman",
+     "location": "loc_pn_g_uncle",
+     "faces": "loc_pn_w_mid"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "girl",
+     "npc": "npc_x_pn_girl",
+     "model": "girl_small",
+     "location": "loc_pn_g_girl",
+     "faces": "loc_pn_w_mid"
+    },
+    {
+     "do": "perform",
+     "id": "uncle",
+     "act": "namaste",
+     "seconds": 3
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_uncle"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "take_her",
+     "type": "choose",
+     "hud": {
+      "key": "m.pn.o.take_her",
+      "en": "A man has brought a girl of twelve.",
+      "hi": "एक आदमी बारह बरस की लड़की लाया है।"
+     },
+     "params": {
+      "conversation": "c_uncle",
+      "start_at": "loc_pn_w_mid",
+      "start_near_m": 2
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_cup"
+  },
+  {
+   "id": "the_cup",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "porter"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_ring"
+    },
+    {
+     "do": "despawn",
+     "id": "lata"
+    },
+    {
+     "do": "despawn",
+     "id": "manda"
+    },
+    {
+     "do": "despawn",
+     "id": "hema"
+    },
+    {
+     "do": "despawn",
+     "id": "torchman"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_w"
+    },
+    {
+     "do": "despawn",
+     "id": "steward"
+    },
+    {
+     "do": "despawn",
+     "id": "clerk"
+    },
+    {
+     "do": "despawn",
+     "id": "envoy"
+    },
+    {
+     "do": "despawn",
+     "id": "rider"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_trough"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_jar"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_cart_n"
+    },
+    {
+     "do": "despawn",
+     "id": "driver"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_chest"
+    },
+    {
+     "do": "despawn",
+     "id": "merchant"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_far_cart"
+    },
+    {
+     "do": "despawn",
+     "id": "boy"
+    },
+    {
+     "do": "despawn",
+     "id": "bhanu"
+    },
+    {
+     "do": "despawn",
+     "id": "uncle"
+    },
+    {
+     "do": "despawn",
+     "id": "girl"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_basin"
+    },
+    {
+     "do": "set_time",
+     "hour": 8.4
+    },
+    {
+     "do": "spawn_npc",
+     "id": "girl",
+     "npc": "npc_x_pn_girl",
+     "model": "girl_small",
+     "location": "loc_pn_g_cup"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_basin",
+     "model": "bronze_bowl",
+     "location": "loc_pn_basin"
+    },
+    {
+     "do": "perform",
+     "id": "girl",
+     "act": "wash",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 40
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cup"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "the_drop",
+     "type": "wait",
+     "hud": {
+      "key": "m.pn.o.the_drop",
+      "en": "Look through the holes. Listen.",
+      "hi": "झरोखे से देखिए। सुनिए।"
+     },
+     "location": "loc_pn_w_mid",
+     "radius_m": 5,
+     "time_limit_s": 17,
+     "params": {
+      "hands": "hush",
+      "watch": "girl",
+      "drops": {
+       "at": "loc_pn_g_cup",
+       "every_s": 2.7
+      },
+      "start_at": "loc_pn_w_mid",
+      "start_near_m": 1.5
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "pass"
+  }
+ ],
+ "medals": [
+  {
+   "id": "no_step",
+   "text": {
+    "key": "m.pn.medal.no_step",
+    "en": "Hema hears no step",
+    "hi": "हेमा को कोई आहट न मिले"
+   },
+   "check": {
+    "type": "not",
+    "of": [
+     {
+      "type": "flag",
+      "flag": "pn.hema_heard",
+      "equals": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "clean",
+   "text": {
+    "key": "m.pn.medal.clean",
+    "en": "Judge every guest rightly in the bidding",
+    "hi": "बोली में हर मेहमान को ठीक पहचानिए"
+   },
+   "check": {
+    "type": "flag",
+    "flag": "pn.clean",
+    "equals": true
+   }
+  },
+  {
+   "id": "three_lamps",
+   "text": {
+    "key": "m.pn.medal.three_lamps",
+    "en": "Keep all three lamps burning",
+    "hi": "तीनों दीये जलते रखिए"
+   },
+   "check": {
+    "type": "all",
+    "of": [
+     {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "pn.out_steward",
+        "equals": true
+       }
+      ]
+     },
+     {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "pn.out_envoy",
+        "equals": true
+       }
+      ]
+     },
+     {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "pn.out_merchant",
+        "equals": true
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rewards": {
+  "nishka": 120,
+  "xp": 1500,
+  "skill_xp": {
+   "gudha": 40,
+   "vak": 20
+  },
+  "standing": {
+   "kuru": -1
+  }
+ },
+ "outcomes": [
+  {
+   "id": "chair",
+   "actions": [
+    {
+     "do": "set_flag",
+     "flag": "ch18_end_the_price_of_a_name.done",
+     "value": true
+    },
+    {
+     "do": "set_flag",
+     "flag": "ending.vasanti",
+     "value": "seller"
+    }
+   ]
+  }
+ ],
+ "cleanup": {
+  "despawn_mission_entities": true,
+  "keep": []
+ },
+ "sources": [
+  {
+   "kind": "fact",
+   "note": "Vidura's watchers in the fire house and his warnings: Adi Parva 133 to 137 (critical edition). That the woman of our story was one of them is ours."
+  },
+  {
+   "kind": "design",
+   "note": "[ours] Kanaka's house of ears in the old dice hall, the cords, the door keeper, the three girls, the three buyers and everything they say. The girls are servants who listen; what is bought is a name and their service as listeners. docs/design/28-endings.md, ending 14."
+  }
+ ]
+}
