@@ -8,6 +8,7 @@ import { hash2 } from './noise.js';
 import { landPlot } from './plots.js';
 export { landPlot };
 import { CLEAR_KM } from './spec.js';
+import { sitesNear, findsNear } from './sites.js';
 // the plot a crop or its stubble stands on at absolute metres x, y, or null: the land there (L: farm, forest, road
 // (0..1), h) a field, not under the forest, off the roads and the water, not by a bund, and not within 35 m of a
 // place a mission uses (spec.js greenPlace says where it may).  test_places.mjs asks the same.
@@ -88,6 +89,8 @@ export class LandCover {
     const onTile = (x, y) => !!this.world.tileAt(x / 1000, y / 1000);
     // (nothing is sown on ground a story place needs open: locations.json clear_radius_m)
     const open = ((this.fn.s && this.fn.s.spots) || []).filter((q) => q[4] > 0 && Math.hypot(q[0] * 1000 - PX, q[1] * 1000 - PY) < q[4] + this.Rc + 2).map((q) => [q[0] * 1000, q[1] * 1000, q[4] * q[4]]);
+    for (const s of sitesNear(this.fn, PX / 1000, PY / 1000, this.Rc / 1000 + 0.012)) open.push([s.at[0] * 1000, s.at[1] * 1000, (s.R + 1) ** 2]);          // (nor in a roadside scene: sites.js)
+    for (const s of findsNear(PX / 1000, PY / 1000, this.Rc / 1000 + 0.012)) open.push([s.at[0] * 1000, s.at[1] * 1000, (s.R + 3) ** 2]);          // (nor round a find: what lies there must be seen)
     // the crops: a clump every half metre on the sown plots
     const Rc = this.Rc, cc = this.cc;
     for (let gy = Math.floor((PY - Rc) / cc); gy <= Math.ceil((PY + Rc) / cc); gy++) for (let gx = Math.floor((PX - Rc) / cc); gx <= Math.ceil((PX + Rc) / cc); gx++) {

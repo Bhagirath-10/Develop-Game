@@ -11,7 +11,7 @@ export function said(en, before = '') {
   const t = en.toLowerCase(); if (/\brow back\b(?!.*\bthem\b)|\brow to him\b/.test(t) && !before) return null;
   const from = /\bthem\b|\ball\b/.test(t) || (before && !PEOPLE.test(t) && !Object.values(THINGS).some((r) => r.test(t))) ? `${t} ${before.toLowerCase()}` : t; if (/\bback\b.*\bfor the\b|\bempty\b/.test(t)) return null;
   const n = Object.entries(N).reduce((a, [w, k]) => (new RegExp(`\\b${w}\\b`).test(`${from} ${before.toLowerCase()}`) ? k : a), 0);
-  for (const [kind, r] of Object.entries(THINGS)) if (r.test(from)) return { kind, n: n || 2 };
+  for (const [kind, r] of Object.entries(THINGS)) if (r.test(from)) return { kind, n: n || (/\bgoat\b/.test(from) ? 1 : 2) };
   return PEOPLE.test(from) || (n && /\ball\b/.test(from)) ? { people: true, n: n || 1 } : null;
 }
 let L = null; try { L = await import('./src/game/boat_load.js'); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }

@@ -249,6 +249,7 @@ mornings start grey, the dust rises at noon.
 |---|---|---|
 | `smoke` | hazy, sight 150 m, orange | forest fire and falling ash: house of lac (ch4), Khandava (ch6) — already used by two missions |
 | `storm_far` | cloudy | thunder and lightning on the horizon only — used in ch6 |
+| `bright_night` | clear, moonlight 1, the picture lifted | night work away from torches: the flood (ch18) |
 | `clear_no_moon` | clear, moonlight 0 | new-moon night for stealth — used in ch7 |
 | `clear_full_moon` | clear, moonlight 1 | festivals, night journeys |
 | `battle_dust` | hazy, sight 200 m, ochre | battle days (doc 08 C13) |
