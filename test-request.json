@@ -1,0 +1,96 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "gn",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_better_song:2:door.golden=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "2"
+   }
+  },
+  {
+   "name": "sn",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_price_of_a_name:2:door.seller=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "2"
+   }
+  },
+  {
+   "name": "tga",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_better_song",
+    "THUMB_NAME": "tga",
+    "THUMB_TO": "by_ear",
+    "THUMB_MAX": "900"
+   }
+  },
+  {
+   "name": "tgb",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_better_song",
+    "THUMB_NAME": "tgb",
+    "THUMB_FROM": "by_ear:loc_gs_market_in",
+    "THUMB_TO": "before_feast",
+    "THUMB_MAX": "900"
+   }
+  },
+  {
+   "name": "tgc",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_better_song",
+    "THUMB_NAME": "tgc",
+    "THUMB_FROM": "before_feast:loc_gs_feast_in",
+    "THUMB_MAX": "900"
+   }
+  },
+  {
+   "name": "tsa",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_price_of_a_name",
+    "THUMB_NAME": "tsa",
+    "THUMB_TO": "first_ear",
+    "THUMB_MAX": "900"
+   }
+  },
+  {
+   "name": "tsb",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_price_of_a_name",
+    "THUMB_NAME": "tsb",
+    "THUMB_FROM": "first_ear:loc_pn_west_in",
+    "THUMB_TO": "the_holes",
+    "THUMB_MAX": "900"
+   }
+  },
+  {
+   "name": "tsc",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_the_price_of_a_name",
+    "THUMB_NAME": "tsc",
+    "THUMB_FROM": "the_holes:loc_pn_chair",
+    "THUMB_TO": "the_seal",
+    "THUMB_MAX": "900"
+   }
+  }
+ ]
+}

@@ -98,18 +98,19 @@ const _far = [];                          // distances of the people in view pas
 
 // The horses of riders, chariots and foes (player/mount.js makeHorse) on the phone: nothing of one out of view is drawn, and one past HORSE_M m is its lighter
 // model (4,100 triangles instead of 11,600): five of them charged at the heaviest step, two of them behind his back
-const horses = new Set(), HORSE_M = 12;
+// (from HAIR_M m its mane and tail are not two dots of the picture: a draw for each horse)
+const horses = new Set(), HORSE_M = 12, HAIR_M = 48;
 // (far, r: from how many metres on, and how big it is: the elephant of the ranks, army_elephants.js)
 export function trackHorse(o, far = HORSE_M, r = 2.4) {
   const lods = [[], []]; o.traverse((c) => { if (c.isMesh) lods[/_LOD1(_\d+)?$/.test(c.name) ? 1 : 0].push(c); });
   if (lods[0].length && lods[1].length) horses.add(new WeakRef(Object.assign(o, { horseStep: { lods, now: 0, far, r } })));
 }
-function setHorse(o, k) { const S = o.horseStep; if (S.now === k) return; S.now = k; for (const j of [0, 1]) for (const c of S.lods[j]) c.visible = j === k; }
+function setHorse(o, k) { const S = o.horseStep; if (S.now === k) return; S.now = k; for (const j of [0, 1]) for (const c of S.lods[j]) c.visible = j === k || k === 3 && j === 1 && !/hair/i.test(c.material.name || ''); }
 function stepHorses(on) {
   for (const w of horses) {
     const o = w.deref(); if (!o) { horses.delete(w); continue; } if (!on) { setHorse(o, 0); continue; } if (!inScene(o)) continue;
     o.getWorldPosition(_p); _s.center.set(_p.x, _p.y + 1.1, _p.z); _s.radius = o.horseStep.r; const d = _p.distanceTo(crowd.cam);
-    setHorse(o, !_f.intersectsSphere(_s) ? 2 : o !== crowd.mine && d > o.horseStep.far - (o.horseStep.now === 1 ? 1.5 : 0) ? 1 : 0);
+    setHorse(o, !_f.intersectsSphere(_s) ? 2 : o !== crowd.mine && d > o.horseStep.far - (o.horseStep.now & 1 ? 1.5 : 0) ? (d > HAIR_M - (o.horseStep.now === 3 ? 2 : 0) ? 3 : 1) : 0);
   }
 }
 
@@ -157,7 +158,8 @@ const does = (rig) => doing.some((n) => n && n.rig === rig);
 // The budget of a scene's picture on the phone.  When a shot begins, the one who speaks, every great name's face higher than 45 dots of a phone's 390 and the one of them who is largest (from 38 dots on, or where nobody speaks) have their whole
 // body, all others get theirs, the largest in the picture first, as long as it stays under PLAN; the rest have the light one.  What the place weighs is taken from the same picture earlier in the talk (recall), and known when the houses behind the walls have gone out of the new one (crowd.wait, town_hidden.js: six pictures, ten at the most; three where nothing goes out).  Then those for whom there is room get theirs too, once a shot and only within a third of a second or twelve pictures after the cut (GROW_MS, GROW_N); nobody ever loses his before the next cut.  Later only who begins to speak gets his, and a face that comes that near.
 // Each is taken with what he himself weighs, triangles and pieces (weigh: 30,000 to 100,000, seven to twelve).  Who does something of his own in the line (weeps, falls) counts as three times as large, who has a name and stands in the middle third half as large again
-const PLAN = [480000, 96], GROW_MS = 340, GROW_N = 12, FIRST_PART = 38 / 390, FACE_PART = 45 / 390, HEAD = 0.24, FIRST = 14; let sceneWhole = null, sceneNow = [], shotF = 0, planF = -1, sceneF = -9, convOf = null, planned = false, grown = false, lack = [0, 0], shotT = 0, tan = 0.5, rest = null; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3(), planCam = new THREE.Vector3(), lastI = [0, 0];
+// (both: the two who talk with each other, whoever they are, as soon as their faces are more than a speck, TALK_PART)
+const TALK_PART = 14 / 390, PLAN = [480000, 96], GROW_MS = 340, GROW_N = 12, FIRST_PART = 38 / 390, FACE_PART = 45 / 390, HEAD = 0.24, FIRST = 14; let sceneWhole = null, sceneNow = [], shotF = 0, planF = -1, sceneF = -9, convOf = null, planned = false, grown = false, lack = [0, 0], shotT = 0, tan = 0.5, rest = null; const lastCam = new THREE.Vector3(), lastDir = new THREE.Vector3(), planCam = new THREE.Vector3(), lastI = [0, 0];
 const triOf = (o) => { const g = o.geometry; return g ? (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) / 3 : 0; };
 function weigh(rig) {
   let t = -triOf(rig.far.mesh), n = -1; for (const o of new Set([...(rig.detail || []), ...rig.far.hide])) if (!o.userData.away && (o.layers.mask || o.userData.coming)) { t += triOf(o); n += Array.isArray(o.material) ? o.material.length : 1; }
@@ -174,17 +176,17 @@ const usual = () => (views.length ? [0, 1].map((i) => views.reduce((a, v) => a +
 // (the heaviest it was in this shot: the houses that the look had left out come back when the camera glides on.  From an earlier visit a heavier one counts half)
 const keepView = (r) => { let v = views.find((x) => x.pos.distanceTo(crowd.cam) < 0.8 && x.dir.angleTo(_dir) < 0.12); if (!v) { v = { pos: new THREE.Vector3(), dir: new THREE.Vector3() }; views.push(v); if (views.length > 24) views.shift(); } v.pos.copy(crowd.cam); v.dir.copy(_dir); const o = v.rest || r, k = v.shot === shotF ? 1 : 0.5; v.shot = shotF; v.rest = [0, 1].map((i) => Math.max(r[i], r[i] + (o[i] - r[i]) * k)); return v.rest; };
 function wholeInScene(I) {
-  const L = sceneNow.sort((a, b) => b[0] - a[0]), who = speaker(), says = (x) => (who === 'hero' ? x[1].isHero : x[1] === who), great = (x) => x[1].great || x[1].isHero, part = (x) => HEAD / (2 * x[2] * tan), face = (x) => x[3] && part(x) >= FACE_PART, first = crowd.frame - sceneF > 1; sceneF = crowd.frame;
+  const L = sceneNow.sort((a, b) => b[0] - a[0]), who = speaker(), says = (x) => (who === 'hero' ? x[1].isHero : x[1] === who), great = (x) => x[1].great || x[1].isHero, both = (x) => !!talkOf && !x[4] && part(x) >= TALK_PART && (x[1].isHero || spoke.includes(x[1])), part = (x) => HEAD / (2 * x[2] * tan), face = (x) => x[3] && part(x) >= FACE_PART, first = crowd.frame - sceneF > 1; sceneF = crowd.frame;
   let t = Math.max(I.triangles, lastI[0]), n = Math.max(I.calls, lastI[1]); lastI[0] = I.triangles; lastI[1] = I.calls;          // (of two pictures the heavier: the sun's map is drawn in every second one)
   if (jumped() || first || talkOf && talkOf !== convOf) { if (first || talkOf && talkOf !== convOf) views.length = 0; convOf = talkOf; shotF = crowd.frame; planF = shotF + 3; planned = grown = false; lack = [0, 0]; crowd.plan = null; crowd.known = !!heldView(crowd.cam, _dir); shotT = performance.now(); shade = []; rest = recall(); }
   // (who has walked out of the picture altogether has the light body, unseen; the exiles' camera goes round them, and two that nobody saw weighed 140,000)
   const out = (x) => x[4] && !says(x); if (sceneWhole) for (const x of L) if (out(x) && sceneWhole.delete(x[1])) { const w = weigh(x[1]); t -= w[0]; n -= w[1]; }
-  const since = crowd.frame - shotF, fresh = since < 2 || !sceneWhole, spoken = L.some(says), set = fresh ? new Set(L.filter((x) => !out(x)).filter((x, i) => !i && (!spoken || great(x) && part(x) >= FIRST_PART) || says(x) || face(x) && great(x)).map((x) => x[1])) : sceneWhole;
+  const since = crowd.frame - shotF, fresh = since < 2 || !sceneWhole, spoken = L.some(says), set = fresh ? new Set(L.filter((x) => !out(x)).filter((x, i) => !i && (!spoken || great(x) && part(x) >= FIRST_PART) || says(x) || both(x) || face(x) && great(x)).map((x) => x[1])) : sceneWhole;
   const add = (x, most) => { const w = weigh(x[1]); if (t + w[0] > most[0] || n + w[1] > most[1]) return false; t += w[0]; n += w[1]; set.add(x[1]); return true; };
   const room = (x) => { const w = weigh(x[1]); return planned && t + lack[0] + w[0] <= PLAN[0] && n + lack[1] + w[1] <= PLAN[1]; };
   if (fresh && rest) { [t, n] = rest; for (const rig of set) { const w = weigh(rig); t += w[0]; n += w[1]; } const u = !heldView(crowd.cam, _dir) && usual(), most = u ? [PLAN[0] + rest[0] - u[0], PLAN[1] + rest[1] - u[1]] : PLAN; for (const x of L) if (!set.has(x[1]) && !out(x) && !add(x, x[3] && great(x) && part(x) >= FIRST_PART ? most : PLAN)) break; }          // (until this shot is weighed)
   // (who has no great name, the smith, a neighbour, gets his whole body only where there is room, however near he is)
-  for (const x of L) if (!set.has(x[1])) { if (says(x) || face(x) && (great(x) || room(x))) { const w = weigh(x[1]); t += w[0]; n += w[1]; set.add(x[1]); if (planned) { crowd.plan[0] += w[0]; crowd.plan[1] += w[1]; } } }
+  for (const x of L) if (!set.has(x[1])) { if (says(x) || both(x) || face(x) && (great(x) || room(x))) { const w = weigh(x[1]); t += w[0]; n += w[1]; set.add(x[1]); if (planned) { crowd.plan[0] += w[0]; crowd.plan[1] += w[1]; } } }
   // (again: the houses behind the walls have just gone out of the picture, town_hidden.js; or the camera has glided on, or a second has gone: the place is weighed anew, for the next time it is seen)
   if (planned && planF < crowd.frame && (crowd.again || crowd.cam.distanceTo(planCam) > 3 || crowd.frame - planF > 30)) { planF = crowd.frame + 2; planCam.copy(crowd.cam); }
   if (!planned && crowd.frame >= planF ? !(crowd.wait && since < 10) : planned && crowd.frame === planF) {
@@ -230,10 +232,12 @@ export function bodiesReady(holding) {
     const rig = w.deref(); if (!rig || !rig.far || !rig.root.visible && !rig.keeps && !rig.left && !rig.bare) continue;      // (who was left out and is behind the camera when his body gets ready is given it back there too: nobody asks again later, and a man who lay wounded spoke from an empty meadow)
     const whole = rig.detailOn !== false, mine = whole ? [...rig.far.hide, ...(rig.detail || [])] : [rig.far.mesh], wait = !!holding && mine.some((o) => o.userData.coming), had = rig.stood !== undefined && rig.stood !== whole;
     if (wait) waited = true; else rig.stood = whole;
-    const keep = wait && had; if (keep || rig.keeps === whole) { if (whole) rig.far.mesh.visible = keep; else for (const o of [...rig.far.hide, ...(rig.detail || [])]) o.visible = keep && !o.userData.away; }
+    // (his eyes are still being made while he stands there whole, he has just turned round: a face without eyes for up to a second.  For so long he is the simple one, whose face is whole, render/face_picture.js)
+    const blind = whole && wait && !had && rig.stood === true && !rig.far.mesh.userData.coming && mine.some((o) => o.userData.coming && o.userData.facePart && /high-poly|\beye/i.test(o.name) && !/cornea/i.test(o.material.name || '')), keep = wait && had; if (keep || rig.keeps === whole) { if (whole) rig.far.mesh.visible = keep; else for (const o of [...rig.far.hide, ...(rig.detail || [])]) o.visible = keep && !o.userData.away; }
     // (a whole body is shown when all of it is there, or not at all: one stood before the camera with glowing eyes, for his brows were still being made.  Whoever has stood there whole stays)
-    const leave = whole && wait && (had || rig.stood === undefined && mine.some((o) => o.userData.coming && o.userData.facePart)); for (const o of leave || rig.left ? mine : []) if (leave ? o.visible : o.userData.left) { o.visible = !leave && whole && !o.userData.away; o.userData.left = leave; } rig.left = leave;
-    rig.keeps = keep ? whole : undefined; rig.bare = wait && !had;
+    const leave = whole && wait && (had || blind || rig.stood === undefined && mine.some((o) => o.userData.coming && o.userData.facePart)); for (const o of leave || rig.left ? mine : []) if (leave ? o.visible : o.userData.left) { o.visible = !leave && whole && !o.userData.away; o.userData.left = leave; } rig.left = leave;
+    if (blind || rig.blind) rig.far.mesh.visible = blind || keep || !whole; rig.blind = blind;
+    rig.keeps = keep ? whole : undefined; rig.bare = wait && !had && !blind;
   }
 }
 

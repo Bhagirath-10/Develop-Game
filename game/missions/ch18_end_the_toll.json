@@ -1,0 +1,2506 @@
+{
+  "schema_version": "1.0",
+  "id": "ch18_end_the_toll",
+  "kind": "story",
+  "title": { "key": "m.e9t.title", "en": "The Lord of the Ferry", "hi": "घाट का मालिक" },
+  "summary": {
+    "key": "m.e9t.summary",
+    "en": "The landing, the boats, the grain. He takes the river piece by piece and names the price of everything. Then he lays a feast for the whole town.",
+    "hi": "घाट, नावें, अनाज। वह नदी को टुकड़ा-टुकड़ा अपना बनाता है और हर चीज़ का दाम तय करता है। फिर सारे नगर के लिए भोज सजाता है।"
+  },
+  "chapter": 18,
+  "kingdom": "kuru",
+  "tags": ["ashvamedhika_parva", "sainik", "river", "greed", "mongoose", "ending", "finale"],
+  "giver": { "npc": "npc_x_first_stick", "office": "wanderer", "location": "loc_tl_land", "blip": {"icon": "story", "letter": "F", "color": "gold"} },
+  "availability": { "requires": [{"type": "flag", "flag": "door.ferry", "equals": true}], "hours": {"from": 6, "to": 18}, "repeatable": false, "max_kings_men": 0 },
+  "trigger": { "type": "enter_blip", "location": "loc_tl_land", "radius_m": 5, "ask_to_start": true },
+  "player": { "start_as": "p_sainik", "outfit": "warrior", "loadout": ["item_spear", "item_shield_hide", "item_water_skin"], "keep_loadout_after": true },
+  "kings_men": { "allowed": false },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "died": { "key": "m.e9t.tip.died", "en": "Let your men go first. Block, then strike.", "hi": "अपने आदमियों को आगे जाने दीजिए। पहले रोकिए, फिर मारिए।" },
+    "fled": { "key": "m.e9t.tip.fled", "en": "Stay by the river.", "hi": "नदी के पास रहिए।" }
+  },
+  "replay": { "allowed": false, "reason": "Its choices belong to the end of the story." },
+  "start_stage": "the_landing",
+  "stages": [
+    {
+      "id": "the_landing",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_ferry_1" },
+        { "do": "despawn", "id": "obj_ferry_2" },
+        { "do": "despawn", "id": "obj_ferry_3" },
+        { "do": "despawn", "id": "my_boat" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "despawn", "id": "obj_bride_boat" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "set_flag", "flag": "toll.paid", "value": false },
+        { "do": "set_flag", "flag": "toll.head", "value": false },
+        { "do": "set_flag", "flag": "toll.price_high", "value": false },
+        { "do": "set_flag", "flag": "toll.bride_paid", "value": false },
+        { "do": "set_flag", "flag": "toll.third_let", "value": false },
+        { "do": "set_flag", "flag": "toll.lamp_burnt", "value": false },
+        { "do": "set_flag", "flag": "toll.mercy", "value": false },
+        { "do": "set_flag", "flag": "toll.boats_broken", "value": false },
+        { "do": "set_flag", "flag": "toll.heap", "value": 0 },
+        { "do": "set_flag", "flag": "toll.third", "value": "none" },
+        { "do": "set_time", "hour": 8 },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_land_1" },
+        { "do": "spawn_npc", "id": "stick_2", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_land_2" },
+        { "do": "spawn_npc", "id": "stick_3", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_land_3" },
+        { "do": "spawn_prop", "id": "obj_ferry_1", "model": "boat_dugout", "location": "loc_tl_boat_1" },
+        { "do": "spawn_prop", "id": "obj_ferry_2", "model": "boat_dugout", "location": "loc_tl_boat_2" },
+        { "do": "spawn_prop", "id": "obj_ferry_3", "model": "boat_dugout", "location": "loc_tl_boat_3" },
+        { "do": "spawn_npc", "id": "pulina", "npc": "npc_x_ferry_head", "model": "ferryman", "location": "loc_tl_head" },
+        { "do": "spawn_npc", "id": "queue_a", "npc": "npc_x_ferry_man", "model": "boatman", "location": "loc_tl_men_a" },
+        { "do": "spawn_npc", "id": "queue_b", "npc": "npc_x_ferry_man", "model": "boatman", "location": "loc_tl_men_b" },
+        { "do": "set_music", "value": "explore" },
+        { "do": "play_dialogue", "conversation": "c_landing" }
+      ],
+      "objectives": [
+        {
+          "id": "take_landing",
+          "type": "choose",
+          "hud": { "key": "m.e9t.o.take_landing", "en": "Tell the ferry head what you want", "hi": "घाट के मुखिया से कहिए, आपको क्या चाहिए" },
+          "params": { "conversation": "c_landing", "start_at": "loc_tl_land", "start_near_m": 14 }
+        }
+      ],
+      "next": [{"if": {"type": "flag", "flag": "toll.paid", "equals": true}, "goto": "the_head"}, {"goto": "the_poles"}]
+    },
+    {
+      "id": "the_poles",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_land_1" },
+        { "do": "spawn_npc", "id": "stick_2", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_land_2" },
+        { "do": "spawn_npc", "id": "stick_3", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_land_3" },
+        { "do": "spawn_prop", "id": "obj_ferry_1", "model": "boat_dugout", "location": "loc_tl_boat_1" },
+        { "do": "spawn_prop", "id": "obj_ferry_2", "model": "boat_dugout", "location": "loc_tl_boat_2" },
+        { "do": "spawn_prop", "id": "obj_ferry_3", "model": "boat_dugout", "location": "loc_tl_boat_3" },
+        { "do": "spawn_npc", "id": "pulina", "npc": "npc_x_ferry_head", "model": "ferryman", "location": "loc_tl_men_c" },
+        { "do": "perform", "id": "pulina", "act": "angry", "loop": true },
+        { "do": "spawn_npc", "id": "obj_boatman", "npc": "npc_x_ferry_man", "model": "boatman", "location": "loc_tl_head" },
+        { "do": "set_npc_task", "id": "obj_boatman", "task": "fight_player" },
+        { "do": "set_music", "value": "combat", "sting": "conch" },
+        { "do": "play_dialogue", "conversation": "c_poles" }
+      ],
+      "objectives": [
+        {
+          "id": "beat_boatmen",
+          "type": "defeat",
+          "hud": { "key": "m.e9t.o.beat_boatmen", "en": "Beat the ferrymen, fists and sticks only (10)", "hi": "घाट वालों को हराइए, केवल मुक्के और लाठी (10)" },
+          "target": "obj_boatman",
+          "location": "loc_tl_head",
+          "count": 10,
+          "params": {
+            "strikes_at_once": 3,
+            "fists": "all",
+            "men_hp": 110,
+            "blow": 1.8,
+            "non_lethal": true,
+            "start_at": "loc_tl_land",
+            "start_near_m": 14,
+            "line": { "at": "loc_tl_land_1", "always": 0, "carts": [], "with": ["mallaka", "stick_2", "stick_3"], "model": "guard" },
+            "groups": [{"count": 4, "from": "loc_tl_poles_n"}, {"count": 3, "from": "loc_tl_poles_s", "after_felled": 1}, {"count": 3, "from": "loc_tl_poles_n", "after_felled": 4}]
+          }
+        }
+      ],
+      "on_exit": [{"do": "despawn", "id": "obj_boatman"}],
+      "next": "the_head"
+    },
+    {
+      "id": "the_head",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_land_1" },
+        { "do": "spawn_npc", "id": "stick_2", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_land_2" },
+        { "do": "spawn_npc", "id": "stick_3", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_land_3" },
+        { "do": "spawn_prop", "id": "obj_ferry_1", "model": "boat_dugout", "location": "loc_tl_boat_1" },
+        { "do": "spawn_prop", "id": "obj_ferry_2", "model": "boat_dugout", "location": "loc_tl_boat_2" },
+        { "do": "spawn_prop", "id": "obj_ferry_3", "model": "boat_dugout", "location": "loc_tl_boat_3" },
+        { "do": "spawn_npc", "id": "pulina", "npc": "npc_x_ferry_head", "model": "ferryman", "location": "loc_tl_head" },
+        { "do": "perform", "id": "pulina", "act": "kneel", "loop": true, "if": {"type": "not", "of": [{"type": "flag", "flag": "toll.paid", "equals": true}]} },
+        { "do": "spawn_npc", "id": "queue_a", "npc": "npc_x_ferry_man", "model": "boatman", "location": "loc_tl_men_a" },
+        { "do": "spawn_npc", "id": "queue_b", "npc": "npc_x_ferry_man", "model": "boatman", "location": "loc_tl_men_b" },
+        { "do": "perform", "id": "queue_a", "act": "namaste", "loop": true },
+        { "do": "perform", "id": "queue_b", "act": "namaste", "loop": true },
+        { "do": "set_music", "value": "calm" },
+        { "do": "play_dialogue", "conversation": "c_head" }
+      ],
+      "objectives": [
+        {
+          "id": "head_choice",
+          "type": "choose",
+          "hud": { "key": "m.e9t.o.head_choice", "en": "The landing is yours. Decide about its head", "hi": "घाट आपका है। मुखिया का क्या करें, तय कीजिए" },
+          "params": { "conversation": "c_head", "start_at": "loc_tl_land", "start_near_m": 14 }
+        }
+      ],
+      "next": "the_row"
+    },
+    {
+      "id": "the_row",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_ferry_1" },
+        { "do": "despawn", "id": "obj_ferry_2" },
+        { "do": "despawn", "id": "obj_ferry_3" },
+        { "do": "despawn", "id": "my_boat" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "despawn", "id": "obj_bride_boat" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "set_time", "hour": 10 },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_land_1" },
+        { "do": "spawn_npc", "id": "stick_2", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_land_2" },
+        { "do": "spawn_npc", "id": "stick_3", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_land_3" },
+        { "do": "spawn_prop", "id": "obj_ferry_1", "model": "boat_dugout", "location": "loc_tl_boat_1" },
+        { "do": "spawn_prop", "id": "obj_ferry_2", "model": "boat_dugout", "location": "loc_tl_boat_2" },
+        { "do": "spawn_prop", "id": "obj_ferry_3", "model": "boat_dugout", "location": "loc_tl_boat_3" },
+        { "do": "spawn_prop", "id": "my_boat", "model": "boat_dugout", "location": "loc_tl_push_off" },
+        { "do": "set_music", "value": "explore" },
+        { "do": "play_dialogue", "conversation": "c_row" }
+      ],
+      "objectives": [
+        {
+          "id": "row_reeds",
+          "type": "go_to",
+          "hud": { "key": "m.e9t.o.row_reeds", "en": "Row to the reed bank. Mind the logs", "hi": "सरकंडों वाले किनारे तक नाव खेइए। लट्ठों से बचिए" },
+          "location": "loc_tl_knoll_water",
+          "radius_m": 14,
+          "params": { "start_at": "loc_tl_push_off", "by_boat": true, "boat_ride": {"boat": "my_boat", "with": ["mallaka"], "logs": 3} }
+        }
+      ],
+      "next": "the_reed_bank"
+    },
+    {
+      "id": "the_reed_bank",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "spawn_prop", "id": "obj_reed_1", "model": "boat_dugout", "location": "loc_tl_k_boat_1" },
+        { "do": "spawn_prop", "id": "obj_reed_2", "model": "boat_dugout", "location": "loc_tl_k_boat_2" },
+        { "do": "spawn_prop", "id": "obj_reed_3", "model": "boat_dugout", "location": "loc_tl_k_boat_3" },
+        { "do": "spawn_npc", "id": "oldman", "npc": "npc_x_reed_father", "model": "old_man_poor", "location": "loc_tl_k_old" },
+        { "do": "perform", "id": "oldman", "act": "cower", "loop": true },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_k_mine" },
+        { "do": "set_npc_task", "id": "mallaka", "task": "follow_player" },
+        { "do": "spawn_npc", "id": "obj_boatman", "npc": "npc_x_reed_boatman", "model": "boatman", "location": "loc_tl_k_1" },
+        { "do": "set_npc_task", "id": "obj_boatman", "task": "fight_player" },
+        { "do": "set_music", "value": "combat" },
+        { "do": "play_dialogue", "conversation": "c_reeds" }
+      ],
+      "objectives": [
+        {
+          "id": "beat_reeds",
+          "type": "defeat",
+          "hud": { "key": "m.e9t.o.beat_reeds", "en": "Three boats row for others. Beat them, fists only (8)", "hi": "तीन नावें औरों की हैं। केवल मुक्कों से हराइए (8)" },
+          "target": "obj_boatman",
+          "location": "loc_tl_k_1",
+          "count": 8,
+          "params": {
+            "strikes_at_once": 3,
+            "non_lethal": true,
+            "fists": "all",
+            "men_hp": 110,
+            "blow": 1.8,
+            "start_at": "loc_tl_knoll",
+            "start_near_m": 14,
+            "groups": [{"count": 3, "from": "loc_tl_k_1"}, {"count": 3, "from": "loc_tl_k_2", "after_felled": 1}, {"count": 2, "from": "loc_tl_k_3", "after_felled": 4}]
+          }
+        }
+      ],
+      "on_exit": [{"do": "despawn", "id": "obj_boatman"}],
+      "next": "the_three_boats"
+    },
+    {
+      "id": "the_three_boats",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "spawn_prop", "id": "obj_reed_1", "model": "boat_dugout", "location": "loc_tl_k_boat_1" },
+        { "do": "spawn_prop", "id": "obj_reed_2", "model": "boat_dugout", "location": "loc_tl_k_boat_2" },
+        { "do": "spawn_prop", "id": "obj_reed_3", "model": "boat_dugout", "location": "loc_tl_k_boat_3" },
+        { "do": "spawn_npc", "id": "oldman", "npc": "npc_x_reed_father", "model": "old_man_poor", "location": "loc_tl_k_old" },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_knoll" },
+        { "do": "set_music", "value": "tension" },
+        { "do": "play_dialogue", "conversation": "c_boats" }
+      ],
+      "objectives": [
+        {
+          "id": "boats_choice",
+          "type": "choose",
+          "hud": { "key": "m.e9t.o.boats_choice", "en": "Decide about the three boats", "hi": "तीनों नावों का क्या हो, तय कीजिए" },
+          "params": { "conversation": "c_boats", "start_at": "loc_tl_knoll", "start_near_m": 14 }
+        }
+      ],
+      "next": [{"if": {"type": "flag", "flag": "toll.boats_broken", "equals": true}, "goto": "the_axe"}, {"goto": "the_store"}]
+    },
+    {
+      "id": "the_axe",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "spawn_prop", "id": "obj_reed_1", "model": "boat_dugout", "location": "loc_tl_k_boat_1" },
+        { "do": "spawn_prop", "id": "obj_reed_2", "model": "boat_dugout", "location": "loc_tl_k_boat_2" },
+        { "do": "spawn_prop", "id": "obj_reed_3", "model": "boat_dugout", "location": "loc_tl_k_boat_3" },
+        { "do": "spawn_npc", "id": "oldman", "npc": "npc_x_reed_father", "model": "old_man_poor", "location": "loc_tl_k_old" },
+        { "do": "perform", "id": "oldman", "act": "weep", "loop": true },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_knoll" },
+        { "do": "set_music", "value": "tension" }
+      ],
+      "objectives": [
+        {
+          "id": "break_boats",
+          "type": "wait",
+          "hud": { "key": "m.e9t.o.break_boats", "en": "Break the boats, blow by blow", "hi": "नावें तोड़िए, चोट पर चोट" },
+          "location": "loc_tl_k_boats",
+          "radius_m": 4,
+          "time_limit_s": 10,
+          "params": { "hands": "beat", "start_at": "loc_tl_knoll", "start_near_m": 14 }
+        }
+      ],
+      "on_exit": [{"do": "despawn", "id": "obj_reed_1"}, {"do": "despawn", "id": "obj_reed_2"}, {"do": "despawn", "id": "obj_reed_3"}],
+      "next": "the_store"
+    },
+    {
+      "id": "the_store",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_ferry_1" },
+        { "do": "despawn", "id": "obj_ferry_2" },
+        { "do": "despawn", "id": "obj_ferry_3" },
+        { "do": "despawn", "id": "my_boat" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "despawn", "id": "obj_bride_boat" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "set_time", "hour": 19.6 },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_gate_l" },
+        { "do": "spawn_npc", "id": "stick_2", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_gate_r" },
+        { "do": "spawn_npc", "id": "stick_3", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_gate_b" },
+        { "do": "spawn_npc", "id": "captain", "npc": "npc_x_store_captain", "model": "guard_captain", "location": "loc_tl_captain" },
+        { "do": "set_npc_task", "id": "captain", "task": "stand_guard" },
+        { "do": "spawn_npc", "id": "obj_watch", "npc": "npc_x_store_guard", "model": "guard_night", "location": "loc_tl_in_1" },
+        { "do": "set_npc_task", "id": "obj_watch", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "mallaka", "task": "follow_player" },
+        { "do": "set_music", "value": "combat", "sting": "swell" },
+        { "do": "play_dialogue", "conversation": "c_store" }
+      ],
+      "objectives": [
+        {
+          "id": "gate_fight",
+          "type": "defeat",
+          "hud": { "key": "m.e9t.o.gate_fight", "en": "Break in at the gate with your men (12)", "hi": "अपने आदमियों के साथ द्वार से घुसिए (12)" },
+          "target": "obj_watch",
+          "location": "loc_tl_in_1",
+          "count": 12,
+          "params": {
+            "strikes_at_once": 2,
+            "men_hp": 120,
+            "blow": 1,
+            "way": "a",
+            "non_lethal": true,
+            "start_at": "loc_tl_gate_out",
+            "start_near_m": 18,
+            "line": { "at": "loc_tl_in_1", "always": 2, "carts": [], "with": ["mallaka", "stick_2", "stick_3"], "model": "guard" },
+            "groups": [{"count": 4, "from": "loc_tl_in_1"}, {"count": 4, "from": "loc_tl_in_2", "after_felled": 1}, {"count": 4, "from": "loc_tl_in_3", "after_felled": 5}]
+          }
+        },
+        {
+          "id": "captain_quiet",
+          "type": "defeat",
+          "hud": { "key": "m.e9t.o.captain_quiet", "en": "Or go round. Take the captain from behind", "hi": "या पीछे से जाइए। मुखिया को चुपचाप दबोचिए" },
+          "target": "captain",
+          "location": "loc_tl_captain",
+          "count": 1,
+          "params": { "way": "b", "quiet": true, "non_lethal": true, "alarm_flag": "toll.alarm" }
+        }
+      ],
+      "complete_when": "any",
+      "on_exit": [{"do": "despawn", "id": "obj_watch"}],
+      "next": "the_price"
+    },
+    {
+      "id": "the_price",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "set_time", "hour": 20.5 },
+        { "do": "spawn_npc", "id": "captain", "npc": "npc_x_store_captain", "model": "guard_captain", "location": "loc_tl_captain_2" },
+        { "do": "perform", "id": "captain", "act": "kneel", "loop": true },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_in_3" },
+        { "do": "set_music", "value": "silence", "seconds": 10 },
+        { "do": "play_dialogue", "conversation": "c_price" }
+      ],
+      "objectives": [
+        {
+          "id": "price_choice",
+          "type": "choose",
+          "hud": { "key": "m.e9t.o.price_choice", "en": "A hundred years of grain. Say its price", "hi": "सौ बरस का अन्न। दाम बताइए" },
+          "params": { "conversation": "c_price", "start_at": "loc_tl_mid", "start_near_m": 14 }
+        }
+      ],
+      "next": "the_merchant"
+    },
+    {
+      "id": "the_merchant",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_ferry_1" },
+        { "do": "despawn", "id": "obj_ferry_2" },
+        { "do": "despawn", "id": "obj_ferry_3" },
+        { "do": "despawn", "id": "my_boat" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "despawn", "id": "obj_bride_boat" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "spawn_prop", "id": "obj_ferry_1", "model": "boat_dugout", "location": "loc_tl_boat_1" },
+        { "do": "spawn_prop", "id": "obj_ferry_2", "model": "boat_dugout", "location": "loc_tl_boat_2" },
+        { "do": "spawn_prop", "id": "obj_ferry_3", "model": "boat_dugout", "location": "loc_tl_boat_3" },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_stick_l" },
+        { "do": "spawn_npc", "id": "stick_2", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_stick_r" },
+        { "do": "spawn_npc", "id": "merchant", "npc": "npc_x_toll_merchant", "model": "merchant_fat", "location": "loc_tl_payer" },
+        { "do": "spawn_npc", "id": "queue_a", "npc": "npc_a_farmer", "model": "farmer_poor", "location": "loc_tl_queue_1" },
+        { "do": "spawn_npc", "id": "queue_b", "npc": "npc_a_townsman", "model": "village_woman", "location": "loc_tl_queue_2" },
+        { "do": "perform", "id": "queue_a", "act": "namaste", "loop": true },
+        { "do": "set_flag", "flag": "toll.heap", "value": 1 },
+        { "do": "set_flag", "flag": "toll.heap", "value": 2, "if": {"type": "flag", "flag": "toll.price_high", "equals": true} },
+        { "do": "set_time", "hour": 9 },
+        { "do": "set_music", "value": "explore" },
+        { "do": "play_dialogue", "conversation": "c_merchant" }
+      ],
+      "objectives": [
+        {
+          "id": "merchant_toll",
+          "type": "choose",
+          "hud": { "key": "m.e9t.o.merchant_toll", "en": "Your seat. Take the merchant's toll", "hi": "आपकी गद्दी। व्यापारी से कर लीजिए" },
+          "params": { "conversation": "c_merchant", "start_at": "loc_tl_seat", "start_near_m": 8 }
+        }
+      ],
+      "next": [{"if": {"type": "flag", "flag": "toll.half", "equals": true}, "goto": "the_swords"}, {"goto": "the_bride"}]
+    },
+    {
+      "id": "the_swords",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_ferry_1" },
+        { "do": "despawn", "id": "obj_ferry_2" },
+        { "do": "despawn", "id": "obj_ferry_3" },
+        { "do": "despawn", "id": "my_boat" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "despawn", "id": "obj_bride_boat" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "spawn_prop", "id": "obj_ferry_1", "model": "boat_dugout", "location": "loc_tl_boat_1" },
+        { "do": "spawn_prop", "id": "obj_ferry_2", "model": "boat_dugout", "location": "loc_tl_boat_2" },
+        { "do": "spawn_prop", "id": "obj_ferry_3", "model": "boat_dugout", "location": "loc_tl_boat_3" },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_stick_l" },
+        { "do": "spawn_npc", "id": "stick_2", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_stick_r" },
+        { "do": "spawn_npc", "id": "merchant", "npc": "npc_x_toll_merchant", "model": "merchant_fat", "location": "loc_tl_queue_2" },
+        { "do": "perform", "id": "merchant", "act": "cower", "loop": true },
+        { "do": "spawn_npc", "id": "obj_guard", "npc": "npc_x_merchant_guard", "model": "guard", "location": "loc_tl_payer" },
+        { "do": "set_npc_task", "id": "obj_guard", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "mallaka", "task": "follow_player" },
+        { "do": "set_music", "value": "combat", "sting": "conch" },
+        { "do": "play_dialogue", "conversation": "c_swords" }
+      ],
+      "objectives": [
+        {
+          "id": "beat_guards",
+          "type": "defeat",
+          "hud": { "key": "m.e9t.o.beat_guards", "en": "His guards draw their swords! Beat them (7)", "hi": "उसके रक्षकों ने तलवारें खींचीं! हराइए (7)" },
+          "target": "obj_guard",
+          "location": "loc_tl_payer",
+          "count": 7,
+          "params": {
+            "strikes_at_once": 3,
+            "men_hp": 165,
+            "blow": 1.4,
+            "start_at": "loc_tl_seat",
+            "start_near_m": 10,
+            "non_lethal": true,
+            "line": { "at": "loc_tl_seat", "always": 0, "carts": [], "with": ["stick_2"], "model": "guard" },
+            "groups": [{"count": 3, "from": "loc_tl_payer"}, {"count": 2, "from": "loc_tl_guards_a", "after_felled": 1}, {"count": 2, "from": "loc_tl_guards_b", "after_felled": 3}]
+          }
+        }
+      ],
+      "on_exit": [{"do": "set_flag", "flag": "toll.heap", "value": 3}, {"do": "despawn", "id": "obj_guard"}],
+      "next": "the_bride"
+    },
+    {
+      "id": "the_bride",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_ferry_1" },
+        { "do": "despawn", "id": "obj_ferry_2" },
+        { "do": "despawn", "id": "obj_ferry_3" },
+        { "do": "despawn", "id": "my_boat" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "despawn", "id": "obj_bride_boat" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "spawn_prop", "id": "obj_ferry_1", "model": "boat_dugout", "location": "loc_tl_boat_1" },
+        { "do": "spawn_prop", "id": "obj_ferry_2", "model": "boat_dugout", "location": "loc_tl_boat_2" },
+        { "do": "spawn_prop", "id": "obj_ferry_3", "model": "boat_dugout", "location": "loc_tl_boat_3" },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_stick_l" },
+        { "do": "spawn_npc", "id": "stick_2", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_stick_r" },
+        { "do": "spawn_npc", "id": "queue_a", "npc": "npc_a_farmer", "model": "farmer_poor", "location": "loc_tl_queue_1" },
+        { "do": "spawn_npc", "id": "queue_b", "npc": "npc_a_townsman", "model": "village_woman", "location": "loc_tl_queue_2" },
+        { "do": "perform", "id": "queue_a", "act": "namaste", "loop": true },
+        { "do": "set_time", "hour": 11 },
+        { "do": "spawn_prop", "id": "obj_bride_boat", "model": "boat_dugout", "location": "loc_tl_bride_far" },
+        { "do": "spawn_npc", "id": "bride", "npc": "npc_x_toll_bride", "model": "village_girl_bride", "location": "loc_tl_bride_far" },
+        { "do": "set_music", "value": "explore" },
+        { "do": "play_dialogue", "conversation": "c_bride_far" }
+      ],
+      "objectives": [
+        {
+          "id": "pull_boat",
+          "type": "wait",
+          "hud": { "key": "m.e9t.o.pull_boat", "en": "A wedding boat! Pull it in by the rope", "hi": "शादी की नाव! रस्सी से खींच लाइए" },
+          "location": "loc_tl_rope",
+          "radius_m": 4,
+          "time_limit_s": 14,
+          "params": {
+            "hands": "steady",
+            "start_at": "loc_tl_queue_2",
+            "start_near_m": 30,
+            "sails": { "boat": "obj_bride_boat", "who": "bride", "from": "loc_tl_bride_far", "to": "loc_tl_bride_near", "mps": 1.4 }
+          }
+        }
+      ],
+      "next": "the_ring"
+    },
+    {
+      "id": "the_ring",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_ferry_1" },
+        { "do": "despawn", "id": "obj_ferry_2" },
+        { "do": "despawn", "id": "obj_ferry_3" },
+        { "do": "despawn", "id": "my_boat" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "despawn", "id": "obj_bride_boat" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "spawn_prop", "id": "obj_ferry_1", "model": "boat_dugout", "location": "loc_tl_boat_1" },
+        { "do": "spawn_prop", "id": "obj_ferry_2", "model": "boat_dugout", "location": "loc_tl_boat_2" },
+        { "do": "spawn_prop", "id": "obj_ferry_3", "model": "boat_dugout", "location": "loc_tl_boat_3" },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_stick_l" },
+        { "do": "spawn_npc", "id": "stick_2", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_stick_r" },
+        { "do": "spawn_npc", "id": "bride", "npc": "npc_x_toll_bride", "model": "village_girl_bride", "location": "loc_tl_payer" },
+        { "do": "spawn_npc", "id": "groom", "npc": "npc_x_toll_groom", "model": "village_boy", "location": "loc_tl_payer_1" },
+        { "do": "spawn_npc", "id": "queue_a", "npc": "npc_a_farmer", "model": "farmer_poor", "location": "loc_tl_queue_1" },
+        { "do": "spawn_npc", "id": "queue_b", "npc": "npc_a_townsman", "model": "village_woman", "location": "loc_tl_queue_2" },
+        { "do": "perform", "id": "queue_a", "act": "namaste", "loop": true },
+        { "do": "spawn_prop", "id": "obj_bride_boat", "model": "boat_dugout", "location": "loc_tl_bride_near" },
+        { "do": "set_music", "value": "calm" },
+        { "do": "play_dialogue", "conversation": "c_bride" }
+      ],
+      "objectives": [
+        {
+          "id": "bride_toll",
+          "type": "choose",
+          "hud": { "key": "m.e9t.o.bride_toll", "en": "Say what a bride pays", "hi": "बताइए, दुल्हन क्या देगी" },
+          "params": { "conversation": "c_bride", "start_at": "loc_tl_seat", "start_near_m": 10 }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "all",
+            "of": [
+              { "type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true },
+              { "type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.uneasy_with_sainik", "equals": true}] }
+            ]
+          },
+          "goto": "the_third_ks"
+        },
+        {
+          "if": {
+            "type": "all",
+            "of": [
+              {
+                "type": "not",
+                "of": [
+                  {
+                    "type": "all",
+                    "of": [
+                      { "type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true },
+                      { "type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.uneasy_with_sainik", "equals": true}] }
+                    ]
+                  }
+                ]
+              },
+              { "type": "flag", "flag": "wan.nishada_boy.trust", "equals": "high" }
+            ]
+          },
+          "goto": "the_third_sh"
+        },
+        { "goto": "the_third_ta" }
+      ]
+    },
+    {
+      "id": "the_third_ks",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_ferry_1" },
+        { "do": "despawn", "id": "obj_ferry_2" },
+        { "do": "despawn", "id": "obj_ferry_3" },
+        { "do": "despawn", "id": "my_boat" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "despawn", "id": "obj_bride_boat" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "spawn_prop", "id": "obj_ferry_1", "model": "boat_dugout", "location": "loc_tl_boat_1" },
+        { "do": "spawn_prop", "id": "obj_ferry_2", "model": "boat_dugout", "location": "loc_tl_boat_2" },
+        { "do": "spawn_prop", "id": "obj_ferry_3", "model": "boat_dugout", "location": "loc_tl_boat_3" },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_stick_l" },
+        { "do": "spawn_npc", "id": "stick_2", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_stick_r" },
+        { "do": "spawn_npc", "id": "third_ks", "npc": "npc_o_kshema", "model": "old_man_poor", "location": "loc_tl_payer" },
+        { "do": "spawn_npc", "id": "queue_a", "npc": "npc_a_farmer", "model": "farmer_poor", "location": "loc_tl_queue_1" },
+        { "do": "spawn_npc", "id": "queue_b", "npc": "npc_a_townsman", "model": "village_woman", "location": "loc_tl_queue_2" },
+        { "do": "perform", "id": "queue_a", "act": "namaste", "loop": true },
+        { "do": "set_time", "hour": 17 },
+        { "do": "set_music", "value": "silence", "seconds": 14 },
+        { "do": "play_dialogue", "conversation": "c_third_ks" }
+      ],
+      "objectives": [
+        {
+          "id": "third_ks",
+          "type": "choose",
+          "hud": { "key": "m.e9t.o.third_ks", "en": "He cannot pay. Decide", "hi": "वह कर नहीं दे सकता। तय कीजिए" },
+          "params": { "conversation": "c_third_ks", "great_choice": true, "start_at": "loc_tl_seat", "start_near_m": 10 }
+        }
+      ],
+      "next": "the_lamp"
+    },
+    {
+      "id": "the_third_sh",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_ferry_1" },
+        { "do": "despawn", "id": "obj_ferry_2" },
+        { "do": "despawn", "id": "obj_ferry_3" },
+        { "do": "despawn", "id": "my_boat" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "despawn", "id": "obj_bride_boat" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "spawn_prop", "id": "obj_ferry_1", "model": "boat_dugout", "location": "loc_tl_boat_1" },
+        { "do": "spawn_prop", "id": "obj_ferry_2", "model": "boat_dugout", "location": "loc_tl_boat_2" },
+        { "do": "spawn_prop", "id": "obj_ferry_3", "model": "boat_dugout", "location": "loc_tl_boat_3" },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_stick_l" },
+        { "do": "spawn_npc", "id": "stick_2", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_stick_r" },
+        { "do": "spawn_npc", "id": "third_sh", "npc": "npc_o_w_nishada_boy", "model": "boatman", "location": "loc_tl_payer" },
+        { "do": "spawn_npc", "id": "queue_a", "npc": "npc_a_farmer", "model": "farmer_poor", "location": "loc_tl_queue_1" },
+        { "do": "spawn_npc", "id": "queue_b", "npc": "npc_a_townsman", "model": "village_woman", "location": "loc_tl_queue_2" },
+        { "do": "perform", "id": "queue_a", "act": "namaste", "loop": true },
+        { "do": "set_time", "hour": 17 },
+        { "do": "set_music", "value": "silence", "seconds": 14 },
+        { "do": "play_dialogue", "conversation": "c_third_sh" }
+      ],
+      "objectives": [
+        {
+          "id": "third_sh",
+          "type": "choose",
+          "hud": { "key": "m.e9t.o.third_sh", "en": "He cannot pay. Decide", "hi": "वह कर नहीं दे सकता। तय कीजिए" },
+          "params": { "conversation": "c_third_sh", "great_choice": true, "start_at": "loc_tl_seat", "start_near_m": 10 }
+        }
+      ],
+      "next": "the_lamp"
+    },
+    {
+      "id": "the_third_ta",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_ferry_1" },
+        { "do": "despawn", "id": "obj_ferry_2" },
+        { "do": "despawn", "id": "obj_ferry_3" },
+        { "do": "despawn", "id": "my_boat" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "despawn", "id": "obj_bride_boat" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "spawn_prop", "id": "obj_ferry_1", "model": "boat_dugout", "location": "loc_tl_boat_1" },
+        { "do": "spawn_prop", "id": "obj_ferry_2", "model": "boat_dugout", "location": "loc_tl_boat_2" },
+        { "do": "spawn_prop", "id": "obj_ferry_3", "model": "boat_dugout", "location": "loc_tl_boat_3" },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_stick_l" },
+        { "do": "spawn_npc", "id": "stick_2", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_stick_r" },
+        { "do": "spawn_npc", "id": "third_ta", "npc": "npc_x_toll_neighbour", "model": "widow", "location": "loc_tl_payer" },
+        { "do": "spawn_npc", "id": "queue_a", "npc": "npc_a_farmer", "model": "farmer_poor", "location": "loc_tl_queue_1" },
+        { "do": "spawn_npc", "id": "queue_b", "npc": "npc_a_townsman", "model": "village_woman", "location": "loc_tl_queue_2" },
+        { "do": "perform", "id": "queue_a", "act": "namaste", "loop": true },
+        { "do": "set_time", "hour": 17 },
+        { "do": "set_music", "value": "silence", "seconds": 14 },
+        { "do": "play_dialogue", "conversation": "c_third_ta" }
+      ],
+      "objectives": [
+        {
+          "id": "third_ta",
+          "type": "choose",
+          "hud": { "key": "m.e9t.o.third_ta", "en": "She cannot pay. Decide", "hi": "वह कर नहीं दे सकती। तय कीजिए" },
+          "params": { "conversation": "c_third_ta", "great_choice": true, "start_at": "loc_tl_seat", "start_near_m": 10 }
+        }
+      ],
+      "next": "the_lamp"
+    },
+    {
+      "id": "the_lamp",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_ferry_1" },
+        { "do": "despawn", "id": "obj_ferry_2" },
+        { "do": "despawn", "id": "obj_ferry_3" },
+        { "do": "despawn", "id": "my_boat" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "despawn", "id": "obj_bride_boat" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "spawn_prop", "id": "obj_ferry_1", "model": "boat_dugout", "location": "loc_tl_boat_1" },
+        { "do": "spawn_prop", "id": "obj_ferry_2", "model": "boat_dugout", "location": "loc_tl_boat_2" },
+        { "do": "spawn_prop", "id": "obj_ferry_3", "model": "boat_dugout", "location": "loc_tl_boat_3" },
+        { "do": "set_time", "hour": 20.6 },
+        { "do": "spawn_prop", "id": "my_boat", "model": "boat_dugout", "location": "loc_tl_push_off" },
+        { "do": "spawn_prop", "id": "obj_lamp_boat", "model": "boat_dugout", "location": "loc_tl_islet_boat" },
+        { "do": "spawn_prop", "id": "obj_lamp", "model": "lamp_post", "location": "loc_tl_islet_lamp" },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_land_1" },
+        { "do": "set_music", "value": "tension" },
+        {
+          "do": "spawn_npc",
+          "id": "lamp_nila",
+          "npc": "npc_o_nila",
+          "model": "boatwoman",
+          "location": "loc_tl_islet_1",
+          "if": {
+            "type": "all",
+            "of": [
+              {
+                "type": "any",
+                "of": [
+                  { "type": "flag", "flag": "npc.o_nila.trust", "equals": 2 },
+                  { "type": "flag", "flag": "npc.o_nila.trust", "equals": 3 },
+                  { "type": "flag", "flag": "npc.o_nila.trusts_sainik", "equals": true }
+                ]
+              },
+              { "type": "not", "of": [{"type": "flag", "flag": "ch03.scout_killed", "equals": true}] }
+            ]
+          }
+        },
+        {
+          "do": "spawn_npc",
+          "id": "lamp_girl",
+          "npc": "npc_x_lamp_girl",
+          "model": "village_girl",
+          "location": "loc_tl_islet_1",
+          "if": {
+            "type": "not",
+            "of": [
+              {
+                "type": "all",
+                "of": [
+                  {
+                    "type": "any",
+                    "of": [
+                      { "type": "flag", "flag": "npc.o_nila.trust", "equals": 2 },
+                      { "type": "flag", "flag": "npc.o_nila.trust", "equals": 3 },
+                      { "type": "flag", "flag": "npc.o_nila.trusts_sainik", "equals": true }
+                    ]
+                  },
+                  { "type": "not", "of": [{"type": "flag", "flag": "ch03.scout_killed", "equals": true}] }
+                ]
+              }
+            ]
+          }
+        },
+        { "do": "spawn_npc", "id": "rider_1", "npc": "npc_a_townsman", "model": "village_woman_old", "location": "loc_tl_islet_2" },
+        { "do": "perform", "id": "rider_1", "act": "sit", "loop": true },
+        { "do": "look", "seconds": 3, "m": 12, "location": "loc_tl_islet_lamp" },
+        { "do": "play_dialogue", "conversation": "c_lamp" }
+      ],
+      "objectives": [
+        {
+          "id": "row_lamp",
+          "type": "go_to",
+          "hud": { "key": "m.e9t.o.row_lamp", "en": "Someone rows people for free. Follow the lamp", "hi": "कोई मुफ़्त पार उतारता है। दीये की ओर चलिए" },
+          "location": "loc_tl_islet_step",
+          "radius_m": 12,
+          "params": { "start_at": "loc_tl_push_off", "by_boat": true, "boat_ride": {"boat": "my_boat", "with": ["mallaka"], "logs": 2} }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "all",
+            "of": [
+              {
+                "type": "any",
+                "of": [
+                  { "type": "flag", "flag": "npc.o_nila.trust", "equals": 2 },
+                  { "type": "flag", "flag": "npc.o_nila.trust", "equals": 3 },
+                  { "type": "flag", "flag": "npc.o_nila.trusts_sainik", "equals": true }
+                ]
+              },
+              { "type": "not", "of": [{"type": "flag", "flag": "ch03.scout_killed", "equals": true}] }
+            ]
+          },
+          "goto": "the_island_nila"
+        },
+        { "goto": "the_island_girl" }
+      ]
+    },
+    {
+      "id": "the_island_nila",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "despawn", "id": "obj_lamp" },
+        { "do": "spawn_prop", "id": "obj_lamp_boat", "model": "boat_dugout", "location": "loc_tl_islet_boat" },
+        { "do": "spawn_prop", "id": "obj_lamp", "model": "lamp_post", "location": "loc_tl_islet_lamp" },
+        { "do": "spawn_npc", "id": "lamp_nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_tl_islet_1" },
+        { "do": "spawn_npc", "id": "rider_1", "npc": "npc_a_townsman", "model": "village_woman_old", "location": "loc_tl_islet_2" },
+        { "do": "perform", "id": "rider_1", "act": "sit", "loop": true },
+        { "do": "set_music", "value": "silence", "seconds": 12 },
+        { "do": "play_dialogue", "conversation": "c_lamp_nila" }
+      ],
+      "objectives": [
+        {
+          "id": "lamp_nila",
+          "type": "choose",
+          "hud": { "key": "m.e9t.o.lamp_nila", "en": "Decide about the lamp and the boat", "hi": "दीये और नाव का क्या हो, तय कीजिए" },
+          "params": { "conversation": "c_lamp_nila", "start_at": "loc_tl_islet", "start_near_m": 12 }
+        }
+      ],
+      "on_exit": [{"do": "despawn", "id": "obj_lamp"}, {"do": "despawn", "id": "obj_lamp_boat"}],
+      "next": "the_feast"
+    },
+    {
+      "id": "the_island_girl",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "despawn", "id": "obj_lamp" },
+        { "do": "spawn_prop", "id": "obj_lamp_boat", "model": "boat_dugout", "location": "loc_tl_islet_boat" },
+        { "do": "spawn_prop", "id": "obj_lamp", "model": "lamp_post", "location": "loc_tl_islet_lamp" },
+        { "do": "spawn_npc", "id": "lamp_girl", "npc": "npc_x_lamp_girl", "model": "village_girl", "location": "loc_tl_islet_1" },
+        { "do": "spawn_npc", "id": "rider_1", "npc": "npc_a_townsman", "model": "village_woman_old", "location": "loc_tl_islet_2" },
+        { "do": "perform", "id": "rider_1", "act": "sit", "loop": true },
+        { "do": "set_music", "value": "silence", "seconds": 12 },
+        { "do": "play_dialogue", "conversation": "c_lamp_girl" }
+      ],
+      "objectives": [
+        {
+          "id": "lamp_girl",
+          "type": "choose",
+          "hud": { "key": "m.e9t.o.lamp_girl", "en": "Decide about the lamp and the boat", "hi": "दीये और नाव का क्या हो, तय कीजिए" },
+          "params": { "conversation": "c_lamp_girl", "start_at": "loc_tl_islet", "start_near_m": 12 }
+        }
+      ],
+      "on_exit": [{"do": "despawn", "id": "obj_lamp"}, {"do": "despawn", "id": "obj_lamp_boat"}],
+      "next": "the_feast"
+    },
+    {
+      "id": "the_feast",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "despawn", "id": "obj_ferry_1" },
+        { "do": "despawn", "id": "obj_ferry_2" },
+        { "do": "despawn", "id": "obj_ferry_3" },
+        { "do": "despawn", "id": "my_boat" },
+        { "do": "despawn", "id": "obj_reed_1" },
+        { "do": "despawn", "id": "obj_reed_2" },
+        { "do": "despawn", "id": "obj_reed_3" },
+        { "do": "despawn", "id": "obj_bride_boat" },
+        { "do": "despawn", "id": "obj_lamp_boat" },
+        { "do": "despawn", "id": "obj_food_dish" },
+        { "do": "set_flag", "flag": "toll.heap", "value": 4 },
+        { "do": "set_time", "hour": 19.2 },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_servant" },
+        { "do": "spawn_prop", "id": "obj_food_dish", "model": "bronze_bowl", "location": "loc_tl_kitchen" },
+        { "do": "set_music", "value": "calm" },
+        { "do": "play_dialogue", "conversation": "c_feast" }
+      ],
+      "objectives": [
+        {
+          "id": "light_feast",
+          "type": "wait",
+          "hud": { "key": "m.e9t.o.light_feast", "en": "Light the lamps for forty guests", "hi": "चालीस मेहमानों के लिए दीये जलाइए" },
+          "location": "loc_tl_lamps",
+          "radius_m": 3.5,
+          "params": { "seconds": 7, "activity": "light_lamps", "start_at": "loc_tl_mid", "start_near_m": 14 }
+        },
+        {
+          "id": "mothers_dish",
+          "type": "deliver",
+          "hud": { "key": "m.e9t.o.mothers_dish", "en": "Carry the first dish to your mother's seat", "hi": "पहली थाली माँ के आसन तक ले जाइए" },
+          "target": "obj_food_dish",
+          "location": "loc_tl_mothers_seat",
+          "radius_m": 2.5,
+          "params": { "after": "light_feast", "pick_up_at": "loc_tl_kitchen" }
+        },
+        {
+          "id": "call_guests",
+          "type": "wait",
+          "hud": { "key": "m.e9t.o.call_guests", "en": "Beat the drum. Call the whole town", "hi": "नगाड़ा बजाइए। सारे नगर को बुलाइए" },
+          "location": "loc_tl_drum",
+          "radius_m": 3,
+          "time_limit_s": 11,
+          "params": { "after": "mothers_dish", "hands": "beat", "drum": {"every_s": 0.75} }
+        }
+      ],
+      "complete_when": "all",
+      "next": "the_empty_seats"
+    },
+    {
+      "id": "the_empty_seats",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "set_time", "hour": 20.4 },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_servant" },
+        { "do": "set_music", "value": "silence", "seconds": 25 },
+        { "do": "play_dialogue", "conversation": "c_waiting" }
+      ],
+      "objectives": [
+        {
+          "id": "look_out",
+          "type": "go_to",
+          "hud": { "key": "m.e9t.o.look_out", "en": "Go to the gate. Look for your guests", "hi": "द्वार पर जाइए। मेहमानों को देखिए" },
+          "location": "loc_tl_out",
+          "radius_m": 3.5,
+          "params": { "start_at": "loc_tl_drum", "start_near_m": 14 }
+        }
+      ],
+      "next": "the_answer"
+    },
+    {
+      "id": "the_answer",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "set_time", "hour": 21.5 },
+        { "do": "spawn_npc", "id": "mallaka", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_by_fire" },
+        { "do": "set_music", "value": "silence", "seconds": 25 }
+      ],
+      "objectives": [
+        {
+          "id": "to_mallaka",
+          "type": "go_to",
+          "hud": { "key": "m.e9t.o.to_mallaka", "en": "Go to Mallaka. Ask him where they all are", "hi": "मल्लक के पास जाइए। पूछिए, सब कहाँ हैं" },
+          "location": "loc_tl_by_fire",
+          "radius_m": 3.2,
+          "params": { "start_at": "loc_tl_out", "start_near_m": 14 }
+        },
+        {
+          "id": "ask_mallaka",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.e9t.o.ask_mallaka", "en": "Listen to Mallaka", "hi": "मल्लक की बात सुनिए" },
+          "show_blip": false,
+          "params": { "conversation": "c_nobody", "after": "to_mallaka" }
+        }
+      ],
+      "complete_when": "all",
+      "next": "over_the_wall"
+    },
+    {
+      "id": "over_the_wall",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "set_time", "hour": 23 },
+        { "do": "spawn_npc", "id": "stick_2", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_in_1" },
+        { "do": "spawn_npc", "id": "stick_3", "npc": "npc_x_stick_man", "model": "guard", "location": "loc_tl_in_2" },
+        { "do": "spawn_npc", "id": "obj_hungry", "npc": "npc_x_hungry", "model": "farmer_poor", "location": "loc_tl_north_gap" },
+        { "do": "set_npc_task", "id": "obj_hungry", "task": "fight_player" },
+        { "do": "set_music", "value": "combat" },
+        { "do": "look", "seconds": 2.5, "m": 12, "location": "loc_tl_north_gap" },
+        { "do": "play_dialogue", "conversation": "c_over" }
+      ],
+      "objectives": [
+        {
+          "id": "beat_hungry",
+          "type": "defeat",
+          "hud": { "key": "m.e9t.o.beat_hungry", "en": "Men over the wall! Fists only, throw them out (8)", "hi": "दीवार फाँदकर आदमी आए! केवल मुक्कों से निकालिए (8)" },
+          "target": "obj_hungry",
+          "location": "loc_tl_mid",
+          "count": 8,
+          "params": {
+            "fists": "all",
+            "non_lethal": true,
+            "start_at": "loc_tl_mid",
+            "start_near_m": 12,
+            "line": { "at": "loc_tl_mid", "always": 2, "carts": [], "with": ["stick_2", "stick_3"], "model": "guard" },
+            "groups": [
+              { "count": 3, "from": "loc_tl_north_gap" },
+              { "count": 3, "from": "loc_tl_south_gap", "after_felled": 2 },
+              { "count": 2, "from": "loc_tl_gate", "after_felled": 4 }
+            ]
+          }
+        }
+      ],
+      "on_exit": [{"do": "despawn", "id": "obj_hungry"}],
+      "next": "one_sack"
+    },
+    {
+      "id": "one_sack",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "set_time", "hour": 23.3 },
+        { "do": "spawn_npc", "id": "father", "npc": "npc_x_first_stick", "model": "spearman_village", "location": "loc_tl_sack" },
+        { "do": "perform", "id": "father", "act": "carry", "loop": true },
+        { "do": "spawn_npc", "id": "kid_1", "npc": "npc_a_child", "model": "boy_child", "location": "loc_tl_sack_kid" },
+        { "do": "spawn_npc", "id": "kid_2", "npc": "npc_a_child", "model": "girl_small", "location": "loc_tl_sack_kid_2" },
+        { "do": "set_music", "value": "silence", "seconds": 25 },
+        { "do": "play_dialogue", "conversation": "c_sack" }
+      ],
+      "objectives": [
+        {
+          "id": "sack_choice",
+          "type": "choose",
+          "hud": { "key": "m.e9t.o.sack_choice", "en": "Your own man, and one sack. Decide", "hi": "आपका अपना आदमी, और एक बोरी। तय कीजिए" },
+          "params": { "conversation": "c_sack", "start_at": "loc_tl_before_sack", "start_near_m": 12 }
+        }
+      ],
+      "next": "the_count"
+    },
+    {
+      "id": "the_count",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "set_time", "hour": 3 },
+        { "do": "set_music", "value": "silence", "seconds": 30 },
+        { "do": "play_dialogue", "conversation": "c_count" }
+      ],
+      "objectives": [
+        {
+          "id": "count_sacks",
+          "type": "wait",
+          "hud": { "key": "m.e9t.o.count_sacks", "en": "Count the sacks. All of them", "hi": "बोरियाँ गिनिए। सब की सब" },
+          "location": "loc_tl_count",
+          "radius_m": 3.5,
+          "time_limit_s": 9,
+          "params": { "hands": "steady", "start_at": "loc_tl_mid", "start_near_m": 14 }
+        },
+        {
+          "id": "hear_noise",
+          "type": "go_to",
+          "hud": { "key": "m.e9t.o.hear_noise", "en": "Something moves in the rice. Go and look", "hi": "भात में कुछ हिला। जाकर देखिए" },
+          "location": "loc_tl_rice_near",
+          "radius_m": 2,
+          "params": { "after": "count_sacks" }
+        }
+      ],
+      "complete_when": "all",
+      "next": "the_mongoose"
+    },
+    {
+      "id": "the_mongoose",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "spawn_npc", "id": "mongoose", "npc": "npc_x_mongoose", "model": "mongoose", "location": "loc_tl_rice" },
+        { "do": "set_music", "value": "calm" },
+        { "do": "look", "seconds": 3, "m": 3.2, "target": "mongoose" },
+        { "do": "play_cutscene", "conversation": "c_mongoose" }
+      ],
+      "objectives": [
+        {
+          "id": "hear_mongoose",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.e9t.o.hear_mongoose", "en": "Listen to the small gold one.", "hi": "सुनहरे जीव की बात सुनिए।" },
+          "show_blip": false,
+          "params": { "conversation": "c_mongoose", "start_at": "loc_tl_rice_near", "start_near_m": 6 }
+        }
+      ],
+      "next": "the_way_out"
+    },
+    {
+      "id": "the_way_out",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "despawn", "id": "mallaka" },
+        { "do": "despawn", "id": "stick_2" },
+        { "do": "despawn", "id": "stick_3" },
+        { "do": "despawn", "id": "pulina" },
+        { "do": "despawn", "id": "captain" },
+        { "do": "despawn", "id": "obj_boatman" },
+        { "do": "despawn", "id": "obj_watch" },
+        { "do": "despawn", "id": "obj_hungry" },
+        { "do": "despawn", "id": "oldman" },
+        { "do": "despawn", "id": "merchant" },
+        { "do": "despawn", "id": "bride" },
+        { "do": "despawn", "id": "groom" },
+        { "do": "despawn", "id": "third_ks" },
+        { "do": "despawn", "id": "third_sh" },
+        { "do": "despawn", "id": "third_ta" },
+        { "do": "despawn", "id": "queue_a" },
+        { "do": "despawn", "id": "queue_b" },
+        { "do": "despawn", "id": "lamp_nila" },
+        { "do": "despawn", "id": "lamp_girl" },
+        { "do": "despawn", "id": "rider_1" },
+        { "do": "despawn", "id": "rider_2" },
+        { "do": "despawn", "id": "father" },
+        { "do": "despawn", "id": "kid_1" },
+        { "do": "despawn", "id": "kid_2" },
+        { "do": "despawn", "id": "mongoose" },
+        { "do": "despawn", "id": "obj_guard" },
+        { "do": "spawn_npc", "id": "mongoose", "npc": "npc_x_mongoose", "model": "mongoose", "location": "loc_tl_rice" },
+        { "do": "set_npc_task", "id": "mongoose", "task": "walk_to", "location": "loc_tl_out" },
+        { "do": "set_music", "value": "silence", "seconds": 30 }
+      ],
+      "objectives": [
+        {
+          "id": "follow_mongoose",
+          "type": "follow",
+          "hud": { "key": "m.e9t.o.follow_mongoose", "en": "Follow it to the gate", "hi": "उसके पीछे द्वार तक जाइए" },
+          "target": "npc_x_mongoose",
+          "location": "loc_tl_out",
+          "radius_m": 6,
+          "params": { "start_at": "loc_tl_rice_near", "start_near_m": 8 }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "big": {
+    "id": "lord_of_the_ferry",
+    "act": 1,
+    "of": 3,
+    "title": { "key": "m.e9t.title", "en": "The Lord of the Ferry", "hi": "घाट का मालिक" },
+    "hook": { "key": "m.e9t.hook", "en": "The king gave you a landing. Take the rest of the river yourself.", "hi": "राजा ने आपको एक घाट दिया। बाकी नदी आप ख़ुद ले लीजिए।" },
+    "acts": [
+      { "stage": "the_merchant", "title": {"key": "m.e9t.act2", "en": "The Toll", "hi": "कर"} },
+      { "stage": "the_feast", "title": {"key": "m.e9t.act3", "en": "The Feast", "hi": "भोज"} }
+    ]
+  },
+  "global_fail": [
+    {
+      "id": "fled",
+      "when": { "type": "distance_greater", "location": "loc_tl_land", "meters": 700 },
+      "reason": { "key": "m.e9t.f.fled", "en": "You left the river to others.", "hi": "आपने नदी औरों के लिए छोड़ दी।" },
+      "warn_first": { "key": "m.e9t.w.fled", "en": "Go back to the ferry.", "hi": "घाट पर लौटिए।" },
+      "warn_seconds": 15
+    },
+    { "id": "died", "when": {"type": "player_dead"}, "reason": {"key": "m.e9t.f.died", "en": "You fell at the ferry.", "hi": "आप घाट पर गिर गए।"} }
+  ],
+  "dialogue": [
+    {
+      "id": "c_landing",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_ferry_head",
+          "mood": "stern",
+          "text": {
+            "key": "d.e9t.landing.1",
+            "en": "This landing belongs to those who row. My grandfather rowed here.",
+            "hi": "यह घाट उनका है जो नाव खेते हैं। मेरे दादा यहीं खेते थे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": { "key": "d.e9t.landing.2", "en": "Good. Then you know where the boats are kept.", "hi": "अच्छा। तो तुम्हें पता है, नावें कहाँ रहती हैं।" }
+        },
+        {
+          "speaker": "npc_x_ferry_head",
+          "mood": "neutral",
+          "text": { "key": "d.e9t.landing.3", "en": "Who are you, that you talk like an owner?", "hi": "तुम कौन हो, जो मालिक की तरह बोलते हो?" }
+        }
+      ],
+      "choices": [
+        {
+          "id": "fight",
+          "text": { "key": "d.e9t.landing.choice.fight", "en": "The owner. Mallaka, show him.", "hi": "मालिक। मल्लक, इसे दिखाओ।" },
+          "effects": [{"do": "add_dharma", "amount": -2}, {"do": "set_flag", "flag": "toll.paid", "value": false}]
+        },
+        {
+          "id": "pay",
+          "text": {
+            "key": "d.e9t.landing.choice.pay",
+            "en": "Twenty nishka. For the boats, and for the word \"owner\".",
+            "hi": "बीस निष्क। नावों के लिए, और \"मालिक\" शब्द के लिए।"
+          },
+          "requires": { "type": "nishka_at_least", "value": 20 },
+          "effects": [{"do": "add_nishka", "amount": -20}, {"do": "set_flag", "flag": "toll.paid", "value": true}]
+        }
+      ]
+    },
+    {
+      "id": "c_poles",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_ferry_head",
+          "mood": "angry",
+          "text": { "key": "d.e9t.poles.1", "en": "Poles, boys! Throw him in his river!", "hi": "लग्गियाँ उठाओ, लड़को! फेंको इसे इसकी नदी में!" }
+        }
+      ]
+    },
+    {
+      "id": "c_head",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_x_first_stick", "mood": "calm", "text": {"key": "d.e9t.head.1", "en": "It is yours, sir.", "hi": "यह आपका है, मालिक।"} },
+        { "speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e9t.head.2", "en": "Say that again.", "hi": "फिर से कहो।"} },
+        { "speaker": "npc_x_first_stick", "mood": "neutral", "text": {"key": "d.e9t.head.3", "en": "It is yours, sir.", "hi": "यह आपका है, मालिक।"} },
+        {
+          "speaker": "npc_x_ferry_head",
+          "mood": "sad",
+          "text": { "key": "d.e9t.head.4", "en": "And I? I know every stone under this water.", "hi": "और मैं? इस पानी के नीचे का हर पत्थर मैं जानता हूँ।" }
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "text": { "key": "d.e9t.head.choice.stay", "en": "Row for me. Half of what you had.", "hi": "मेरे लिए खेओ। पहले का आधा मिलेगा।" },
+          "effects": [{"do": "set_flag", "flag": "toll.head", "value": "stay"}]
+        },
+        {
+          "id": "go",
+          "text": { "key": "d.e9t.head.choice.go", "en": "Take your pots and go.", "hi": "अपने बर्तन उठाओ और जाओ।" },
+          "effects": [{"do": "add_dharma", "amount": -2}, {"do": "set_flag", "flag": "toll.head", "value": "go"}]
+        },
+        {
+          "id": "bow",
+          "text": { "key": "d.e9t.head.choice.bow", "en": "First bow. Lower. Now row.", "hi": "पहले झुको। और नीचे। अब नाव खेओ।" },
+          "effects": [{"do": "add_dharma", "amount": -3}, {"do": "set_flag", "flag": "toll.head", "value": "bow"}]
+        }
+      ]
+    },
+    {
+      "id": "c_row",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_first_stick",
+          "mood": "neutral",
+          "text": {
+            "key": "d.e9t.row.1",
+            "en": "There is a reed bank down the river. They row people there for a fish.",
+            "hi": "नीचे सरकंडों वाला किनारा है। वहाँ लोग एक मछली लेकर पार उतारते हैं।"
+          }
+        },
+        { "speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e9t.row.2", "en": "A fish. Then we are too dear. Row.", "hi": "एक मछली। तब तो हम महँगे हैं। खेओ।"} }
+      ]
+    },
+    {
+      "id": "c_reeds",
+      "kind": "scripted",
+      "max_distance_m": 80,
+      "lines": [
+        {
+          "speaker": "npc_x_reed_father",
+          "mood": "angry",
+          "text": { "key": "d.e9t.reeds.1", "en": "It's the new lord! Hold on to your boats!", "hi": "नया मालिक आया! अपनी नावें थामो!" }
+        }
+      ]
+    },
+    {
+      "id": "c_boats",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_reed_father",
+          "mood": "sad",
+          "text": { "key": "d.e9t.boats.1", "en": "Three boats, sir. Eleven people eat from them.", "hi": "तीन नावें हैं, मालिक। ग्यारह लोग इन्हीं से खाते हैं।" }
+        },
+        {
+          "speaker": "npc_x_first_stick",
+          "mood": "neutral",
+          "text": { "key": "d.e9t.boats.2", "en": "He is my wife's uncle, sir. I only say it.", "hi": "यह मेरी पत्नी के चाचा हैं, मालिक। बस बता रहा हूँ।" }
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": { "key": "d.e9t.boats.choice.take", "en": "They row for me now. Tie them to mine.", "hi": "अब ये मेरे लिए चलेंगी। मेरी नावों से बाँध दो।" },
+          "effects": [{"do": "set_flag", "flag": "toll.boats", "value": "take"}]
+        },
+        {
+          "id": "break",
+          "text": { "key": "d.e9t.boats.choice.break", "en": "Give me the axe.", "hi": "कुल्हाड़ी दो।" },
+          "effects": [{"do": "add_dharma", "amount": -4}, {"do": "set_flag", "flag": "toll.boats", "value": "break"}, {"do": "set_flag", "flag": "toll.boats_broken", "value": true}]
+        },
+        {
+          "id": "leave_one",
+          "text": { "key": "d.e9t.boats.choice.leave_one", "en": "Leave the old man one. The smallest.", "hi": "बूढ़े के लिए एक छोड़ दो। सबसे छोटी।" },
+          "effects": [{"do": "add_dharma", "amount": 2}, {"do": "set_flag", "flag": "toll.boats", "value": "leave_one"}]
+        }
+      ]
+    },
+    {
+      "id": "c_store",
+      "kind": "scripted",
+      "max_distance_m": 80,
+      "lines": [
+        {
+          "speaker": "npc_x_first_stick",
+          "mood": "neutral",
+          "text": {
+            "key": "d.e9t.store.1",
+            "en": "That's the great store. Whoever has it feeds the town. Or does not.",
+            "hi": "यही बड़ा भंडार है। जिसके पास यह है, वही नगर को खिलाता है। या नहीं खिलाता।"
+          }
+        },
+        { "speaker": "npc_x_store_captain", "mood": "stern", "text": {"key": "d.e9t.store.2", "en": "Who is at the gate? Lamps!", "hi": "द्वार पर कौन है? दीये लाओ!"} }
+      ]
+    },
+    {
+      "id": "c_price",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_store_captain",
+          "mood": "sad",
+          "text": { "key": "d.e9t.price.1", "en": "Two hundred sacks. I counted them every evening. For the town.", "hi": "दो सौ बोरियाँ। मैं हर शाम गिनता था। नगर के लिए।" }
+        },
+        { "speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e9t.price.2", "en": "From tonight I count them.", "hi": "आज से मैं गिनूँगा।"} },
+        {
+          "speaker": "npc_x_first_stick",
+          "mood": "neutral",
+          "text": {
+            "key": "d.e9t.price.3",
+            "en": "There is no cloud over the river, sir. What shall a measure cost?",
+            "hi": "नदी पर एक बादल नहीं है, मालिक। एक माप का दाम क्या रखें?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "same",
+          "text": { "key": "d.e9t.price.choice.same", "en": "The same as before.", "hi": "वही, जो पहले था।" },
+          "effects": [{"do": "set_flag", "flag": "toll.price", "value": "same"}]
+        },
+        {
+          "id": "double",
+          "text": { "key": "d.e9t.price.choice.double", "en": "Double. It will be a dry year.", "hi": "दुगुना। सूखा साल होगा।" },
+          "effects": [{"do": "add_dharma", "amount": -3}, {"do": "set_flag", "flag": "toll.price", "value": "double"}, {"do": "set_flag", "flag": "toll.price_high", "value": true}]
+        },
+        {
+          "id": "shut",
+          "text": { "key": "d.e9t.price.choice.shut", "en": "Nothing. Shut the door. Hunger makes better prices.", "hi": "कुछ नहीं। द्वार बंद करो। भूख दाम बढ़ाती है।" },
+          "effects": [{"do": "add_dharma", "amount": -6}, {"do": "set_flag", "flag": "toll.price", "value": "shut"}, {"do": "set_flag", "flag": "toll.price_high", "value": true}]
+        }
+      ]
+    },
+    {
+      "id": "c_merchant",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "neutral",
+          "text": {
+            "key": "d.e9t.merchant.1",
+            "en": "The rain did not come. The river was the only road, and it was his.",
+            "hi": "बारिश नहीं आई। नदी ही एक रास्ता रह गई, और वह उसकी थी।"
+          }
+        },
+        {
+          "speaker": "npc_x_toll_merchant",
+          "mood": "amused",
+          "text": {
+            "key": "d.e9t.merchant.2",
+            "en": "Lord of the Ferry! What a fine seat. What a fine face above it.",
+            "hi": "घाट के मालिक! क्या बढ़िया गद्दी है। और उस पर क्या बढ़िया चेहरा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": { "key": "d.e9t.merchant.3", "en": "That costs extra. What is in the bales?", "hi": "इसका अलग से लगेगा। गट्ठरों में क्या है?" }
+        },
+        {
+          "speaker": "npc_x_toll_merchant",
+          "mood": "neutral",
+          "text": {
+            "key": "d.e9t.merchant.4",
+            "en": "Cloth. Only cloth. And seven men with swords, because of the cloth.",
+            "hi": "कपड़ा। बस कपड़ा। और सात तलवार वाले, कपड़े के कारण।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "tenth",
+          "text": { "key": "d.e9t.merchant.choice.tenth", "en": "One part in ten.", "hi": "दसवाँ हिस्सा।" },
+          "effects": [{"do": "set_flag", "flag": "toll.heap", "value": 2}]
+        },
+        {
+          "id": "half",
+          "text": { "key": "d.e9t.merchant.choice.half", "en": "Half.", "hi": "आधा।" },
+          "effects": [{"do": "add_dharma", "amount": -3}, {"do": "set_flag", "flag": "toll.half", "value": true}]
+        },
+        {
+          "id": "boat",
+          "text": { "key": "d.e9t.merchant.choice.boat", "en": "All of it. You can keep the face.", "hi": "सब कुछ। चेहरा तुम रख लो।" },
+          "effects": [{"do": "add_dharma", "amount": -5}, {"do": "set_flag", "flag": "toll.half", "value": true}]
+        }
+      ]
+    },
+    {
+      "id": "c_swords",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_toll_merchant",
+          "mood": "afraid",
+          "text": { "key": "d.e9t.swords.1", "en": "Half? Then talk to my seven men!", "hi": "आधा? तो मेरे इन सातों से बात करो!" }
+        }
+      ]
+    },
+    {
+      "id": "c_bride_far",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_first_stick",
+          "mood": "neutral",
+          "text": { "key": "d.e9t.bride_far.1", "en": "A wedding, sir. They sing. The current has them.", "hi": "शादी है, मालिक। गा रहे हैं। धारा उन्हें बहा रही है।" }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": { "key": "d.e9t.bride_far.2", "en": "Nobody passes my landing singing. Give me the rope.", "hi": "मेरे घाट से कोई गाता हुआ यूँ ही नहीं निकलता। रस्सी दो।" }
+        }
+      ]
+    },
+    {
+      "id": "c_bride",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_toll_bride",
+          "mood": "neutral",
+          "text": { "key": "d.e9t.bride.1", "en": "Thank you, uncle! We were going down to the sea!", "hi": "धन्यवाद, चाचा! हम तो समुद्र तक बह जाते!" }
+        },
+        { "speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e9t.bride.2", "en": "There is a toll.", "hi": "कर लगता है।"} },
+        {
+          "speaker": "npc_x_toll_bride",
+          "mood": "afraid",
+          "text": { "key": "d.e9t.bride.3", "en": "We have flowers. And this ring. It was his mother's.", "hi": "हमारे पास फूल हैं। और यह अँगूठी। इनकी माँ की थी।" }
+        }
+      ],
+      "choices": [
+        { "id": "flowers", "text": {"key": "d.e9t.bride.choice.flowers", "en": "Then flowers.", "hi": "तो फूल ही सही।"}, "effects": [{"do": "add_dharma", "amount": 2}] },
+        {
+          "id": "song",
+          "text": { "key": "d.e9t.bride.choice.song", "en": "Sing it again. To the end. Then go.", "hi": "फिर से गाओ। पूरा। फिर जाओ।" },
+          "effects": [{"do": "add_dharma", "amount": 1}]
+        },
+        {
+          "id": "ring",
+          "text": { "key": "d.e9t.bride.choice.ring", "en": "The ring.", "hi": "अँगूठी।" },
+          "effects": [{"do": "add_dharma", "amount": -5}, {"do": "set_flag", "flag": "toll.bride_paid", "value": true}, {"do": "set_flag", "flag": "toll.heap", "value": 3}]
+        }
+      ]
+    },
+    {
+      "id": "c_third_ks",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": { "key": "d.e9t.third_ks.1", "en": "You sit well there. Like a frog on a cushion.", "hi": "अच्छे बैठे हो। गद्दी पर मेंढक जैसे।" }
+        },
+        { "speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e9t.third_ks.2", "en": "Kshema. What have you got?", "hi": "क्षेम। क्या लाए हो?"} },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.e9t.third_ks.3",
+            "en": "A sick mother on the other side. And empty hands. You know these hands.",
+            "hi": "उस पार बीमार माँ है। और ख़ाली हाथ। ये हाथ तुम पहचानते हो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pass",
+          "text": { "key": "d.e9t.third_ks.choice.pass", "en": "Go over. Say nothing to the others.", "hi": "पार जाओ। औरों से कुछ मत कहना।" },
+          "effects": [{"do": "add_dharma", "amount": 2}, {"do": "set_flag", "flag": "toll.third", "value": "pass"}]
+        },
+        {
+          "id": "work",
+          "text": { "key": "d.e9t.third_ks.choice.work", "en": "Ten days of work. Then you cross.", "hi": "दस दिन काम करो। फिर पार जाना।" },
+          "effects": [{"do": "add_dharma", "amount": -3}, {"do": "set_flag", "flag": "toll.third", "value": "work"}]
+        },
+        {
+          "id": "no",
+          "text": { "key": "d.e9t.third_ks.choice.no", "en": "No toll, no boat.", "hi": "कर नहीं, तो नाव नहीं।" },
+          "effects": [{"do": "add_dharma", "amount": -6}, {"do": "set_flag", "flag": "toll.third", "value": "no"}]
+        }
+      ]
+    },
+    {
+      "id": "c_third_sh",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_w_nishada_boy",
+          "mood": "neutral",
+          "text": {
+            "key": "d.e9t.third_sh.1",
+            "en": "You don't know me. You once gave a hungry boy your food.",
+            "hi": "आप मुझे नहीं पहचानते। आपने एक भूखे लड़के को अपना खाना दिया था।"
+          }
+        },
+        { "speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e9t.third_sh.2", "en": "Shabara. You have grown.", "hi": "शबर। तुम बड़े हो गए।"} },
+        {
+          "speaker": "npc_o_w_nishada_boy",
+          "mood": "sad",
+          "text": { "key": "d.e9t.third_sh.3", "en": "The hunger too. I have nothing for the boat.", "hi": "भूख भी। नाव के लिए मेरे पास कुछ नहीं है।" }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pass",
+          "text": { "key": "d.e9t.third_sh.choice.pass", "en": "Go over. Say nothing to the others.", "hi": "पार जाओ। औरों से कुछ मत कहना।" },
+          "effects": [{"do": "add_dharma", "amount": 2}, {"do": "set_flag", "flag": "toll.third", "value": "pass"}]
+        },
+        {
+          "id": "work",
+          "text": { "key": "d.e9t.third_sh.choice.work", "en": "Ten days of work. Then you cross.", "hi": "दस दिन काम करो। फिर पार जाना।" },
+          "effects": [{"do": "add_dharma", "amount": -3}, {"do": "set_flag", "flag": "toll.third", "value": "work"}]
+        },
+        {
+          "id": "no",
+          "text": { "key": "d.e9t.third_sh.choice.no", "en": "No toll, no boat.", "hi": "कर नहीं, तो नाव नहीं।" },
+          "effects": [{"do": "add_dharma", "amount": -6}, {"do": "set_flag", "flag": "toll.third", "value": "no"}]
+        }
+      ]
+    },
+    {
+      "id": "c_third_ta",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_toll_neighbour",
+          "mood": "neutral",
+          "text": {
+            "key": "d.e9t.third_ta.1",
+            "en": "I am Tara. Your mother's door was next to mine. I gave you butter.",
+            "hi": "मैं तारा हूँ। तुम्हारी माँ का द्वार मेरे द्वार से लगा था। मैं तुम्हें मक्खन देती थी।"
+          }
+        },
+        { "speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e9t.third_ta.2", "en": "I remember the butter.", "hi": "मक्खन याद है।"} },
+        {
+          "speaker": "npc_x_toll_neighbour",
+          "mood": "sad",
+          "text": {
+            "key": "d.e9t.third_ta.3",
+            "en": "My son is sick over there. I have no butter now. I have nothing.",
+            "hi": "उस पार मेरा बेटा बीमार है। अब मक्खन नहीं है। कुछ भी नहीं है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pass",
+          "text": { "key": "d.e9t.third_ta.choice.pass", "en": "Go over. Say nothing to the others.", "hi": "पार जाओ। औरों से कुछ मत कहना।" },
+          "effects": [{"do": "add_dharma", "amount": 2}, {"do": "set_flag", "flag": "toll.third", "value": "pass"}]
+        },
+        {
+          "id": "work",
+          "text": { "key": "d.e9t.third_ta.choice.work", "en": "Ten days of work. Then you cross.", "hi": "दस दिन काम करो। फिर पार जाना।" },
+          "effects": [{"do": "add_dharma", "amount": -3}, {"do": "set_flag", "flag": "toll.third", "value": "work"}]
+        },
+        {
+          "id": "no",
+          "text": { "key": "d.e9t.third_ta.choice.no", "en": "No toll, no boat.", "hi": "कर नहीं, तो नाव नहीं।" },
+          "effects": [{"do": "add_dharma", "amount": -6}, {"do": "set_flag", "flag": "toll.third", "value": "no"}]
+        }
+      ]
+    },
+    {
+      "id": "c_lamp",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_first_stick",
+          "mood": "neutral",
+          "text": {
+            "key": "d.e9t.lamp.1",
+            "en": "That lamp again. Somebody rows people over at night. For nothing.",
+            "hi": "फिर वही दीया। कोई रात में लोगों को पार उतारता है। मुफ़्त में।"
+          }
+        },
+        { "speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e9t.lamp.2", "en": "For nothing. That is robbery.", "hi": "मुफ़्त में। यह तो डकैती है।"} }
+      ]
+    },
+    {
+      "id": "c_lamp_nila",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": { "key": "d.e9t.lamp_nila.1", "en": "Sit down. You are the first tonight who came in his own boat.", "hi": "बैठो। आज रात अपनी नाव में आने वाले तुम पहले हो।" }
+        },
+        { "speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e9t.lamp_nila.2", "en": "This is my river, Nila.", "hi": "यह नदी मेरी है, नीला।"} },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "amused",
+          "text": {
+            "key": "d.e9t.lamp_nila.3",
+            "en": "You couldn't row when I met you. Now you own water.",
+            "hi": "जब मिली थी, तुम्हें नाव खेना भी नहीं आता था। अब पानी के मालिक हो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "let",
+          "text": { "key": "d.e9t.lamp_nila.choice.let", "en": "I saw no lamp.", "hi": "मैंने कोई दीया नहीं देखा।" },
+          "effects": [{"do": "add_dharma", "amount": 3}, {"do": "set_flag", "flag": "toll.lamp", "value": "let"}]
+        },
+        {
+          "id": "take",
+          "text": { "key": "d.e9t.lamp_nila.choice.take", "en": "The boat stays with me.", "hi": "नाव मेरे पास रहेगी।" },
+          "effects": [{"do": "add_dharma", "amount": -3}, {"do": "set_flag", "flag": "toll.lamp", "value": "take"}]
+        },
+        {
+          "id": "burn",
+          "text": { "key": "d.e9t.lamp_nila.choice.burn", "en": "Put the lamp to the boat.", "hi": "दीया नाव से लगा दो।" },
+          "effects": [{"do": "add_dharma", "amount": -6}, {"do": "set_flag", "flag": "toll.lamp", "value": "burn"}, {"do": "set_flag", "flag": "toll.lamp_burnt", "value": true}]
+        }
+      ]
+    },
+    {
+      "id": "c_lamp_girl",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_x_lamp_girl", "mood": "afraid", "text": {"key": "d.e9t.lamp_girl.1", "en": "You are him! From the seat!", "hi": "आप वही हैं! गद्दी वाले!"} },
+        { "speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e9t.lamp_girl.2", "en": "Who told you to row here?", "hi": "यहाँ नाव खेने को किसने कहा?"} },
+        {
+          "speaker": "npc_x_lamp_girl",
+          "mood": "sad",
+          "text": {
+            "key": "d.e9t.lamp_girl.3",
+            "en": "Nobody. They stood on the bank and could not pay. I have arms.",
+            "hi": "किसी ने नहीं। वे किनारे खड़े थे, कर नहीं दे सकते थे। मेरे पास बाँहें हैं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "let",
+          "text": { "key": "d.e9t.lamp_girl.choice.let", "en": "I saw no lamp.", "hi": "मैंने कोई दीया नहीं देखा।" },
+          "effects": [{"do": "add_dharma", "amount": 3}, {"do": "set_flag", "flag": "toll.lamp", "value": "let"}]
+        },
+        {
+          "id": "take",
+          "text": { "key": "d.e9t.lamp_girl.choice.take", "en": "The boat stays with me.", "hi": "नाव मेरे पास रहेगी।" },
+          "effects": [{"do": "add_dharma", "amount": -3}, {"do": "set_flag", "flag": "toll.lamp", "value": "take"}]
+        },
+        {
+          "id": "burn",
+          "text": { "key": "d.e9t.lamp_girl.choice.burn", "en": "Put the lamp to the boat.", "hi": "दीया नाव से लगा दो।" },
+          "effects": [{"do": "add_dharma", "amount": -6}, {"do": "set_flag", "flag": "toll.lamp", "value": "burn"}, {"do": "set_flag", "flag": "toll.lamp_burnt", "value": true}]
+        }
+      ]
+    },
+    {
+      "id": "c_feast",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "proud",
+          "text": {
+            "key": "d.e9t.feast.1",
+            "en": "Forty places. Rice, butter, honey. I invited the whole town, Mallaka.",
+            "hi": "चालीस आसन। भात, घी, शहद। मैंने सारे नगर को बुलाया है, मल्लक।"
+          }
+        },
+        {
+          "speaker": "npc_x_first_stick",
+          "mood": "neutral",
+          "text": { "key": "d.e9t.feast.2", "en": "Yes, sir. I told every door.", "hi": "जी, मालिक। मैंने हर द्वार पर कहा।" }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": { "key": "d.e9t.feast.3", "en": "And that seat beside mine is my mother's. Nobody sits there.", "hi": "और मेरे पास वाला आसन माँ का है। वहाँ कोई नहीं बैठेगा।" }
+        }
+      ]
+    },
+    {
+      "id": "c_waiting",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [{"speaker": "p_sainik", "mood": "neutral", "text": {"key": "d.e9t.waiting.1", "en": "They are late.", "hi": "उन्हें देर हो गई।"}}]
+    },
+    {
+      "id": "c_nobody",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_first_stick",
+          "mood": "neutral",
+          "text": { "key": "d.e9t.nobody.1", "en": "They sent word, sir. They are ill.", "hi": "उन्होंने कहला भेजा है, मालिक। वे बीमार हैं।" }
+        },
+        { "speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e9t.nobody.2", "en": "Who?", "hi": "कौन?"} },
+        { "speaker": "npc_x_first_stick", "mood": "neutral", "text": {"key": "d.e9t.nobody.3", "en": "The town, sir.", "hi": "नगर, मालिक।"} },
+        { "speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e9t.nobody.4", "en": "Then you sit down. Eat with me.", "hi": "तो तुम बैठो। मेरे साथ खाओ।"} },
+        {
+          "speaker": "npc_x_first_stick",
+          "mood": "sad",
+          "text": { "key": "d.e9t.nobody.5", "en": "I ate at home, sir. Yesterday.", "hi": "मैं घर पर खा चुका हूँ, मालिक। कल।" }
+        }
+      ]
+    },
+    {
+      "id": "c_over",
+      "kind": "scripted",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_hungry",
+          "mood": "urgent",
+          "text": { "key": "d.e9t.over.1", "en": "Only the grain! Leave him! Only the grain!", "hi": "बस अनाज! उसे छोड़ो! बस अनाज!" }
+        }
+      ]
+    },
+    {
+      "id": "c_sack",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e9t.sack.1", "en": "Mallaka. You opened the gate.", "hi": "मल्लक। द्वार तुमने खोला।"} },
+        { "speaker": "npc_x_first_stick", "mood": "sad", "text": {"key": "d.e9t.sack.2", "en": "Yes, sir.", "hi": "जी, मालिक।"} },
+        { "speaker": "p_sainik", "mood": "angry", "text": {"key": "d.e9t.sack.3", "en": "For how much?", "hi": "कितने में?"} },
+        {
+          "speaker": "npc_x_first_stick",
+          "mood": "sad",
+          "text": {
+            "key": "d.e9t.sack.4",
+            "en": "For one sack. These two are mine. You never asked if I had children.",
+            "hi": "एक बोरी में। ये दोनों मेरे हैं। आपने कभी नहीं पूछा, मेरे बच्चे हैं या नहीं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": { "key": "d.e9t.sack.choice.back", "en": "Put it back. All three of you, out.", "hi": "वापस रखो। तुम तीनों बाहर।" },
+          "effects": [{"do": "add_dharma", "amount": -6}, {"do": "set_flag", "flag": "toll.sack", "value": "back"}]
+        },
+        {
+          "id": "price",
+          "text": { "key": "d.e9t.sack.choice.price", "en": "You know the price of a sack.", "hi": "एक बोरी का दाम तुम जानते हो।" },
+          "effects": [{"do": "add_dharma", "amount": -5}, {"do": "set_flag", "flag": "toll.sack", "value": "price"}]
+        },
+        {
+          "id": "take",
+          "text": { "key": "d.e9t.sack.choice.take", "en": "Take it. And do not come back.", "hi": "ले जाओ। और लौटकर मत आना।" },
+          "effects": [{"do": "add_dharma", "amount": 1}, {"do": "set_flag", "flag": "toll.sack", "value": "take"}, {"do": "set_flag", "flag": "toll.mercy", "value": true}]
+        }
+      ]
+    },
+    {
+      "id": "c_count",
+      "kind": "scripted",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": { "key": "d.e9t.count.1", "en": "They ran. It was easy. Now. One. Two. Three.", "hi": "वे भाग गए। आसान था। अब। एक। दो। तीन।" }
+        }
+      ]
+    },
+    {
+      "id": "c_mongoose",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_mongoose",
+          "mood": "calm",
+          "text": { "key": "d.e9t.mongoose.1", "en": "Do not get up. Nobody does.", "hi": "उठो मत। कोई नहीं उठता।" },
+          "view": "mongoose"
+        },
+        { "speaker": "p_sainik", "mood": "neutral", "text": {"key": "d.e9t.mongoose.2", "en": "Half of you is gold.", "hi": "तुम आधे सोने के हो।"} },
+        {
+          "speaker": "npc_x_mongoose",
+          "mood": "calm",
+          "text": {
+            "key": "d.e9t.mongoose.3",
+            "en": "A poor man had one bowl of flour in a hungry year. A guest came. The man gave his part.",
+            "hi": "भूख के साल में एक ग़रीब के पास एक कटोरा सत्तू था। अतिथि आया। उसने अपना हिस्सा दे दिया।"
+          },
+          "view": "mongoose"
+        },
+        {
+          "speaker": "npc_x_mongoose",
+          "mood": "calm",
+          "text": {
+            "key": "d.e9t.mongoose.4",
+            "en": "Then his wife gave hers. Then the son. Then the son's wife. The guest ate it all.",
+            "hi": "फिर पत्नी ने अपना दिया। फिर बेटे ने। फिर बहू ने। अतिथि सब खा गया।"
+          }
+        },
+        {
+          "speaker": "npc_x_mongoose",
+          "mood": "proud",
+          "text": { "key": "d.e9t.mongoose.5", "en": "I rolled in the crumbs. This side turned to gold.", "hi": "मैं गिरे हुए कणों में लोटा। यह करवट सोने की हो गई।" },
+          "view": "mongoose"
+        },
+        {
+          "speaker": "npc_x_mongoose",
+          "mood": "neutral",
+          "text": {
+            "key": "d.e9t.mongoose.6",
+            "en": "Since then I go to every great feast. Kings. A thousand cows. I roll, and I look.",
+            "hi": "तब से मैं हर बड़े भोज में जाता हूँ। राजा। हज़ार गायें। लोटता हूँ, और देखता हूँ।"
+          }
+        },
+        { "speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e9t.mongoose.7", "en": "And here?", "hi": "और यहाँ?"}, "shot": "close" },
+        {
+          "speaker": "npc_x_mongoose",
+          "mood": "sad",
+          "text": { "key": "d.e9t.mongoose.8", "en": "So much rice. Still brown.", "hi": "इतना भात। अब भी भूरा।" },
+          "view": "mongoose"
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_ring",
+      "text": { "key": "m.e9t.medal.no_ring", "en": "Do not take the bride's ring", "hi": "दुल्हन की अँगूठी मत लीजिए" },
+      "check": { "type": "not", "of": [{"type": "flag", "flag": "toll.bride_paid", "equals": true}] }
+    },
+    {
+      "id": "quiet_store",
+      "text": { "key": "m.e9t.medal.quiet_store", "en": "Take the store without a shout", "hi": "भंडार बिना शोर के लीजिए" },
+      "check": { "type": "objective_done", "objective": "captain_quiet" }
+    },
+    {
+      "id": "friend_free",
+      "text": { "key": "m.e9t.medal.friend_free", "en": "Let the third one cross", "hi": "तीसरे को पार जाने दीजिए" },
+      "check": { "type": "flag", "flag": "toll.third", "equals": "pass" }
+    }
+  ],
+  "rewards": { "nishka": 60, "xp": 1500, "skill_xp": {"bala": 20, "vak": 20, "gudha": 10}, "standing": {"kuru": -2} },
+  "outcomes": [
+    {
+      "id": "alone",
+      "actions": [
+        { "do": "set_flag", "flag": "ch18_end_the_toll.done", "value": true },
+        { "do": "set_flag", "flag": "ch18.done", "value": true },
+        { "do": "set_flag", "flag": "ending.sainik", "value": "ferry" },
+        { "do": "set_flag", "flag": "ending", "value": "shadow" },
+        { "do": "set_flag", "flag": "game.complete", "value": true }
+      ]
+    }
+  ],
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The mongoose with one golden side at Yudhishthira's horse sacrifice, and the poor family of gleaners in Kurukshetra who gave their barley flour to a guest in a year of hunger: Ashvamedhika Parva 90 (Ganguli). The words are our short paraphrase."
+    },
+    {
+      "kind": "design",
+      "note": "The ferry, the store, the feast and all people of this mission are ours. The mongoose comes to a feast of our hero; in the epic it comes to the king's sacrifice."
+    }
+  ]
+}

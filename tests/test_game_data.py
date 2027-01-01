@@ -4,7 +4,8 @@ plays exists, ids match file names and are unique, chapters are 1..18; when the 
 characters and places named by missions are checked against them: npc_<roster id> or npc_x_<extra>, and every loc_ id
 in game/world/locations.json when that file exists; the replay field follows doc 02 B11 (one-time choices are
 never replayable); story missions by hero stay within 3 points of 40 / 30 / 30 (doc 16 MC4); a story mission's
-length is at most 12 minutes with at most about 3 minutes between retry points (doc 18 MS4); fail_tips name the mission's own fails (MS3);
+length is at most 12 minutes with at most about 3 minutes between retry points (doc 18 MS4), a file of a big mission act by act
+and the whole of it 14 to 26 minutes (doc 26 N1); fail_tips name the mission's own fails (MS3);
 a remembered choice names payoffs that a later mission defines at one of its stages, and every payoff is named (CE2);
 an army block (wave 8) names only stages of its mission; every flag and counter a medal or an outcome tests is set by
 something the running game does (test_medals_true.py)."""
@@ -212,6 +213,98 @@ def mission_minutes(m):
         for n in nexts(s): go(n, tot + t, stretch, seen | {sid}, trail, at)
     go(m.get('start_stage'), 0.0, 0.0, frozenset(), [], place_km((m.get('trigger') or {}).get('location') or (m.get('giver') or {}).get('location')))
     return best
+# Big missions (doc 26 N1): several files, or several acts of one file, played as one.  Each act is at most 12 minutes, the
+# whole 14 to 26 (an id that begins with join_ is two or three small missions in a row: 6 to 14).  The files must fit
+# together: a wrong next, a missing title or an act that a way through the file goes round would leave a player in the dark.
+ACT_MAX, BIG_MIN, BIG_MAX, JOIN_MIN, JOIN_MAX = 12, 14, 26, 6, 14
+def nexts_of(s): n = s.get('next'); return [n] if isinstance(n, str) else [b['goto'] for b in n or []]
+def reach(m, without=None):
+    """the stages (and pass / fail) a player can come to when one stage is taken out"""
+    st = {s['id']: s for s in m.get('stages', [])}; seen, todo = set(), [m.get('start_stage')]
+    while todo:
+        i = todo.pop()
+        if i in seen or i == without: continue
+        seen.add(i)
+        if i in st: todo += nexts_of(st[i])
+    return seen
+def act_minutes(m):
+    """the longest way through each act of a file, in the order of its acts"""
+    st = {s['id']: s for s in m.get('stages', [])}; first = {a['stage']: k + 1 for k, a in enumerate((m.get('big') or {}).get('acts') or [])}; out = [0.0] * (len(first) + 1)
+    def go(sid, tot, seen, at, k):
+        if sid not in st or sid in seen: return
+        if sid in first: k, tot = first[sid], 0.0
+        t, at = stage_min(st[sid], at); out[k] = max(out[k], tot + t)
+        for n in nexts_of(st[sid]): go(n, tot + t, seen | {sid}, at, k)
+    go(m.get('start_stage'), 0.0, frozenset(), place_km((m.get('trigger') or {}).get('location') or (m.get('giver') or {}).get('location')), 0)
+    return out
+def file_minutes(m): return m['est_minutes'] if m.get('est_minutes') is not None else max(2, int(mission_minutes(m)[0] + 0.5))          # (as the card says it: mission_card.js)
+def asks_for(m):
+    """the missions whose end this one waits for"""
+    req = (m.get('availability') or {}).get('requires') or []; out = set()
+    for c in req if isinstance(req, list) else [req]:
+        if c.get('type') == 'flag' and str(c.get('flag', '')).endswith('.done'): out.add(c['flag'][:-5])
+        if c.get('type') == 'mission_passed': out.add(c.get('mission'))
+    return out
+def big_faults(ms):
+    """(what is wrong with the big missions of these files {id: mission}, what is fine)"""
+    bad, fine = [], []; ids = {}
+    for i in sorted(ms):
+        if ms[i].get('big'): ids.setdefault(ms[i]['big']['id'], []).append(i)
+    for big, files in sorted(ids.items()):
+        n = len(bad); at = 'big mission %s' % big; B = {i: ms[i]['big'] for i in files}; first = [i for i in files if B[i]['act'] == 1]
+        for i in files:
+            b = B[i]; acts = b.get('acts') or []; last = b['act'] + len(acts); nx = b.get('next'); nx = [nx] if isinstance(nx, str) else nx or []; st = {s['id']: s for s in ms[i]['stages']}
+            if any(b.get(k) != B[files[0]].get(k) for k in ('of', 'title')): bad.append('%s: %s has another title or number of acts than %s' % (at, i, files[0]))
+            for w, x in [('title', b['title'])] + ([('hook', b['hook'])] if 'hook' in b else []) + [('act title', a['title']) for a in acts] + [('title of the file', ms[i]['title'])]:
+                if not x.get('hi'): bad.append('%s: %s: the %s has no Hindi' % (at, i, w))
+            if b['act'] == 1 and not b.get('hook'): bad.append('%s: %s holds act 1 and has no hook' % (at, i))
+            if last > b['of']: bad.append('%s: %s goes to act %d of %d' % (at, i, last, b['of']))
+            if bool(nx) != (last < b['of']): bad.append('%s: %s ends with act %d of %d and %s' % (at, i, last, b['of'], 'names a next file' if nx else 'names no next file'))
+            for x in nx:
+                if x not in ms: bad.append('%s: %s: the next file %s is not there' % (at, i, x)); continue
+                y = ms[x].get('big') or {}
+                if y.get('id') != big or y.get('act') != last + 1: bad.append('%s: %s: the next file %s is not act %d of it' % (at, i, x, last + 1))
+                if i not in asks_for(ms[x]): bad.append('%s: %s does not wait for %s (availability.requires)' % (at, x, i))
+            if b['act'] > 1 and not any(i in ([z] if isinstance(z, str) else z or []) for z in (B[o].get('next') for o in files)): bad.append('%s: no file leads to %s' % (at, i))
+            before = None
+            for a in acts:
+                s = st.get(a['stage'])
+                if not s: bad.append('%s: %s: act stage %s is not there' % (at, i, a['stage'])); continue
+                if a['stage'] == ms[i]['start_stage'] or not s.get('checkpoint'): bad.append('%s: %s: act stage %s must be a checkpoint and not the first stage' % (at, i, a['stage']))
+                if 'pass' in reach(ms[i], a['stage']): bad.append('%s: %s: there is a way to the end that goes round act stage %s' % (at, i, a['stage']))
+                if before and a['stage'] in reach(ms[i], before): bad.append('%s: %s: act stage %s can come before %s' % (at, i, a['stage'], before))
+                before = a['stage']
+            for k, t in enumerate(act_minutes(ms[i])):
+                if int(t + 0.5) > ACT_MAX: bad.append('%s: %s: act %d is about %.1f min, at most %d' % (at, i, b['act'] + k, t, ACT_MAX))
+            tot, stretch, trail = mission_minutes(ms[i])
+            if int(stretch + 0.5) > 3: bad.append('%s: %s: %.1f min between two retry points, at most about 3 (%s)' % (at, i, stretch, ' > '.join(trail)))
+        if len(first) != 1: bad.append('%s: %d files hold act 1' % (at, len(first))); continue
+        def ways(i, seen=()):
+            if i not in B or i in seen: return [0]
+            nx = B[i].get('next'); nx = [nx] if isinstance(nx, str) else nx or []
+            return [file_minutes(ms[i]) + r for x in nx for r in ways(x, seen + (i,))] or [file_minutes(ms[i])]
+        lo, hi = (JOIN_MIN, JOIN_MAX) if big.startswith('join_') else (BIG_MIN, BIG_MAX); w = ways(first[0])
+        if min(w) < lo or max(w) > hi: bad.append('%s: the whole is about %s min, %d to %d asked' % (at, ' or '.join(str(x) for x in sorted(set(w))), lo, hi))
+        if len({bool((ms[i].get('replay') or {}).get('allowed')) for i in files}) > 1: warns.append('%s: not all of its files can be replayed, so the Journey offers its acts one by one' % at)
+        if len(bad) == n: fine.append('%s: %d acts in %d file(s), about %s min, each act at most %d' % (at, B[first[0]]['of'], len(files), ' or '.join(str(x) for x in sorted(set(w))), ACT_MAX))
+    return bad, fine
+def cue_faults(m):
+    """the new kinds of play (doc 26 N3 to N5): what the schema alone cannot see"""
+    bad = []
+    for s in m.get('stages', []):
+        ob = s.get('objectives', []); P = [(o, o.get('params') or {}) for o in ob]; ways = [p['way'] for o, p in P if 'way' in p and not o.get('optional')]
+        if ways and (sorted(set(ways)) != ['a', 'b'] or s.get('complete_when') != 'any'): bad.append('%s: two ways need complete_when any, a goal with way a and one with way b' % s['id'])
+        if ob and all('if' in o for o in ob): bad.append('%s: every goal has an "if": the stage could be empty' % s['id'])
+        for o, p in P:
+            g = p.get('groups') or []; n = sum(x['count'] for x in g)
+            if 'hard_men' in p:
+                all_ = o.get('count') or n
+                if o.get('type') != 'defeat' or not p['hard_men'] < all_: bad.append('%s.%s: hard_men is for a defeat goal and fewer than its %d' % (s['id'], o['id'], all_))
+                elif any(re.search(r'\d', str((o.get('hud') or {}).get(l, ''))) and '(%d)' % all_ not in o['hud'][l] for l in ('en', 'hi')): bad.append('%s.%s: its words name a number that hard_men cannot change: write it as (%d)' % (s['id'], o['id'], all_))
+            if g and o.get('count') not in (None, n): bad.append('%s.%s: the groups are %d people, the count says %s' % (s['id'], o['id'], n, o['count']))
+            for k, x in enumerate(g):
+                if x.get('after_felled', 0) > sum(y['count'] for y in g[:k]): bad.append('%s.%s: group %d waits for more felled foes than came before it' % (s['id'], o['id'], k + 1))
+    return bad
 # Nobody follows a slow man over kilometres (review of the first hour, point 1).  Every follow and escort: the metres from
 # where the person stands to the end of the way (params.cut_to_m taken off), his speed, the seconds.  At most about 300 m on
 # foot or 650 m on wheels, and at most 2 minutes.  Chapters 1 to 3 must keep it; the later chapters' legs are notes until
@@ -367,6 +460,42 @@ if regions and loc_by_id:
         if (isinstance(ch, int) and ch <= LEG_STRICT) or f.startswith('side_'): check(not bad, '%s: no follow or escort is longer than about %d m or 2 minutes' % (f, 300) + ('' if not bad else ' (%s)' % '; '.join(bad)))
         else: long_legs += ['%s %s' % (f, b) for b in bad]
     for b in long_legs: warn('long leg, to be cut (params.cut_to_m): ' + b)
+every = {}
+for f in sorted(os.listdir(mdir)):
+    if not f.endswith('.json'): continue
+    try: every[f[:-5]] = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+    except Exception: continue
+ok_ids = {i for i in every if not any(V.iter_errors(every[i]))}; big_bad, big_fine = big_faults({i: m for i, m in every.items() if i in ok_ids})
+for b in big_fine: check(True, b)
+for b in big_bad: check(False, b)
+for i in sorted(ok_ids):
+    for b in cue_faults(every[i]): check(False, '%s.json: %s' % (i, b))
+def _bigtest():
+    """the big-mission checks themselves: a pair that fits has no fault, each broken one has its own"""
+    T = lambda s: {'en': s, 'hi': s}; W = lambda n, s: [{'id': 'w%d' % n, 'type': 'wait', 'hud': T('Wait'), 'params': {'seconds': s}}]
+    def pair():
+        a = {'id': 'ch01_a', 'title': T('A'), 'start_stage': 'a1', 'stages': [{'id': 'a%d' % k, 'checkpoint': True, 'objectives': W(k, 160), 'next': 'a%d' % (k + 1) if k < 5 else 'pass'} for k in range(1, 6)], 'big': {'id': 'x', 'act': 1, 'of': 3, 'next': 'ch01_b', 'title': T('X'), 'hook': T('Go'), 'acts': [{'stage': 'a3', 'title': T('A2')}]}}
+        b = {'id': 'ch01_b', 'title': T('B'), 'start_stage': 'b1', 'availability': {'requires': [{'type': 'flag', 'flag': 'ch01_a.done', 'equals': True}]}, 'stages': [{'id': 'b1', 'checkpoint': True, 'objectives': W(1, 170), 'next': 'pass'}], 'big': {'id': 'x', 'act': 3, 'of': 3, 'title': T('X')}}
+        return {'ch01_a': a, 'ch01_b': b}
+    out = [('a pair that fits', lambda p: None, None)]
+    def add(w, f, say): out.append((w, f, say))
+    add('a next file that is not there', lambda p: p['ch01_a']['big'].update(next='ch01_c'), 'is not there'); add('no next file', lambda p: p['ch01_a']['big'].pop('next'), 'names no next file')
+    add('a next file that waits for nobody', lambda p: p['ch01_b'].pop('availability'), 'does not wait'); add('a wrong act number', lambda p: p['ch01_b']['big'].update(act=2), 'is not act 3')
+    add('no hook', lambda p: p['ch01_a']['big'].pop('hook'), 'no hook'); add('no Hindi', lambda p: p['ch01_a']['big'].update(title={'en': 'X'}), 'no Hindi')
+    add('an act stage without a checkpoint', lambda p: p['ch01_a']['stages'][2].pop('checkpoint'), 'must be a checkpoint'); add('a way round an act', lambda p: p['ch01_a']['stages'][1].update(next=[{'if': {}, 'goto': 'a4'}, {'goto': 'a3'}]), 'goes round')
+    add('an act of 14 minutes', lambda p: p['ch01_a']['stages'][3]['objectives'][0]['params'].update(seconds=600), 'at most 12'); add('a whole that is too short', lambda p: [s['objectives'][0]['params'].update(seconds=60) for s in p['ch01_a']['stages']], 'the whole is about')
+    for w, f, say in out:
+        p = pair(); f(p); b, _ = big_faults(p); check(not b if say is None else any(say in x for x in b), 'the check of big missions, %s: %s' % (w, 'no fault' if say is None else 'it is seen') + ('' if (not b if say is None else any(say in x for x in b)) else ' -- %s' % b))
+    S = lambda **k: {'stages': [dict({'id': 's', 'objectives': [{'id': 'a', 'type': 'go_to', 'params': {'way': 'a'}}, {'id': 'b', 'type': 'go_to', 'params': {'way': 'b'}}], 'complete_when': 'any'}, **k)]}
+    check(not cue_faults(S()) and cue_faults(S(complete_when='all')) and cue_faults(S(objectives=[{'id': 'a', 'if': {}}])) and cue_faults(S(objectives=[{'id': 'a', 'count': 3, 'params': {'groups': [{'count': 2, 'from': 'loc_a'}, {'count': 1, 'from': 'loc_a', 'after_felled': 3}]}}]))
+          , 'the check of the new kinds of play sees a way without its other, an empty stage and a group that never comes')
+    H = lambda n, en='Hold (5)', t='defeat': S(objectives=[{'id': 'a', 'type': t, 'count': 5, 'hud': {'en': en, 'hi': en}, 'params': {'hard_men': n}}])
+    check(not cue_faults(H(3)) and cue_faults(H(5)) and cue_faults(H(3, 'Hold 5 men')) and cue_faults(H(3, t='go_to')), 'the check of hard_men sees too many men, a number in the words that would stay wrong, and a goal that is no fight')
+    A = lambda **k: not list(Draft202012Validator({'$ref': '#/$defs/action', '$defs': schema['$defs']}).iter_errors(k)); O = lambda **k: not list(Draft202012Validator({'$ref': '#/$defs/objective', '$defs': schema['$defs']}).iter_errors(dict({'id': 'o', 'type': 'defeat', 'hud': {'en': 'x'}}, **k)))
+    good = [A(do='set_music', value='chase'), A(do='set_music', sting='conch'), A(do='look', location='loc_a', seconds=2, m=20), A(do='look', target='crocodile'), A(do='spawn_npc', **{'if': {'type': 'flag', 'flag': 'a.b'}}), O(**{'if': {'type': 'flag', 'flag': 'a.b'}}), O(params={'groups': [{'count': 2, 'from': 'loc_a', 'after_s': 5}], 'quiet': True, 'alarm_flag': 'ch01.cry', 'mount': 'elephant', 'anything': 3}), O(params={'way': 'b', 'hands': 'hush', 'lure': True})]
+    wrong = [A(do='set_music', value='loud'), A(do='set_music'), A(do='look', seconds=2), A(do='look', location='loc_a', target='x'), A(do='set_flag', flag='a.b', sting='conch'), O(params={'way': 'c'}), O(params={'hands': 'clap'}), O(params={'groups': [{'count': 2}]}), O(params={'groups': [{'count': 1, 'from': 'loc_a', 'after_s': 1, 'after_felled': 1}]})]
+    check(all(good) and not any(wrong), 'the schema takes the new fields N2 to N9 and refuses wrong ones (%s %s)' % (good.count(True), wrong.count(False)))
+_bigtest()
 for f in sorted(os.listdir(mdir)):
     if not f.endswith('.json'): continue
     try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
@@ -374,7 +503,7 @@ for f in sorted(os.listdir(mdir)):
     total, stretch, trail = mission_minutes(m)
     est = m.get('est_minutes')
     if est is None: est = max(2, int(total + 0.5))      # rounded as the card rounds (Math.round)
-    if m.get('kind') == 'story':
+    if m.get('kind') == 'story' and not m.get('big'):          # (a file of a big mission is measured act by act: above)
         # the roads count since the review of the first hour: chapters 1 to 3 keep the limits, the later ones are notes until their roads are cut
         say = check if (m.get('chapter') or 0) <= LEG_STRICT else (lambda ok, msg: check(True, msg) if ok else warn('too long with its roads: ' + msg))
         say(est <= 12, '%s: about %s min, at most 12 for a story mission (doc 18 MS4)' % (f, est))
@@ -447,6 +576,7 @@ for f in sorted(os.listdir(mdir)):
     if not f.endswith('.json'): continue
     try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
     except Exception: continue
+    if any(str(r.get('flag', '')).startswith('door.') for r in (m.get('availability') or {}).get('requires', []) if isinstance(r, dict)): continue          # (the last missions of the endings: each opens by its door, and one player is given only one of them for each hero)
     if m.get('kind') == 'story': h = (m.get('player') or {}).get('start_as'); by_hero[h] = by_hero.get(h, 0) + 1
 total = sum(by_hero.get(h, 0) for h in ('p_sainik', 'p_bhanu', 'p_vasanti'))
 for h, want in (('p_sainik', 40), ('p_bhanu', 30), ('p_vasanti', 30)):

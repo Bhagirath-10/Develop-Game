@@ -1,0 +1,6012 @@
+{
+ "schema_version": "1.0",
+ "id": "ch18_end_the_better_song",
+ "kind": "story",
+ "title": {
+  "key": "m.gs.title",
+  "en": "The Better Song",
+  "hi": "बेहतर गीत"
+ },
+ "summary": {
+  "key": "m.gs.summary",
+  "en": "The hall pays you for a song that laughs at Karna. An old man in the market sings the true one.",
+  "hi": "दरबार आपको कर्ण पर हँसने वाले गीत का सोना देता है। बाज़ार में एक बूढ़ा सच्चा गीत गाता है।"
+ },
+ "chapter": 18,
+ "kingdom": "kuru",
+ "tags": [
+  "bhanu",
+  "ending",
+  "finale",
+  "stealth"
+ ],
+ "giver": {
+  "npc": "npc_x_gs_master",
+  "office": "wanderer",
+  "location": "loc_gs_sing",
+  "blip": {
+   "icon": "story",
+   "letter": "S",
+   "color": "gold"
+  }
+ },
+ "availability": {
+  "requires": [
+   {
+    "type": "flag",
+    "flag": "door.golden",
+    "equals": true
+   }
+  ],
+  "hours": {
+   "from": 7,
+   "to": 20
+  },
+  "repeatable": false,
+  "max_kings_men": 0
+ },
+ "trigger": {
+  "type": "enter_blip",
+  "location": "loc_gs_sing",
+  "radius_m": 5,
+  "ask_to_start": true
+ },
+ "player": {
+  "start_as": "p_bhanu",
+  "outfit": "own",
+  "keep_loadout_after": true
+ },
+ "kings_men": {
+  "allowed": false
+ },
+ "retry": {
+  "from": "checkpoint",
+  "skip_after_fails": 2,
+  "on_death": "fail_mission"
+ },
+ "fail_tips": {
+  "saw_1": {
+   "key": "m.gs.tip.saw_1",
+   "en": "Stay twenty steps behind. When he slows down, he will look back.",
+   "hi": "बीस क़दम पीछे रहिए। जब वह धीमा हो, तब मुड़कर देखेगा।"
+  },
+  "saw_2": {
+   "key": "m.gs.tip.saw_2",
+   "en": "Walk where he cannot see you. Stop when he stops.",
+   "hi": "वहाँ चलिए जहाँ वह देख न सके। वह रुके तो रुकिए।"
+  },
+  "lute_seen": {
+   "key": "m.gs.tip.lute_seen",
+   "en": "Wait until the boy has gone for water.",
+   "hi": "लड़का पानी लेने जाए, तब तक रुकिए।"
+  },
+  "string": {
+   "key": "m.gs.tip.string",
+   "en": "Keep the ring in the gold. Let go early.",
+   "hi": "घेरा सुनहरे में रखिए। थोड़ा पहले छोड़िए।"
+  }
+ },
+ "replay": {
+  "allowed": false,
+  "reason": "Its choices belong to the end of the story."
+ },
+ "start_stage": "the_seat",
+ "big": {
+  "id": "better_song",
+  "act": 1,
+  "of": 3,
+  "title": {
+   "key": "m.gs.title",
+   "en": "The Better Song",
+   "hi": "बेहतर गीत"
+  },
+  "hook": {
+   "key": "m.gs.hook",
+   "en": "A seat of gold, and a song that is not true.",
+   "hi": "सोने का आसन, और एक गीत जो सच नहीं।"
+  },
+  "acts": [
+   {
+    "stage": "by_ear",
+    "title": {
+     "key": "m.gs.act2",
+     "en": "The Old Driver",
+     "hi": "बूढ़ा सारथी"
+    }
+   },
+   {
+    "stage": "before_feast",
+    "title": {
+     "key": "m.gs.act3",
+     "en": "The Better Song",
+     "hi": "बेहतर गीत"
+    }
+   }
+  ]
+ },
+ "global_fail": [
+  {
+   "id": "fled",
+   "when": {
+    "type": "distance_greater",
+    "location": "loc_sabha_hall",
+    "meters": 900
+   },
+   "reason": {
+    "key": "m.gs.f.fled",
+    "en": "You left the city, and another sat on the seat.",
+    "hi": "आपने नगर छोड़ दिया, और आसन पर कोई और बैठ गया।"
+   },
+   "warn_first": {
+    "key": "m.gs.w.fled",
+    "en": "Go back into the city.",
+    "hi": "नगर में लौटिए।"
+   },
+   "warn_seconds": 15
+  },
+  {
+   "id": "died",
+   "when": {
+    "type": "player_dead"
+   },
+   "reason": {
+    "key": "m.gs.f.died",
+    "en": "You fell in the streets of Hastinapura.",
+    "hi": "आप हस्तिनापुर की गलियों में गिर गए।"
+   }
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "c_seat",
+   "kind": "cutscene",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_master",
+     "mood": "proud",
+     "text": {
+      "key": "d.gs.seat.1",
+      "en": "Sit, Bhanu. Gold on the legs, gold on the back. Made for you.",
+      "hi": "बैठो, भानु। पाये सोने के, पीठ सोने की। तुम्हारे लिए बना है।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "amused",
+     "text": {
+      "key": "d.gs.seat.2",
+      "en": "My father sat on a wooden box. With a horse in front of him.",
+      "hi": "मेरे पिता लकड़ी के तख़्ते पर बैठते थे। सामने घोड़ा होता था।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_master",
+     "mood": "amused",
+     "text": {
+      "key": "d.gs.seat.3",
+      "en": "And who remembers his songs? Tonight the whole hall wants yours.",
+      "hi": "और उनके गीत किसे याद हैं? आज पूरा दरबार तुम्हारा गीत चाहता है।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_master",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.seat.4",
+      "en": "The one about the fool in golden armour.",
+      "hi": "वही, सोने के कवच वाले मूर्ख का।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_ring_king",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.ring_king.1",
+      "en": "This ring: I hid a defeat from a king, and he slept well.",
+      "hi": "यह अँगूठी: मैंने एक राजा से हार छिपाई, और वह चैन से सोया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_ring_count",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.ring_count.1",
+      "en": "This ring: a count of men, sold before a battle.",
+      "hi": "यह अँगूठी: युद्ध से पहले बेची गई, सैनिकों की गिनती।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_ring_plain",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.ring_plain.1",
+      "en": "This ring: a lord who liked a smooth word.",
+      "hi": "यह अँगूठी: एक सरदार, जिसे चिकनी बात भाती थी।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_chain_sold",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.chain_sold.1",
+      "en": "The chain: for a message I was asked to keep, and sold.",
+      "hi": "यह हार: एक संदेश का, जो रखने को मिला था और मैंने बेच दिया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_chain_lie",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.chain_lie.1",
+      "en": "The chain: for the song that said the brahmin cheated.",
+      "hi": "यह हार: उस गीत का जिसमें मैंने कहा कि ब्राह्मण ने छल किया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_chain_plain",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.chain_plain.1",
+      "en": "The chain: for singing what the winners like.",
+      "hi": "यह हार: वह गाने का, जो जीतने वालों को भाता है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_cup_told",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.cup_told.1",
+      "en": "The cup: for a friend's secret. I told it, once. Once was enough.",
+      "hi": "यह प्याला: एक मित्र के राज़ का। एक बार बताया। एक बार काफ़ी था।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_cup_plain",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.cup_plain.1",
+      "en": "The cup. I do not know any more what it was for.",
+      "hi": "यह प्याला। अब याद नहीं, किस बात का था।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_box",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_master",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.box.1",
+      "en": "Put them on. The lords like to see where their gold went.",
+      "hi": "पहन लो। सरदारों को अच्छा लगता है कि उनका सोना कहाँ गया।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "wear",
+     "text": {
+      "key": "d.gs.box.choice.wear",
+      "en": "Wear them all.",
+      "hi": "सब पहन लो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.gold_on",
+       "value": "all"
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": {
+      "key": "d.gs.box.choice.leave",
+      "en": "Leave them in the box. Only the lute.",
+      "hi": "डिब्बे में रहने दो। बस वीणा।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.gold_on",
+       "value": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_try",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_young_lord",
+     "mood": "amused",
+     "text": {
+      "key": "d.gs.try.1",
+      "en": "Let us hear it once before supper. The part with the river!",
+      "hi": "भोजन से पहले एक बार सुनाओ। वह नदी वाला हिस्सा!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_errand",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_young_lord",
+     "mood": "amused",
+     "text": {
+      "key": "d.gs.errand.1",
+      "en": "Good! But in the market they laugh at it. An old driver sings another one.",
+      "hi": "बहुत अच्छे! पर बाज़ार में इस पर हँसते हैं। एक बूढ़ा सारथी दूसरा गीत गाता है।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "neutral",
+     "text": {
+      "key": "d.gs.errand.2",
+      "en": "Another song about Karna?",
+      "hi": "कर्ण पर दूसरा गीत?"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_young_lord",
+     "mood": "stern",
+     "text": {
+      "key": "d.gs.errand.3",
+      "en": "People cry at his. At my table nobody cries. Make him quiet before the feast.",
+      "hi": "उसके गीत पर लोग रोते हैं। मेरे भोज में कोई नहीं रोता। भोज से पहले उसे चुप कराओ।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_master",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.errand.4",
+      "en": "Without noise. Find out where he sleeps. Nobody must see the king's singer chase a beggar.",
+      "hi": "बिना शोर। देखो वह कहाँ सोता है। कोई न देखे कि राजगायक भिखारी के पीछे भागता है।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "gold",
+     "text": {
+      "key": "d.gs.errand.choice.gold",
+      "en": "What is it worth to you?",
+      "hi": "इसका दाम क्या देंगे?"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.errand",
+       "value": "gold"
+      },
+      {
+       "do": "add_nishka",
+       "amount": 20
+      }
+     ]
+    },
+    {
+     "id": "words",
+     "text": {
+      "key": "d.gs.errand.choice.words",
+      "en": "What are the words he sings?",
+      "hi": "वह गाता क्या है?"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.errand",
+       "value": "words"
+      }
+     ],
+     "then": "c_errand_words"
+    },
+    {
+     "id": "go",
+     "text": {
+      "key": "d.gs.errand.choice.go",
+      "en": "It will be done.",
+      "hi": "हो जाएगा।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.errand",
+       "value": "go"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_errand_words",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_young_lord",
+     "mood": "neutral",
+     "text": {
+      "key": "d.gs.errand_words.1",
+      "en": "How should I know? I walked away. My eyes were wet from the dust.",
+      "hi": "मुझे क्या पता? मैं चला आया। धूल से आँखें गीली थीं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_market",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.market.1",
+      "en": "The whole market talks. But somewhere a lute is playing. An old one.",
+      "hi": "पूरा बाज़ार बोल रहा है। पर कहीं एक वीणा बज रही है। पुरानी।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_true",
+   "kind": "cutscene",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_old_driver",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.true.1",
+      "en": "Found on the river, raised by the reins.",
+      "hi": "नदी पर मिला, रासों ने पाला।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_old_driver",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.true.2",
+      "en": "In the arena one friend stood up, and he kept that friend for life.",
+      "hi": "अखाड़े में एक मित्र खड़ा हुआ, और उसने उसे जीवन भर निभाया।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_listener_w",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.true.3",
+      "en": "He gave my brother his last bread. I saw it.",
+      "hi": "उसने मेरे भाई को अपनी आख़िरी रोटी दी थी। मैंने देखा था।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "afraid",
+     "text": {
+      "key": "d.gs.true.4",
+      "en": "I know these hands. That is Vandaka. My father's friend.",
+      "hi": "ये हाथ मैं पहचानता हूँ। यह वंदक है। मेरे पिता का मित्र।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.true.5",
+      "en": "He taught me my first song. I was six. I sat on his knee.",
+      "hi": "उसी ने मुझे पहला गीत सिखाया। मैं छह बरस का था, उसके पास बैठा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_face",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_grandson",
+     "mood": "neutral",
+     "text": {
+      "key": "d.gs.face.1",
+      "en": "Grandfather, the man with the gold is looking at you.",
+      "hi": "दादा, वह सोने वाला आदमी आपको देख रहा है।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "hide",
+     "text": {
+      "key": "d.gs.face.choice.hide",
+      "en": "Pull the cloth over your face.",
+      "hi": "चेहरे पर कपड़ा खींच लो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.face",
+       "value": "hidden"
+      }
+     ]
+    },
+    {
+     "id": "greet",
+     "text": {
+      "key": "d.gs.face.choice.greet",
+      "en": "\"Uncle Vandaka.\"",
+      "hi": "\"वंदक चाचा।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.face",
+       "value": "greeted"
+      }
+     ],
+     "then": "c_greet"
+    }
+   ]
+  },
+  {
+   "id": "c_greet",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_old_driver",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.greet.1",
+      "en": "Bhanu? I hear you sit high now. Sit low once, and listen.",
+      "hi": "भानु? सुना है अब ऊँचे बैठते हो। एक बार नीचे बैठो और सुनो।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_old_driver",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.greet.2",
+      "en": "Not here. I am tired. We go home.",
+      "hi": "यहाँ नहीं। मैं थक गया हूँ। हम घर जाते हैं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_tail",
+   "kind": "scripted",
+   "from_afar": true,
+   "max_distance_m": 60,
+   "lines": [
+    {
+     "speaker": "npc_x_gs_grandson",
+     "mood": "amused",
+     "text": {
+      "key": "d.gs.tail.1",
+      "en": "Sing the bit with the wheel, grandfather!",
+      "hi": "दादा, पहिए वाला हिस्सा गाइए!"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_old_driver",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.tail.2",
+      "en": "Walk first. Songs are heavy for old legs.",
+      "hi": "पहले चलो। बूढ़े पैरों पर गीत भारी होते हैं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_tail_2",
+   "kind": "scripted",
+   "from_afar": true,
+   "max_distance_m": 60,
+   "lines": [
+    {
+     "speaker": "npc_x_gs_old_driver",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.tail_2.1",
+      "en": "He kept one promise too many, that is all.",
+      "hi": "उसने एक वचन ज़्यादा निभाया, बस यही।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_grandson",
+     "mood": "neutral",
+     "text": {
+      "key": "d.gs.tail_2.2",
+      "en": "Is that why they laugh at him in the hall?",
+      "hi": "इसीलिए दरबार में उस पर हँसते हैं?"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_old_driver",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.tail_2.3",
+      "en": "They laugh so that they need not ask.",
+      "hi": "वे हँसते हैं ताकि पूछना न पड़े।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_way",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "neutral",
+     "text": {
+      "key": "d.gs.way.1",
+      "en": "So here he sleeps. One mat, one boy, one lute.",
+      "hi": "तो यहाँ सोता है। एक चटाई, एक लड़का, एक वीणा।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.way.2",
+      "en": "What makes an old man quiet?",
+      "hi": "बूढ़े आदमी को क्या चुप कराता है?"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "lute",
+     "text": {
+      "key": "d.gs.way.choice.lute",
+      "en": "Take his lute tonight.",
+      "hi": "आज रात उसकी वीणा उठा लो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.way",
+       "value": "lute"
+      }
+     ]
+    },
+    {
+     "id": "pay",
+     "text": {
+      "key": "d.gs.way.choice.pay",
+      "en": "Pay him to be silent.",
+      "hi": "उसे चुप रहने का दाम दो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.way",
+       "value": "pay"
+      }
+     ]
+    },
+    {
+     "id": "drums",
+     "text": {
+      "key": "d.gs.way.choice.drums",
+      "en": "Let drummers play over him.",
+      "hi": "ढोल बजवाकर उसकी आवाज़ दबा दो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.way",
+       "value": "drums"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_boy_wakes",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_grandson",
+     "mood": "afraid",
+     "text": {
+      "key": "d.gs.boy_wakes.1",
+      "en": "Uncle? Is that you? Are you mending it?",
+      "hi": "चाचा? आप हैं? आप इसे ठीक कर रहे हैं?"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "mend",
+     "text": {
+      "key": "d.gs.boy_wakes.choice.mend",
+      "en": "\"Yes. Sleep.\"",
+      "hi": "\"हाँ। सो जा।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.boy",
+       "value": "lied"
+      }
+     ]
+    },
+    {
+     "id": "silent",
+     "text": {
+      "key": "d.gs.boy_wakes.choice.silent",
+      "en": "Say nothing. Go.",
+      "hi": "कुछ मत कहो। चलो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.boy",
+       "value": "silent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_pay",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_old_driver",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.pay.1",
+      "en": "Gold? For what, boy?",
+      "hi": "सोना? किसलिए, बेटा?"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "neutral",
+     "text": {
+      "key": "d.gs.pay.2",
+      "en": "For a year of quiet. You could buy the boy shoes.",
+      "hi": "साल भर की चुप्पी के लिए। लड़के के जूते आ जाएँगे।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_old_driver",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.pay.3",
+      "en": "He does need shoes.",
+      "hi": "जूते तो उसे चाहिए।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_old_driver",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.pay.4",
+      "en": "Then sing it for me once. As I taught you. After that I am quiet.",
+      "hi": "तो एक बार मेरे लिए गाओ। जैसे मैंने सिखाया था। फिर मैं चुप।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "ten",
+     "text": {
+      "key": "d.gs.pay.choice.ten",
+      "en": "Ten nishka.",
+      "hi": "दस निष्क।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.paid",
+       "value": "ten"
+      },
+      {
+       "do": "add_nishka",
+       "amount": -10
+      }
+     ],
+     "requires": {
+      "type": "nishka_at_least",
+      "value": 10
+     }
+    },
+    {
+     "id": "ring",
+     "text": {
+      "key": "d.gs.pay.choice.ring",
+      "en": "The ring from my hand.",
+      "hi": "मेरे हाथ की अँगूठी।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.paid",
+       "value": "ring"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_paid",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_old_driver",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.paid.1",
+      "en": "You still have it. All of it. ... Poor boy.",
+      "hi": "तुम्हें अब भी याद है। पूरा। ... बेचारा।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_drums",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_drummer",
+     "mood": "amused",
+     "text": {
+      "key": "d.gs.drums.1",
+      "en": "As loud as we can? For this gold, they will hear us in Panchala!",
+      "hi": "जितना ज़ोर हो सके? इतने सोने में तो पांचाल तक सुनाई देगा!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_drums_end",
+   "kind": "cutscene",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_old_driver",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.drums_end.1",
+      "en": "Found on the ... Found ...",
+      "hi": "नदी पर ... नदी ..."
+     }
+    },
+    {
+     "speaker": "npc_x_gs_grandson",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.drums_end.2",
+      "en": "Nobody hears you, grandfather. Let us go.",
+      "hi": "दादा, कोई नहीं सुन रहा। चलिए।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "neutral",
+     "text": {
+      "key": "d.gs.drums_end.3",
+      "en": "Enough. He is gone.",
+      "hi": "बस। वह चला गया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_before",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_p_vasanti",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.before.1",
+      "en": "I came to hear you. Will you sing it as you sang it at the river?",
+      "hi": "मैं तुम्हें सुनने आई हूँ। वैसे गाओगे जैसे नदी पर गाया था?"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "neutral",
+     "text": {
+      "key": "d.gs.before.2",
+      "en": "I wait at the door. I do not sit well on cushions.",
+      "hi": "मैं दरवाज़े पर हूँ। गद्दों पर मुझसे बैठा नहीं जाता।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "promise",
+     "text": {
+      "key": "d.gs.before.choice.promise",
+      "en": "For you, one line.",
+      "hi": "तुम्हारे लिए, एक पंक्ति।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.promised",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": "work",
+     "text": {
+      "key": "d.gs.before.choice.work",
+      "en": "Tonight I work.",
+      "hi": "आज मैं काम पर हूँ।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.promised",
+       "value": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_feast",
+   "kind": "scripted",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_master",
+     "mood": "proud",
+     "text": {
+      "key": "d.gs.feast.1",
+      "en": "My lords! The most famous song in Hastinapura!",
+      "hi": "सरदारो! हस्तिनापुर का सबसे प्रसिद्ध गीत!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_cold",
+   "kind": "cutscene",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_young_lord",
+     "mood": "stern",
+     "text": {
+      "key": "d.gs.cold.1",
+      "en": "What was that? I have sand in my throat.",
+      "hi": "यह क्या था? मेरा गला भर आया।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_lord",
+     "mood": "stern",
+     "text": {
+      "key": "d.gs.cold.2",
+      "en": "We fought that man. We did not come here to miss him.",
+      "hi": "हम उस आदमी से लड़े थे। उसे याद करने नहीं आए।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_master",
+     "mood": "urgent",
+     "text": {
+      "key": "d.gs.cold.3",
+      "en": "Every man here has a house, Bhanu. You have only this seat. Again. The right one.",
+      "hi": "यहाँ हर एक के पास घर है, भानु। तुम्हारे पास बस यह आसन। फिर से। सही वाला।"
+     }
+    },
+    {
+     "speaker": "p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.cold.4",
+      "en": "The right one.",
+      "hi": "सही वाला।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_more",
+   "kind": "cutscene",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_young_lord",
+     "mood": "proud",
+     "text": {
+      "key": "d.gs.more.1",
+      "en": "Ha! Again! The end once more, louder!",
+      "hi": "हा! फिर से! अंत एक बार और, ज़ोर से!"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_master",
+     "mood": "amused",
+     "text": {
+      "key": "d.gs.more.2",
+      "en": "You hear it. Again, Bhanu.",
+      "hi": "सुना तुमने। फिर से, भानु।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_vas_true",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_p_vasanti",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.vas_true.1",
+      "en": "That was you, just now. And now it is the seat again.",
+      "hi": "अभी वह तुम थे। और अब फिर वही आसन है।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_vas_false",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_p_vasanti",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.vas_false.1",
+      "en": "He gave me water once, that fool. Good night, Bhanu.",
+      "hi": "उस मूर्ख ने एक बार मुझे पानी दिया था। शुभ रात्रि, भानु।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_door_lute",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_grandson",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.door_lute.1",
+      "en": "Somebody took his lute. He beats the time on his knee now.",
+      "hi": "किसी ने उनकी वीणा ले ली। अब वे घुटने पर ताल देते हैं।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_grandson",
+     "mood": "neutral",
+     "text": {
+      "key": "d.gs.door_lute.2",
+      "en": "You said you would mend it.",
+      "hi": "आपने कहा था, ठीक कर देंगे।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_door_lute_q",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_grandson",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.door_lute_q.1",
+      "en": "Somebody took his lute. He beats the time on his knee now.",
+      "hi": "किसी ने उनकी वीणा ले ली। अब वे घुटने पर ताल देते हैं।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_grandson",
+     "mood": "neutral",
+     "text": {
+      "key": "d.gs.door_lute_q.2",
+      "en": "I saw gold on the hand.",
+      "hi": "मैंने हाथ पर सोना देखा था।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_door_pay",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_grandson",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.door_pay.1",
+      "en": "He sends your pay back. He says he was quiet all day.",
+      "hi": "वे आपका दाम लौटाते हैं। कहते हैं, वे दिन भर चुप रहे।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_grandson",
+     "mood": "amused",
+     "text": {
+      "key": "d.gs.door_pay.2",
+      "en": "But the whole market sang it. He could not stop them.",
+      "hi": "पर पूरे बाज़ार ने गाया। वे उन्हें रोक न सके।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_door_drums",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_x_gs_grandson",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.door_drums.1",
+      "en": "His voice broke. He sang louder than the drums.",
+      "hi": "उनका गला बैठ गया। वे ढोल से भी ऊँचा गाते रहे।"
+     }
+    },
+    {
+     "speaker": "npc_x_gs_grandson",
+     "mood": "neutral",
+     "text": {
+      "key": "d.gs.door_drums.2",
+      "en": "So I sing now. I know all the lines.",
+      "hi": "तो अब मैं गाता हूँ। मुझे सब पंक्तियाँ याद हैं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_ashu",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.ashu.1",
+      "en": "Dyuman's boy. He could make a horse weep.",
+      "hi": "द्युमान का बेटा। वह घोड़े को भी रुला देता था।"
+     }
+    },
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.ashu.2",
+      "en": "I go home. The mare is waiting.",
+      "hi": "मैं घर चलता हूँ। घोड़ी राह देखती है।"
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "come",
+     "text": {
+      "key": "d.gs.ashu.choice.come",
+      "en": "\"Stay. There is food enough.\"",
+      "hi": "\"रुको। खाना बहुत है।\""
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.ashu",
+       "value": "asked"
+      }
+     ],
+     "then": "c_ashu_no"
+    },
+    {
+     "id": "let",
+     "text": {
+      "key": "d.gs.ashu.choice.let",
+      "en": "Say nothing.",
+      "hi": "कुछ मत कहो।"
+     },
+     "effects": [
+      {
+       "do": "set_flag",
+       "flag": "gs.ashu",
+       "value": "let"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c_ashu_no",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "npc_o_ashu",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.ashu_no.1",
+      "en": "I ate. With friends.",
+      "hi": "मैं खा चुका। दोस्तों के साथ।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_after",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "neutral",
+     "text": {
+      "key": "d.gs.after.1",
+      "en": "Fifty feasts. The gold lies where they threw it.",
+      "hi": "पचास भोज। सोना वहीं पड़ा है जहाँ फेंका था।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_end_first",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "calm",
+     "text": {
+      "key": "d.gs.end_first.1",
+      "en": "The old one. Softly. There is nobody here to mind.",
+      "hi": "वह पुराना। धीरे से। यहाँ बुरा मानने वाला कोई नहीं।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_end",
+   "kind": "scripted",
+   "interrupt": "next_line",
+   "lines": [
+    {
+     "speaker": "p_bhanu",
+     "mood": "sad",
+     "text": {
+      "key": "d.gs.end.1",
+      "en": "How did it go on? ... How did it go on?",
+      "hi": "आगे क्या था? ... आगे क्या था?"
+     }
+    }
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "id": "the_seat",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.gold_on",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.errand",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.face",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.way",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.boy",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.paid",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.promised",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.ashu",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.trues",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.kind",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.golds",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.saw_1",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.saw_2",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.lute_seen",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.string",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.drum_off",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.half_1",
+     "value": false
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.half_2",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 16.5
+    },
+    {
+     "do": "spawn_npc",
+     "id": "master",
+     "npc": "npc_x_gs_master",
+     "model": "minister",
+     "location": "loc_gs_master",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_gift_box",
+     "model": "chest",
+     "location": "loc_gs_box"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "play_cutscene",
+     "conversation": "c_seat"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_master",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.gs.o.hear_master",
+      "en": "Hear the feast master.",
+      "hi": "भोज के स्वामी की बात सुनिए।"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_seat",
+      "start_at": "loc_gs_sing",
+      "start_near_m": 8
+     }
+    },
+    {
+     "id": "sit_down",
+     "type": "go_to",
+     "hud": {
+      "key": "m.gs.o.sit_down",
+      "en": "Go to the golden seat.",
+      "hi": "सोने के आसन तक जाइए।"
+     },
+     "location": "loc_gs_seat_side",
+     "radius_m": 1.4,
+     "params": {
+      "after": "hear_master"
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_gifts"
+  },
+  {
+   "id": "the_gifts",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "master",
+     "npc": "npc_x_gs_master",
+     "model": "minister",
+     "location": "loc_gs_master",
+     "faces": "loc_gs_box_at"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_gift_box",
+     "model": "chest",
+     "location": "loc_gs_box"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_ring_king",
+     "if": {
+      "type": "flag",
+      "flag": "ch08.bhanu_hid_defeat",
+      "equals": true
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_ring_count",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "ch08.bhanu_hid_defeat",
+          "equals": true
+         }
+        ]
+       },
+       {
+        "type": "flag",
+        "flag": "ch09.bhanu_sold_count",
+        "equals": true
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_ring_plain",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "ch08.bhanu_hid_defeat",
+          "equals": true
+         }
+        ]
+       },
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "ch09.bhanu_sold_count",
+          "equals": true
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_chain_sold",
+     "if": {
+      "type": "any",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "ch03.word_sold",
+        "equals": true
+       },
+       {
+        "type": "flag",
+        "flag": "ch03.word_sold",
+        "equals": "sold"
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_chain_lie",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "any",
+          "of": [
+           {
+            "type": "flag",
+            "flag": "ch03.word_sold",
+            "equals": true
+           },
+           {
+            "type": "flag",
+            "flag": "ch03.word_sold",
+            "equals": "sold"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "flag",
+        "flag": "ch05.sang_lie",
+        "equals": true
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_chain_plain",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "any",
+          "of": [
+           {
+            "type": "flag",
+            "flag": "ch03.word_sold",
+            "equals": true
+           },
+           {
+            "type": "flag",
+            "flag": "ch03.word_sold",
+            "equals": "sold"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "ch05.sang_lie",
+          "equals": true
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cup_told",
+     "if": {
+      "type": "flag",
+      "flag": "ch16.sw_secret",
+      "equals": "told"
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_cup_plain",
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "ch16.sw_secret",
+        "equals": "told"
+       }
+      ]
+     }
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hold_gold",
+     "type": "wait",
+     "hud": {
+      "key": "m.gs.o.hold_gold",
+      "en": "Hold each piece to the light.",
+      "hi": "हर चीज़ को रोशनी में देखिए।"
+     },
+     "location": "loc_gs_box_at",
+     "radius_m": 4,
+     "time_limit_s": 12,
+     "params": {
+      "hands": "steady"
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_box"
+  },
+  {
+   "id": "the_box",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "master",
+     "npc": "npc_x_gs_master",
+     "model": "minister",
+     "location": "loc_gs_master",
+     "faces": "loc_gs_box_at"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_gift_box",
+     "model": "chest",
+     "location": "loc_gs_box"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_box"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "wear_gold",
+     "type": "choose",
+     "hud": {
+      "key": "m.gs.o.wear_gold",
+      "en": "Do you wear the gold?",
+      "hi": "क्या सोना पहनेंगे?"
+     },
+     "params": {
+      "conversation": "c_box",
+      "start_at": "loc_gs_box_at",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_rehearsal"
+  },
+  {
+   "id": "the_rehearsal",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_time",
+     "hour": 17
+    },
+    {
+     "do": "spawn_npc",
+     "id": "master",
+     "npc": "npc_x_gs_master",
+     "model": "minister",
+     "location": "loc_gs_master",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "young_lord",
+     "npc": "npc_x_gs_young_lord",
+     "model": "merchant_young",
+     "location": "loc_gs_lord_2",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_a",
+     "npc": "npc_x_gs_lord",
+     "model": "minister",
+     "location": "loc_gs_lord_1",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_b",
+     "npc": "npc_x_gs_lord",
+     "model": "treasurer_old",
+     "location": "loc_gs_lord_4",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_c",
+     "npc": "npc_x_gs_lord",
+     "model": "merchant_fat",
+     "location": "loc_gs_lord_5",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "perform",
+     "id": "young_lord",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_a",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_b",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_c",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 40
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_try"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "try_song",
+     "type": "minigame",
+     "hud": {
+      "key": "m.gs.o.try_song",
+      "en": "Sing the song they like.",
+      "hi": "वह गीत गाइए जो उन्हें भाता है।"
+     },
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {
+      "panel": "song",
+      "lute": true,
+      "only": "false",
+      "lines": [
+       {
+        "false": {
+         "key": "m.gs.song.1.false",
+         "en": "A fool came floating down the stream and asked it for a crown.",
+         "hi": "नदी में बहता मूर्ख आया, नदी से मुकुट माँगा।"
+        },
+        "true": {
+         "key": "m.gs.song.1.true",
+         "en": "Found on the river, raised by the reins.",
+         "hi": "नदी पर मिला, रासों ने पाला।"
+        }
+       },
+       {
+        "false": {
+         "key": "m.gs.song.3.false",
+         "en": "He lost his armour in a game, and never felt the cold.",
+         "hi": "खेल में कवच हार गया, ठंड भी न जानी।"
+        },
+        "true": {
+         "key": "m.gs.song.3.true",
+         "en": "He cut it from his own skin. A guest had asked.",
+         "hi": "अपने तन से काटकर दिया। अतिथि ने माँगा था।"
+        }
+       },
+       {
+        "false": {
+         "key": "m.gs.song.5.false",
+         "en": "The wheel sank down, the fool slept on, and that was all his war.",
+         "hi": "पहिया धँसा, वह सोता रहा, बस यही उसका रण।"
+        },
+        "true": {
+         "key": "m.gs.song.5.true",
+         "en": "He climbed down to lift the wheel, and asked for time.",
+         "hi": "पहिया उठाने उतरा, और थोड़ा समय माँगा।"
+        }
+       }
+      ],
+      "lords": [
+       "young_lord",
+       "lord_a",
+       "lord_b",
+       "lord_c"
+      ],
+      "start_at": "loc_gs_sing",
+      "start_near_m": 3
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_errand"
+  },
+  {
+   "id": "the_errand",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "master",
+     "npc": "npc_x_gs_master",
+     "model": "minister",
+     "location": "loc_gs_master",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "young_lord",
+     "npc": "npc_x_gs_young_lord",
+     "model": "merchant_young",
+     "location": "loc_gs_lord_2",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_a",
+     "npc": "npc_x_gs_lord",
+     "model": "minister",
+     "location": "loc_gs_lord_1",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_b",
+     "npc": "npc_x_gs_lord",
+     "model": "treasurer_old",
+     "location": "loc_gs_lord_4",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_c",
+     "npc": "npc_x_gs_lord",
+     "model": "merchant_fat",
+     "location": "loc_gs_lord_5",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "perform",
+     "id": "young_lord",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_a",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_b",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_c",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_errand"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "take_errand",
+     "type": "choose",
+     "hud": {
+      "key": "m.gs.o.take_errand",
+      "en": "The young lord wants something.",
+      "hi": "युवा सरदार कुछ चाहता है।"
+     },
+     "params": {
+      "conversation": "c_errand",
+      "start_at": "loc_gs_sing",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "by_ear"
+  },
+  {
+   "id": "by_ear",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_time",
+     "hour": 9.5
+    },
+    {
+     "do": "spawn_npc",
+     "id": "old_driver",
+     "npc": "npc_x_gs_old_driver",
+     "model": "suta_old",
+     "location": "loc_gs_pitch",
+     "faces": "loc_gs_hear_mid"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "listener_a",
+     "npc": "npc_x_gs_listener",
+     "model": "townsman",
+     "location": "loc_gs_hear_1",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "listener_w",
+     "npc": "npc_x_gs_listener_w",
+     "model": "townswoman",
+     "location": "loc_gs_hear_2",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_boy_pitch",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "perform",
+     "id": "old_driver",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "listener_w",
+     "act": "weep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "listener_a",
+     "act": "attend",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 90
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_market"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "find_lute",
+     "type": "go_to",
+     "hud": {
+      "key": "m.gs.o.find_lute",
+      "en": "Find the old lute by its sound.",
+      "hi": "आवाज़ से पुरानी वीणा ढूँढ़िए।"
+     },
+     "location": "loc_gs_hear_mid",
+     "radius_m": 4.5,
+     "show_blip": false,
+     "params": {
+      "start_at": "loc_gs_market_in",
+      "start_near_m": 12,
+      "by_ear": {
+       "at": "loc_gs_pitch",
+       "help_s": 35
+      }
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "true_words"
+  },
+  {
+   "id": "true_words",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "old_driver",
+     "npc": "npc_x_gs_old_driver",
+     "model": "suta_old",
+     "location": "loc_gs_pitch",
+     "faces": "loc_gs_hear_mid"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "listener_a",
+     "npc": "npc_x_gs_listener",
+     "model": "townsman",
+     "location": "loc_gs_hear_1",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "listener_w",
+     "npc": "npc_x_gs_listener_w",
+     "model": "townswoman",
+     "location": "loc_gs_hear_2",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_boy_pitch",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "perform",
+     "id": "old_driver",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "listener_w",
+     "act": "weep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "listener_a",
+     "act": "attend",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 30
+    },
+    {
+     "do": "play_cutscene",
+     "conversation": "c_true"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hear_true",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.gs.o.hear_true",
+      "en": "Listen to his song.",
+      "hi": "उसका गीत सुनिए।"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_true",
+      "start_at": "loc_gs_hear_mid",
+      "start_near_m": 5
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_face"
+  },
+  {
+   "id": "the_face",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "old_driver",
+     "npc": "npc_x_gs_old_driver",
+     "model": "suta_old",
+     "location": "loc_gs_pitch",
+     "faces": "loc_gs_hear_mid"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "listener_a",
+     "npc": "npc_x_gs_listener",
+     "model": "townsman",
+     "location": "loc_gs_hear_1",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "listener_w",
+     "npc": "npc_x_gs_listener_w",
+     "model": "townswoman",
+     "location": "loc_gs_hear_2",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_boy_pitch",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "perform",
+     "id": "old_driver",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_face"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "face_choice",
+     "type": "choose",
+     "hud": {
+      "key": "m.gs.o.face_choice",
+      "en": "The boy has seen you.",
+      "hi": "लड़के ने आपको देख लिया।"
+     },
+     "params": {
+      "conversation": "c_face",
+      "start_at": "loc_gs_hear_mid",
+      "start_near_m": 5
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "tail_1"
+  },
+  {
+   "id": "tail_1",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.saw_1",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 17.2
+    },
+    {
+     "do": "spawn_npc",
+     "id": "old_driver",
+     "npc": "npc_x_gs_old_driver",
+     "model": "suta_old",
+     "location": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_pitch_b"
+    },
+    {
+     "do": "set_npc_task",
+     "id": "grandson",
+     "task": "walk_to",
+     "location": "loc_gs_lane_end_b"
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_tail"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "follow_1",
+     "type": "follow",
+     "hud": {
+      "key": "m.gs.o.follow_1",
+      "en": "Follow Vandaka unseen. Do not go too near.",
+      "hi": "बिना दिखे वंदक के पीछे चलिए। बहुत पास मत जाइए।"
+     },
+     "target": "old_driver",
+     "location": "loc_gs_lane_end",
+     "radius_m": 7,
+     "params": {
+      "start_at": "loc_gs_pitch_me",
+      "start_near_m": 16,
+      "keep_distance_m": [
+       6,
+       34
+      ],
+      "detect_flag": "gs.saw_1",
+      "half_seen_flag": "gs.half_1",
+      "lead_m": 20,
+      "settle_s": 10,
+      "looks_back_s": 12
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "tail_2",
+   "fail": [
+    {
+     "id": "saw_1",
+     "when": {
+      "type": "flag",
+      "flag": "gs.saw_1",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.gs.f.saw_1",
+      "en": "He turned and saw you. He did not go home.",
+      "hi": "उसने मुड़कर आपको देख लिया। वह घर नहीं गया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tail_2",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.saw_2",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 18.2
+    },
+    {
+     "do": "spawn_npc",
+     "id": "old_driver",
+     "npc": "npc_x_gs_old_driver",
+     "model": "suta_old",
+     "location": "loc_gs_stables"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_stables_b"
+    },
+    {
+     "do": "set_npc_task",
+     "id": "grandson",
+     "task": "walk_to",
+     "location": "loc_gs_home_b"
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_tail_2"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "follow_2",
+     "type": "follow",
+     "hud": {
+      "key": "m.gs.o.follow_2",
+      "en": "On, to the drivers' quarter. Keep behind him.",
+      "hi": "आगे, सारथियों की बस्ती तक। उसके पीछे रहिए।"
+     },
+     "target": "old_driver",
+     "location": "loc_gs_home",
+     "radius_m": 7,
+     "params": {
+      "start_at": "loc_gs_stables_me",
+      "start_near_m": 16,
+      "keep_distance_m": [
+       6,
+       34
+      ],
+      "detect_flag": "gs.saw_2",
+      "half_seen_flag": "gs.half_2",
+      "lead_m": 20,
+      "settle_s": 10,
+      "looks_back_s": 12
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_way",
+   "fail": [
+    {
+     "id": "saw_2",
+     "when": {
+      "type": "flag",
+      "flag": "gs.saw_2",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.gs.f.saw_2",
+      "en": "He turned and saw you. He did not go home.",
+      "hi": "उसने मुड़कर आपको देख लिया। वह घर नहीं गया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_way",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_time",
+     "hour": 18.7
+    },
+    {
+     "do": "spawn_npc",
+     "id": "old_driver",
+     "npc": "npc_x_gs_old_driver",
+     "model": "suta_old",
+     "location": "loc_gs_mat"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_mat_b"
+    },
+    {
+     "do": "perform",
+     "id": "old_driver",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "grandson",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 10
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_way"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "way_choice",
+     "type": "choose",
+     "hud": {
+      "key": "m.gs.o.way_choice",
+      "en": "How will you make him quiet?",
+      "hi": "आप उसे कैसे चुप कराएँगे?"
+     },
+     "params": {
+      "conversation": "c_way",
+      "cannot_skip": true,
+      "start_at": "loc_gs_home_look",
+      "start_near_m": 5
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": [
+    {
+     "if": {
+      "type": "flag",
+      "flag": "gs.way",
+      "equals": "lute"
+     },
+     "goto": "take_the_lute"
+    },
+    {
+     "if": {
+      "type": "flag",
+      "flag": "gs.way",
+      "equals": "pay"
+     },
+     "goto": "the_price"
+    },
+    {
+     "goto": "the_drums"
+    }
+   ]
+  },
+  {
+   "id": "take_the_lute",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.lute_seen",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 23.4
+    },
+    {
+     "do": "spawn_npc",
+     "id": "old_driver",
+     "npc": "npc_x_gs_old_driver",
+     "model": "suta_old",
+     "location": "loc_gs_mat"
+    },
+    {
+     "do": "perform",
+     "id": "old_driver",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_boy_up"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_old_lute",
+     "model": "lute_seven_string",
+     "location": "loc_gs_lute_hangs"
+    },
+    {
+     "do": "set_music",
+     "value": "tension"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "to_lute",
+     "type": "reach_unseen",
+     "hud": {
+      "key": "m.gs.o.to_lute",
+      "en": "Creep to the lute while the boy fetches water.",
+      "hi": "लड़का पानी लेने जाए, तब झुककर वीणा तक जाइए।"
+     },
+     "target": "obj_old_lute",
+     "location": "loc_gs_lute_at",
+     "radius_m": 1.3,
+     "params": {
+      "start_at": "loc_gs_night_in",
+      "start_near_m": 4,
+      "watchers": [
+       "grandson"
+      ],
+      "sight_m": 9,
+      "detect_meter_s": 2.0,
+      "seen_flag": "gs.lute_seen",
+      "comes_and_goes": {
+       "who": "grandson",
+       "at": "loc_gs_boy_up",
+       "to": "loc_gs_boy_water",
+       "gone_s": 13,
+       "stay_s": 5
+      }
+     }
+    },
+    {
+     "id": "unhook",
+     "type": "wait",
+     "hud": {
+      "key": "m.gs.o.unhook",
+      "en": "Lift it down without a sound.",
+      "hi": "बिना आवाज़ उसे उतारिए।"
+     },
+     "location": "loc_gs_lute_at",
+     "radius_m": 3.5,
+     "time_limit_s": 10,
+     "params": {
+      "after": "to_lute",
+      "hands": "steady",
+      "hands_fail_flag": "gs.string",
+      "hands_misses": 3
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_boy_wakes",
+   "fail": [
+    {
+     "id": "lute_seen",
+     "when": {
+      "type": "flag",
+      "flag": "gs.lute_seen",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.gs.f.lute_seen",
+      "en": "The boy saw you and shouted.",
+      "hi": "लड़के ने देख लिया और चिल्लाया।"
+     }
+    },
+    {
+     "id": "string",
+     "when": {
+      "type": "flag",
+      "flag": "gs.string",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.gs.f.string",
+      "en": "A string sounded. The whole quarter woke.",
+      "hi": "एक तार बज उठा। पूरी बस्ती जाग गई।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_boy_wakes",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "old_driver",
+     "npc": "npc_x_gs_old_driver",
+     "model": "suta_old",
+     "location": "loc_gs_mat"
+    },
+    {
+     "do": "perform",
+     "id": "old_driver",
+     "act": "sleep",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_boy_back",
+     "faces": "loc_gs_lute_at"
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 10
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_boy_wakes"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "boy_asks",
+     "type": "choose",
+     "hud": {
+      "key": "m.gs.o.boy_asks",
+      "en": "The boy is back.",
+      "hi": "लड़का लौट आया है।"
+     },
+     "params": {
+      "conversation": "c_boy_wakes",
+      "start_at": "loc_gs_lute_at",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "before_feast"
+  },
+  {
+   "id": "the_price",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_time",
+     "hour": 19.2
+    },
+    {
+     "do": "spawn_npc",
+     "id": "old_driver",
+     "npc": "npc_x_gs_old_driver",
+     "model": "suta_old",
+     "location": "loc_gs_mat"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_mat_b"
+    },
+    {
+     "do": "perform",
+     "id": "grandson",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_pay"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "pay_him",
+     "type": "choose",
+     "hud": {
+      "key": "m.gs.o.pay_him",
+      "en": "Offer him the gold.",
+      "hi": "उसे सोना दीजिए।"
+     },
+     "params": {
+      "conversation": "c_pay",
+      "start_at": "loc_gs_home_near",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "first_song"
+  },
+  {
+   "id": "first_song",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "old_driver",
+     "npc": "npc_x_gs_old_driver",
+     "model": "suta_old",
+     "location": "loc_gs_mat"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_mat_b"
+    },
+    {
+     "do": "perform",
+     "id": "old_driver",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "grandson",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 40
+    }
+   ],
+   "objectives": [
+    {
+     "id": "sing_first",
+     "type": "minigame",
+     "hud": {
+      "key": "m.gs.o.sing_first",
+      "en": "Sing it as he taught you.",
+      "hi": "वैसे गाइए जैसे उसने सिखाया था।"
+     },
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {
+      "panel": "song",
+      "lute": true,
+      "only": "true",
+      "calm": true,
+      "slow": true,
+      "lines": [
+       {
+        "false": {
+         "key": "m.gs.song.1.false",
+         "en": "A fool came floating down the stream and asked it for a crown.",
+         "hi": "नदी में बहता मूर्ख आया, नदी से मुकुट माँगा।"
+        },
+        "true": {
+         "key": "m.gs.song.1.true",
+         "en": "Found on the river, raised by the reins.",
+         "hi": "नदी पर मिला, रासों ने पाला।"
+        }
+       },
+       {
+        "false": {
+         "key": "m.gs.song.2.false",
+         "en": "He won a kingdom for a joke, and sold it for a drum.",
+         "hi": "हँसी में उसने राज जीता, ढोल के बदले बेचा।"
+        },
+        "true": {
+         "key": "m.gs.song.2.true",
+         "en": "One friend stood up. He kept that friend for life.",
+         "hi": "एक मित्र उठा। उसे जीवन भर निभाया।"
+        }
+       },
+       {
+        "false": {
+         "key": "m.gs.song.6.false",
+         "en": "So laugh, my lords! He never gave, he only asked for more.",
+         "hi": "हँसो, सरदारो! दिया न कुछ, बस माँगता ही रहा।"
+        },
+        "true": {
+         "key": "m.gs.song.6.true",
+         "en": "He never said no to one who asked.",
+         "hi": "माँगने वाले को उसने कभी मना नहीं किया।"
+        }
+       }
+      ],
+      "lords": [],
+      "start_at": "loc_gs_home_near",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "he_is_paid"
+  },
+  {
+   "id": "he_is_paid",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "old_driver",
+     "npc": "npc_x_gs_old_driver",
+     "model": "suta_old",
+     "location": "loc_gs_mat"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_mat_b"
+    },
+    {
+     "do": "perform",
+     "id": "old_driver",
+     "act": "weep",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "grandson",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_paid"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "he_takes",
+     "type": "wait",
+     "hud": {
+      "key": "m.gs.o.he_takes",
+      "en": "Look at him.",
+      "hi": "उसे देखिए।"
+     },
+     "time_limit_s": 5,
+     "params": {
+      "watch": "old_driver",
+      "hands": "hush"
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "before_feast"
+  },
+  {
+   "id": "the_drums",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_flag",
+     "flag": "gs.drum_off",
+     "value": false
+    },
+    {
+     "do": "set_time",
+     "hour": 10.5
+    },
+    {
+     "do": "spawn_npc",
+     "id": "old_driver",
+     "npc": "npc_x_gs_old_driver",
+     "model": "suta_old",
+     "location": "loc_gs_pitch",
+     "faces": "loc_gs_hear_mid"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "listener_a",
+     "npc": "npc_x_gs_listener",
+     "model": "townsman",
+     "location": "loc_gs_hear_1",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "listener_w",
+     "npc": "npc_x_gs_listener_w",
+     "model": "townswoman",
+     "location": "loc_gs_hear_2",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_boy_pitch",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "drummer_1",
+     "npc": "npc_x_gs_drummer",
+     "model": "drummer",
+     "location": "loc_gs_drum_1",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "drummer_2",
+     "npc": "npc_x_gs_drummer",
+     "model": "drummer",
+     "location": "loc_gs_drum_2",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "drummer_3",
+     "npc": "npc_x_gs_drummer",
+     "model": "drummer",
+     "location": "loc_gs_drum_3",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "perform",
+     "id": "old_driver",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "listener_a",
+     "act": "attend",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "drummer_1",
+     "act": "drum",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "drummer_2",
+     "act": "drum",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "drummer_3",
+     "act": "drum",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 60
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_drums"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "beat_on",
+     "type": "wait",
+     "hud": {
+      "key": "m.gs.o.beat_on",
+      "en": "Beat time for the drummers.",
+      "hi": "ढोल वालों को ताल दीजिए।"
+     },
+     "location": "loc_gs_drum_me",
+     "radius_m": 5,
+     "time_limit_s": 24,
+     "params": {
+      "hands": "beat",
+      "watch": "old_driver",
+      "hands_fail_flag": "gs.drum_off",
+      "hands_misses": 4,
+      "start_at": "loc_gs_drum_me",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_drums_end",
+   "fail": [
+    {
+     "id": "drum_off",
+     "when": {
+      "type": "flag",
+      "flag": "gs.drum_off",
+      "equals": true
+     },
+     "reason": {
+      "key": "m.gs.f.drum_off",
+      "en": "The drums fell apart. Everyone heard him.",
+      "hi": "ढोल बिखर गए। सबने उसे सुन लिया।"
+     }
+    }
+   ]
+  },
+  {
+   "id": "the_drums_end",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "old_driver",
+     "npc": "npc_x_gs_old_driver",
+     "model": "suta_old",
+     "location": "loc_gs_pitch",
+     "faces": "loc_gs_hear_mid"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_boy_pitch",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "drummer_1",
+     "npc": "npc_x_gs_drummer",
+     "model": "drummer",
+     "location": "loc_gs_drum_1",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "drummer_2",
+     "npc": "npc_x_gs_drummer",
+     "model": "drummer",
+     "location": "loc_gs_drum_2",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "drummer_3",
+     "npc": "npc_x_gs_drummer",
+     "model": "drummer",
+     "location": "loc_gs_drum_3",
+     "faces": "loc_gs_pitch"
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 15
+    },
+    {
+     "do": "play_cutscene",
+     "conversation": "c_drums_end"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "he_stops",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.gs.o.he_stops",
+      "en": "He stops.",
+      "hi": "वह रुक जाता है।"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_drums_end",
+      "start_at": "loc_gs_drum_me",
+      "start_near_m": 5
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "before_feast"
+  },
+  {
+   "id": "before_feast",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_time",
+     "hour": 19.6
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vasanti",
+     "npc": "npc_p_vasanti",
+     "model": "maid",
+     "location": "loc_gs_vas_door",
+     "faces": "loc_gs_feast_in"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_gs_ashu_door",
+     "faces": "loc_gs_feast_in"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_before"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "meet_friends",
+     "type": "choose",
+     "hud": {
+      "key": "m.gs.o.meet_friends",
+      "en": "Two friends stand by the door.",
+      "hi": "दरवाज़े के पास दो मित्र खड़े हैं।"
+     },
+     "params": {
+      "conversation": "c_before",
+      "start_at": "loc_gs_feast_in",
+      "start_near_m": 4
+     }
+    },
+    {
+     "id": "to_seat",
+     "type": "go_to",
+     "hud": {
+      "key": "m.gs.o.to_seat",
+      "en": "Go in. They are waiting.",
+      "hi": "भीतर जाइए। सब राह देख रहे हैं।"
+     },
+     "location": "loc_gs_sing",
+     "radius_m": 1.6,
+     "params": {
+      "after": "meet_friends"
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_song"
+  },
+  {
+   "id": "the_song",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_time",
+     "hour": 20
+    },
+    {
+     "do": "spawn_npc",
+     "id": "master",
+     "npc": "npc_x_gs_master",
+     "model": "minister",
+     "location": "loc_gs_master",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "young_lord",
+     "npc": "npc_x_gs_young_lord",
+     "model": "merchant_young",
+     "location": "loc_gs_lord_2",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_a",
+     "npc": "npc_x_gs_lord",
+     "model": "minister",
+     "location": "loc_gs_lord_1",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_b",
+     "npc": "npc_x_gs_lord",
+     "model": "treasurer_old",
+     "location": "loc_gs_lord_4",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_c",
+     "npc": "npc_x_gs_lord",
+     "model": "merchant_fat",
+     "location": "loc_gs_lord_5",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "perform",
+     "id": "young_lord",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_a",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_b",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_c",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vasanti",
+     "npc": "npc_p_vasanti",
+     "model": "maid",
+     "location": "loc_gs_vas_hall",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_gs_ashu_hall",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 120
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_feast"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "sing_feast",
+     "type": "minigame",
+     "hud": {
+      "key": "m.gs.o.sing_feast",
+      "en": "Sing. Choose the words of every line.",
+      "hi": "गाइए। हर पंक्ति के शब्द आप चुनिए।"
+     },
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {
+      "panel": "song",
+      "lute": true,
+      "warm": 0.7,
+      "lines": [
+       {
+        "false": {
+         "key": "m.gs.song.1.false",
+         "en": "A fool came floating down the stream and asked it for a crown.",
+         "hi": "नदी में बहता मूर्ख आया, नदी से मुकुट माँगा।"
+        },
+        "true": {
+         "key": "m.gs.song.1.true",
+         "en": "Found on the river, raised by the reins.",
+         "hi": "नदी पर मिला, रासों ने पाला।"
+        }
+       },
+       {
+        "false": {
+         "key": "m.gs.song.2.false",
+         "en": "He won a kingdom for a joke, and sold it for a drum.",
+         "hi": "हँसी में उसने राज जीता, ढोल के बदले बेचा।"
+        },
+        "true": {
+         "key": "m.gs.song.2.true",
+         "en": "One friend stood up. He kept that friend for life.",
+         "hi": "एक मित्र उठा। उसे जीवन भर निभाया।"
+        }
+       },
+       {
+        "false": {
+         "key": "m.gs.song.3.false",
+         "en": "He lost his armour in a game, and never felt the cold.",
+         "hi": "खेल में कवच हार गया, ठंड भी न जानी।"
+        },
+        "true": {
+         "key": "m.gs.song.3.true",
+         "en": "He cut it from his own skin. A guest had asked.",
+         "hi": "अपने तन से काटकर दिया। अतिथि ने माँगा था।"
+        }
+       },
+       {
+        "false": {
+         "key": "m.gs.song.4.false",
+         "en": "He never knew his mother's name. He never thought to ask.",
+         "hi": "माँ का नाम न जाना उसने, पूछा भी न कभी।"
+        },
+        "true": {
+         "key": "m.gs.song.4.true",
+         "en": "He knew. He promised her five sons, and kept it.",
+         "hi": "वह जानता था। माँ को पाँच पुत्रों का वचन दिया, निभाया।"
+        }
+       },
+       {
+        "false": {
+         "key": "m.gs.song.5.false",
+         "en": "The wheel sank down, the fool slept on, and that was all his war.",
+         "hi": "पहिया धँसा, वह सोता रहा, बस यही उसका रण।"
+        },
+        "true": {
+         "key": "m.gs.song.5.true",
+         "en": "He climbed down to lift the wheel, and asked for time.",
+         "hi": "पहिया उठाने उतरा, और थोड़ा समय माँगा।"
+        }
+       },
+       {
+        "false": {
+         "key": "m.gs.song.6.false",
+         "en": "So laugh, my lords! He never gave, he only asked for more.",
+         "hi": "हँसो, सरदारो! दिया न कुछ, बस माँगता ही रहा।"
+        },
+        "true": {
+         "key": "m.gs.song.6.true",
+         "en": "He never said no to one who asked.",
+         "hi": "माँगने वाले को उसने कभी मना नहीं किया।"
+        }
+       }
+      ],
+      "lords": [
+       "young_lord",
+       "lord_a",
+       "lord_b",
+       "lord_c"
+      ],
+      "count_flag": "gs.trues",
+      "kind_flag": "gs.kind",
+      "gold_flag": "gs.golds",
+      "start_at": "loc_gs_sing",
+      "start_near_m": 2.5
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": [
+    {
+     "if": {
+      "type": "flag",
+      "flag": "gs.kind",
+      "equals": "false"
+     },
+     "goto": "once_more"
+    },
+    {
+     "goto": "the_cold"
+    }
+   ]
+  },
+  {
+   "id": "the_cold",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "master",
+     "npc": "npc_x_gs_master",
+     "model": "minister",
+     "location": "loc_gs_master",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "young_lord",
+     "npc": "npc_x_gs_young_lord",
+     "model": "merchant_young",
+     "location": "loc_gs_lord_2",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_a",
+     "npc": "npc_x_gs_lord",
+     "model": "minister",
+     "location": "loc_gs_lord_1",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_b",
+     "npc": "npc_x_gs_lord",
+     "model": "treasurer_old",
+     "location": "loc_gs_lord_4",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_c",
+     "npc": "npc_x_gs_lord",
+     "model": "merchant_fat",
+     "location": "loc_gs_lord_5",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "perform",
+     "id": "young_lord",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_a",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_b",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_c",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vasanti",
+     "npc": "npc_p_vasanti",
+     "model": "maid",
+     "location": "loc_gs_vas_hall",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_gs_ashu_hall",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "perform",
+     "id": "lord_a",
+     "act": "stern",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "young_lord",
+     "act": "sad",
+     "loop": true
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 40
+    },
+    {
+     "do": "play_cutscene",
+     "conversation": "c_cold"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hall_cold",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.gs.o.hall_cold",
+      "en": "Nobody claps.",
+      "hi": "कोई ताली नहीं बजाता।"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_cold",
+      "chill": 0.9,
+      "start_at": "loc_gs_sing",
+      "start_near_m": 3
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "again"
+  },
+  {
+   "id": "once_more",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "master",
+     "npc": "npc_x_gs_master",
+     "model": "minister",
+     "location": "loc_gs_master",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "young_lord",
+     "npc": "npc_x_gs_young_lord",
+     "model": "merchant_young",
+     "location": "loc_gs_lord_2",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_a",
+     "npc": "npc_x_gs_lord",
+     "model": "minister",
+     "location": "loc_gs_lord_1",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_b",
+     "npc": "npc_x_gs_lord",
+     "model": "treasurer_old",
+     "location": "loc_gs_lord_4",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_c",
+     "npc": "npc_x_gs_lord",
+     "model": "merchant_fat",
+     "location": "loc_gs_lord_5",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "perform",
+     "id": "young_lord",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_a",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_b",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_c",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vasanti",
+     "npc": "npc_p_vasanti",
+     "model": "maid",
+     "location": "loc_gs_vas_hall",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_gs_ashu_hall",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "perform",
+     "id": "lord_a",
+     "act": "laugh",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "young_lord",
+     "act": "cheer",
+     "loop": true
+    },
+    {
+     "do": "play_cutscene",
+     "conversation": "c_more"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "hall_warm",
+     "type": "watch_cutscene",
+     "hud": {
+      "key": "m.gs.o.hall_warm",
+      "en": "They want more.",
+      "hi": "वे और चाहते हैं।"
+     },
+     "show_blip": false,
+     "params": {
+      "conversation": "c_more",
+      "start_at": "loc_gs_sing",
+      "start_near_m": 3
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "again"
+  },
+  {
+   "id": "again",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "master",
+     "npc": "npc_x_gs_master",
+     "model": "minister",
+     "location": "loc_gs_master",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "young_lord",
+     "npc": "npc_x_gs_young_lord",
+     "model": "merchant_young",
+     "location": "loc_gs_lord_2",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_a",
+     "npc": "npc_x_gs_lord",
+     "model": "minister",
+     "location": "loc_gs_lord_1",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_b",
+     "npc": "npc_x_gs_lord",
+     "model": "treasurer_old",
+     "location": "loc_gs_lord_4",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "lord_c",
+     "npc": "npc_x_gs_lord",
+     "model": "merchant_fat",
+     "location": "loc_gs_lord_5",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "perform",
+     "id": "young_lord",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_a",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_b",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "perform",
+     "id": "lord_c",
+     "act": "sit",
+     "loop": true
+    },
+    {
+     "do": "spawn_npc",
+     "id": "vasanti",
+     "npc": "npc_p_vasanti",
+     "model": "maid",
+     "location": "loc_gs_vas_hall",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_gs_ashu_hall",
+     "faces": "loc_gs_sing"
+    },
+    {
+     "do": "set_npc_task",
+     "id": "vasanti",
+     "task": "walk_to",
+     "location": "loc_gs_vas_out"
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 60
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_vas_true",
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "gs.kind",
+        "equals": "false"
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_vas_false",
+     "if": {
+      "type": "flag",
+      "flag": "gs.kind",
+      "equals": "false"
+     }
+    }
+   ],
+   "objectives": [
+    {
+     "id": "sing_again",
+     "type": "minigame",
+     "hud": {
+      "key": "m.gs.o.sing_again",
+      "en": "Sing it again. Only these words are left.",
+      "hi": "फिर से गाइए। अब बस यही शब्द बचे हैं।"
+     },
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {
+      "panel": "song",
+      "lute": true,
+      "only": "false",
+      "lines": [
+       {
+        "false": {
+         "key": "m.gs.song.4.false",
+         "en": "He never knew his mother's name. He never thought to ask.",
+         "hi": "माँ का नाम न जाना उसने, पूछा भी न कभी।"
+        },
+        "true": {
+         "key": "m.gs.song.4.true",
+         "en": "He knew. He promised her five sons, and kept it.",
+         "hi": "वह जानता था। माँ को पाँच पुत्रों का वचन दिया, निभाया।"
+        }
+       },
+       {
+        "false": {
+         "key": "m.gs.song.5.false",
+         "en": "The wheel sank down, the fool slept on, and that was all his war.",
+         "hi": "पहिया धँसा, वह सोता रहा, बस यही उसका रण।"
+        },
+        "true": {
+         "key": "m.gs.song.5.true",
+         "en": "He climbed down to lift the wheel, and asked for time.",
+         "hi": "पहिया उठाने उतरा, और थोड़ा समय माँगा।"
+        }
+       },
+       {
+        "false": {
+         "key": "m.gs.song.6.false",
+         "en": "So laugh, my lords! He never gave, he only asked for more.",
+         "hi": "हँसो, सरदारो! दिया न कुछ, बस माँगता ही रहा।"
+        },
+        "true": {
+         "key": "m.gs.song.6.true",
+         "en": "He never said no to one who asked.",
+         "hi": "माँगने वाले को उसने कभी मना नहीं किया।"
+        }
+       }
+      ],
+      "lords": [
+       "young_lord",
+       "lord_a",
+       "lord_b",
+       "lord_c"
+      ],
+      "start_at": "loc_gs_sing",
+      "start_near_m": 3
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_door"
+  },
+  {
+   "id": "the_door",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_time",
+     "hour": 21.2
+    },
+    {
+     "do": "spawn_npc",
+     "id": "ashu",
+     "npc": "npc_o_ashu",
+     "model": "suta",
+     "location": "loc_gs_ashu_door",
+     "faces": "loc_gs_feast_in"
+    },
+    {
+     "do": "spawn_npc",
+     "id": "grandson",
+     "npc": "npc_x_gs_grandson",
+     "model": "boy_street",
+     "location": "loc_gs_boy_door",
+     "faces": "loc_gs_feast_in"
+    },
+    {
+     "do": "set_music",
+     "value": "calm"
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_door_lute",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "gs.way",
+        "equals": "lute"
+       },
+       {
+        "type": "flag",
+        "flag": "gs.boy",
+        "equals": "lied"
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_door_lute_q",
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "gs.way",
+        "equals": "lute"
+       },
+       {
+        "type": "not",
+        "of": [
+         {
+          "type": "flag",
+          "flag": "gs.boy",
+          "equals": "lied"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_door_pay",
+     "if": {
+      "type": "flag",
+      "flag": "gs.way",
+      "equals": "pay"
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_door_drums",
+     "if": {
+      "type": "flag",
+      "flag": "gs.way",
+      "equals": "drums"
+     }
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_ashu"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "at_door",
+     "type": "choose",
+     "hud": {
+      "key": "m.gs.o.at_door",
+      "en": "Ashu and the boy are at the door.",
+      "hi": "आशु और लड़का दरवाज़े पर हैं।"
+     },
+     "params": {
+      "conversation": "c_ashu",
+      "start_at": "loc_gs_feast_in",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_empty_hall"
+  },
+  {
+   "id": "the_empty_hall",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_time",
+     "hour": 23
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_thrown_gold",
+     "model": "jewel_ring",
+     "location": "loc_gs_coin_1"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_thrown_gold",
+     "model": "jewel_ring",
+     "location": "loc_gs_coin_2"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_thrown_gold",
+     "model": "jewel_ring",
+     "location": "loc_gs_coin_3"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_thrown_gold",
+     "model": "jewel_ring",
+     "location": "loc_gs_coin_4"
+    },
+    {
+     "do": "spawn_prop",
+     "id": "obj_thrown_gold",
+     "model": "jewel_ring",
+     "location": "loc_gs_coin_5"
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 90
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_after"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "pick_gold",
+     "type": "collect",
+     "hud": {
+      "key": "m.gs.o.pick_gold",
+      "en": "Pick up the gold they threw (5).",
+      "hi": "फेंका हुआ सोना उठाइए (5)।"
+     },
+     "target": "obj_thrown_gold",
+     "count": 5,
+     "location": "loc_gs_coin_3",
+     "radius_m": 1,
+     "params": {
+      "start_at": "loc_gs_hall_in",
+      "start_near_m": 1.5
+     }
+    },
+    {
+     "id": "to_empty_seat",
+     "type": "go_to",
+     "hud": {
+      "key": "m.gs.o.to_empty_seat",
+      "en": "Go back to the seat.",
+      "hi": "आसन पर लौटिए।"
+     },
+     "location": "loc_gs_seat_side",
+     "radius_m": 1.6,
+     "params": {
+      "after": "pick_gold"
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_second_line"
+  },
+  {
+   "id": "the_second_line",
+   "checkpoint": true,
+   "on_enter": [
+    {
+     "do": "despawn",
+     "id": "master"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_gift_box"
+    },
+    {
+     "do": "despawn",
+     "id": "young_lord"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_a"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_b"
+    },
+    {
+     "do": "despawn",
+     "id": "lord_c"
+    },
+    {
+     "do": "despawn",
+     "id": "old_driver"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_a"
+    },
+    {
+     "do": "despawn",
+     "id": "listener_w"
+    },
+    {
+     "do": "despawn",
+     "id": "grandson"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_old_lute"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_1"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_2"
+    },
+    {
+     "do": "despawn",
+     "id": "drummer_3"
+    },
+    {
+     "do": "despawn",
+     "id": "vasanti"
+    },
+    {
+     "do": "despawn",
+     "id": "ashu"
+    },
+    {
+     "do": "despawn",
+     "id": "obj_thrown_gold"
+    },
+    {
+     "do": "set_music",
+     "value": "silence",
+     "seconds": 120
+    },
+    {
+     "do": "play_dialogue",
+     "conversation": "c_end_first"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "old_tune",
+     "type": "minigame",
+     "hud": {
+      "key": "m.gs.o.old_tune",
+      "en": "Sing the old song.",
+      "hi": "पुराना गीत गाइए।"
+     },
+     "minigame": "tracking",
+     "show_blip": false,
+     "params": {
+      "panel": "fades",
+      "lute": true,
+      "calm": true,
+      "slow": true,
+      "lines": [
+       {
+        "true": {
+         "key": "m.gs.song.1.true",
+         "en": "Found on the river, raised by the reins.",
+         "hi": "नदी पर मिला, रासों ने पाला।"
+        },
+        "stays": true
+       },
+       {
+        "true": {
+         "key": "m.gs.song.2.true",
+         "en": "One friend stood up. He kept that friend for life.",
+         "hi": "एक मित्र उठा। उसे जीवन भर निभाया।"
+        }
+       },
+       {
+        "true": {
+         "key": "m.gs.song.2.true",
+         "en": "One friend stood up. He kept that friend for life.",
+         "hi": "एक मित्र उठा। उसे जीवन भर निभाया।"
+        }
+       }
+      ],
+      "start_at": "loc_gs_seat_side",
+      "start_near_m": 4
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "the_silence"
+  },
+  {
+   "id": "the_silence",
+   "checkpoint": false,
+   "on_enter": [
+    {
+     "do": "play_dialogue",
+     "conversation": "c_end"
+    }
+   ],
+   "objectives": [
+    {
+     "id": "sit_there",
+     "type": "wait",
+     "hud": {
+      "key": "m.gs.o.sit_there",
+      "en": "Listen for the second line.",
+      "hi": "दूसरी पंक्ति सुनने की कोशिश कीजिए।"
+     },
+     "time_limit_s": 7,
+     "params": {
+      "hands": "hush",
+      "lute": true
+     }
+    }
+   ],
+   "complete_when": "all",
+   "next": "pass"
+  }
+ ],
+ "medals": [
+  {
+   "id": "unseen",
+   "text": {
+    "key": "m.gs.medal.unseen",
+    "en": "Follow him without one doubtful look",
+    "hi": "बिना एक भी शक के उसका पीछा कीजिए"
+   },
+   "check": {
+    "type": "all",
+    "of": [
+     {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "gs.half_1",
+        "equals": true
+       }
+      ]
+     },
+     {
+      "type": "not",
+      "of": [
+       {
+        "type": "flag",
+        "flag": "gs.half_2",
+        "equals": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "true_words",
+   "text": {
+    "key": "m.gs.medal.true_words",
+    "en": "Sing five true lines at the feast",
+    "hi": "भोज में पाँच सच्ची पंक्तियाँ गाइए"
+   },
+   "check": {
+    "type": "flag",
+    "flag": "gs.kind",
+    "equals": "true"
+   }
+  },
+  {
+   "id": "boy",
+   "text": {
+    "key": "m.gs.medal.boy",
+    "en": "Do not lie to the boy",
+    "hi": "लड़के से झूठ मत बोलिए"
+   },
+   "check": {
+    "type": "not",
+    "of": [
+     {
+      "type": "flag",
+      "flag": "gs.boy",
+      "equals": "lied"
+     }
+    ]
+   }
+  }
+ ],
+ "rewards": {
+  "nishka": 150,
+  "xp": 1500,
+  "skill_xp": {
+   "vak": 40,
+   "gudha": 20
+  },
+  "standing": {
+   "kuru": 1
+  }
+ },
+ "outcomes": [
+  {
+   "id": "seat",
+   "actions": [
+    {
+     "do": "set_flag",
+     "flag": "ch18_end_the_better_song.done",
+     "value": true
+    },
+    {
+     "do": "set_flag",
+     "flag": "ending.bhanu",
+     "value": "golden"
+    }
+   ]
+  }
+ ],
+ "cleanup": {
+  "despawn_mission_entities": true,
+  "keep": []
+ },
+ "sources": [
+  {
+   "kind": "fact",
+   "note": "What the true lines say of Karna: the child on the river found by Adhiratha (Adi Parva), the arena and the crown of Anga (Adi Parva), the armour given to Indra in a brahmin's shape (Vana Parva), the promise to Kunti that five sons shall live (Udyoga Parva), the wheel in the earth (Karna Parva). Critical edition; the words are our short paraphrase."
+  },
+  {
+   "kind": "design",
+   "note": "[ours] The false song, which says the opposite of each, the feast master, the young lord, old Vandaka and his grandson, the golden seat. Nobody of the epic speaks a mocking word. docs/design/28-endings.md, ending 10."
+  }
+ ]
+}

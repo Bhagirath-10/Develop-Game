@@ -106,7 +106,8 @@ export class LandRoads {
         const sees = Math.min(1, Math.max(0, (L.H[j] - WATER_Y - 0.6) / 1.4)), row = [];
         for (let a = 0; a < across.length; a++) { const w = (across[a][0] * hw) / 1000, u = x + nx * w, v = y + ny * w; row.push(u, near ? this.drawnKm(u, v) + 0.07 : h, v); }
         // (going down a bank to the water the strip fades: the ground's own trodden earth goes on, the water hides it)
-        const put = (u, v, e, sh, al) => { pos.push((u - O.x) * 1000, e, -(v - O.y) * 1000); col.push(c[0] * sh, c[1] * sh, c[2] * sh, al * (near ? Math.min(1, Math.max(0, (e - WATER_Y - 0.12) / 0.35)) : 1)); return pos.length / 3 - 1; };
+        const ct = this.fn.looks ? this.fn.looks.road(x, y, c) : c;          // (the region's own earth: region_look.js)
+        const put = (u, v, e, sh, al) => { pos.push((u - O.x) * 1000, e, -(v - O.y) * 1000); col.push(ct[0] * sh, ct[1] * sh, ct[2] * sh, al * (near ? Math.min(1, Math.max(0, (e - WATER_Y - 0.12) / 0.35)) : 1)); return pos.length / 3 - 1; };
         const base = pos.length / 3, n = across.length;
         for (let a = 0; a < n; a++) put(row[a * 3], row[a * 3 + 2], row[a * 3 + 1], shade[a], across[a][1] * sees);
         // between two cross sections the ground may bend (a bank, a gully, a hillside): there the strip is cut along the
@@ -127,7 +128,8 @@ export class LandRoads {
     g.setAttribute('normal', new THREE.BufferAttribute(up, 3, true));
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); yield;
     g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
-    this.mesh.geometry.dispose(); this.mesh.geometry = g; this.drawnO = O; this.drawnAt = km; this.mesh.position.set(0, 0, 0);
+    this.mesh.geometry.dispose(); this.mesh.geometry = g; this.mesh.visible = !!(g.index ? g.index.count : g.attributes.position && g.attributes.position.count);          // (in a town there is none: an empty draw in every picture)
+     this.drawnO = O; this.drawnAt = km; this.mesh.position.set(0, 0, 0);
     this.tris = idx.length / 3;
   }
   // does the ground between two cross sections (rows of km x, height, km y) leave the straight strip?
