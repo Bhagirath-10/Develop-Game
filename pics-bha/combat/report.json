@@ -1,0 +1,56 @@
+{
+ "started": "2027-01-01T02:36:33.543Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_last_lesson/the_gate, hard: 5 of 6 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_last_lesson",
+      "stage": "the_gate",
+      "diff": "hard",
+      "wins": 5,
+      "tries": 6,
+      "lows": [
+       0,
+       1,
+       33,
+       36,
+       42,
+       61
+      ],
+      "median": 34.5
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_last_lesson/the_gate": {
+     "mission": "ch18_end_the_last_lesson",
+     "stage": "the_gate",
+     "diff": "hard",
+     "wins": 5,
+     "tries": 6,
+     "lows": [
+      0,
+      1,
+      33,
+      36,
+      42,
+      61
+     ],
+     "median": 34.5
+    }
+   }
+  }
+ },
+ "passed": true
+}
