@@ -1,0 +1,1341 @@
+{
+  "started": "2027-01-01T05:18:35.441Z",
+  "checks": [
+    {
+      "name": "gifts: after \"away\" at to_the_stables/reach_stables the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "away",
+        "was": "to_the_stables/reach_stables",
+        "now": "to_the_stables/reach_stables",
+        "mission": true,
+        "says": "Go to the stables. Take the loaded chariot. · 202 m",
+        "m": [
+          128,
+          202
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "gifts: after \"leave\" at road_thieves/beat_thieves the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "leave",
+        "was": "road_thieves/beat_thieves",
+        "now": "road_thieves/beat_thieves",
+        "mission": true,
+        "says": "Drive off the gift thieves (2).",
+        "m": [
+          null,
+          null
+        ],
+        "hint": "Gold sign: he strikes. Block as it fills.",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 90
+      }
+    },
+    {
+      "name": "gifts: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 938,
+        "lost": 4,
+        "stuck": {
+          "why": "lost too often"
+        }
+      }
+    },
+    {
+      "name": "gifts: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/gifts_01_gifts_watch_orders_0.png",
+      "note": "Hear the prince.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_02_gifts_look_1s.png",
+      "note": "{\"cam\":[-0.28,3.14,4.2,0.5,2.29,2.65],\"blocked\":\"\",\"km\":[9,9.6],\"y\":5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_03_gifts_talk.png",
+      "note": "Duryodhana: Bhanu. You drive for Karna's house,",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_04_gifts_talk.png",
+      "note": "Duryodhana: My father sends gifts to his nephews for their new hall.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_05_gifts_talk.png",
+      "note": "Duryodhana: Then use those eyes in Indraprastha too. Count the pillars. Count the guests.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Then use those eyes in Indraprastha too. Count the pillars. Count the guests."
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_06_gifts_talk.png",
+      "note": "Duryodhana: hall like that in a burned forest.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_07_gifts_talk.png",
+      "note": "Bhanu: But I will see what the road shows me.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_08_gifts_talk.png",
+      "note": "Duryodhana: I will not have them say the Kurus send cracked jars.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_09_gifts_reach_stables_0.png",
+      "note": "Go to the stables. Take the loaded chariot. · 128 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_10_gifts_look_64s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.04,2.73,0.5],\"blocked\":\"\",\"km\":[9.1343,9.3047],\"y\":4.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":182,\"to\":[9.25,9.25],\"by\":\"9.1343/9.3047 9.2203/9.3047 9.2203/9.3016 9.2203/9.2984 9.2203/9.2953 9.2234/9.2922 9.2234/9.2422 9.2266/9.2391 9.2391/9.2391 9.25/9.25\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_11_gifts_reach_stables_4s.png",
+      "note": "Go to the stables. Take the loaded chariot. · 128 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_12_gifts_away.png",
+      "note": "{\"kind\":\"away\",\"was\":\"to_the_stables/reach_stables\",\"now\":\"to_the_stables/reach_stables\",\"mission\":true,\"says\":\"Go to the stables. Take the loaded chariot. · 202 m\",\"m\":[128,202],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_13_gifts_look_108s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-0.28,1.41,2.13],\"blocked\":\"\",\"km\":[9.0572,9.3103],\"y\":4.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":261,\"to\":[9.25,9.25],\"by\":\"9.0572/9.3103 9.0641/9.3047 9.0672/9.3047 9.0703/9.3047 9.0734/9.3047 9.0766/9.3047 9.1203/9.3047 9.1234/9.3047 9.1266/9.3047 9.1297/9.3047 9.1328/9.3047 9.2203/9.3047 9.2203/9.3016 9.2203/9.2984\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_14_gifts_look_132s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-5.36,2.77,0.49],\"blocked\":\"\",\"km\":[9.1543,9.3047],\"y\":4.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":162,\"to\":[9.25,9.25],\"by\":\"9.1543/9.3047 9.2203/9.3047 9.2203/9.3016 9.2203/9.2984 9.2203/9.2953 9.2234/9.2922 9.2234/9.2422 9.2266/9.2391 9.2391/9.2391 9.25/9.25\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_15_gifts_look_152s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.1,2.54,-0.39],\"blocked\":\"\",\"km\":[9.2238,9.291],\"y\":5.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":84,\"to\":[9.25,9.25],\"by\":\"9.2238/9.291 9.2234/9.2422 9.2266/9.2391 9.2391/9.2391 9.2516/9.2484 9.25/9.25\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_16_gifts_drive_ip_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_17_gifts_look_180s.png",
+      "note": "{\"cam\":[-0.28,2.53,4.2,-3.06,4.16,5.25],\"blocked\":\"\",\"km\":[9.2468,9.2453],\"y\":5.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":5482,\"to\":[5.5,6.9],\"by\":\"9.2468/9.2453 9.2391/9.2391 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: That he came out of the burning forest and the bowman spared him."
+        ],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_18_gifts_drive_ip_4s.png",
+      "note": "Drive the gifts to Indraprastha · 5.5 km",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_19_gifts_look_207s.png",
+      "note": "{\"cam\":[-0.28,2.53,4.2,-3.06,4.16,5.25],\"blocked\":\"\",\"km\":[9.2468,9.2453],\"y\":5.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":5482,\"to\":[5.5,6.9],\"by\":\"9.2468/9.2453 9.2391/9.2391 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_20_drive_drive_ip.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_21_gifts_look_237s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,6.41,4.16,-0.53],\"blocked\":\"\",\"km\":[5.7949,6.9012],\"y\":6.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":295,\"to\":[5.5,6.9],\"by\":\"5.7949/6.9012 5.5/6.9\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_22_gifts_look_258s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,7.23,4.27,-0.53],\"blocked\":\"\",\"km\":[5.7374,6.901],\"y\":6.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":238,\"to\":[5.5,6.9],\"by\":\"5.7377/6.901 5.5/6.9\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_23_gifts_look_278s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,7.23,4.3,-0.52],\"blocked\":\"\",\"km\":[5.6649,6.9007],\"y\":6.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":165,\"to\":[5.5,6.9],\"by\":\"5.6652/6.9007 5.5/6.9\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_24_gifts_look_298s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,7.23,4.3,-0.54],\"blocked\":\"\",\"km\":[5.5927,6.9004],\"y\":6.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":93,\"to\":[5.5,6.9],\"by\":\"5.5927/6.9004 5.5/6.9\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_25_gifts_beat_thieves_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_26_gifts_look_320s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.03,2.73,-0.52],\"blocked\":\"\",\"km\":[5.5411,6.8992],\"y\":6.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_27_gifts_beat_thieves_4s.png",
+      "note": "Drive off the gift thieves (2).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_28_gifts_title.png",
+      "note": "the title: Continue",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_29_gifts_leave.png",
+      "note": "{\"kind\":\"leave\",\"was\":\"road_thieves/beat_thieves\",\"now\":\"road_thieves/beat_thieves\",\"mission\":true,\"says\":\"Drive off the gift thieves (2).\",\"m\":[null,null],\"hint\":\"Gold sign: he strikes. Block as it fills.\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":90}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_30_gifts_lost_0.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_31_gifts_beat_thieves_0.png",
+      "note": "Drive off the gift thieves (2).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_32_gifts_look_456s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.04,2.71,-0.27],\"blocked\":\"\",\"km\":[5.5399,6.9002],\"y\":6.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_33_gifts_beat_thieves_4s.png",
+      "note": "Drive off the gift thieves (2).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_34_gifts_lost_1.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_35_gifts_beat_thieves_0.png",
+      "note": "Drive off the gift thieves (2).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_36_gifts_look_605s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.03,2.73,-0.51],\"blocked\":\"\",\"km\":[5.5416,6.9002],\"y\":6.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_37_gifts_beat_thieves_4s.png",
+      "note": "Drive off the gift thieves (2).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_38_gifts_lost_2.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_39_gifts_beat_thieves_0.png",
+      "note": "Drive off the gift thieves (2).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_40_gifts_look_778s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.03,2.73,-0.52],\"blocked\":\"\",\"km\":[5.5399,6.9002],\"y\":6.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_41_gifts_beat_thieves_4s.png",
+      "note": "Drive off the gift thieves (2).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_42_gifts_look_852s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.03,2.73,-0.51],\"blocked\":\"\",\"km\":[5.5419,6.899],\"y\":6.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_43_fight_beat_thieves.png",
+      "note": "2 foes, the nearest 3.7 m, hp 3",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/gifts_44_gifts_lost_3.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "gifts_01_gifts_watch_orders_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "gifts_02_gifts_look_1s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "gifts_03_gifts_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "gifts_04_gifts_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "gifts_05_gifts_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Then use those eyes in Indraprastha too. Count the pillars. Count the guests."
+      ],
+      "n": 3
+    },
+    {
+      "file": "gifts_06_gifts_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "gifts_07_gifts_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "gifts_08_gifts_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "gifts_09_gifts_reach_stables_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "gifts_10_gifts_look_64s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "gifts_11_gifts_reach_stables_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "gifts_12_gifts_away.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "gifts_13_gifts_look_108s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "gifts_14_gifts_look_132s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "gifts_15_gifts_look_152s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "gifts_16_gifts_drive_ip_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "gifts_17_gifts_look_180s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: That he came out of the burning forest and the bowman spared him."
+      ],
+      "n": 19
+    },
+    {
+      "file": "gifts_18_gifts_drive_ip_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "gifts_19_gifts_look_207s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "gifts_20_drive_drive_ip.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "gifts_21_gifts_look_237s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "gifts_22_gifts_look_258s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "gifts_23_gifts_look_278s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "gifts_24_gifts_look_298s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "gifts_25_gifts_beat_thieves_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "gifts_26_gifts_look_320s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "gifts_27_gifts_beat_thieves_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "gifts_28_gifts_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "gifts_29_gifts_leave.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "gifts_30_gifts_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "gifts_31_gifts_beat_thieves_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "gifts_32_gifts_look_456s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "gifts_33_gifts_beat_thieves_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "gifts_34_gifts_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "gifts_35_gifts_beat_thieves_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "gifts_36_gifts_look_605s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "gifts_37_gifts_beat_thieves_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "gifts_38_gifts_lost_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "gifts_39_gifts_beat_thieves_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "gifts_40_gifts_look_778s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "gifts_41_gifts_beat_thieves_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "gifts_42_gifts_look_852s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "gifts_43_fight_beat_thieves.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "gifts_44_gifts_lost_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "gifts": {
+      "goals": [
+        {
+          "id": "watch_orders",
+          "stage": "orders",
+          "first": {
+            "says": "Hear the prince.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 1
+        },
+        {
+          "id": "reach_stables",
+          "stage": "to_the_stables",
+          "first": {
+            "says": "Go to the stables. Take the loaded chariot. · 128 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Go to the stables. Take the loaded chariot. · 128 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "door": {
+            "x": 9.2515625,
+            "y": 9.2484375
+          },
+          "wall": 0,
+          "lastD": 27.476399851162597,
+          "s": 113
+        },
+        {
+          "id": "drive_ip",
+          "stage": "the_kings_road",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive the gifts to Indraprastha · 5.5 km",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "road_fast": 460
+          },
+          "erred": true,
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 140
+        },
+        {
+          "id": "beat_thieves",
+          "stage": "road_thieves",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Dagger",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Drive off the gift thieves (2).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 6
+        },
+        {
+          "id": "beat_thieves",
+          "stage": "road_thieves",
+          "first": {
+            "says": "Drive off the gift thieves (2).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Drive off the gift thieves (2).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 7
+        },
+        {
+          "id": "beat_thieves",
+          "stage": "road_thieves",
+          "first": {
+            "says": "Drive off the gift thieves (2).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Drive off the gift thieves (2).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 26
+        },
+        {
+          "id": "beat_thieves",
+          "stage": "road_thieves",
+          "first": {
+            "says": "Drive off the gift thieves (2).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Drive off the gift thieves (2).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "hp": 3,
+          "fight": {
+            "taps": 0,
+            "blocks": 0,
+            "foes": 2
+          },
+          "did": "to the ringed one",
+          "s": 87
+        }
+      ],
+      "fails": [
+        {
+          "stage": "road_thieves",
+          "goal": "beat_thieves",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "road_thieves",
+            "goal": "beat_thieves",
+            "says": "Drive off the gift thieves (2).",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "road_thieves",
+          "goal": "beat_thieves",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "road_thieves",
+            "goal": "beat_thieves",
+            "says": "Drive off the gift thieves (2).",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "road_thieves",
+          "goal": "beat_thieves",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "road_thieves",
+            "goal": "beat_thieves",
+            "says": "Drive off the gift thieves (2).",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "road_thieves",
+          "goal": "beat_thieves",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "road_thieves",
+            "goal": "beat_thieves",
+            "says": "Drive off the gift thieves (2).",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "orders/watch_orders": {
+          "shown": 0.6
+        },
+        "to_the_stables/reach_stables": {
+          "shown": 121.9
+        },
+        "the_kings_road/drive_ip": {
+          "shown": 139.6
+        },
+        "the_kings_road/help_carter": {
+          "shown": 0,
+          "optional": true
+        },
+        "road_thieves/beat_thieves": {
+          "shown": 538.5
+        }
+      },
+      "mistakes": [
+        {
+          "kind": "away",
+          "was": "to_the_stables/reach_stables",
+          "now": "to_the_stables/reach_stables",
+          "mission": true,
+          "says": "Go to the stables. Take the loaded chariot. · 202 m",
+          "m": [
+            128,
+            202
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "leave",
+          "was": "road_thieves/beat_thieves",
+          "now": "road_thieves/beat_thieves",
+          "mission": true,
+          "says": "Drive off the gift thieves (2).",
+          "m": [
+            null,
+            null
+          ],
+          "hint": "Gold sign: he strikes. Block as it fills.",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 90
+        }
+      ],
+      "stuck": {
+        "why": "lost too often"
+      },
+      "s": 938
+    }
+  },
+  "passed": false,
+  "seconds": 260
+}

@@ -1,0 +1,1614 @@
+{
+  "started": "2027-01-01T05:23:13.764Z",
+  "checks": [
+    {
+      "name": "freed: after \"away\" at valley_road/drive_valley the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "away",
+        "was": "valley_road/drive_valley",
+        "now": "valley_road/drive_valley",
+        "mission": true,
+        "says": "Drive, but gently · 486 m",
+        "m": [
+          455,
+          485
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 78
+      }
+    },
+    {
+      "name": "freed: after \"leave\" at valley_road/drive_valley the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "leave",
+        "was": "valley_road/drive_valley",
+        "now": "valley_road/null",
+        "mission": true,
+        "says": "",
+        "m": [
+          452,
+          null
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "freed: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 899,
+        "lost": 4,
+        "stuck": {
+          "why": "lost too often"
+        }
+      }
+    },
+    {
+      "name": "freed: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/freed_01_freed_look_0s.png",
+      "note": "{\"cam\":[-0.28,3.14,4.2,-3.18,46.12,14.4],\"blocked\":\"\",\"km\":[20.6,13.2],\"y\":3.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_02_freed_watch_charge_0.png",
+      "note": "Hear the healer",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_03_freed_talk.png",
+      "note": "Physician: Three years in the dark, suta. No galloping.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_04_freed_talk.png",
+      "note": "Captive king: The dark-skinned one asked us to stand with the king of Indraprastha.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_05_freed_talk.png",
+      "note": "Captive king: A promise sent by a runner is half a promise.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: I serve Karna's house, lord. I am taking you to his rival's door."
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_06_freed_talk.png",
+      "note": "Captive king: Then you will be a very careful driver. Good. Walk on, suta.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_07_freed_look_41s.png",
+      "note": "{\"cam\":[-0.28,0.33,4.2,-1189.71,8.36,-580.61],\"blocked\":\"\",\"km\":[20.601,13.1997],\"y\":3.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_08_freed_watch_charge_4s.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_09_freed_drive_valley_0.png",
+      "note": "Two chariots behind us! Drive, but gently · 456 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_10_freed_drive_valley_4s.png",
+      "note": "Two chariots behind us! Drive, but gently · 456 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_11_freed_away.png",
+      "note": "{\"kind\":\"away\",\"was\":\"valley_road/drive_valley\",\"now\":\"valley_road/drive_valley\",\"mission\":true,\"says\":\"Drive, but gently · 486 m\",\"m\":[455,485],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":78}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_12_freed_look_87s.png",
+      "note": "{\"cam\":[-0.28,2.49,4.2,-3.49,4.2,5.4],\"blocked\":\"\",\"km\":[19.371,13.7274],\"y\":4.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":499,\"to\":[19.07,13.332],\"by\":\"19.3709/13.7274 19.2569/13.5576 19.2013/13.4819 19.1376/13.4111 19.0739/13.3404 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_13_drive_drive_valley.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_14_freed_look_109s.png",
+      "note": "{\"cam\":[-0.28,-0.74,4.2,3.77,4.15,-4.93],\"blocked\":\"\",\"km\":[19.3926,13.739],\"y\":4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":521,\"to\":[19.07,13.332],\"by\":\"19.3926/13.7391 19.2569/13.5576 19.2013/13.4819 19.1376/13.4111 19.0739/13.3404 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_15_freed_look_130s.png",
+      "note": "{\"cam\":[-0.28,-0.67,4.2,3.35,4.16,-5.07],\"blocked\":\"\",\"km\":[19.3827,13.7224],\"y\":3.9,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":501,\"to\":[19.07,13.332],\"by\":\"19.3827/13.7224 19.2569/13.5576 19.2013/13.4819 19.1376/13.4111 19.0739/13.3404 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_16_stands_drive_valley_1.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_17_freed_look_155s.png",
+      "note": "{\"cam\":[-0.28,1.04,4.2,-7.19,4.31,-3.72],\"blocked\":\"\",\"km\":[19.4078,13.7052],\"y\":3.9,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":505,\"to\":[19.07,13.332],\"by\":\"19.4074/13.7054 19.2569/13.5576 19.2013/13.4819 19.1376/13.4111 19.0739/13.3404 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_18_freed_look_177s.png",
+      "note": "{\"cam\":[-0.28,-2.04,4.2,6.66,4.3,2.85],\"blocked\":\"\",\"km\":[19.4235,13.6808],\"y\":3.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":550,\"to\":[19.07,13.332],\"by\":\"19.4237/13.6807 19.3627/13.7118 19.3109/13.6342 19.2569/13.5576 19.2013/13.4819 19.1376/13.4111 19.0739/13.3404 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_19_freed_lost_0.png",
+      "note": "Mission failedThe chariots of Magadha caught you.TipKeep to the road and do not stop.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_20_freed_drive_valley_0.png",
+      "note": "Two chariots behind us! Drive, but gently · 453 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_21_freed_look_229s.png",
+      "note": "{\"cam\":[-0.28,3.14,4.2,0.5,4.16,6.05],\"blocked\":\"\",\"km\":[19.35,13.6868],\"y\":5.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":453,\"to\":[19.07,13.332],\"by\":\"19.35/13.6868 19.3109/13.6342 19.2569/13.5576 19.2013/13.4819 19.1376/13.4111 19.0739/13.3404 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_22_freed_drive_valley_4s.png",
+      "note": "Two chariots behind us! Drive, but gently · 453 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_23_freed_look_255s.png",
+      "note": "{\"cam\":[-0.28,3.14,4.2,0.5,4.16,6.05],\"blocked\":\"\",\"km\":[19.35,13.6868],\"y\":5.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":453,\"to\":[19.07,13.332],\"by\":\"19.35/13.6868 19.3109/13.6342 19.2569/13.5576 19.2013/13.4819 19.1376/13.4111 19.0739/13.3404 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_24_drive_drive_valley.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_25_freed_look_297s.png",
+      "note": "{\"cam\":[-0.28,4.27,4.2,5.4,4.14,3.28],\"blocked\":\"\",\"km\":[19.3474,13.6901],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":454,\"to\":[19.07,13.332],\"by\":\"19.3474/13.6901 19.3109/13.6342 19.2569/13.5576 19.2013/13.4819 19.1376/13.4111 19.0739/13.3404 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_26_freed_look_323s.png",
+      "note": "{\"cam\":[-0.28,5.82,4.2,2.69,4.29,-6.73],\"blocked\":\"\",\"km\":[19.3053,13.6925],\"y\":5.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":431,\"to\":[19.07,13.332],\"by\":\"19.3054/13.6928 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_27_freed_look_347s.png",
+      "note": "{\"cam\":[-0.28,5.67,4.2,3.75,4.26,-6.2],\"blocked\":\"\",\"km\":[19.2688,13.6119],\"y\":5.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":344,\"to\":[19.07,13.332],\"by\":\"19.2689/13.6121 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_28_freed_lost_1.png",
+      "note": "Mission failedThe chariots of Magadha caught you.TipKeep to the road and do not stop.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_29_freed_drive_valley_0.png",
+      "note": "Two chariots behind us! Drive, but gently · 453 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_30_freed_look_416s.png",
+      "note": "{\"cam\":[-0.28,3.14,4.2,0.5,4.16,6.05],\"blocked\":\"\",\"km\":[19.35,13.6868],\"y\":5.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":453,\"to\":[19.07,13.332],\"by\":\"19.35/13.6868 19.3109/13.6342 19.2569/13.5576 19.2013/13.4819 19.1376/13.4111 19.0739/13.3404 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_31_freed_drive_valley_4s.png",
+      "note": "Two chariots behind us! Drive, but gently · 453 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_32_freed_title.png",
+      "note": "the title: Continue",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_33_freed_leave.png",
+      "note": "{\"kind\":\"leave\",\"was\":\"valley_road/drive_valley\",\"now\":\"valley_road/null\",\"mission\":true,\"says\":\"\",\"m\":[452,null],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_34_freed_look_455s.png",
+      "note": "{\"cam\":[-0.28,6.11,4.2,-0.68,4.16,-6.14],\"blocked\":\"\",\"km\":[19.35,13.69],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":456,\"to\":[19.07,13.332],\"by\":\"19.35/13.69 19.3109/13.6342 19.2569/13.5576 19.2013/13.4819 19.1376/13.4111 19.0739/13.3404 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_35_drive_drive_valley.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_36_freed_look_478s.png",
+      "note": "{\"cam\":[-0.28,5.66,4.2,3.79,4.25,-6.17],\"blocked\":\"\",\"km\":[19.3362,13.6695],\"y\":5.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":431,\"to\":[19.07,13.332],\"by\":\"19.3364/13.6697 19.3109/13.6342 19.2569/13.5576 19.2013/13.4819 19.1376/13.4111 19.0739/13.3404 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_37_freed_look_498s.png",
+      "note": "{\"cam\":[-0.28,5.67,4.2,3.76,4.27,-6.2],\"blocked\":\"\",\"km\":[19.2934,13.6093],\"y\":5.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":358,\"to\":[19.07,13.332],\"by\":\"19.2935/13.6095 19.2569/13.5576 19.2013/13.4819 19.1376/13.4111 19.0739/13.3404 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_38_freed_look_519s.png",
+      "note": "{\"cam\":[-0.28,5.65,4.2,3.86,4.24,-6.13],\"blocked\":\"\",\"km\":[19.2495,13.5477],\"y\":5.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":282,\"to\":[19.07,13.332],\"by\":\"19.2495/13.5477 19.2013/13.4819 19.1376/13.4111 19.0739/13.3404 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_39_freed_look_542s.png",
+      "note": "{\"cam\":[-0.28,5.57,4.2,4.34,4.24,-5.8],\"blocked\":\"\",\"km\":[19.1997,13.4826],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":199,\"to\":[19.07,13.332],\"by\":\"19.1997/13.4826 19.0762/13.3387 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_40_freed_look_563s.png",
+      "note": "{\"cam\":[-0.28,5.57,4.2,4.31,4.27,-5.83],\"blocked\":\"\",\"km\":[19.1514,13.4263],\"y\":5.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":125,\"to\":[19.07,13.332],\"by\":\"19.1515/13.4265 19.0762/13.3387 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_41_freed_look_584s.png",
+      "note": "{\"cam\":[-0.28,5.57,4.2,4.34,4.26,-5.8],\"blocked\":\"\",\"km\":[19.1013,13.368],\"y\":7.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":48,\"to\":[19.07,13.332],\"by\":\"19.1015/13.3682 19.0762/13.3387 19.07/13.3315\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_42_freed_answer_captain_0.png",
+      "note": "A tree lies on the road. Answer the captain · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_43_freed_look_613s.png",
+      "note": "{\"cam\":[-0.28,-0.93,4.2,2.93,2.73,-2.82],\"blocked\":\"\",\"km\":[19.0676,13.3224],\"y\":8.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":11,\"to\":[19.057,13.318],\"by\":\"19.0676/13.3224 19.0572/13.3178\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_44_freed_answer_captain_4s.png",
+      "note": "A tree lies on the road. Answer the captain · 11 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_45_freed_look_637s.png",
+      "note": "{\"cam\":[-0.28,-0.93,4.2,3.14,2.72,-2.91],\"blocked\":\"\",\"km\":[19.0577,13.318],\"y\":9,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_46_freed_choice.png",
+      "note": "I counted three when I left. I will count three there. | Go, lord. I will tell them what you did.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Give me to him, suta. I am old. Let the others go home."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_47_freed_stop_loyalists_0.png",
+      "note": "Beat the captain, man to man",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_48_freed_look_688s.png",
+      "note": "{\"cam\":[-0.28,-0.56,4.2,1.65,2.72,-3.79],\"blocked\":\"\",\"km\":[19.0637,13.3248],\"y\":8.9,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_49_freed_stop_loyalists_4s.png",
+      "note": "Beat the captain, man to man",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_50_freed_stand.png",
+      "note": "{\"kind\":\"stand\",\"was\":\"loyalists/null\",\"now\":\"loyalists/null\",\"mission\":true,\"says\":\"\",\"m\":[null,null],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":\"Mission failedYou died.TipStep out of the rings. Strike after his blow.RetryFrom checkpointRestartFrom startQuit\",\"dark\":false,\"hp\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_51_freed_lost_2.png",
+      "note": "Mission failedYou died.TipStep out of the rings. Strike after his blow.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_52_freed_stop_loyalists_0.png",
+      "note": "Beat the captain, man to man",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/freed_53_freed_lost_3.png",
+      "note": "Mission failedYou died.TipStep out of the rings. Strike after his blow.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "freed_01_freed_look_0s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "freed_02_freed_watch_charge_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "freed_03_freed_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "freed_04_freed_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "freed_05_freed_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: I serve Karna's house, lord. I am taking you to his rival's door."
+      ],
+      "n": 3
+    },
+    {
+      "file": "freed_06_freed_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "freed_07_freed_look_41s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "freed_08_freed_watch_charge_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "freed_09_freed_drive_valley_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "freed_10_freed_drive_valley_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "freed_11_freed_away.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "freed_12_freed_look_87s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "freed_13_drive_drive_valley.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "freed_14_freed_look_109s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "freed_15_freed_look_130s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "freed_16_stands_drive_valley_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "freed_17_freed_look_155s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "freed_18_freed_look_177s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "freed_19_freed_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "freed_20_freed_drive_valley_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "freed_21_freed_look_229s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "freed_22_freed_drive_valley_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "freed_23_freed_look_255s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "freed_24_drive_drive_valley.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "freed_25_freed_look_297s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "freed_26_freed_look_323s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "freed_27_freed_look_347s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "freed_28_freed_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "freed_29_freed_drive_valley_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "freed_30_freed_look_416s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "freed_31_freed_drive_valley_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "freed_32_freed_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "freed_33_freed_leave.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "freed_34_freed_look_455s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "freed_35_drive_drive_valley.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "freed_36_freed_look_478s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "freed_37_freed_look_498s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "freed_38_freed_look_519s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "freed_39_freed_look_542s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "freed_40_freed_look_563s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "freed_41_freed_look_584s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "freed_42_freed_answer_captain_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "freed_43_freed_look_613s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "freed_44_freed_answer_captain_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "freed_45_freed_look_637s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "freed_46_freed_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Give me to him, suta. I am old. Let the others go home."
+      ],
+      "n": 7
+    },
+    {
+      "file": "freed_47_freed_stop_loyalists_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "freed_48_freed_look_688s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "freed_49_freed_stop_loyalists_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "freed_50_freed_stand.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "freed_51_freed_lost_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "freed_52_freed_stop_loyalists_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "freed_53_freed_lost_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "freed": {
+      "goals": [
+        {
+          "id": "watch_charge",
+          "stage": "the_charge",
+          "first": {
+            "says": "Hear the healer",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Locked on",
+            "timers": [],
+            "buttons": "",
+            "game": null
+          },
+          "said": [
+            "Locked on"
+          ],
+          "erred": true,
+          "s": 0
+        },
+        {
+          "id": "drive_valley",
+          "stage": "valley_road",
+          "first": {
+            "says": "Two chariots behind us! Drive, but gently · 456 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Arrows! Steer round the rings.",
+            "timers": [
+              "Time2:30"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Two chariots behind us! Drive, but gently · 456 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time2:23"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "valley_caught": 3
+          },
+          "erred": true,
+          "drove": true,
+          "gaits": [
+            1,
+            2,
+            1,
+            1,
+            1,
+            0,
+            0,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 7,
+          "stuck": 0,
+          "said": [
+            "A jolt!"
+          ],
+          "round": 1,
+          "s": 146
+        },
+        {
+          "id": "drive_valley",
+          "stage": "valley_road",
+          "first": {
+            "says": "Two chariots behind us! Drive, but gently · 453 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Arrows! Steer round the rings.",
+            "timers": [
+              "Time2:30"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Two chariots behind us! Drive, but gently · 453 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time2:09"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "valley_caught": 10
+          },
+          "erred": true,
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 139
+        },
+        {
+          "id": "drive_valley",
+          "stage": "valley_road",
+          "first": {
+            "says": "Two chariots behind us! Drive, but gently · 453 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Arrows! Steer round the rings.",
+            "timers": [
+              "Time2:30"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Two chariots behind us! Drive, but gently · 453 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time2:10"
+            ],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "valley_caught": 18
+          },
+          "erred": true,
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 188
+        },
+        {
+          "id": "answer_captain",
+          "stage": "the_bar",
+          "first": {
+            "says": "A tree lies on the road. Answer the captain · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A tree lies on the road. Answer the captain · 11 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "wall": 0,
+          "lastD": 5.510728513667945,
+          "words": [
+            "Talk"
+          ],
+          "said": [
+            "Talk: Captain of Magadha"
+          ],
+          "s": 51
+        },
+        {
+          "id": "stop_loyalists",
+          "stage": "loyalists",
+          "first": {
+            "says": "Beat the captain, man to man",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Beat the captain, man to man",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 16
+        },
+        {
+          "id": "stop_loyalists",
+          "stage": "loyalists",
+          "first": {
+            "says": "Beat the captain, man to man",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        }
+      ],
+      "fails": [
+        {
+          "stage": "valley_road",
+          "goal": "drive_valley",
+          "text": "Mission failedThe chariots of Magadha caught you.TipKeep to the road and do not stop.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "valley_road",
+            "goal": "drive_valley",
+            "says": "Two chariots behind us! Drive, but gently · 453 m",
+            "timers": [
+              "Time2:30"
+            ],
+            "clocks": [
+              [
+                "valley_caught",
+                149
+              ]
+            ],
+            "m": 452,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "valley_road",
+          "goal": "drive_valley",
+          "text": "Mission failedThe chariots of Magadha caught you.TipKeep to the road and do not stop.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "valley_road",
+            "goal": "drive_valley",
+            "says": "Two chariots behind us! Drive, but gently · 453 m",
+            "timers": [
+              "Time2:30"
+            ],
+            "clocks": [
+              [
+                "valley_caught",
+                149
+              ]
+            ],
+            "m": 452,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "loyalists",
+          "goal": "stop_loyalists",
+          "text": "Mission failedYou died.TipStep out of the rings. Strike after his blow.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "loyalists",
+            "goal": "stop_loyalists",
+            "says": "Beat the captain, man to man",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "loyalists",
+          "goal": "stop_loyalists",
+          "text": "Mission failedYou died.TipStep out of the rings. Strike after his blow.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "loyalists",
+            "goal": "stop_loyalists",
+            "says": "Beat the captain, man to man",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [
+        "I counted three when I left. I will count three there."
+      ],
+      "games": [],
+      "seen": {
+        "the_charge/watch_charge": {
+          "shown": 0.5
+        },
+        "valley_road/drive_valley": {
+          "shown": 540.3
+        },
+        "the_bar/answer_captain": {
+          "shown": 52.5
+        },
+        "loyalists/stop_loyalists": {
+          "shown": 174.6
+        },
+        "loyalists/guard_king": {
+          "shown": 0
+        }
+      },
+      "mistakes": [
+        {
+          "kind": "away",
+          "was": "valley_road/drive_valley",
+          "now": "valley_road/drive_valley",
+          "mission": true,
+          "says": "Drive, but gently · 486 m",
+          "m": [
+            455,
+            485
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 78
+        },
+        {
+          "kind": "leave",
+          "was": "valley_road/drive_valley",
+          "now": "valley_road/null",
+          "mission": true,
+          "says": "",
+          "m": [
+            452,
+            null
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "stand",
+          "was": "loyalists/null",
+          "now": "loyalists/null",
+          "mission": true,
+          "says": "",
+          "m": [
+            null,
+            null
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": "Mission failedYou died.TipStep out of the rings. Strike after his blow.RetryFrom checkpointRestartFrom startQuit",
+          "dark": false,
+          "hp": 0
+        }
+      ],
+      "stuck": {
+        "why": "lost too often"
+      },
+      "s": 899
+    }
+  },
+  "passed": false,
+  "seconds": 320
+}

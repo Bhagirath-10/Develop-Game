@@ -1,0 +1,2250 @@
+{
+  "started": "2027-01-01T04:53:04.502Z",
+  "checks": [
+    {
+      "name": "fodder: after \"away\" at market/to_market the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "away",
+        "was": "market/to_market",
+        "now": "market/to_market",
+        "mission": true,
+        "says": "Go to the market of Kampilya. · 213 m",
+        "m": [
+          110,
+          213
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "fodder: after \"leave\" at camp/feed the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "leave",
+        "was": "camp/feed",
+        "now": "camp/feed",
+        "mission": true,
+        "says": "Bring the hay to the Kuru horses. · 97 m",
+        "m": [
+          94,
+          97
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "fodder: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 1268,
+        "lost": 4,
+        "stuck": {
+          "why": "lost too often"
+        }
+      }
+    },
+    {
+      "name": "fodder: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/fodder_01_fodder_watch_brief_0.png",
+      "note": "Hear Karna.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_02_fodder_look_0s.png",
+      "note": "{\"cam\":[-0.28,3.14,4.2,0.09,23.36,5.4],\"blocked\":\"\",\"km\":[14.1,2.6],\"y\":2.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_03_fodder_talk.png",
+      "note": "Karna: Every king of the land is camped round Kampilya,",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_04_fodder_talk.png",
+      "note": "Karna: Ours have eaten nothing since the ferry.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_05_fodder_talk.png",
+      "note": "Bhanu: Nobody in this camp is calmer than I am, lord.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_06_fodder_to_market_0.png",
+      "note": "Go to the market of Kampilya. · 110 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_07_fodder_look_44s.png",
+      "note": "{\"cam\":[-0.28,-1.53,4.2,4.01,2.73,-0.66],\"blocked\":\"\",\"km\":[13.1696,2.9395],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":111,\"to\":[13.06,2.94],\"by\":\"13.1696/2.9395 13.068/2.936 13.06/2.94\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_08_fodder_to_market_4s.png",
+      "note": "Go to the market of Kampilya. · 110 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_09_fodder_away.png",
+      "note": "{\"kind\":\"away\",\"was\":\"market/to_market\",\"now\":\"market/to_market\",\"mission\":true,\"says\":\"Go to the market of Kampilya. · 213 m\",\"m\":[110,213],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_10_fodder_look_92s.png",
+      "note": "{\"cam\":[-0.28,-1.53,4.2,0.51,2.57,-4.5],\"blocked\":\"\",\"km\":[13.2644,2.8817],\"y\":3.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":250,\"to\":[13.06,2.94],\"by\":\"13.2644/2.8817 13.264/2.888 13.238/2.89 13.234/2.93 13.228/2.934 13.17/2.936 13.064/2.936 13.06/2.94\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_11_fodder_look_113s.png",
+      "note": "{\"cam\":[-0.28,-1.53,4.2,5.34,2.81,-0.58],\"blocked\":\"\",\"km\":[13.2228,2.9329],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":165,\"to\":[13.06,2.94],\"by\":\"13.2228/2.9329 13.17/2.936 13.064/2.936 13.06/2.94\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_12_fodder_look_133s.png",
+      "note": "{\"cam\":[-0.28,-1.53,4.2,4.14,2.73,-0.66],\"blocked\":\"\",\"km\":[13.1478,2.9359],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":89,\"to\":[13.06,2.94],\"by\":\"13.1478/2.9359 13.064/2.936 13.06/2.94\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_13_fodder_find_seller_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_14_fodder_look_164s.png",
+      "note": "{\"cam\":[-0.28,-1.53,4.2,4.01,2.73,-0.66],\"blocked\":\"\",\"km\":[13.0657,2.936],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":7,\"to\":[13.061,2.938],\"by\":\"13.0657/2.936 13.064/2.936 13.06/2.94\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_15_fodder_find_seller_4s.png",
+      "note": "Find a man who sells hay.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_16_fodder_bargain_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: Fodder? For the Kurus? Then the price is a Kuru price. Three times yesterday's."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_17_fodder_choice.png",
+      "note": "Three times, then. The horses cannot wait for a bargain. | The king of Anga will remember who starved his horses.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: Fodder? For the Kurus? Then the price is a Kuru price. Three times yesterday's."
+        ],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_18_fodder_load_fodder_0.png",
+      "note": "Carry the hay to the cart (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_19_fodder_look_232s.png",
+      "note": "{\"cam\":[-0.28,-1.53,4.2,4.01,2.73,-0.66],\"blocked\":\"\",\"km\":[13.062,2.938],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_20_fodder_load_fodder_4s.png",
+      "note": "Carry the hay to the cart (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_21_fodder_look_255s.png",
+      "note": "{\"cam\":[-0.28,-1.53,4.2,4.03,2.73,-0.65],\"blocked\":\"\",\"km\":[13.0618,2.9385],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_22_fodder_look_279s.png",
+      "note": "{\"cam\":[-0.28,-1.53,4.2,4.09,2.73,-0.57],\"blocked\":\"\",\"km\":[13.0619,2.9378],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_23_fodder_look_304s.png",
+      "note": "{\"cam\":[-0.28,-1.53,4.2,3.88,2.73,-0.76],\"blocked\":\"\",\"km\":[13.0616,2.9377],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_24_fodder_feed_0.png",
+      "note": "Bring the hay to the Kuru horses. · 94 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_25_fodder_look_338s.png",
+      "note": "{\"cam\":[-0.28,1.55,4.2,-4.05,2.73,0.42],\"blocked\":\"\",\"km\":[14.0064,2.6018],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":97,\"to\":[14.1,2.6],\"by\":\"14.0064/2.6018 14.0497/2.601 14.09/2.592 14.1/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_26_fodder_feed_4s.png",
+      "note": "Bring the hay to the Kuru horses. · 94 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_27_fodder_title.png",
+      "note": "the title: Continue",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_28_fodder_leave.png",
+      "note": "{\"kind\":\"leave\",\"was\":\"camp/feed\",\"now\":\"camp/feed\",\"mission\":true,\"says\":\"Bring the hay to the Kuru horses. · 97 m\",\"m\":[94,97],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_29_fodder_look_364s.png",
+      "note": "{\"cam\":[-0.28,1.55,4.2,-4.05,2.73,0.42],\"blocked\":\"\",\"km\":[14.0035,2.6018],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":100,\"to\":[14.1,2.6],\"by\":\"14.0035/2.6018 14.0497/2.6009 14.09/2.592 14.1/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_30_fodder_water_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_31_fodder_look_392s.png",
+      "note": "{\"cam\":[-0.28,-0.32,4.2,0.79,2.73,-3.99],\"blocked\":\"\",\"km\":[14.0958,2.5976],\"y\":1.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":296,\"to\":[13.94,2.35],\"by\":\"14.0958/2.5976 14.084/2.562 14.0656/2.5497 13.94/2.35\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_32_fodder_water_4s.png",
+      "note": "Water the horses at the kings' well. · 293 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_33_fodder_look_414s.png",
+      "note": "{\"cam\":[-0.28,-0.32,4.2,1.68,2.87,-4.93],\"blocked\":\"\",\"km\":[14.0808,2.5626],\"y\":0.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":256,\"to\":[13.94,2.35],\"by\":\"14.0808/2.5626 14.0656/2.5497 13.94/2.35\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_34_fodder_look_439s.png",
+      "note": "{\"cam\":[-0.28,-0.32,4.2,1.44,2.83,-5.14],\"blocked\":\"\",\"km\":[14.0273,2.4871],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":162,\"to\":[13.94,2.35],\"by\":\"14.0273/2.4871 13.9508/2.3669 13.94/2.35\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_35_fodder_look_464s.png",
+      "note": "{\"cam\":[-0.28,-0.32,4.2,1.47,2.81,-5.13],\"blocked\":\"\",\"km\":[13.9692,2.3958],\"y\":3.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":60,\"to\":[13.94,2.35],\"by\":\"13.9692/2.3958 13.9656/2.3901 13.936/2.356 13.938/2.35 13.94/2.35\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_36_fodder_look_488s.png",
+      "note": "{\"cam\":[-0.28,-0.32,4.2,0.94,2.73,-4.16],\"blocked\":\"\",\"km\":[13.9384,2.3588],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":12,\"to\":[13.94,2.35],\"by\":\"13.9384/2.3588 13.936/2.356 13.938/2.35 13.94/2.35\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_37_hands_water.png",
+      "note": "Water the horses at the kings' well.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_38_hands_water_2.png",
+      "note": "Water the horses at the kings' well.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_39_fodder_follow_straw_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_40_fodder_look_521s.png",
+      "note": "{\"cam\":[-0.28,-0.8,4.2,2.53,2.73,-3.18],\"blocked\":\"\",\"km\":[14.1,2.5968],\"y\":2.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":53,\"to\":[14.062,2.56],\"by\":\"14.1/2.5968 14.0625/2.5601\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_41_fodder_follow_straw_4s.png",
+      "note": "Hay is missing! Follow the straw (5). · 53 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_42_fodder_look_550s.png",
+      "note": "{\"cam\":[-0.28,-0.8,4.2,2.53,2.73,-3.18],\"blocked\":\"\",\"km\":[14.1,2.5968],\"y\":2.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":53,\"to\":[14.062,2.56],\"by\":\"14.1/2.5968 14.0625/2.5601\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_43_trail_sees_5.png",
+      "note": "{\"d\":2.335238464651972,\"px\":59,\"x\":253,\"y\":213,\"bearing\":0.175594455594783,\"camYaw\":-0.795934174651868}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_44_fodder_look_579s.png",
+      "note": "{\"cam\":[-0.28,-0.8,4.2,2.71,2.7,-3.33],\"blocked\":\"\",\"km\":[14.061,2.56],\"y\":1.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":54,\"to\":[14.02,2.525],\"by\":\"14.061/2.56 14.0497/2.5503 14.0204/2.5247\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_45_trail_sees_4.png",
+      "note": "{\"d\":5.314972312879243,\"px\":39,\"x\":393,\"y\":173,\"bearing\":-0.8541017946625167,\"camYaw\":-0.795934174651868}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_46_fodder_look_606s.png",
+      "note": "{\"cam\":[-0.28,-0.8,4.2,2.88,2.72,-3.62],\"blocked\":\"\",\"km\":[14.0144,2.517],\"y\":3.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":45,\"to\":[13.987,2.481],\"by\":\"14.0144/2.517 13.9866/2.4811\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_47_trail_sees_3.png",
+      "note": "{\"d\":7.498716417341867,\"px\":32,\"x\":355,\"y\":159,\"bearing\":-0.659921261268059,\"camYaw\":-0.795934174651868}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_48_fodder_look_632s.png",
+      "note": "{\"cam\":[-0.28,-0.8,4.2,3.19,2.75,-3.67],\"blocked\":\"\",\"km\":[13.9801,2.4763],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":47,\"to\":[13.942,2.448],\"by\":\"13.9801/2.4763 13.9462/2.4508 13.9423/2.4479\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_49_trail_sees_2.png",
+      "note": "{\"d\":8.028222868505761,\"px\":29,\"x\":415,\"y\":154,\"bearing\":-0.924236753218022,\"camYaw\":-0.795934174651868}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_50_fodder_look_656s.png",
+      "note": "{\"cam\":[-0.28,-0.8,4.2,2.98,2.72,-3.51],\"blocked\":\"\",\"km\":[13.9416,2.4473],\"y\":3.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":56,\"to\":[13.906,2.406],\"by\":\"13.9416/2.4473 13.916/2.41 13.91/2.408 13.9064/2.4064\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_51_trail_sees_1.png",
+      "note": "{\"d\":7.0062373963248,\"px\":34,\"x\":484,\"y\":164,\"bearing\":-1.2534939095979976,\"camYaw\":-0.795934174651868}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_52_fodder_catch_madra_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_53_fodder_look_687s.png",
+      "note": "{\"cam\":[-0.28,-1.89,4.2,3.99,2.73,0.77],\"blocked\":\"\",\"km\":[13.9046,2.4058],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":43,\"to\":[13.864,2.428],\"by\":\"13.9046/2.4058 13.884/2.41 13.8676/2.4245\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_54_fodder_catch_madra_4s.png",
+      "note": "A groom took your hay! Catch him · 46 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_55_fodder_stand.png",
+      "note": "{\"kind\":\"stand\",\"was\":\"fodder_thief/catch_madra\",\"now\":\"fodder_thief/null\",\"mission\":true,\"says\":\"\",\"m\":[68,null],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":\"Mission failedThe fodder is gone into the Madra lines.TipHe is slow with the bundle. Sprint.RetryFrom checkpointRestartFrom startQuit\",\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_56_fodder_lost_0.png",
+      "note": "Mission failedThe fodder is gone into the Madra lines.TipHe is slow with the bundle. Sprint.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_57_fodder_catch_madra_0.png",
+      "note": "A groom took your hay! Catch him · 28 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_58_fodder_look_856s.png",
+      "note": "{\"cam\":[-0.28,4.28,4.2,3.87,2.73,1.26],\"blocked\":\"\",\"km\":[13.9071,2.4066],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":45,\"to\":[13.863,2.428],\"by\":\"13.9071/2.4066 13.884/2.41 13.8674/2.4246\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_59_fodder_catch_madra_4s.png",
+      "note": "A groom took your hay! Catch him · 49 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_60_fodder_look_881s.png",
+      "note": "{\"cam\":[-0.28,4.28,4.2,3.87,2.73,1.26],\"blocked\":\"\",\"km\":[13.9071,2.4066],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":82,\"to\":[13.839,2.449],\"by\":\"13.9071/2.4066 13.884/2.41 13.8492/2.4422 13.8396/2.4482\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_61_fodder_look_903s.png",
+      "note": "{\"cam\":[-0.28,4.28,4.2,4.5,2.74,1.77],\"blocked\":\"\",\"km\":[13.8756,2.4201],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":70,\"to\":[13.821,2.464],\"by\":\"13.8756/2.4201 13.8492/2.4412 13.8212/2.4637\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_62_fodder_look_924s.png",
+      "note": "{\"cam\":[-0.28,4.28,4.2,4.93,2.8,2.04],\"blocked\":\"\",\"km\":[13.8461,2.444],\"y\":3.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":50,\"to\":[13.803,2.479],\"by\":\"13.8461/2.444 13.8074/2.4754\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_63_fodder_look_946s.png",
+      "note": "{\"cam\":[-0.28,4.28,4.2,4.5,2.73,1.77],\"blocked\":\"\",\"km\":[13.8226,2.4633],\"y\":3.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":49,\"to\":[13.784,2.495],\"by\":\"13.8226/2.4633 13.7851/2.4942\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_64_fodder_look_970s.png",
+      "note": "{\"cam\":[-0.28,4.28,4.2,4.49,2.74,1.78],\"blocked\":\"\",\"km\":[13.7981,2.4837],\"y\":3.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":41,\"to\":[13.763,2.513],\"by\":\"13.7981/2.4837 13.7668/2.5097\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_65_fodder_look_997s.png",
+      "note": "{\"cam\":[-0.28,4.28,4.2,4.5,2.75,1.77],\"blocked\":\"\",\"km\":[13.7748,2.5032],\"y\":3.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":47,\"to\":[13.738,2.534],\"by\":\"13.7748/2.5032 13.7388/2.5334\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_66_fodder_look_1022s.png",
+      "note": "{\"cam\":[-0.28,4.28,4.2,4.92,2.79,2.06],\"blocked\":\"\",\"km\":[13.7501,2.524],\"y\":3.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":45,\"to\":[13.715,2.553],\"by\":\"13.7501/2.524 13.7157/2.5529\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_67_fodder_look_1048s.png",
+      "note": "{\"cam\":[-0.28,4.28,4.2,4.17,2.73,1.51],\"blocked\":\"\",\"km\":[13.7247,2.5459],\"y\":3.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":42,\"to\":[13.692,2.574],\"by\":\"13.7247/2.5459 13.6972/2.5693 13.6929/2.573\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_68_fodder_look_1071s.png",
+      "note": "{\"cam\":[-0.28,4.28,4.2,4.09,2.78,1.34],\"blocked\":\"\",\"km\":[13.7066,2.5611],\"y\":3.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":49,\"to\":[13.668,2.594],\"by\":\"13.7066/2.5611 13.6972/2.569 13.672/2.592 13.6695/2.5922\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_69_fodder_lost_1.png",
+      "note": "Mission failedThe fodder is gone into the Madra lines.TipHe is slow with the bundle. Sprint.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_70_fodder_catch_madra_0.png",
+      "note": "A groom took your hay! Catch him · 27 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_71_fodder_look_1135s.png",
+      "note": "{\"cam\":[-0.28,4.28,4.2,3.87,2.73,1.24],\"blocked\":\"\",\"km\":[13.9071,2.4066],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":76,\"to\":[13.841,2.447],\"by\":\"13.9071/2.4066 13.884/2.41 13.8492/2.4414 13.8438/2.4446\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_72_fodder_catch_madra_4s.png",
+      "note": "A groom took your hay! Catch him · 77 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_73_fodder_lost_2.png",
+      "note": "Mission failedThe fodder is gone into the Madra lines.TipHe is slow with the bundle. Sprint.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_74_fodder_catch_madra_0.png",
+      "note": "A groom took your hay! Catch him · 27 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_75_fodder_look_1206s.png",
+      "note": "{\"cam\":[-0.28,4.28,4.2,3.87,2.73,1.24],\"blocked\":\"\",\"km\":[13.9071,2.4066],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":57,\"to\":[13.855,2.435],\"by\":\"13.9071/2.4066 13.884/2.41 13.8586/2.4321\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_76_fodder_catch_madra_4s.png",
+      "note": "A groom took your hay! Catch him · 59 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_77_fodder_fall.png",
+      "note": "{\"kind\":\"fall\",\"was\":\"fodder_thief/catch_madra\",\"now\":\"fodder_thief/null\",\"mission\":true,\"says\":\"\",\"m\":[90,null],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":\"Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit\",\"dark\":false,\"hp\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/fodder_78_fodder_lost_3.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "fodder_01_fodder_watch_brief_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "fodder_02_fodder_look_0s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "fodder_03_fodder_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "fodder_04_fodder_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "fodder_05_fodder_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "fodder_06_fodder_to_market_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_07_fodder_look_44s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_08_fodder_to_market_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_09_fodder_away.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_10_fodder_look_92s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_11_fodder_look_113s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_12_fodder_look_133s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_13_fodder_find_seller_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "fodder_14_fodder_look_164s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "fodder_15_fodder_find_seller_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "fodder_16_fodder_bargain_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: Fodder? For the Kurus? Then the price is a Kuru price. Three times yesterday's."
+      ],
+      "n": 7
+    },
+    {
+      "file": "fodder_17_fodder_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: Fodder? For the Kurus? Then the price is a Kuru price. Three times yesterday's."
+      ],
+      "n": 7
+    },
+    {
+      "file": "fodder_18_fodder_load_fodder_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_19_fodder_look_232s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_20_fodder_load_fodder_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_21_fodder_look_255s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "fodder_22_fodder_look_279s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "fodder_23_fodder_look_304s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_24_fodder_feed_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_25_fodder_look_338s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_26_fodder_feed_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_27_fodder_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "fodder_28_fodder_leave.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "fodder_29_fodder_look_364s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_30_fodder_water_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "fodder_31_fodder_look_392s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_32_fodder_water_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_33_fodder_look_414s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_34_fodder_look_439s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_35_fodder_look_464s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_36_fodder_look_488s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_37_hands_water.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "fodder_38_hands_water_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_39_fodder_follow_straw_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "fodder_40_fodder_look_521s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_41_fodder_follow_straw_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_42_fodder_look_550s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_43_trail_sees_5.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "fodder_44_fodder_look_579s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_45_trail_sees_4.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "fodder_46_fodder_look_606s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_47_trail_sees_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_48_fodder_look_632s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_49_trail_sees_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_50_fodder_look_656s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_51_trail_sees_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_52_fodder_catch_madra_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "fodder_53_fodder_look_687s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_54_fodder_catch_madra_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_55_fodder_stand.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "fodder_56_fodder_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "fodder_57_fodder_catch_madra_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "fodder_58_fodder_look_856s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_59_fodder_catch_madra_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_60_fodder_look_881s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "fodder_61_fodder_look_903s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_62_fodder_look_924s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_63_fodder_look_946s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_64_fodder_look_970s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_65_fodder_look_997s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_66_fodder_look_1022s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_67_fodder_look_1048s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_68_fodder_look_1071s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "fodder_69_fodder_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "fodder_70_fodder_catch_madra_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_71_fodder_look_1135s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "fodder_72_fodder_catch_madra_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "fodder_73_fodder_lost_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "fodder_74_fodder_catch_madra_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_75_fodder_look_1206s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_76_fodder_catch_madra_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "fodder_77_fodder_fall.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "fodder_78_fodder_lost_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "fodder": {
+      "goals": [
+        {
+          "id": "watch_brief",
+          "stage": "brief",
+          "first": {
+            "says": "Hear Karna.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "to_market",
+          "stage": "market",
+          "first": {
+            "says": "Go to the market of Kampilya. · 110 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Go to the market of Kampilya. · 110 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "door": {
+            "x": 13.064,
+            "y": 2.936
+          },
+          "wall": 0,
+          "lastD": 41.24242233025714,
+          "s": 115
+        },
+        {
+          "id": "find_seller",
+          "stage": "market",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Find a man who sells hay.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "tries": 2,
+          "s": 28
+        },
+        {
+          "id": "bargain",
+          "stage": "market",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Talk: Fodder seller",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "load_fodder",
+          "stage": "market",
+          "first": {
+            "says": "Carry the hay to the cart (3).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Carry the hay to the cart (3).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "pieces": 0,
+          "seen": [],
+          "said": [
+            "1 / 3"
+          ],
+          "lost": 0,
+          "s": 98
+        },
+        {
+          "id": "feed",
+          "stage": "camp",
+          "first": {
+            "says": "Bring the hay to the Kuru horses. · 94 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Bring the hay to the Kuru horses. · 94 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "thirsty": 186
+          },
+          "erred": true,
+          "door": {
+            "x": 14.09,
+            "y": 2.5919999999999996
+          },
+          "wall": 0,
+          "lastD": 6.4420511932482105,
+          "s": 53
+        },
+        {
+          "id": "water",
+          "stage": "camp",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Water the horses at the kings' well. · 293 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "thirsty": 66
+          },
+          "erred": true,
+          "door": {
+            "x": 13.937999999999999,
+            "y": 2.3499999999999996
+          },
+          "wall": 0,
+          "lastD": 8.946205265490157,
+          "handPic": 2,
+          "s": 119
+        },
+        {
+          "id": "follow_straw",
+          "stage": "straw_trail",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Hay is missing! Follow the straw (5). · 53 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "pieces": 1,
+          "seen": [
+            {
+              "left": 5,
+              "d": 2,
+              "px": 59
+            },
+            {
+              "left": 4,
+              "d": 5,
+              "px": 39
+            },
+            {
+              "left": 3,
+              "d": 7,
+              "px": 32
+            },
+            {
+              "left": 2,
+              "d": 8,
+              "px": 29
+            },
+            {
+              "left": 1,
+              "d": 7,
+              "px": 34
+            }
+          ],
+          "at": 1,
+          "lost": 0,
+          "said": [
+            "4 / 5"
+          ],
+          "s": 157
+        },
+        {
+          "id": "catch_madra",
+          "stage": "fodder_thief",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A groom took your hay! Catch him · 46 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 6
+        },
+        {
+          "id": "catch_madra",
+          "stage": "fodder_thief",
+          "first": {
+            "says": "A groom took your hay! Catch him · 28 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A groom took your hay! Catch him · 49 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 222
+        },
+        {
+          "id": "catch_madra",
+          "stage": "fodder_thief",
+          "first": {
+            "says": "A groom took your hay! Catch him · 27 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A groom took your hay! Catch him · 77 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 31
+        },
+        {
+          "id": "catch_madra",
+          "stage": "fodder_thief",
+          "first": {
+            "says": "A groom took your hay! Catch him · 27 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A groom took your hay! Catch him · 59 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 15
+        }
+      ],
+      "fails": [
+        {
+          "stage": "fodder_thief",
+          "goal": "catch_madra",
+          "text": "Mission failedThe fodder is gone into the Madra lines.TipHe is slow with the bundle. Sprint.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "fodder_thief",
+            "goal": "catch_madra",
+            "says": "A groom took your hay! Catch him · 28 m",
+            "timers": [],
+            "clocks": [],
+            "m": 28,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "fodder_thief",
+          "goal": "catch_madra",
+          "text": "Mission failedThe fodder is gone into the Madra lines.TipHe is slow with the bundle. Sprint.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "fodder_thief",
+            "goal": "catch_madra",
+            "says": "A groom took your hay! Catch him · 27 m",
+            "timers": [],
+            "clocks": [],
+            "m": 27,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "fodder_thief",
+          "goal": "catch_madra",
+          "text": "Mission failedThe fodder is gone into the Madra lines.TipHe is slow with the bundle. Sprint.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "fodder_thief",
+            "goal": "catch_madra",
+            "says": "A groom took your hay! Catch him · 27 m",
+            "timers": [],
+            "clocks": [],
+            "m": 27,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "fodder_thief",
+          "goal": "catch_madra",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "fodder_thief",
+            "goal": "catch_madra",
+            "says": "A groom took your hay! Catch him · 27 m",
+            "timers": [],
+            "clocks": [],
+            "m": 27,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [
+        "Three times, then. The horses cannot wait for a bargain."
+      ],
+      "games": [],
+      "seen": {
+        "brief/watch_brief": {
+          "shown": 0
+        },
+        "market/to_market": {
+          "shown": 126.7,
+          "done": 154.9
+        },
+        "market/find_seller": {
+          "shown": 28.3,
+          "done": 184.5
+        },
+        "market/bargain": {
+          "shown": 15.8,
+          "done": 221.7
+        },
+        "market/load_fodder": {
+          "shown": 119.6
+        },
+        "camp/feed": {
+          "shown": 61.1,
+          "done": 382.7
+        },
+        "camp/water": {
+          "shown": 119.1
+        },
+        "camp/calm_kosala": {
+          "shown": 0,
+          "optional": true
+        },
+        "straw_trail/follow_straw": {
+          "shown": 157
+        },
+        "fodder_thief/catch_madra": {
+          "shown": 524.1
+        }
+      },
+      "mistakes": [
+        {
+          "kind": "away",
+          "was": "market/to_market",
+          "now": "market/to_market",
+          "mission": true,
+          "says": "Go to the market of Kampilya. · 213 m",
+          "m": [
+            110,
+            213
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "leave",
+          "was": "camp/feed",
+          "now": "camp/feed",
+          "mission": true,
+          "says": "Bring the hay to the Kuru horses. · 97 m",
+          "m": [
+            94,
+            97
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "stand",
+          "was": "fodder_thief/catch_madra",
+          "now": "fodder_thief/null",
+          "mission": true,
+          "says": "",
+          "m": [
+            68,
+            null
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": "Mission failedThe fodder is gone into the Madra lines.TipHe is slow with the bundle. Sprint.RetryFrom checkpointRestartFrom startQuit",
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "fall",
+          "was": "fodder_thief/catch_madra",
+          "now": "fodder_thief/null",
+          "mission": true,
+          "says": "",
+          "m": [
+            90,
+            null
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "dark": false,
+          "hp": 0
+        }
+      ],
+      "stuck": {
+        "why": "lost too often"
+      },
+      "s": 1268
+    }
+  },
+  "passed": false,
+  "seconds": 468
+}

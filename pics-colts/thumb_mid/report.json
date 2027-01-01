@@ -1,0 +1,1674 @@
+{
+  "started": "2027-01-01T04:21:05.927Z",
+  "checks": [
+    {
+      "name": "colts: after \"away\" at stable/to_stable the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "away",
+        "was": "stable/to_stable",
+        "now": "stable/to_stable",
+        "mission": true,
+        "says": "Go to the Gandhara stables. · 181 m",
+        "m": [
+          108,
+          181
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "colts: after \"leave\" at lead_home/lead_colts the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "leave",
+        "was": "lead_home/lead_colts",
+        "now": "lead_home/lead_colts",
+        "mission": true,
+        "says": "Lead the colts home. When one shies, calm it! · 130 m",
+        "m": [
+          121,
+          130
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 81
+      }
+    },
+    {
+      "name": "colts: after \"stand\" at laps/to_start the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "stand",
+        "was": "laps/to_start",
+        "now": "laps/to_start",
+        "mission": true,
+        "says": "Bring them home to the start line. · 437 m",
+        "m": [
+          428,
+          437
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "colts: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 1784,
+        "lost": 0,
+        "stuck": {
+          "stage": "laps",
+          "goal": "to_start",
+          "says": "Bring them home to the start line. · 437 m",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "colts: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/colts_01_colts_look_0s.png",
+      "note": "{\"cam\":[-0.28,3.14,4.2,-129.98,23.74,-60.98],\"blocked\":\"\",\"km\":[9.5,8.86],\"y\":7.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_02_colts_talk.png",
+      "note": "Arena master: Two Sindhu colts, Bhanu, my finest. The Gandhara grooms think they own them.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Two Sindhu colts, Bhanu, my finest. The Gandhara grooms think they own them."
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_03_colts_talk.png",
+      "note": "Arena master: If they have the heart, they race for me next season.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_04_colts_talk.png",
+      "note": "Arena master: Then they pull a milk cart and",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_05_colts_to_stable_0.png",
+      "note": "Go to the Gandhara stables. · 108 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_06_colts_look_46s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.04,2.73,-0.5],\"blocked\":\"\",\"km\":[8.8232,9.4953],\"y\":4.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":122,\"to\":[8.73,9.55],\"by\":\"8.8232/9.4953 8.7797/9.4953 8.7766/9.4984 8.7391/9.5453 8.7359/9.5484 8.7328/9.5516 8.7297/9.5516 8.73/9.55\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_07_colts_to_stable_4s.png",
+      "note": "Go to the Gandhara stables. · 108 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_08_colts_away.png",
+      "note": "{\"kind\":\"away\",\"was\":\"stable/to_stable\",\"now\":\"stable/to_stable\",\"mission\":true,\"says\":\"Go to the Gandhara stables. · 181 m\",\"m\":[108,181],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_09_colts_look_94s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.04,2.73,-0.5],\"blocked\":\"\",\"km\":[8.9016,9.491],\"y\":4.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":198,\"to\":[8.73,9.55],\"by\":\"8.9016/9.491 8.8984/9.4953 8.7797/9.4953 8.7766/9.4984 8.73/9.55\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_10_colts_look_114s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.85,2.74,-0.49],\"blocked\":\"\",\"km\":[8.828,9.4938],\"y\":4.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":122,\"to\":[8.73,9.55],\"by\":\"8.828/9.4938 8.7797/9.4953 8.7766/9.4984 8.73/9.55\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_11_colts_look_140s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.97,2.82,0.35],\"blocked\":\"\",\"km\":[8.7399,9.5443],\"y\":4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":15,\"to\":[8.73,9.55],\"by\":\"8.7399/9.5443 8.7391/9.5453 8.7359/9.5484 8.7328/9.5516 8.7297/9.5516 8.73/9.55\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_12_colts_find_groom_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_13_colts_find_groom_4s.png",
+      "note": "Ask for Vegavat's colts.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_14_colts_look_166s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.04,2.73,-0.5],\"blocked\":\"\",\"km\":[8.7359,9.5485],\"y\":4,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_15_colts_deal_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Vegavat's colts. A pinch of this, and they run like the wind. Cheap."
+        ],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_16_colts_choice.png",
+      "note": "Keep your wind. Horses that run on powder die on powder. | Give it here. A pinch never hurt anyone. | I'll take it, to show Vegavat what is sold in his stables.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Vegavat's colts. A pinch of this, and they run like the wind. Cheap."
+        ],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_17_colts_clear_gate_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_18_colts_look_222s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.03,2.73,-0.5],\"blocked\":\"\",\"km\":[8.7337,9.5489],\"y\":4,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Horse\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_19_colts_clear_gate_4s.png",
+      "note": "Clear it (2)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [
+          "div.label.g-tag \"Gandhara groom\" x i.fw.light \"!\""
+        ],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_20_fight_clear_gate.png",
+      "note": "2 foes, the nearest 1.6 m, hp 36",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_21_colts_look_243s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.15,2.73,-0.21],\"blocked\":\"\",\"km\":[8.7334,9.5501],\"y\":4,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_22_colts_lead_colts_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_23_colts_look_265s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.18,2.73,0.18],\"blocked\":\"\",\"km\":[9.3791,8.8691],\"y\":7.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":121,\"to\":[9.5,8.86],\"by\":\"9.3791/8.8691 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_24_colts_lead_colts_4s.png",
+      "note": "Lead the colts home. When one shies, calm it! · 121 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_25_colts_title.png",
+      "note": "the title: Continue",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_26_colts_leave.png",
+      "note": "{\"kind\":\"leave\",\"was\":\"lead_home/lead_colts\",\"now\":\"lead_home/lead_colts\",\"mission\":true,\"says\":\"Lead the colts home. When one shies, calm it! · 130 m\",\"m\":[121,130],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":81}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_27_colts_look_314s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.06,2.73,0.19],\"blocked\":\"\",\"km\":[9.3704,8.87],\"y\":7.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":130,\"to\":[9.5,8.86],\"by\":\"9.3704/8.87 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_28_colts_look_355s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.23,2.73,0.17],\"blocked\":\"\",\"km\":[9.3766,8.8695],\"y\":7.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":124,\"to\":[9.5,8.86],\"by\":\"9.3766/8.8695 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_29_colts_look_392s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.18,2.73,0.18],\"blocked\":\"\",\"km\":[9.3831,8.869],\"y\":7.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":117,\"to\":[9.5,8.86],\"by\":\"9.3831/8.869 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_30_colts_look_428s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.23,2.73,0.18],\"blocked\":\"\",\"km\":[9.3898,8.8685],\"y\":7.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":111,\"to\":[9.5,8.86],\"by\":\"9.3898/8.8685 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_31_colts_look_466s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.23,2.73,0.17],\"blocked\":\"\",\"km\":[9.3917,8.8678],\"y\":7.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":109,\"to\":[9.5,8.86],\"by\":\"9.3917/8.8678 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_32_colts_look_503s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.29,2.73,0.17],\"blocked\":\"\",\"km\":[9.399,8.8673],\"y\":7.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":101,\"to\":[9.5,8.86],\"by\":\"9.399/8.8673 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_33_colts_look_541s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.23,2.72,0.17],\"blocked\":\"\",\"km\":[9.4088,8.8666],\"y\":7.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":91,\"to\":[9.5,8.86],\"by\":\"9.4088/8.8666 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_34_colts_look_576s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.18,2.73,0.18],\"blocked\":\"\",\"km\":[9.4172,8.866],\"y\":7.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":83,\"to\":[9.5,8.86],\"by\":\"9.4172/8.866 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_35_colts_look_611s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.29,2.73,0.17],\"blocked\":\"\",\"km\":[9.426,8.8654],\"y\":7.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":74,\"to\":[9.5,8.86],\"by\":\"9.426/8.8654 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_36_colts_look_647s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.23,2.73,0.18],\"blocked\":\"\",\"km\":[9.435,8.8647],\"y\":7.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":65,\"to\":[9.5,8.86],\"by\":\"9.435/8.8647 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_37_colts_look_681s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.23,2.73,0.18],\"blocked\":\"\",\"km\":[9.4445,8.864],\"y\":7.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":56,\"to\":[9.5,8.86],\"by\":\"9.4445/8.864 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_38_colts_look_715s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.18,2.73,0.18],\"blocked\":\"\",\"km\":[9.4532,8.8634],\"y\":7.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":47,\"to\":[9.5,8.86],\"by\":\"9.4532/8.8634 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_39_colts_look_749s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.23,2.73,0.18],\"blocked\":\"\",\"km\":[9.4624,8.8627],\"y\":7.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":38,\"to\":[9.5,8.86],\"by\":\"9.4624/8.8627 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_40_colts_look_785s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.15,2.73,0.18],\"blocked\":\"\",\"km\":[9.4736,8.8619],\"y\":7.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":27,\"to\":[9.5,8.86],\"by\":\"9.4736/8.8619 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_41_colts_look_818s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.29,2.73,0.17],\"blocked\":\"\",\"km\":[9.4831,8.8612],\"y\":7.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":17,\"to\":[9.5,8.86],\"by\":\"9.4831/8.8612 9.5/8.86\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_42_colts_look_853s.png",
+      "note": "{\"cam\":[-0.28,1.49,4.2,-4.23,2.73,0.17],\"blocked\":\"\",\"km\":[9.4924,8.8606],\"y\":7.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_43_colts_to_post_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_44_colts_look_892s.png",
+      "note": "{\"cam\":[-0.28,1.38,4.2,-6.39,4.17,-0.72],\"blocked\":\"\",\"km\":[9.5075,8.859],\"y\":7.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":519,\"to\":[9.5,8.34],\"by\":\"9.5075/8.859 9.5/8.34\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_45_colts_to_post_4s.png",
+      "note": "Drive the colts round the post · 520 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_46_colts_look_1060s.png",
+      "note": "{\"cam\":[-0.28,1.45,4.2,-6.07,4.16,-0.24],\"blocked\":\"\",\"km\":[9.5094,8.8587],\"y\":7.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":519,\"to\":[9.5,8.34],\"by\":\"9.5094/8.8587 9.5/8.34\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_47_drive_to_post.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_48_colts_look_1135s.png",
+      "note": "{\"cam\":[-0.28,0.63,4.2,-4.03,4.18,-4.9],\"blocked\":\"\",\"km\":[9.509,8.8582],\"y\":7.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":518,\"to\":[9.5,8.34],\"by\":\"9.509/8.8582 9.5/8.34\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_49_colts_look_1170s.png",
+      "note": "{\"cam\":[-0.28,-0.04,4.2,-0.26,4.26,-7.24],\"blocked\":\"\",\"km\":[9.5214,8.7975],\"y\":7.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":458,\"to\":[9.5,8.34],\"by\":\"9.5215/8.7977 9.5/8.34\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_50_colts_look_1203s.png",
+      "note": "{\"cam\":[-0.28,-0.05,4.2,-0.11,4.24,-7.24],\"blocked\":\"\",\"km\":[9.5173,8.6785],\"y\":7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":339,\"to\":[9.5,8.34],\"by\":\"9.5173/8.6788 9.5/8.34\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_51_colts_look_1231s.png",
+      "note": "{\"cam\":[-0.28,-0.05,4.2,-0.14,4.24,-7.25],\"blocked\":\"\",\"km\":[9.5122,8.5796],\"y\":6.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":240,\"to\":[9.5,8.34],\"by\":\"9.5122/8.5796 9.5/8.34\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_52_colts_look_1262s.png",
+      "note": "{\"cam\":[-0.28,-0.05,4.2,-0.15,4.24,-7.25],\"blocked\":\"\",\"km\":[9.5065,8.4671],\"y\":7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":128,\"to\":[9.5,8.34],\"by\":\"9.5065/8.4674 9.5/8.34\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_53_colts_look_1293s.png",
+      "note": "{\"cam\":[-0.28,-0.05,4.2,-0.12,4.23,-7.24],\"blocked\":\"\",\"km\":[9.5008,8.3559],\"y\":6.9,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":16,\"to\":[9.5,8.34],\"by\":\"9.5008/8.3562 9.5/8.34\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Bring them home to the start line\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_54_colts_to_start_0.png",
+      "note": "Bring them home to the start line · 606 m",
+      "audit": {
+        "cut": [
+          "span.t \"Bring them home to the start line\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_55_colts_look_1365s.png",
+      "note": "{\"cam\":[-0.28,2.38,4.2,-4.62,4.27,5.58],\"blocked\":\"\",\"km\":[9.6129,8.3609],\"y\":7.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":512,\"to\":[9.5,8.86],\"by\":\"9.6127/8.3607 9.5/8.86\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Bring them home to the start line\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_56_colts_to_start_4s.png",
+      "note": "Bring them home to the start line · 512 m",
+      "audit": {
+        "cut": [
+          "span.t \"Bring them home to the start line\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_57_colts_stand.png",
+      "note": "{\"kind\":\"stand\",\"was\":\"laps/to_start\",\"now\":\"laps/to_start\",\"mission\":true,\"says\":\"Bring them home to the start line. · 437 m\",\"m\":[428,437],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/colts_58_colts_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "colts_01_colts_look_0s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "colts_02_colts_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Two Sindhu colts, Bhanu, my finest. The Gandhara grooms think they own them."
+      ],
+      "n": 3
+    },
+    {
+      "file": "colts_03_colts_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "colts_04_colts_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "colts_05_colts_to_stable_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_06_colts_look_46s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_07_colts_to_stable_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_08_colts_away.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_09_colts_look_94s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_10_colts_look_114s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_11_colts_look_140s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_12_colts_find_groom_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_13_colts_find_groom_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_14_colts_look_166s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_15_colts_deal_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Vegavat's colts. A pinch of this, and they run like the wind. Cheap."
+      ],
+      "n": 6
+    },
+    {
+      "file": "colts_16_colts_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Vegavat's colts. A pinch of this, and they run like the wind. Cheap."
+      ],
+      "n": 6
+    },
+    {
+      "file": "colts_17_colts_clear_gate_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "colts_18_colts_look_222s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Horse\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "colts_19_colts_clear_gate_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [
+        "div.label.g-tag \"Gandhara groom\" x i.fw.light \"!\""
+      ],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "colts_20_fight_clear_gate.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "colts_21_colts_look_243s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "colts_22_colts_lead_colts_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_23_colts_look_265s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_24_colts_lead_colts_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_25_colts_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "colts_26_colts_leave.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_27_colts_look_314s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_28_colts_look_355s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_29_colts_look_392s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_30_colts_look_428s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_31_colts_look_466s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_32_colts_look_503s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_33_colts_look_541s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_34_colts_look_576s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_35_colts_look_611s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_36_colts_look_647s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_37_colts_look_681s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_38_colts_look_715s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_39_colts_look_749s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_40_colts_look_785s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_41_colts_look_818s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_42_colts_look_853s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "colts_43_colts_to_post_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "colts_44_colts_look_892s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_45_colts_to_post_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_46_colts_look_1060s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_47_drive_to_post.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_48_colts_look_1135s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_49_colts_look_1170s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_50_colts_look_1203s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_51_colts_look_1231s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_52_colts_look_1262s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_53_colts_look_1293s.png",
+      "cut": [
+        "span.t \"Bring them home to the start line\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_54_colts_to_start_0.png",
+      "cut": [
+        "span.t \"Bring them home to the start line\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_55_colts_look_1365s.png",
+      "cut": [
+        "span.t \"Bring them home to the start line\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_56_colts_to_start_4s.png",
+      "cut": [
+        "span.t \"Bring them home to the start line\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_57_colts_stand.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "colts_58_colts_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    }
+  ],
+  "plays": {
+    "colts": {
+      "goals": [
+        {
+          "id": "to_stable",
+          "stage": "stable",
+          "first": {
+            "says": "Go to the Gandhara stables. · 108 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Go to the Gandhara stables. · 108 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "door": {
+            "x": 8.7296875,
+            "y": 9.5515625
+          },
+          "wall": 0,
+          "lastD": 11.474405241572708,
+          "s": 104
+        },
+        {
+          "id": "find_groom",
+          "stage": "stable",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Ask for Vegavat's colts.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "tries": 2,
+          "s": 27
+        },
+        {
+          "id": "deal",
+          "stage": "stable",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Talk: Gandhara groom",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "clear_gate",
+          "stage": "stable_gate",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Clear it (2)",
+            "hint": "Red sign: a heavy blow. Roll away, then strike.",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "gate_fast": 0
+          },
+          "said": [
+            "Red sign: a heavy blow. Roll away, then strike.",
+            "Parry!",
+            "Counter!",
+            "He slipped away"
+          ],
+          "erred": true,
+          "hp": 26,
+          "fight": {
+            "taps": 13,
+            "blocks": 6,
+            "foes": 2,
+            "rolls": 1
+          },
+          "did": "strike",
+          "s": 41
+        },
+        {
+          "id": "lead_colts",
+          "stage": "lead_home",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "He shies! Stand in the ring, calm him.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "door": {
+            "x": 9.0421875,
+            "y": 8.8953125
+          },
+          "wall": 0,
+          "lastD": 7.64392344165213,
+          "four": {
+            "says": "Lead the colts home. When one shies, calm it! · 121 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "He pulls loose! Be quicker.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "He pulls loose! Be quicker.",
+            "He shies! Stand in the ring, calm him."
+          ],
+          "erred": true,
+          "words": [
+            "Talk"
+          ],
+          "s": 598
+        },
+        {
+          "id": "to_post",
+          "stage": "laps",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive the colts round the post · 520 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "lap": 65
+          },
+          "erred": true,
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 408
+        },
+        {
+          "id": "to_start",
+          "stage": "laps",
+          "first": {
+            "says": "Bring them home to the start line · 606 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Bring them home to the start line · 512 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "erred": true,
+          "s": 41
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "Keep your wind. Horses that run on powder die on powder."
+      ],
+      "games": [],
+      "seen": {
+        "brief/watch_brief": {
+          "shown": 0
+        },
+        "stable/to_stable": {
+          "shown": 114.8,
+          "done": 149.2
+        },
+        "stable/find_groom": {
+          "shown": 27.1,
+          "done": 177.5
+        },
+        "stable/deal": {
+          "shown": 0
+        },
+        "stable_gate/clear_gate": {
+          "shown": 41.1
+        },
+        "stable_gate/keep_colts": {
+          "shown": 0
+        },
+        "lead_home/lead_colts": {
+          "shown": 598.4
+        },
+        "laps/to_post": {
+          "shown": 408,
+          "done": 1324.1
+        },
+        "laps/to_start": {
+          "shown": 72
+        }
+      },
+      "mistakes": [
+        {
+          "kind": "away",
+          "was": "stable/to_stable",
+          "now": "stable/to_stable",
+          "mission": true,
+          "says": "Go to the Gandhara stables. · 181 m",
+          "m": [
+            108,
+            181
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "leave",
+          "was": "lead_home/lead_colts",
+          "now": "lead_home/lead_colts",
+          "mission": true,
+          "says": "Lead the colts home. When one shies, calm it! · 130 m",
+          "m": [
+            121,
+            130
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 81
+        },
+        {
+          "kind": "stand",
+          "was": "laps/to_start",
+          "now": "laps/to_start",
+          "mission": true,
+          "says": "Bring them home to the start line. · 437 m",
+          "m": [
+            428,
+            437
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        }
+      ],
+      "stuck": {
+        "stage": "laps",
+        "goal": "to_start",
+        "says": "Bring them home to the start line. · 437 m",
+        "why": "time"
+      },
+      "s": 1784
+    }
+  },
+  "passed": false,
+  "seconds": 607
+}

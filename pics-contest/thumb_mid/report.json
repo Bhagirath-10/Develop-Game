@@ -1,0 +1,3099 @@
+{
+  "started": "2027-01-01T05:24:00.635Z",
+  "checks": [
+    {
+      "name": "contest: after \"away\" at turning_target/shoot the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "away",
+        "was": "turning_target/shoot",
+        "now": "turning_target/shoot",
+        "mission": true,
+        "says": "Shoot three arrows through the turning wheel. Five arrows.",
+        "m": [
+          null,
+          null
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "contest: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 615,
+        "lost": 4,
+        "stuck": {
+          "why": "lost too often"
+        }
+      }
+    },
+    {
+      "name": "contest: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/contest_01_contest_watch_wager_0.png",
+      "note": "Hear the wager.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Fifteen days we argued: who is the best shot? Today we settle it."
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_02_contest_talk.png",
+      "note": "Dirghabahu: Fifteen days we argued: who is the best shot? Today we settle it.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_03_contest_talk.png",
+      "note": "Dirghabahu: Kosala dares. Kuru man: they have built a small",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_04_contest_talk.png",
+      "note": "Dirghabahu: A wheel that turns, an opening in it, and a target behind.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_05_contest_talk.png",
+      "note": "Kshema: He carried the bows.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_06_contest_talk.png",
+      "note": "Sainik: You do not shoot at the opening;",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_07_contest_talk.png",
+      "note": "Dirghabahu: Fine words. Now let the arrows say them.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 2
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_08_contest_shoot_0.png",
+      "note": "Shoot three arrows through the turning wheel. Five arrows.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_09_contest_look_70s.png",
+      "note": "{\"cam\":[0.24,0.18,4.2,-1.23,0.53,-3.92],\"blocked\":\"\",\"km\":[13.9,2.4],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_10_contest_shoot_4s.png",
+      "note": "Shoot three arrows through the turning wheel. Five arrows.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_11_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0173,\"pitch\":0.0526,\"d\":29.1,\"r\":0.62,\"draw\":0,\"left\":5,\"look\":false,\"t\":97.13263333333789}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_12_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0103,\"pitch\":-0.0043,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":5,\"look\":false,\"t\":100.99930000000516}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_13_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_14_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_15_contest_look_93s.png",
+      "note": "{\"cam\":[0.31,0.15,4.2,0.27,1.02,-1.87],\"blocked\":\"\",\"km\":[13.9,2.4],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 2
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_16_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0103,\"pitch\":-0.0043,\"d\":26.8,\"r\":0.62,\"draw\":0,\"left\":4,\"look\":false,\"t\":111.39930000000679}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 2
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_17_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0103,\"pitch\":-0.0043,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":4,\"look\":false,\"t\":113.79930000000708}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 2
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_18_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 2
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_19_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 2
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_20_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0103,\"pitch\":-0.0043,\"d\":26.8,\"r\":0.62,\"draw\":0,\"left\":3,\"look\":false,\"t\":118.13263333334017}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 2
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_21_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0103,\"pitch\":-0.0043,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":3,\"look\":false,\"t\":120.3993000000067}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_22_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_23_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_24_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0103,\"pitch\":-0.0043,\"d\":26.8,\"r\":0.62,\"draw\":0,\"left\":2,\"look\":false,\"t\":124.73263333333979}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_25_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0103,\"pitch\":-0.0043,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":2,\"look\":false,\"t\":126.99930000000633}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_26_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_27_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_28_contest_look_119s.png",
+      "note": "{\"cam\":[0.31,0.15,4.2,0.27,1.02,-1.87],\"blocked\":\"\",\"km\":[13.9,2.4],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_29_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0103,\"pitch\":-0.0043,\"d\":26.8,\"r\":0.62,\"draw\":0,\"left\":1,\"look\":false,\"t\":137.5993000000057}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_30_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0103,\"pitch\":-0.0043,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":1,\"look\":false,\"t\":139.86596666667225}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_31_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_32_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_33_contest_lost_0.png",
+      "note": "Mission failedYou failed: Shoot three arrows through the turning wheel.TipDraw fully. Aim a little higher.RetryFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 9
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_34_contest_talk.png",
+      "note": "Dirghabahu: Fifteen days we argued: who is the best shot? Today we settle it.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Fifteen days we argued: who is the best shot? Today we settle it."
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_35_contest_talk.png",
+      "note": "Archer: Does Kosala dare, with a Kuru boy who carries carts?",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_36_contest_talk.png",
+      "note": "Dirghabahu: copy of Drupada's device for the retainers.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_37_contest_talk.png",
+      "note": "Dirghabahu: Three arrows through the opening.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_38_contest_talk.png",
+      "note": "Kshema: He learned at the school of Drona. Well. Near it.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_39_contest_talk.png",
+      "note": "Sainik: You do not shoot at the opening;",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_40_contest_talk.png",
+      "note": "Dirghabahu: Fine words. Now let the arrows say them.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_41_contest_shoot_0.png",
+      "note": "Shoot three arrows through the turning wheel. Five arrows.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_42_contest_look_212s.png",
+      "note": "{\"cam\":[0.31,0.18,4.2,-1.22,0.34,-3.84],\"blocked\":\"\",\"km\":[13.9,2.4],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_43_contest_shoot_4s.png",
+      "note": "Shoot three arrows through the turning wheel. Five arrows.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_44_contest_away.png",
+      "note": "{\"kind\":\"away\",\"was\":\"turning_target/shoot\",\"now\":\"turning_target/shoot\",\"mission\":true,\"says\":\"Shoot three arrows through the turning wheel. Five arrows.\",\"m\":[null,null],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_45_contest_look_249s.png",
+      "note": "{\"cam\":[0.31,0.18,4.2,-1.22,0.36,-3.84],\"blocked\":\"\",\"km\":[13.9197,2.293],\"y\":3.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_46_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":3.1353,\"pitch\":-0.1979,\"d\":79.8,\"r\":0.62,\"draw\":0,\"left\":5,\"look\":false,\"t\":268.7993000000032}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_47_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":-3.1349,\"pitch\":-0.2089,\"d\":82,\"r\":0.62,\"draw\":1,\"left\":5,\"look\":false,\"t\":276.3326333333361}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_48_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_49_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_50_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":-3.1349,\"pitch\":-0.2089,\"d\":82,\"r\":0.62,\"draw\":0,\"left\":4,\"look\":false,\"t\":281.13263333333583}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_51_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":-3.1349,\"pitch\":-0.2089,\"d\":82,\"r\":0.62,\"draw\":1,\"left\":4,\"look\":false,\"t\":288.5993000000021}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_52_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_53_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_54_contest_look_281s.png",
+      "note": "{\"cam\":[0.31,0.18,4.2,0.21,1.02,-1.88],\"blocked\":\"\",\"km\":[13.9197,2.293],\"y\":3.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_55_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":-3.1349,\"pitch\":-0.2089,\"d\":82,\"r\":0.62,\"draw\":0,\"left\":3,\"look\":false,\"t\":299.5326333333348}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_56_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":-3.1349,\"pitch\":-0.2089,\"d\":82,\"r\":0.62,\"draw\":1,\"left\":3,\"look\":false,\"t\":307.0659666666677}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_57_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_58_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_59_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":-3.1349,\"pitch\":-0.2089,\"d\":82,\"r\":0.62,\"draw\":0,\"left\":2,\"look\":false,\"t\":311.8659666666674}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_60_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":-3.1349,\"pitch\":-0.2089,\"d\":82,\"r\":0.62,\"draw\":1,\"left\":2,\"look\":false,\"t\":319.33263333333366}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_61_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_62_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_63_contest_look_312s.png",
+      "note": "{\"cam\":[0.31,0.18,4.2,0.21,1.02,-1.88],\"blocked\":\"\",\"km\":[13.9197,2.293],\"y\":3.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_64_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":-3.1349,\"pitch\":-0.2089,\"d\":82,\"r\":0.62,\"draw\":0,\"left\":1,\"look\":false,\"t\":330.1992999999997}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_65_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":-3.1349,\"pitch\":-0.2089,\"d\":82,\"r\":0.62,\"draw\":1,\"left\":1,\"look\":false,\"t\":337.66596666666595}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_66_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_67_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_68_contest_lost_1.png",
+      "note": "Mission failedYou failed: Shoot three arrows through the turning wheel.TipDraw fully. Aim a little higher.RetryFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_69_contest_talk.png",
+      "note": "Dirghabahu: Fifteen days we argued: who is the best shot? Today we settle it.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Fifteen days we argued: who is the best shot? Today we settle it."
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_70_contest_talk.png",
+      "note": "Archer: Does Kosala dare, with a Kuru boy who carries carts?",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_71_contest_talk.png",
+      "note": "Dirghabahu: copy of Drupada's device for the retainers.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_72_contest_talk.png",
+      "note": "Dirghabahu: Three arrows through the opening.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_73_contest_talk.png",
+      "note": "Kshema: He carried the bows.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_74_contest_talk.png",
+      "note": "Sainik: You do not shoot at the opening;",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_75_contest_talk.png",
+      "note": "Dirghabahu: Fine words. Now let the arrows say them.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_76_contest_shoot_0.png",
+      "note": "Shoot three arrows through the turning wheel. Five arrows.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_77_contest_look_406s.png",
+      "note": "{\"cam\":[0.31,0.18,4.2,-1.22,0.34,-3.84],\"blocked\":\"\",\"km\":[13.9,2.4],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_78_contest_shoot_4s.png",
+      "note": "Shoot three arrows through the turning wheel. Five arrows.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_79_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0173,\"pitch\":-0.0047,\"d\":29,\"r\":0.62,\"draw\":0,\"left\":5,\"look\":false,\"t\":431.5326333333273}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_80_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0007,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":5,\"look\":false,\"t\":435.39929999999373}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_81_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_82_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_83_contest_look_428s.png",
+      "note": "{\"cam\":[0.3,0.15,4.2,0.27,1.03,-1.88],\"blocked\":\"\",\"km\":[13.9,2.4],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_84_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0007,\"d\":26.8,\"r\":0.62,\"draw\":0,\"left\":4,\"look\":false,\"t\":445.7326333333265}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_85_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0007,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":4,\"look\":false,\"t\":448.0659666666597}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_86_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_87_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_88_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0007,\"d\":26.8,\"r\":0.62,\"draw\":0,\"left\":3,\"look\":false,\"t\":452.39929999999276}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_89_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0007,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":3,\"look\":false,\"t\":454.6659666666593}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_90_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_91_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_92_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0007,\"d\":26.8,\"r\":0.62,\"draw\":0,\"left\":2,\"look\":false,\"t\":458.9992999999924}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_93_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0007,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":2,\"look\":false,\"t\":461.3326333333256}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_94_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_95_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_96_contest_look_454s.png",
+      "note": "{\"cam\":[0.3,0.15,4.2,0.27,1.03,-1.88],\"blocked\":\"\",\"km\":[13.9,2.4],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_97_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0007,\"d\":26.8,\"r\":0.62,\"draw\":0,\"left\":1,\"look\":false,\"t\":471.532633333325}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_98_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0007,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":1,\"look\":false,\"t\":473.79929999999155}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_99_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_100_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_101_contest_lost_2.png",
+      "note": "Mission failedYou failed: Shoot three arrows through the turning wheel.TipDraw fully. Aim a little higher.RetryFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_102_contest_talk.png",
+      "note": "Dirghabahu: Fifteen days we argued: who is the best shot? Today we settle it.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Fifteen days we argued: who is the best shot? Today we settle it."
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_103_contest_talk.png",
+      "note": "Archer: Does Kosala dare, with a Kuru boy who carries carts?",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_104_contest_talk.png",
+      "note": "Dirghabahu: copy of Drupada's device for the retainers.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_105_contest_talk.png",
+      "note": "Dirghabahu: Three arrows through the opening.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_106_contest_talk.png",
+      "note": "Kshema: He carried the bows.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_107_contest_talk.png",
+      "note": "Sainik: You do not shoot at the opening;",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_108_contest_talk.png",
+      "note": "Dirghabahu: Fine words. Now let the arrows say them.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 11
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_109_contest_shoot_0.png",
+      "note": "Shoot three arrows through the turning wheel. Five arrows.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_110_contest_look_543s.png",
+      "note": "{\"cam\":[0.3,0.18,4.2,-1.22,0.34,-3.85],\"blocked\":\"\",\"km\":[13.9,2.4],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_111_contest_shoot_4s.png",
+      "note": "Shoot three arrows through the turning wheel. Five arrows.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_112_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0173,\"pitch\":0.0007,\"d\":29,\"r\":0.62,\"draw\":0,\"left\":5,\"look\":false,\"t\":568.1992999999771}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_113_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0001,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":5,\"look\":false,\"t\":572.5326333333065}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_114_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_115_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_116_contest_look_565s.png",
+      "note": "{\"cam\":[0.3,0.15,4.2,0.27,1.03,-1.87],\"blocked\":\"\",\"km\":[13.9,2.4],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_117_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0001,\"d\":26.8,\"r\":0.62,\"draw\":0,\"left\":4,\"look\":false,\"t\":583.3326333332967}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_118_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0001,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":4,\"look\":false,\"t\":585.7326333332945}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_119_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_120_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_121_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0001,\"d\":26.8,\"r\":0.62,\"draw\":0,\"left\":3,\"look\":false,\"t\":590.1326333332905}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_122_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0001,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":3,\"look\":false,\"t\":592.3992999999551}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_123_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_124_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_125_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0001,\"d\":26.8,\"r\":0.62,\"draw\":0,\"left\":2,\"look\":false,\"t\":596.7326333332845}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_126_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0001,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":2,\"look\":false,\"t\":598.9992999999491}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_127_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_128_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_129_contest_look_591s.png",
+      "note": "{\"cam\":[0.3,0.15,4.2,0.27,1.03,-1.87],\"blocked\":\"\",\"km\":[13.9,2.4],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_130_bow_sees.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0001,\"d\":26.8,\"r\":0.62,\"draw\":0,\"left\":1,\"look\":false,\"t\":609.3326333332731}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_131_bow_drawn.png",
+      "note": "{\"id\":\"device_mark\",\"yaw\":0.0102,\"pitch\":0.0001,\"d\":26.8,\"r\":0.62,\"draw\":1,\"left\":1,\"look\":false,\"t\":611.5992999999377}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_132_bow_flies.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_133_bow_after.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 13
+      }
+    },
+    {
+      "file": "out/thumb_mid/contest_134_contest_lost_3.png",
+      "note": "Mission failedYou failed: Shoot three arrows through the turning wheel.TipDraw fully. Aim a little higher.RetryFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "contest_01_contest_watch_wager_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Fifteen days we argued: who is the best shot? Today we settle it."
+      ],
+      "n": 3
+    },
+    {
+      "file": "contest_02_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_03_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_04_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_05_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_06_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_07_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 2
+    },
+    {
+      "file": "contest_08_contest_shoot_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "contest_09_contest_look_70s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "contest_10_contest_shoot_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "contest_11_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "contest_12_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "contest_13_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_14_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_15_contest_look_93s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 2
+    },
+    {
+      "file": "contest_16_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 2
+    },
+    {
+      "file": "contest_17_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 2
+    },
+    {
+      "file": "contest_18_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 2
+    },
+    {
+      "file": "contest_19_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 2
+    },
+    {
+      "file": "contest_20_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 2
+    },
+    {
+      "file": "contest_21_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_22_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_23_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_24_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_25_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_26_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_27_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_28_contest_look_119s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_29_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_30_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_31_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_32_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_33_contest_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 9
+    },
+    {
+      "file": "contest_34_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Fifteen days we argued: who is the best shot? Today we settle it."
+      ],
+      "n": 3
+    },
+    {
+      "file": "contest_35_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_36_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_37_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_38_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_39_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_40_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_41_contest_shoot_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_42_contest_look_212s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_43_contest_shoot_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_44_contest_away.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_45_contest_look_249s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_46_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_47_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_48_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_49_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_50_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_51_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_52_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_53_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_54_contest_look_281s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_55_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_56_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_57_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_58_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_59_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_60_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "contest_61_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "contest_62_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "contest_63_contest_look_312s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_64_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_65_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_66_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_67_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_68_contest_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "contest_69_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Fifteen days we argued: who is the best shot? Today we settle it."
+      ],
+      "n": 3
+    },
+    {
+      "file": "contest_70_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_71_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_72_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_73_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_74_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_75_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_76_contest_shoot_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_77_contest_look_406s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_78_contest_shoot_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_79_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_80_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_81_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_82_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_83_contest_look_428s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_84_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_85_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_86_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_87_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_88_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_89_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_90_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_91_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_92_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_93_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_94_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_95_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_96_contest_look_454s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_97_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_98_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_99_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_100_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_101_contest_lost_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "contest_102_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Fifteen days we argued: who is the best shot? Today we settle it."
+      ],
+      "n": 3
+    },
+    {
+      "file": "contest_103_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_104_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_105_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_106_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_107_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "contest_108_contest_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 11
+    },
+    {
+      "file": "contest_109_contest_shoot_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_110_contest_look_543s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_111_contest_shoot_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_112_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_113_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_114_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_115_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_116_contest_look_565s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_117_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_118_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_119_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_120_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_121_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_122_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_123_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_124_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_125_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_126_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_127_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_128_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_129_contest_look_591s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_130_bow_sees.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_131_bow_drawn.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_132_bow_flies.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_133_bow_after.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 13
+    },
+    {
+      "file": "contest_134_contest_lost_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    }
+  ],
+  "plays": {
+    "contest": {
+      "goals": [
+        {
+          "id": "watch_wager",
+          "stage": "the_wager",
+          "first": {
+            "says": "Hear the wager.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "shoot",
+          "stage": "turning_target",
+          "first": {
+            "says": "Shoot three arrows through the turning wheel. Five arrows.",
+            "hint": "Hold “Draw”",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Shoot three arrows through the turning wheel. Five arrows.",
+            "hint": "Hold “Draw”",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Hold “Draw”",
+            "Miss"
+          ],
+          "erred": true,
+          "s": 74
+        },
+        {
+          "id": "shoot",
+          "stage": "turning_target",
+          "first": {
+            "says": "Shoot three arrows through the turning wheel. Five arrows.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Shoot three arrows through the turning wheel. Five arrows.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 127
+        },
+        {
+          "id": "shoot",
+          "stage": "turning_target",
+          "first": {
+            "says": "Shoot three arrows through the turning wheel. Five arrows.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Shoot three arrows through the turning wheel. Five arrows.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 69
+        },
+        {
+          "id": "shoot",
+          "stage": "turning_target",
+          "first": {
+            "says": "Shoot three arrows through the turning wheel. Five arrows.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Shoot three arrows through the turning wheel. Five arrows.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 70
+        }
+      ],
+      "fails": [
+        {
+          "stage": "turning_target",
+          "goal": "shoot",
+          "text": "Mission failedYou failed: Shoot three arrows through the turning wheel.TipDraw fully. Aim a little higher.RetryFrom startQuit",
+          "again": {
+            "stage": "the_wager",
+            "goal": "watch_wager",
+            "says": "",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "turning_target",
+          "goal": "shoot",
+          "text": "Mission failedYou failed: Shoot three arrows through the turning wheel.TipDraw fully. Aim a little higher.RetryFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "the_wager",
+            "goal": "watch_wager",
+            "says": "",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "turning_target",
+          "goal": "shoot",
+          "text": "Mission failedYou failed: Shoot three arrows through the turning wheel.TipDraw fully. Aim a little higher.RetryFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "the_wager",
+            "goal": "watch_wager",
+            "says": "",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "turning_target",
+          "goal": "shoot",
+          "text": "Mission failedYou failed: Shoot three arrows through the turning wheel.TipDraw fully. Aim a little higher.RetryFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "the_wager",
+            "goal": "watch_wager",
+            "says": "",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "the_wager/watch_wager": {
+          "shown": 0
+        },
+        "turning_target/shoot": {
+          "shown": 373.5
+        }
+      },
+      "mistakes": [
+        {
+          "kind": "away",
+          "was": "turning_target/shoot",
+          "now": "turning_target/shoot",
+          "mission": true,
+          "says": "Shoot three arrows through the turning wheel. Five arrows.",
+          "m": [
+            null,
+            null
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        }
+      ],
+      "stuck": {
+        "why": "lost too often"
+      },
+      "s": 615
+    }
+  },
+  "passed": false,
+  "seconds": 327
+}

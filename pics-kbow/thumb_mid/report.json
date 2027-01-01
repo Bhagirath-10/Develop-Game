@@ -1,0 +1,2313 @@
+{
+  "started": "2027-01-01T05:22:46.248Z",
+  "checks": [
+    {
+      "name": "kbow: after \"away\" at drive_to_field/drive the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "away",
+        "was": "drive_to_field/drive",
+        "now": "drive_to_field/drive",
+        "mission": true,
+        "says": "Drive Karna to the contest field · 648 m",
+        "m": [
+          600,
+          634
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "kbow: after \"leave\" at drive_to_field/drive the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "leave",
+        "was": "drive_to_field/drive",
+        "now": "drive_to_field/drive",
+        "mission": true,
+        "says": "Drive Karna to the contest field. · 617 m",
+        "m": [
+          600,
+          600
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "kbow: after \"stand\" at the_wheel_men/drive_off_footmen the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "stand",
+        "was": "the_wheel_men/drive_off_footmen",
+        "now": "the_wheel_men/drive_off_footmen",
+        "mission": true,
+        "says": "Drive them off (2)",
+        "m": [
+          null,
+          null
+        ],
+        "hint": "Gold sign: he strikes. Block as it fills.",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 91
+      }
+    },
+    {
+      "name": "kbow: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 1550,
+        "lost": 2,
+        "stuck": {
+          "stage": "the_wheel_men",
+          "goal": "drive_off_footmen",
+          "says": "Drive them off (2)",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "kbow: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/kbow_01_kbow_look_0s.png",
+      "note": "{\"cam\":[-0.28,3.14,4.2,0,47.94,13.8],\"blocked\":\"\",\"km\":[14.1,2.6],\"y\":2.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_02_kbow_watch_morning_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Bhanu. Check the pins twice today. I want no wheel coming off in"
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_03_kbow_talk.png",
+      "note": "Karna: Bhanu. Check the pins twice today. I want no wheel coming off in",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_04_kbow_talk.png",
+      "note": "Duryodhana: Karna! Today the bow of Drupada meets the arm of Anga.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_05_kbow_talk.png",
+      "note": "Karna: I go to look at a bow, Duryodhana.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_06_kbow_talk.png",
+      "note": "Duryodhana: Half of Hastinapura has come, and all my brothers.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_07_kbow_game.png",
+      "note": "Check the pinsWin 2✗That one sits tight.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_08_game_pick.png",
+      "note": "Check the pinsWin 2✗That one sits tight.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_09_kbow_game.png",
+      "note": "Check the pinsWin 2✓Worn through. Change it.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_10_kbow_drive_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Slow at the brahmins' rows. A suta who scatters brahmins on a festival"
+        ],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_11_kbow_look_80s.png",
+      "note": "{\"cam\":[-0.28,-4.72,4.2,-5.95,4.16,1.64],\"blocked\":\"\",\"km\":[14.1,2.6],\"y\":2.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":617,\"to\":[13.5,2.6],\"by\":\"14.1/2.6 14.088/2.592 14.0497/2.6 13.62/2.6 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_12_kbow_drive_4s.png",
+      "note": "Drive Karna to the contest field. · 617 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_13_kbow_away.png",
+      "note": "{\"kind\":\"away\",\"was\":\"drive_to_field/drive\",\"now\":\"drive_to_field/drive\",\"mission\":true,\"says\":\"Drive Karna to the contest field · 648 m\",\"m\":[600,634],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_14_kbow_look_149s.png",
+      "note": "{\"cam\":[-0.28,-4.64,4.2,-6.36,4.17,0.97],\"blocked\":\"\",\"km\":[14.1542,2.6176],\"y\":2.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":668,\"to\":[13.5,2.6],\"by\":\"14.1542/2.6176 14.102/2.626 14.094/2.626 14.0497/2.6142 13.62/2.6031 13.55/2.626 13.514/2.614 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_15_drive_drive.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_16_kbow_look_171s.png",
+      "note": "{\"cam\":[-0.28,-4.61,4.2,-5.96,4.17,1.21],\"blocked\":\"\",\"km\":[14.1808,2.6197],\"y\":0.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":694,\"to\":[13.5,2.6],\"by\":\"14.1808/2.6197 14.1503/2.6185 14.1/2.626 14.0497/2.6157 13.62/2.6034 13.55/2.626 13.514/2.614 13.5/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_17_stands_drive_1.png",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_18_kbow_look_193s.png",
+      "note": "{\"cam\":[-0.28,-1.61,4.2,7.24,4.24,-0.23],\"blocked\":\"\",\"km\":[14.1153,2.6254],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":628,\"to\":[13.5,2.6],\"by\":\"14.1156/2.6254 14.1/2.626 14.0497/2.6157 13.62/2.6034 13.55/2.626 13.514/2.614 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_19_kbow_look_213s.png",
+      "note": "{\"cam\":[-0.28,-1.53,4.2,7.21,4.25,-0.77],\"blocked\":\"\",\"km\":[14.0432,2.6166],\"y\":3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":555,\"to\":[13.5,2.6],\"by\":\"14.0432/2.6166 13.62/2.6034 13.55/2.626 13.514/2.614 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_20_kbow_look_235s.png",
+      "note": "{\"cam\":[-0.28,-1.54,4.2,7.21,4.24,-0.71],\"blocked\":\"\",\"km\":[13.9638,2.614],\"y\":3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":476,\"to\":[13.5,2.6],\"by\":\"13.9641/2.614 13.62/2.6034 13.55/2.626 13.514/2.614 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_21_kbow_look_258s.png",
+      "note": "{\"cam\":[-0.28,-1.23,4.2,5.76,4.17,-2.64],\"blocked\":\"\",\"km\":[13.8949,2.6112],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":406,\"to\":[13.5,2.6],\"by\":\"13.8949/2.6112 13.62/2.6034 13.55/2.626 13.514/2.614 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_22_kbow_look_278s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,7.23,4.3,-0.55],\"blocked\":\"\",\"km\":[13.8406,2.6043],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":352,\"to\":[13.5,2.6],\"by\":\"13.8409/2.6043 13.62/2.6034 13.55/2.626 13.514/2.614 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_23_kbow_look_301s.png",
+      "note": "{\"cam\":[-0.28,-1.56,4.2,7.22,4.26,-0.61],\"blocked\":\"\",\"km\":[13.759,2.6039],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":271,\"to\":[13.5,2.6],\"by\":\"13.7593/2.6039 13.6972/2.603 13.6228/2.6018 13.62/2.6018 13.55/2.626 13.514/2.614 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_24_kbow_look_321s.png",
+      "note": "{\"cam\":[-0.28,-1.56,4.2,7.22,4.3,-0.63],\"blocked\":\"\",\"km\":[13.6839,2.6028],\"y\":3.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":196,\"to\":[13.5,2.6],\"by\":\"13.6839/2.6028 13.6228/2.6018 13.62/2.6018 13.55/2.626 13.514/2.614 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_25_kbow_look_343s.png",
+      "note": "{\"cam\":[-0.28,-1.88,4.2,7.04,4.3,1.74],\"blocked\":\"\",\"km\":[13.6067,2.6076],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":117,\"to\":[13.5,2.6],\"by\":\"13.6067/2.6076 13.55/2.626 13.514/2.614 13.5/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_26_kbow_look_366s.png",
+      "note": "{\"cam\":[-0.28,-1.27,4.2,6.76,4.24,-2.6],\"blocked\":\"\",\"km\":[13.5277,2.6182],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":34,\"to\":[13.5,2.6],\"by\":\"13.5277/2.6182 13.514/2.614 13.5/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Your bay is scared, Anga. Hold him, or he ends in the river."
+        ],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_27_kbow_lost_0.png",
+      "note": "Mission failedThe horses bolted into the crowd.TipStand still until it is over.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_28_kbow_drive_0.png",
+      "note": "Drive Karna to the contest field. · 617 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Fast and careful. The two things the gods never give a suta together."
+        ],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_29_kbow_look_454s.png",
+      "note": "{\"cam\":[-0.28,0.48,4.2,-0.13,2.15,-0.26],\"blocked\":\"\",\"km\":[14.1,2.6],\"y\":2.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":617,\"to\":[13.5,2.6],\"by\":\"14.1/2.6 14.088/2.592 14.0497/2.6 13.6972/2.6 13.6228/2.6 13.62/2.6 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_30_kbow_drive_4s.png",
+      "note": "Drive Karna to the contest field. · 617 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_31_kbow_look_590s.png",
+      "note": "{\"cam\":[-0.28,0.48,4.2,-3.05,4.16,-5.24],\"blocked\":\"\",\"km\":[14.1,2.6],\"y\":2.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":617,\"to\":[13.5,2.6],\"by\":\"14.1/2.6 14.088/2.592 14.0497/2.6 13.6972/2.6 13.6228/2.6 13.62/2.6 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_32_drive_drive.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_33_kbow_look_642s.png",
+      "note": "{\"cam\":[-0.28,-0.65,4.2,3.45,4.15,-5.26],\"blocked\":\"\",\"km\":[14.0992,2.5958],\"y\":2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":614,\"to\":[13.5,2.6],\"by\":\"14.0993/2.5959 14.088/2.592 14.0497/2.6 13.6972/2.6 13.6228/2.6 13.62/2.6 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_34_kbow_look_670s.png",
+      "note": "{\"cam\":[-0.28,-2.31,4.2,5.62,4.26,4.56],\"blocked\":\"\",\"km\":[14.0615,2.5721],\"y\":0.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":630,\"to\":[13.5,2.6],\"by\":\"14.0616/2.5719 14.086/2.578 14.086/2.584 14.076/2.586 14.07/2.586 14.0497/2.5795 13.62/2.5955 13.55/2.574 13.514/2.586 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_35_kbow_look_698s.png",
+      "note": "{\"cam\":[-0.28,-1.48,4.2,7.16,4.24,-1.09],\"blocked\":\"\",\"km\":[13.9883,2.6407],\"y\":3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":499,\"to\":[13.5,2.6],\"by\":\"13.9883/2.6407 13.62/2.6093 13.55/2.626 13.514/2.614 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_36_kbow_look_724s.png",
+      "note": "{\"cam\":[-0.28,-1.5,4.2,7.18,4.28,-0.93],\"blocked\":\"\",\"km\":[13.8958,2.6361],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":407,\"to\":[13.5,2.6],\"by\":\"13.8958/2.6361 13.62/2.6093 13.55/2.626 13.514/2.614 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_37_kbow_look_746s.png",
+      "note": "{\"cam\":[-0.28,-1.44,4.2,7.11,4.29,-1.41],\"blocked\":\"\",\"km\":[13.8158,2.6398],\"y\":3.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":325,\"to\":[13.5,2.6],\"by\":\"13.816/2.6398 13.62/2.6137 13.548/2.626 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_38_kbow_look_767s.png",
+      "note": "{\"cam\":[-0.28,-1.45,4.2,7.11,4.24,-1.4],\"blocked\":\"\",\"km\":[13.7434,2.6305],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":252,\"to\":[13.5,2.6],\"by\":\"13.7436/2.6305 13.6972/2.6248 13.6228/2.6154 13.62/2.6151 13.546/2.626 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_39_kbow_look_789s.png",
+      "note": "{\"cam\":[-0.28,-1.45,4.2,7.11,4.3,-1.41],\"blocked\":\"\",\"km\":[13.6639,2.6206],\"y\":3.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":172,\"to\":[13.5,2.6],\"by\":\"13.6641/2.6206 13.6228/2.6154 13.62/2.6151 13.546/2.626 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_40_kbow_look_812s.png",
+      "note": "{\"cam\":[-0.28,-1.73,4.2,7.22,4.24,0.61],\"blocked\":\"\",\"km\":[13.5834,2.6201],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":91,\"to\":[13.5,2.6],\"by\":\"13.5834/2.6201 13.546/2.626 13.5/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_41_kbow_look_832s.png",
+      "note": "{\"cam\":[-0.28,-0.98,4.2,5.75,4.24,-4.41],\"blocked\":\"\",\"km\":[13.5146,2.6097],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":18,\"to\":[13.5,2.6],\"by\":\"13.5148/2.6098 13.5/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_42_kbow_lost_1.png",
+      "note": "Mission failedThe horses bolted into the crowd.TipStand still until it is over.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_43_kbow_drive_0.png",
+      "note": "Drive Karna to the contest field. · 617 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_44_kbow_look_913s.png",
+      "note": "{\"cam\":[-0.28,-3.2,4.2,-0.02,2.15,0.29],\"blocked\":\"\",\"km\":[14.1,2.6],\"y\":2.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":617,\"to\":[13.5,2.6],\"by\":\"14.1/2.6 14.088/2.592 14.0497/2.6 13.6972/2.6 13.6228/2.6 13.62/2.6 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_45_kbow_drive_4s.png",
+      "note": "Drive Karna to the contest field. · 617 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_46_kbow_title.png",
+      "note": "the title: Continue",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_47_kbow_leave.png",
+      "note": "{\"kind\":\"leave\",\"was\":\"drive_to_field/drive\",\"now\":\"drive_to_field/drive\",\"mission\":true,\"says\":\"Drive Karna to the contest field. · 617 m\",\"m\":[600,600],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_48_kbow_look_1058s.png",
+      "note": "{\"cam\":[-0.28,0.48,4.2,-4.25,4.16,-4.48],\"blocked\":\"\",\"km\":[14.1,2.6],\"y\":2.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":617,\"to\":[13.5,2.6],\"by\":\"14.1/2.6 14.088/2.592 14.0497/2.6 13.6972/2.6 13.6228/2.6 13.62/2.6 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_49_drive_drive.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_50_kbow_look_1095s.png",
+      "note": "{\"cam\":[-0.28,-1.4,4.2,6.23,4.18,-1.59],\"blocked\":\"\",\"km\":[14.094,2.5944],\"y\":1.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":609,\"to\":[13.5,2.6],\"by\":\"14.094/2.5944 14.088/2.592 14.0497/2.6 13.6972/2.6 13.6228/2.6 13.62/2.6 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_51_kbow_look_1116s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,7.23,4.24,-0.49],\"blocked\":\"\",\"km\":[14.0372,2.5985],\"y\":3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":551,\"to\":[13.5,2.6],\"by\":\"14.0375/2.5985 13.6972/2.6 13.6228/2.6 13.62/2.6 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_52_kbow_look_1136s.png",
+      "note": "{\"cam\":[-0.28,-1.58,4.2,7.23,4.27,-0.47],\"blocked\":\"\",\"km\":[13.9633,2.5989],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":477,\"to\":[13.5,2.6],\"by\":\"13.9635/2.5989 13.6972/2.6 13.6228/2.6 13.62/2.6 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_53_kbow_look_1157s.png",
+      "note": "{\"cam\":[-0.28,-1.58,4.2,7.23,4.26,-0.47],\"blocked\":\"\",\"km\":[13.8875,2.5992],\"y\":3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":401,\"to\":[13.5,2.6],\"by\":\"13.8877/2.5992 13.6972/2.6 13.6228/2.6 13.62/2.6 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_54_kbow_look_1179s.png",
+      "note": "{\"cam\":[-0.28,-1.58,4.2,7.23,4.3,-0.45],\"blocked\":\"\",\"km\":[13.8088,2.5995],\"y\":3.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":323,\"to\":[13.5,2.6],\"by\":\"13.809/2.5995 13.6972/2.6 13.6228/2.6 13.62/2.6 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_55_kbow_look_1202s.png",
+      "note": "{\"cam\":[-0.28,-1.86,4.2,6.19,4.17,1.36],\"blocked\":\"\",\"km\":[13.7407,2.6005],\"y\":3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":254,\"to\":[13.5,2.6],\"by\":\"13.7408/2.6005 13.6972/2.6 13.6228/2.6 13.62/2.6 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_56_kbow_look_1222s.png",
+      "note": "{\"cam\":[-0.28,-1.55,4.2,7.22,4.25,-0.63],\"blocked\":\"\",\"km\":[13.6858,2.601],\"y\":3.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":199,\"to\":[13.5,2.6],\"by\":\"13.6858/2.601 13.6228/2.6 13.62/2.6 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [
+          "span.t \"Drive Karna to the contest field\""
+        ],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_57_kbow_look_1245s.png",
+      "note": "{\"cam\":[-0.28,-1.23,4.2,6.64,4.26,-2.92],\"blocked\":\"\",\"km\":[13.6044,2.5927],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":117,\"to\":[13.5,2.6],\"by\":\"13.6047/2.5928 13.552/2.574 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_58_kbow_look_1268s.png",
+      "note": "{\"cam\":[-0.28,-1.73,4.2,7.22,4.3,0.65],\"blocked\":\"\",\"km\":[13.5272,2.5788],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":36,\"to\":[13.5,2.6],\"by\":\"13.5272/2.5788 13.52/2.58 13.5/2.6\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_59_kbow_hold_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_60_kbow_look_1293s.png",
+      "note": "{\"cam\":[-0.28,-2.24,4.2,3.47,2.73,2.12],\"blocked\":\"\",\"km\":[13.4982,2.5848],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_61_kbow_hold_4s.png",
+      "note": "Stand in the ring. Calm the horses!",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_62_kbow_look_1313s.png",
+      "note": "{\"cam\":[-0.28,-2.24,4.2,3.47,2.73,2.12],\"blocked\":\"\",\"km\":[13.4982,2.5848],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_63_kbow_talk.png",
+      "note": "Bhanu: Then my lord went down to the bow.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_64_kbow_talk.png",
+      "note": "Bhanu: Then tell me which king on this field could do what he does.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Then tell me which king on this field could do what he does."
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_65_kbow_talk.png",
+      "note": "Bhanu: The field went quiet.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_66_kbow_talk.png",
+      "note": "Bhanu: Some say a voice spoke from the stand.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_67_kbow_talk.png",
+      "note": "Bhanu: He put it down. He looked at the sun. He walked back, unhurried.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_68_kbow_talk.png",
+      "note": "Bhanu: He walks like a warrior.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_69_kbow_talk.png",
+      "note": "Charioteer: Five arrows. Through the opening. The target is down! Hear the conches!",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_70_kbow_stay_close_0.png",
+      "note": "Stay by Karna's chariot. Dodge the crowd!",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_71_kbow_look_1406s.png",
+      "note": "{\"cam\":[-0.28,-5.08,4.2,-3.95,2.73,-0.98],\"blocked\":\"\",\"km\":[13.4982,2.5848],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_72_kbow_stay_close_4s.png",
+      "note": "Stay by Karna's chariot. Dodge the crowd!",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_73_kbow_look_1426s.png",
+      "note": "{\"cam\":[-0.28,-5.08,4.2,-3.95,2.73,-0.98],\"blocked\":\"\",\"km\":[13.4982,2.5848],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_74_kbow_drive_off_footmen_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_75_kbow_look_1450s.png",
+      "note": "{\"cam\":[-0.28,-3.17,4.2,0.37,2.73,4.05],\"blocked\":\"\",\"km\":[13.4982,2.5848],\"y\":3.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_76_kbow_drive_off_footmen_4s.png",
+      "note": "Drive them off (2)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_77_kbow_stand.png",
+      "note": "{\"kind\":\"stand\",\"was\":\"the_wheel_men/drive_off_footmen\",\"now\":\"the_wheel_men/drive_off_footmen\",\"mission\":true,\"says\":\"Drive them off (2)\",\"m\":[null,null],\"hint\":\"Gold sign: he strikes. Block as it fills.\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":91}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/kbow_78_kbow_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "kbow_01_kbow_look_0s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "kbow_02_kbow_watch_morning_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Bhanu. Check the pins twice today. I want no wheel coming off in"
+      ],
+      "n": 3
+    },
+    {
+      "file": "kbow_03_kbow_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "kbow_04_kbow_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "kbow_05_kbow_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "kbow_06_kbow_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "kbow_07_kbow_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "kbow_08_game_pick.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "kbow_09_kbow_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "kbow_10_kbow_drive_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Slow at the brahmins' rows. A suta who scatters brahmins on a festival"
+      ],
+      "n": 23
+    },
+    {
+      "file": "kbow_11_kbow_look_80s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 10
+    },
+    {
+      "file": "kbow_12_kbow_drive_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "kbow_13_kbow_away.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_14_kbow_look_149s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_15_drive_drive.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_16_kbow_look_171s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "kbow_17_stands_drive_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "kbow_18_kbow_look_193s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_19_kbow_look_213s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_20_kbow_look_235s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_21_kbow_look_258s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_22_kbow_look_278s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_23_kbow_look_301s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_24_kbow_look_321s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_25_kbow_look_343s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_26_kbow_look_366s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Your bay is scared, Anga. Hold him, or he ends in the river."
+      ],
+      "n": 18
+    },
+    {
+      "file": "kbow_27_kbow_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "kbow_28_kbow_drive_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Fast and careful. The two things the gods never give a suta together."
+      ],
+      "n": 18
+    },
+    {
+      "file": "kbow_29_kbow_look_454s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "kbow_30_kbow_drive_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "kbow_31_kbow_look_590s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "kbow_32_drive_drive.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "kbow_33_kbow_look_642s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_34_kbow_look_670s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_35_kbow_look_698s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_36_kbow_look_724s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_37_kbow_look_746s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_38_kbow_look_767s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_39_kbow_look_789s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_40_kbow_look_812s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_41_kbow_look_832s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "kbow_42_kbow_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "kbow_43_kbow_drive_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "kbow_44_kbow_look_913s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "kbow_45_kbow_drive_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "kbow_46_kbow_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "kbow_47_kbow_leave.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 10
+    },
+    {
+      "file": "kbow_48_kbow_look_1058s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "kbow_49_drive_drive.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "kbow_50_kbow_look_1095s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_51_kbow_look_1116s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_52_kbow_look_1136s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_53_kbow_look_1157s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_54_kbow_look_1179s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_55_kbow_look_1202s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_56_kbow_look_1222s.png",
+      "cut": [
+        "span.t \"Drive Karna to the contest field\""
+      ],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_57_kbow_look_1245s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_58_kbow_look_1268s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_59_kbow_hold_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "kbow_60_kbow_look_1293s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_61_kbow_hold_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_62_kbow_look_1313s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_63_kbow_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "kbow_64_kbow_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Then tell me which king on this field could do what he does."
+      ],
+      "n": 3
+    },
+    {
+      "file": "kbow_65_kbow_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "kbow_66_kbow_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "kbow_67_kbow_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "kbow_68_kbow_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "kbow_69_kbow_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "kbow_70_kbow_stay_close_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_71_kbow_look_1406s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_72_kbow_stay_close_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_73_kbow_look_1426s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "kbow_74_kbow_drive_off_footmen_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "kbow_75_kbow_look_1450s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "kbow_76_kbow_drive_off_footmen_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "kbow_77_kbow_stand.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "kbow_78_kbow_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    }
+  ],
+  "plays": {
+    "kbow": {
+      "goals": [
+        {
+          "id": "watch_morning",
+          "stage": "morning",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "drive",
+          "stage": "drive_to_field",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive Karna to the contest field. · 617 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "drive_fast": 1
+          },
+          "erred": true,
+          "drove": true,
+          "gaits": [
+            1,
+            0,
+            0,
+            3,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0
+          ],
+          "v": 7,
+          "stuck": 1,
+          "round": 1,
+          "s": 292
+        },
+        {
+          "id": "drive",
+          "stage": "drive_to_field",
+          "first": {
+            "says": "Drive Karna to the contest field. · 617 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive Karna to the contest field. · 617 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "drive_fast": 84
+          },
+          "erred": true,
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0
+          ],
+          "v": 3.6,
+          "stuck": 1,
+          "s": 413
+        },
+        {
+          "id": "drive",
+          "stage": "drive_to_field",
+          "first": {
+            "says": "Drive Karna to the contest field. · 617 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive Karna to the contest field. · 617 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "left": {
+            "drive_fast": 8
+          },
+          "erred": true,
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "s": 380
+        },
+        {
+          "id": "hold",
+          "stage": "hold_horses",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "He shies! Stand in the ring, calm him.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stand in the ring. Calm the horses!",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "He shies! Stand in the ring, calm him.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "He shies! Stand in the ring, calm him.",
+            "He pulls loose! Be quicker."
+          ],
+          "erred": true,
+          "s": 44
+        },
+        {
+          "id": "stay_close",
+          "stage": "into_the_brawl",
+          "first": {
+            "says": "Stay by Karna's chariot. Dodge the crowd!",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Stay by Karna's chariot. Dodge the crowd!",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "hp": 100,
+          "s": 51
+        },
+        {
+          "id": "drive_off_footmen",
+          "stage": "the_wheel_men",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Drive them off (2)",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Block Kick Roll Drive Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "wheel_men_fast": 50
+          },
+          "erred": true,
+          "s": 10
+        }
+      ],
+      "fails": [
+        {
+          "stage": "hold_horses",
+          "goal": "drive",
+          "text": "Mission failedThe horses bolted into the crowd.TipStand still until it is over.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "drive_to_field",
+            "goal": "drive",
+            "says": "Drive Karna to the contest field. · 617 m",
+            "timers": [],
+            "clocks": [
+              [
+                "drive_fast",
+                119
+              ]
+            ],
+            "m": 600,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "hold_horses",
+          "goal": "drive",
+          "text": "Mission failedThe horses bolted into the crowd.TipStand still until it is over.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "drive_to_field",
+            "goal": "drive",
+            "says": "Drive Karna to the contest field. · 617 m",
+            "timers": [],
+            "clocks": [
+              [
+                "drive_fast",
+                119
+              ]
+            ],
+            "m": 600,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [
+        {
+          "says": "",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Check the pinsWin 2✗That one sits tight."
+        },
+        {
+          "says": "",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Check the pinsWin 2✓Worn through. Change it."
+        }
+      ],
+      "seen": {
+        "morning/watch_morning": {
+          "shown": 0
+        },
+        "yoke/check_pins": {
+          "shown": 0
+        },
+        "drive_to_field/drive": {
+          "shown": 1194
+        },
+        "hold_horses/hold": {
+          "shown": 44.5
+        },
+        "the_bow/watch_bow": {
+          "shown": 0
+        },
+        "into_the_brawl/stay_close": {
+          "shown": 61.3
+        },
+        "the_wheel_men/drive_off_footmen": {
+          "shown": 9.5
+        },
+        "the_wheel_men/keep_horses": {
+          "shown": 0
+        }
+      },
+      "small": [
+        "pick"
+      ],
+      "mistakes": [
+        {
+          "kind": "away",
+          "was": "drive_to_field/drive",
+          "now": "drive_to_field/drive",
+          "mission": true,
+          "says": "Drive Karna to the contest field · 648 m",
+          "m": [
+            600,
+            634
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "leave",
+          "was": "drive_to_field/drive",
+          "now": "drive_to_field/drive",
+          "mission": true,
+          "says": "Drive Karna to the contest field. · 617 m",
+          "m": [
+            600,
+            600
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "stand",
+          "was": "the_wheel_men/drive_off_footmen",
+          "now": "the_wheel_men/drive_off_footmen",
+          "mission": true,
+          "says": "Drive them off (2)",
+          "m": [
+            null,
+            null
+          ],
+          "hint": "Gold sign: he strikes. Block as it fills.",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 91
+        }
+      ],
+      "stuck": {
+        "stage": "the_wheel_men",
+        "goal": "drive_off_footmen",
+        "says": "Drive them off (2)",
+        "why": "time"
+      },
+      "s": 1550
+    }
+  },
+  "passed": false,
+  "seconds": 489
+}

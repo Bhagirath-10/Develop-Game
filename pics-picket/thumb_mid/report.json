@@ -1,0 +1,1285 @@
+{
+  "started": "2027-01-01T05:22:09.563Z",
+  "checks": [
+    {
+      "name": "picket: after \"away\" at sparks/beat_sparks the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "away",
+        "was": "sparks/beat_sparks",
+        "now": "sparks/beat_sparks",
+        "mission": true,
+        "says": "Sparks fall in the barley! Beat out each fire.",
+        "m": [
+          null,
+          null
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "picket: after \"leave\" at sparks/beat_sparks the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "leave",
+        "was": "sparks/beat_sparks",
+        "now": "sparks/beat_sparks",
+        "mission": true,
+        "says": "Sparks fall in the barley! Beat out each fire.",
+        "m": [
+          null,
+          null
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "picket: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 485,
+        "lost": 4,
+        "stuck": {
+          "why": "lost too often"
+        }
+      }
+    },
+    {
+      "name": "picket: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/picket_01_picket_watch_muster_0.png",
+      "note": "Take your post on the picket line.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_02_picket_talk.png",
+      "note": "Vishvaka: Wind from the west, and the fire with it.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_03_picket_talk.png",
+      "note": "Vishvaka: Cut the brush back to bare earth. Wet blankets at every post.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_04_picket_talk.png",
+      "note": "Vishvaka: beat it out before it becomes a fire.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_05_picket_cut_brush_0.png",
+      "note": "Cut the bushes to stop the fire (5). · 28 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_06_picket_look_53s.png",
+      "note": "{\"cam\":[-0.28,5.86,4.2,1.19,2.71,-3.89],\"blocked\":\"\",\"km\":[5.62,8.2968],\"y\":5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":28,\"to\":[5.608,8.271],\"by\":\"5.62/8.2968 5.6084/8.2709\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_07_picket_cut_brush_4s.png",
+      "note": "Cut the bushes to stop the fire (5). · 28 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_08_trail_sees_5.png",
+      "note": "{\"d\":2.2982081448447884,\"px\":52,\"x\":376,\"y\":204,\"bearing\":-0.4194163410015344,\"camYaw\":5.8637689661777}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_09_picket_look_82s.png",
+      "note": "{\"cam\":[-0.28,5.86,4.2,1.31,2.71,-4.08],\"blocked\":\"\",\"km\":[5.6082,8.2708],\"y\":4.9,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":31,\"to\":[5.591,8.245],\"by\":\"5.6082/8.2708 5.5978/8.2549 5.591/8.2445\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_10_trail_sees_4.png",
+      "note": "{\"d\":6.648932006737561,\"px\":34,\"x\":418,\"y\":161,\"bearing\":-0.578213960077366,\"camYaw\":5.8637689661777}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_11_picket_look_103s.png",
+      "note": "{\"cam\":[-0.28,5.86,4.2,1.32,2.79,-4.29],\"blocked\":\"\",\"km\":[5.5898,8.2407],\"y\":5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":28,\"to\":[5.584,8.213],\"by\":\"5.5898/8.2407 5.5842/8.2132\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_12_trail_sees_3.png",
+      "note": "{\"d\":4.259771671350885,\"px\":46,\"x\":94,\"y\":228,\"bearing\":0.9181686740745029,\"camYaw\":5.8637689661777}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_13_picket_look_132s.png",
+      "note": "{\"cam\":[-0.28,5.86,4.2,1,2.71,-4.03],\"blocked\":\"\",\"km\":[5.5826,8.2144],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_14_trail_sees_2.png",
+      "note": "{\"d\":8.258766442592872,\"px\":29,\"x\":440,\"y\":153,\"bearing\":-0.6556170983413425,\"camYaw\":5.8637689661777}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_15_picket_look_154s.png",
+      "note": "{\"cam\":[-0.28,5.86,4.2,1.64,2.76,-5.14],\"blocked\":\"\",\"km\":[5.5623,8.1824],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":26,\"to\":[5.554,8.158],\"by\":\"5.5623/8.1824 5.5545/8.158\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_16_trail_sees_1.png",
+      "note": "{\"d\":7.4218599034081265,\"px\":31,\"x\":362,\"y\":159,\"bearing\":-0.3090069209698548,\"camYaw\":5.8637689661777}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_17_picket_beat_sparks_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_18_picket_look_177s.png",
+      "note": "{\"cam\":[-0.28,8.99,4.2,-1.24,2.71,3.87],\"blocked\":\"\",\"km\":[5.5547,8.1587],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_19_picket_beat_sparks_4s.png",
+      "note": "Sparks fall in the barley! Beat out each fire.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_20_picket_away.png",
+      "note": "{\"kind\":\"away\",\"was\":\"sparks/beat_sparks\",\"now\":\"sparks/beat_sparks\",\"mission\":true,\"says\":\"Sparks fall in the barley! Beat out each fire.\",\"m\":[null,null],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_21_picket_lost_0.png",
+      "note": "Mission failedThe barley caught fire.TipStay by them. Stop the nearest foe first.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_22_picket_beat_sparks_0.png",
+      "note": "Sparks fall in the barley! Beat out each fire.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_23_picket_look_235s.png",
+      "note": "{\"cam\":[-0.28,2.71,4.2,-1.24,2.71,3.87],\"blocked\":\"\",\"km\":[5.5547,8.1587],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_24_picket_beat_sparks_4s.png",
+      "note": "Sparks fall in the barley! Beat out each fire.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_25_picket_look_255s.png",
+      "note": "{\"cam\":[-0.28,2.71,4.2,-1.24,2.71,3.87],\"blocked\":\"\",\"km\":[5.5547,8.1587],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_26_picket_look_276s.png",
+      "note": "{\"cam\":[-0.28,2.71,4.2,-1.24,2.71,3.87],\"blocked\":\"\",\"km\":[5.5547,8.1587],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_27_picket_lost_1.png",
+      "note": "Mission failedThe barley caught fire.TipStay by them. Stop the nearest foe first.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_28_picket_beat_sparks_0.png",
+      "note": "Sparks fall in the barley! Beat out each fire.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_29_picket_look_304s.png",
+      "note": "{\"cam\":[-0.28,2.71,4.2,-1.24,2.71,3.87],\"blocked\":\"\",\"km\":[5.5547,8.1587],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_30_picket_beat_sparks_4s.png",
+      "note": "Sparks fall in the barley! Beat out each fire.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_31_picket_title.png",
+      "note": "the title: Continue",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_32_picket_leave.png",
+      "note": "{\"kind\":\"leave\",\"was\":\"sparks/beat_sparks\",\"now\":\"sparks/beat_sparks\",\"mission\":true,\"says\":\"Sparks fall in the barley! Beat out each fire.\",\"m\":[null,null],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_33_picket_look_332s.png",
+      "note": "{\"cam\":[-0.28,2.71,4.2,-1.24,2.71,3.87],\"blocked\":\"\",\"km\":[5.5547,8.1587],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_34_picket_look_352s.png",
+      "note": "{\"cam\":[-0.28,2.71,4.2,-1.24,2.71,3.87],\"blocked\":\"\",\"km\":[5.5547,8.1587],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_35_picket_look_372s.png",
+      "note": "{\"cam\":[-0.28,2.71,4.2,-1.24,2.71,3.87],\"blocked\":\"\",\"km\":[5.5547,8.1587],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_36_picket_lost_2.png",
+      "note": "Mission failedThe barley caught fire.TipStay by them. Stop the nearest foe first.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_37_picket_beat_sparks_0.png",
+      "note": "Sparks fall in the barley! Beat out each fire.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_38_picket_look_406s.png",
+      "note": "{\"cam\":[-0.28,2.71,4.2,-1.24,2.71,3.87],\"blocked\":\"\",\"km\":[5.5547,8.1587],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_39_picket_beat_sparks_4s.png",
+      "note": "Sparks fall in the barley! Beat out each fire.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_40_picket_look_426s.png",
+      "note": "{\"cam\":[-0.28,2.71,4.2,-1.24,2.71,3.87],\"blocked\":\"\",\"km\":[5.5547,8.1587],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_41_picket_look_446s.png",
+      "note": "{\"cam\":[-0.28,2.71,4.2,-1.24,2.71,3.87],\"blocked\":\"\",\"km\":[5.5547,8.1587],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_42_picket_look_466s.png",
+      "note": "{\"cam\":[-0.28,2.71,4.2,-1.24,2.71,3.87],\"blocked\":\"\",\"km\":[5.5547,8.1587],\"y\":5.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/picket_43_picket_lost_3.png",
+      "note": "Mission failedThe barley caught fire.TipStay by them. Stop the nearest foe first.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "picket_01_picket_watch_muster_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "picket_02_picket_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "picket_03_picket_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "picket_04_picket_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "picket_05_picket_cut_brush_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "picket_06_picket_look_53s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "picket_07_picket_cut_brush_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "picket_08_trail_sees_5.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "picket_09_picket_look_82s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "picket_10_trail_sees_4.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "picket_11_picket_look_103s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "picket_12_trail_sees_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "picket_13_picket_look_132s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "picket_14_trail_sees_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "picket_15_picket_look_154s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "picket_16_trail_sees_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "picket_17_picket_beat_sparks_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "picket_18_picket_look_177s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "picket_19_picket_beat_sparks_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "picket_20_picket_away.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "picket_21_picket_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "picket_22_picket_beat_sparks_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "picket_23_picket_look_235s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "picket_24_picket_beat_sparks_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "picket_25_picket_look_255s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "picket_26_picket_look_276s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "picket_27_picket_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "picket_28_picket_beat_sparks_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "picket_29_picket_look_304s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "picket_30_picket_beat_sparks_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "picket_31_picket_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "picket_32_picket_leave.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "picket_33_picket_look_332s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "picket_34_picket_look_352s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "picket_35_picket_look_372s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "picket_36_picket_lost_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "picket_37_picket_beat_sparks_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "picket_38_picket_look_406s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "picket_39_picket_beat_sparks_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "picket_40_picket_look_426s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "picket_41_picket_look_446s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "picket_42_picket_look_466s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "picket_43_picket_lost_3.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    }
+  ],
+  "plays": {
+    "picket": {
+      "goals": [
+        {
+          "id": "watch_muster",
+          "stage": "muster",
+          "first": {
+            "says": "Take your post on the picket line.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "cut_brush",
+          "stage": "firebreak",
+          "first": {
+            "says": "Cut the bushes to stop the fire (5). · 28 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Cut the bushes to stop the fire (5). · 28 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "brush_fast": 4
+          },
+          "erred": true,
+          "pieces": 1,
+          "seen": [
+            {
+              "left": 5,
+              "d": 2,
+              "px": 52
+            },
+            {
+              "left": 4,
+              "d": 7,
+              "px": 34
+            },
+            {
+              "left": 3,
+              "d": 4,
+              "px": 46
+            },
+            {
+              "left": 2,
+              "d": 8,
+              "px": 29
+            },
+            {
+              "left": 1,
+              "d": 7,
+              "px": 31
+            }
+          ],
+          "at": 1,
+          "said": [
+            "1 / 5",
+            "4 / 5"
+          ],
+          "lost": 0,
+          "s": 128
+        },
+        {
+          "id": "beat_sparks",
+          "stage": "sparks",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Sparks! Beat out each fire: stand in its ring.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 100,
+          "four": {
+            "says": "Sparks fall in the barley! Beat out each fire.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 10
+        },
+        {
+          "id": "beat_sparks",
+          "stage": "sparks",
+          "first": {
+            "says": "Sparks fall in the barley! Beat out each fire.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Sparks! Beat out each fire: stand in its ring.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Sparks fall in the barley! Beat out each fire.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "hp": 100,
+          "said": [
+            "That patch is burnt!"
+          ],
+          "s": 49
+        },
+        {
+          "id": "beat_sparks",
+          "stage": "sparks",
+          "first": {
+            "says": "Sparks fall in the barley! Beat out each fire.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Sparks! Beat out each fire: stand in its ring.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Sparks fall in the barley! Beat out each fire.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "hp": 100,
+          "said": [
+            "That patch is burnt!"
+          ],
+          "s": 97
+        },
+        {
+          "id": "beat_sparks",
+          "stage": "sparks",
+          "first": {
+            "says": "Sparks fall in the barley! Beat out each fire.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Sparks! Beat out each fire: stand in its ring.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "hp": 100,
+          "four": {
+            "says": "Sparks fall in the barley! Beat out each fire.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "said": [
+            "That patch is burnt!"
+          ],
+          "s": 64
+        }
+      ],
+      "fails": [
+        {
+          "stage": "sparks",
+          "goal": "beat_sparks",
+          "text": "Mission failedThe barley caught fire.TipStay by them. Stop the nearest foe first.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "sparks",
+            "goal": "beat_sparks",
+            "says": "Sparks fall in the barley! Beat out each fire.",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "sparks",
+          "goal": "beat_sparks",
+          "text": "Mission failedThe barley caught fire.TipStay by them. Stop the nearest foe first.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "sparks",
+            "goal": "beat_sparks",
+            "says": "Sparks fall in the barley! Beat out each fire.",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "sparks",
+          "goal": "beat_sparks",
+          "text": "Mission failedThe barley caught fire.TipStay by them. Stop the nearest foe first.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "sparks",
+            "goal": "beat_sparks",
+            "says": "Sparks fall in the barley! Beat out each fire.",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "sparks",
+          "goal": "beat_sparks",
+          "text": "Mission failedThe barley caught fire.TipStay by them. Stop the nearest foe first.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "sparks",
+            "goal": "beat_sparks",
+            "says": "Sparks fall in the barley! Beat out each fire.",
+            "timers": [],
+            "clocks": [],
+            "m": null,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "muster/watch_muster": {
+          "shown": 1.4
+        },
+        "firebreak/cut_brush": {
+          "shown": 138.9
+        },
+        "sparks/beat_sparks": {
+          "shown": 292.7
+        }
+      },
+      "mistakes": [
+        {
+          "kind": "away",
+          "was": "sparks/beat_sparks",
+          "now": "sparks/beat_sparks",
+          "mission": true,
+          "says": "Sparks fall in the barley! Beat out each fire.",
+          "m": [
+            null,
+            null
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "leave",
+          "was": "sparks/beat_sparks",
+          "now": "sparks/beat_sparks",
+          "mission": true,
+          "says": "Sparks fall in the barley! Beat out each fire.",
+          "m": [
+            null,
+            null
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        }
+      ],
+      "stuck": {
+        "why": "lost too often"
+      },
+      "s": 485
+    }
+  },
+  "passed": false,
+  "seconds": 175
+}

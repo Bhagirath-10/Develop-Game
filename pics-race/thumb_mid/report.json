@@ -1,0 +1,2418 @@
+{
+  "started": "2027-01-01T04:28:13.495Z",
+  "checks": [
+    {
+      "name": "race: after \"away\" at the_race/win the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "away",
+        "was": "the_race/win",
+        "now": "the_race/win",
+        "mission": true,
+        "says": "Win the race: two laps · 411 m",
+        "m": [
+          300,
+          411
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "race: after \"leave\" at the_race/win the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "leave",
+        "was": "the_race/win",
+        "now": "the_race/win",
+        "mission": true,
+        "says": "Win the race: two laps · 300 m",
+        "m": [
+          299,
+          300
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "race: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 1506,
+        "lost": 2,
+        "stuck": {
+          "stage": "the_race",
+          "goal": "win",
+          "says": "Win the race: two laps · 126 m",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "race: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/race_01_race_hear_message_0.png",
+      "note": "A runner has a message from Karna.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_02_race_look_1s.png",
+      "note": "{\"cam\":[-0.28,3.14,4.2,0.5,2.73,4.04],\"blocked\":\"\",\"km\":[4.94,6.79],\"y\":6.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_03_race_hear_message_4s.png",
+      "note": "A runner has a message from Karna.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: look at their moat, and tell Duryodhana what you saw, true and plain."
+        ],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_04_race_look_26s.png",
+      "note": "{\"cam\":[-0.28,3.14,4.2,0.5,2.73,4.04],\"blocked\":\"\",\"km\":[4.94,6.79],\"y\":6.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_05_race_talk.png",
+      "note": "Arena master: People of Indraprastha! For the wedding of Arjuna and the Vrishni princess,",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_06_race_talk.png",
+      "note": "Arena master: Two laps, and the turning post at the north tower!",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_07_race_talk.png",
+      "note": "Ashu: Gandhara's horses ate better this winter than your whole family.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Then they will be slow and heavy, Ashu. Thank you for telling me."
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_08_race_talk.png",
+      "note": "Balarama: Ha! I like the one from Anga. Vegavat, a cup for whoever wins,",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Ha! I like the one from Anga. Vegavat, a cup for whoever wins,"
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_09_race_talk.png",
+      "note": "Nakula: Look at his near horse, the bay. Sound legs, good breath.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Drive that one on the inside, suta, and he will not fail you."
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_10_race_talk.png",
+      "note": "Bhanu: A prince who knows horses. Thank you, lord.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_11_race_talk.png",
+      "note": "Arena master: Check your pins; Indraprastha's roads are new and its stones are sharp.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_12_race_game.png",
+      "note": "Find the loose pinWin 2✗That one sits tight.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_13_game_pick.png",
+      "note": "Find the loose pinWin 2✗That one sits tight.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_14_race_win_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 23
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_15_race_look_129s.png",
+      "note": "{\"cam\":[-0.28,-0.9,4.2,4.45,4.16,-4.13],\"blocked\":\"\",\"km\":[4.94,6.79],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,43,\"out\"],[0,42,\"out\"],[0,40,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":300,\"to\":[4.94,7.09],\"by\":\"4.94/6.79 4.94/6.8432 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_16_race_win_4s.png",
+      "note": "Win the race: two laps · 300 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_17_race_away.png",
+      "note": "{\"kind\":\"away\",\"was\":\"the_race/win\",\"now\":\"the_race/win\",\"mission\":true,\"says\":\"Win the race: two laps · 411 m\",\"m\":[300,411],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_18_race_look_239s.png",
+      "note": "{\"cam\":[-0.28,0,4.2,-0.48,4.15,-6.41],\"blocked\":\"\",\"km\":[4.9393,6.6582],\"y\":6.8,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,309,\"out\"],[0,279,\"out\"],[0,252,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":432,\"to\":[4.94,7.09],\"by\":\"4.9393/6.6582 4.9394/6.7368 4.9396/6.8432 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_19_drive_win.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_20_race_look_261s.png",
+      "note": "{\"cam\":[-0.28,3.72,4.2,4.51,4.3,5.65],\"blocked\":\"\",\"km\":[4.9479,6.6372],\"y\":6.8,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,429,\"seen\"],[0,442,\"seen\"],[0,409,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":460,\"to\":[4.94,7.09],\"by\":\"4.9479/6.6372 4.942/6.6374 4.942/6.7368 4.942/6.8432 4.942/7.0892 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_21_race_look_282s.png",
+      "note": "{\"cam\":[-0.28,3.1,4.2,0.2,4.25,7.24],\"blocked\":\"\",\"km\":[4.9303,6.7046],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,219,\"seen\"],[0,260,\"seen\"],[0,297,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":386,\"to\":[4.94,7.09],\"by\":\"4.9303/6.7046 4.9316/6.7368 4.9342/6.8432 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_22_race_look_303s.png",
+      "note": "{\"cam\":[-0.28,3.12,4.2,0.3,4.24,7.24],\"blocked\":\"\",\"km\":[4.9326,6.7789],\"y\":6.6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,15,\"seen\"],[0,54,\"seen\"],[0,96,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":311,\"to\":[4.94,7.09],\"by\":\"4.9326/6.7789 4.9342/6.8432 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_23_race_look_325s.png",
+      "note": "{\"cam\":[-0.28,3.12,4.2,0.35,4.29,7.24],\"blocked\":\"\",\"km\":[4.9345,6.8581],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,69,\"out\"],[0,69,\"out\"],[0,62,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":232,\"to\":[4.94,7.09],\"by\":\"4.9345/6.8581 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_24_race_look_345s.png",
+      "note": "{\"cam\":[-0.28,3.12,4.2,0.31,4.25,7.24],\"blocked\":\"\",\"km\":[4.9362,6.9305],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,141,\"out\"],[0,141,\"out\"],[0,134,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":159,\"to\":[4.94,7.09],\"by\":\"4.9362/6.9305 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_25_race_look_366s.png",
+      "note": "{\"cam\":[-0.28,3.12,4.2,0.34,4.3,7.24],\"blocked\":\"\",\"km\":[4.938,7.0047],\"y\":6.5,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,215,\"out\"],[0,215,\"out\"],[0,209,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":86,\"to\":[4.94,7.09],\"by\":\"4.938/7.0044 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_26_race_look_386s.png",
+      "note": "{\"cam\":[-0.28,3.12,4.2,0.33,4.26,7.24],\"blocked\":\"\",\"km\":[4.9397,7.0791],\"y\":6.5,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":1,\"his\":[[0,289,\"out\"],[0,289,\"out\"],[0,283,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":289,\"to\":[4.94,6.79],\"by\":\"4.9397/7.0788 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_27_race_look_407s.png",
+      "note": "{\"cam\":[-0.28,-0.03,4.2,-0.28,4.25,-7.24],\"blocked\":\"\",\"km\":[4.949,7.0621],\"y\":6.3,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":1,\"his\":[[0,272,\"seen\"],[0,272,\"seen\"],[0,266,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":273,\"to\":[4.94,6.79],\"by\":\"4.949/7.0624 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_28_race_look_428s.png",
+      "note": "{\"cam\":[-0.28,-0.03,4.2,-0.27,4.3,-7.24],\"blocked\":\"\",\"km\":[4.9465,6.9868],\"y\":6.4,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":1,\"his\":[[0,197,\"seen\"],[0,197,\"seen\"],[0,190,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":197,\"to\":[4.94,6.79],\"by\":\"4.9465/6.9871 4.942/6.8503 4.9418/6.8432 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_29_race_look_448s.png",
+      "note": "{\"cam\":[-0.28,-0.03,4.2,-0.24,4.3,-7.24],\"blocked\":\"\",\"km\":[4.944,6.912],\"y\":6.5,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":1,\"his\":[[0,122,\"seen\"],[0,122,\"seen\"],[0,116,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":122,\"to\":[4.94,6.79],\"by\":\"4.9441/6.9122 4.942/6.8503 4.9418/6.8432 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_30_race_look_469s.png",
+      "note": "{\"cam\":[-0.28,-0.03,4.2,-0.27,4.25,-7.24],\"blocked\":\"\",\"km\":[4.9415,6.8367],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":1,\"his\":[[0,47,\"seen\"],[0,47,\"seen\"],[0,40,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":47,\"to\":[4.94,6.79],\"by\":\"4.9416/6.8369 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_31_race_look_492s.png",
+      "note": "{\"cam\":[-0.28,-3.39,4.2,-1.26,4.25,7.14],\"blocked\":\"\",\"km\":[4.937,6.8298],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":2,\"his\":[[0,40,\"out\"],[0,41,\"out\"],[0,34,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":261,\"to\":[4.94,7.09],\"by\":\"4.937/6.8298 4.9403/6.8432 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_32_race_look_513s.png",
+      "note": "{\"cam\":[-0.28,-3.13,4.2,0.58,4.3,7.22],\"blocked\":\"\",\"km\":[4.9417,6.9042],\"y\":6.6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":2,\"his\":[[0,114,\"out\"],[0,114,\"out\"],[0,108,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":186,\"to\":[4.94,7.09],\"by\":\"4.9417/6.9039 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_33_race_look_533s.png",
+      "note": "{\"cam\":[-0.28,-3.13,4.2,0.54,4.27,7.22],\"blocked\":\"\",\"km\":[4.941,6.9766],\"y\":6.5,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":2,\"his\":[[0,187,\"out\"],[0,187,\"out\"],[0,180,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":114,\"to\":[4.94,7.09],\"by\":\"4.941/6.9764 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_34_race_look_555s.png",
+      "note": "{\"cam\":[-0.28,-3.13,4.2,0.58,4.24,7.22],\"blocked\":\"\",\"km\":[4.9403,7.0539],\"y\":6.5,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":2,\"his\":[[0,264,\"out\"],[0,264,\"out\"],[0,257,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":36,\"to\":[4.94,7.09],\"by\":\"4.9403/7.0537 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_35_race_look_576s.png",
+      "note": "{\"cam\":[-0.28,0.04,4.2,-0.78,4.25,-7.2],\"blocked\":\"\",\"km\":[4.9307,7.0462],\"y\":6.5,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":3,\"his\":[[0,256,\"seen\"],[0,257,\"seen\"],[0,250,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":257,\"to\":[4.94,6.79],\"by\":\"4.9307/7.0464 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_36_race_look_597s.png",
+      "note": "{\"cam\":[-0.28,0.04,4.2,-0.75,4.29,-7.21],\"blocked\":\"\",\"km\":[4.9334,6.972],\"y\":6.6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":3,\"his\":[[0,182,\"seen\"],[0,182,\"seen\"],[0,176,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":182,\"to\":[4.94,6.79],\"by\":\"4.9334/6.972 4.9381/6.8432 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_37_race_look_617s.png",
+      "note": "{\"cam\":[-0.28,0.04,4.2,-0.75,4.24,-7.21],\"blocked\":\"\",\"km\":[4.9361,6.8979],\"y\":6.6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":3,\"his\":[[0,108,\"seen\"],[0,108,\"seen\"],[0,102,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":108,\"to\":[4.94,6.79],\"by\":\"4.9361/6.8982 4.9381/6.8432 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_38_race_look_640s.png",
+      "note": "{\"cam\":[-0.28,0.04,4.2,-0.75,4.24,-7.21],\"blocked\":\"\",\"km\":[4.939,6.8174],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":3,\"his\":[[0,28,\"seen\"],[0,28,\"seen\"],[0,21,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":28,\"to\":[4.94,6.79],\"by\":\"4.939/6.8176 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_39_race_lost_0.png",
+      "note": "Mission failedAshu crossed the line first.TipStay close.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_40_race_win_0.png",
+      "note": "Win the race: two laps · 299 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_41_race_look_680s.png",
+      "note": "{\"cam\":[-0.28,-0.9,4.2,4.45,4.16,-4.13],\"blocked\":\"\",\"km\":[4.9392,6.791],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,170,\"out\"],[0,164,\"out\"],[0,158,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":299,\"to\":[4.94,7.09],\"by\":\"4.9392/6.791 4.9393/6.8432 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_42_race_win_4s.png",
+      "note": "Win the race: two laps · 299 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_43_drive_win.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_44_race_look_712s.png",
+      "note": "{\"cam\":[-0.28,-1.93,4.2,6.15,4.16,1.82],\"blocked\":\"\",\"km\":[4.9353,6.7909],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,213,\"out\"],[0,228,\"out\"],[0,241,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":299,\"to\":[4.94,7.09],\"by\":\"4.9353/6.7909 4.9393/6.8432 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_45_race_look_733s.png",
+      "note": "{\"cam\":[-0.28,-3.21,4.2,0.01,4.24,7.25],\"blocked\":\"\",\"km\":[4.9232,6.8417],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,26,\"seen\"],[0,43,\"seen\"],[0,59,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":249,\"to\":[4.94,7.09],\"by\":\"4.9232/6.8414 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_46_race_look_756s.png",
+      "note": "{\"cam\":[-0.28,-3.21,4.2,0,4.26,7.24],\"blocked\":\"\",\"km\":[4.9287,6.9209],\"y\":6.6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,53,\"out\"],[0,79,\"out\"],[0,103,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":169,\"to\":[4.94,7.09],\"by\":\"4.9287/6.9209 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_47_race_look_776s.png",
+      "note": "{\"cam\":[-0.28,-3.21,4.2,0.04,4.26,7.25],\"blocked\":\"\",\"km\":[4.9337,6.9954],\"y\":6.5,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,12,\"seen\"],[0,20,\"out\"],[0,49,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":95,\"to\":[4.94,7.09],\"by\":\"4.9336/6.9951 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_48_race_look_797s.png",
+      "note": "{\"cam\":[-0.28,-3.21,4.2,-0.01,4.27,7.24],\"blocked\":\"\",\"km\":[4.9387,7.0699],\"y\":6.6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,35,\"out\"],[0,6,\"seen\"],[0,6,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":20,\"to\":[4.94,7.09],\"by\":\"4.9387/7.0699 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_49_race_look_820s.png",
+      "note": "{\"cam\":[-0.28,0.04,4.2,-0.77,4.3,-7.21],\"blocked\":\"\",\"km\":[4.9307,7.0554],\"y\":6.5,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":1,\"his\":[[0,172,\"seen\"],[0,131,\"seen\"],[0,92,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":266,\"to\":[4.94,6.79],\"by\":\"4.9307/7.0554 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_50_race_look_842s.png",
+      "note": "{\"cam\":[-0.28,0.04,4.2,-0.75,4.28,-7.21],\"blocked\":\"\",\"km\":[4.9335,6.976],\"y\":6.6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":1,\"his\":[[0,186,\"seen\"],[0,186,\"seen\"],[0,148,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":186,\"to\":[4.94,6.79],\"by\":\"4.9335/6.9763 4.9381/6.8432 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_51_race_look_862s.png",
+      "note": "{\"cam\":[-0.28,0.04,4.2,-0.75,4.24,-7.21],\"blocked\":\"\",\"km\":[4.9361,6.9017],\"y\":6.6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":1,\"his\":[[0,112,\"seen\"],[0,112,\"seen\"],[0,106,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":112,\"to\":[4.94,6.79],\"by\":\"4.9361/6.9019 4.9381/6.8432 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_52_race_look_884s.png",
+      "note": "{\"cam\":[-0.28,0.04,4.2,-0.75,4.27,-7.21],\"blocked\":\"\",\"km\":[4.9388,6.8232],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":1,\"his\":[[0,33,\"seen\"],[0,34,\"seen\"],[0,27,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":33,\"to\":[4.94,6.79],\"by\":\"4.9388/6.8232 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_53_race_look_906s.png",
+      "note": "{\"cam\":[-0.28,3.37,4.2,2.14,4.29,6.92],\"blocked\":\"\",\"km\":[4.9421,6.8325],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":2,\"his\":[[0,43,\"out\"],[0,43,\"out\"],[0,36,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":258,\"to\":[4.94,7.09],\"by\":\"4.9421/6.8325 4.9396/6.8432 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_54_race_look_928s.png",
+      "note": "{\"cam\":[-0.28,3.13,4.2,0.46,4.28,7.23],\"blocked\":\"\",\"km\":[4.9384,6.9107],\"y\":6.6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":2,\"his\":[[0,121,\"out\"],[0,121,\"out\"],[0,115,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":179,\"to\":[4.94,7.09],\"by\":\"4.9384/6.9107 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_55_race_look_948s.png",
+      "note": "{\"cam\":[-0.28,3.13,4.2,0.45,4.24,7.23],\"blocked\":\"\",\"km\":[4.9391,6.9846],\"y\":6.5,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":2,\"his\":[[0,195,\"out\"],[0,195,\"out\"],[0,188,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":105,\"to\":[4.94,7.09],\"by\":\"4.9391/6.9846 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_56_race_look_970s.png",
+      "note": "{\"cam\":[-0.28,3.13,4.2,0.42,4.26,7.23],\"blocked\":\"\",\"km\":[4.9398,7.0638],\"y\":6.5,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":2,\"his\":[[0,274,\"out\"],[0,274,\"out\"],[0,268,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":26,\"to\":[4.94,7.09],\"by\":\"4.9398/7.0638 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_57_race_look_992s.png",
+      "note": "{\"cam\":[-0.28,-0.03,4.2,-0.27,4.27,-7.24],\"blocked\":\"\",\"km\":[4.9489,7.0454],\"y\":6.3,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":3,\"his\":[[0,256,\"seen\"],[0,255,\"seen\"],[0,249,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":256,\"to\":[4.94,6.79],\"by\":\"4.9489/7.0457 4.942/6.8453 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_58_race_look_1014s.png",
+      "note": "{\"cam\":[-0.28,-0.03,4.2,-0.24,4.26,-7.24],\"blocked\":\"\",\"km\":[4.9461,6.9653],\"y\":6.4,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":3,\"his\":[[0,175,\"seen\"],[0,175,\"seen\"],[0,169,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":176,\"to\":[4.94,6.79],\"by\":\"4.9461/6.9656 4.942/6.8474 4.9419/6.8432 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_59_race_look_1035s.png",
+      "note": "{\"cam\":[-0.28,-0.03,4.2,-0.24,4.28,-7.24],\"blocked\":\"\",\"km\":[4.9435,6.8905],\"y\":6.6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":3,\"his\":[[0,101,\"seen\"],[0,101,\"seen\"],[0,93,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":101,\"to\":[4.94,6.79],\"by\":\"4.9435/6.8907 4.942/6.8474 4.9419/6.8432 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_60_race_look_1057s.png",
+      "note": "{\"cam\":[-0.28,-0.03,4.2,-0.23,4.28,-7.24],\"blocked\":\"\",\"km\":[4.9408,6.8118],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":3,\"his\":[[0,22,\"seen\"],[0,22,\"seen\"],[0,15,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":22,\"to\":[4.94,6.79],\"by\":\"4.9408/6.8121 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_61_race_lost_1.png",
+      "note": "Mission failedAshu crossed the line first.TipStay close.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_62_race_win_0.png",
+      "note": "Win the race: two laps · 299 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_63_race_look_1096s.png",
+      "note": "{\"cam\":[-0.28,-0.9,4.2,4.45,4.16,-4.13],\"blocked\":\"\",\"km\":[4.9392,6.791],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,172,\"out\"],[0,165,\"out\"],[0,159,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":299,\"to\":[4.94,7.09],\"by\":\"4.9392/6.791 4.9393/6.8432 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_64_race_win_4s.png",
+      "note": "Win the race: two laps · 299 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_65_race_title.png",
+      "note": "the title: Continue",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: ContinueLast time Chapter 6 · The Race of the New City · just now"
+        ],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_66_race_leave.png",
+      "note": "{\"kind\":\"leave\",\"was\":\"the_race/win\",\"now\":\"the_race/win\",\"mission\":true,\"says\":\"Win the race: two laps · 300 m\",\"m\":[299,300],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_67_race_look_1133s.png",
+      "note": "{\"cam\":[-0.28,-1.74,4.2,6.13,4.16,-0.69],\"blocked\":\"\",\"km\":[4.94,6.79],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,87,\"out\"],[0,84,\"out\"],[0,81,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":300,\"to\":[4.94,7.09],\"by\":\"4.94/6.79 4.9393/6.8432 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_68_drive_win.png",
+      "note": "[\"Focus\",\"Get off\",\"Faster\",\"Slower\",\"Weapon\",\"Bag\",\"2\",\"\"]",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_69_race_look_1188s.png",
+      "note": "{\"cam\":[-0.28,-3.02,4.2,1.26,4.15,6.31],\"blocked\":\"\",\"km\":[4.936,6.7992],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,134,\"seen\"],[0,151,\"seen\"],[0,167,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":291,\"to\":[4.94,7.09],\"by\":\"4.936/6.7992 4.9393/6.8432 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_70_race_look_1211s.png",
+      "note": "{\"cam\":[-0.28,-3.15,4.2,0.47,4.29,7.23],\"blocked\":\"\",\"km\":[4.9386,6.865],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,69,\"out\"],[0,59,\"out\"],[0,37,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":225,\"to\":[4.94,7.09],\"by\":\"4.9386/6.8648 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_71_race_look_1232s.png",
+      "note": "{\"cam\":[-0.28,-3.15,4.2,0.44,4.24,7.23],\"blocked\":\"\",\"km\":[4.9391,6.9401],\"y\":6.6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,6,\"out\"],[0,33,\"out\"],[0,59,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":150,\"to\":[4.94,7.09],\"by\":\"4.9391/6.9401 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_72_race_look_1253s.png",
+      "note": "{\"cam\":[-0.28,-3.15,4.2,0.44,4.28,7.23],\"blocked\":\"\",\"km\":[4.9396,7.0181],\"y\":6.5,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":0,\"his\":[[0,62,\"seen\"],[0,28,\"seen\"],[0,4,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":72,\"to\":[4.94,7.09],\"by\":\"4.9396/7.0179 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_73_race_look_1274s.png",
+      "note": "{\"cam\":[-0.28,-5.22,4.2,-6.47,4.32,-3.19],\"blocked\":\"\",\"km\":[4.9491,7.0834],\"y\":6.3,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":1,\"his\":[[0,122,\"out\"],[0,83,\"out\"],[0,47,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":294,\"to\":[4.94,6.79],\"by\":\"4.949/7.0836 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_74_race_look_1295s.png",
+      "note": "{\"cam\":[-0.28,-6.38,4.2,0.23,4.25,-7.24],\"blocked\":\"\",\"km\":[4.9605,7.0149],\"y\":6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":1,\"his\":[[0,194,\"seen\"],[0,149,\"seen\"],[0,109,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":226,\"to\":[4.94,6.79],\"by\":\"4.9605/7.0151 4.942/6.8296 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_75_race_look_1315s.png",
+      "note": "{\"cam\":[-0.28,-6.37,4.2,0.13,4.24,-7.25],\"blocked\":\"\",\"km\":[4.9536,6.943],\"y\":6.3,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":1,\"his\":[[0,153,\"seen\"],[0,153,\"seen\"],[0,147,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":154,\"to\":[4.94,6.79],\"by\":\"4.9536/6.943 4.9447/6.8432 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_76_race_look_1336s.png",
+      "note": "{\"cam\":[-0.28,-6.37,4.2,0.15,4.26,-7.24],\"blocked\":\"\",\"km\":[4.947,6.8684],\"y\":6.6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":1,\"his\":[[0,79,\"seen\"],[0,78,\"seen\"],[0,72,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":79,\"to\":[4.94,6.79],\"by\":\"4.947/6.8684 4.9447/6.8432 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_77_race_look_1357s.png",
+      "note": "{\"cam\":[-0.28,-7.76,4.2,7.14,4.26,-0.97],\"blocked\":\"\",\"km\":[4.9347,6.7973],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":2,\"his\":[[0,11,\"out\"],[0,12,\"out\"],[0,8,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":293,\"to\":[4.94,7.09],\"by\":\"4.9347/6.7973 4.9409/6.8432 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_78_race_look_1378s.png",
+      "note": "{\"cam\":[-0.28,-9.49,4.2,0.02,4.25,7.25],\"blocked\":\"\",\"km\":[4.9241,6.8527],\"y\":6.7,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":2,\"his\":[[0,65,\"out\"],[0,66,\"out\"],[0,59,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":238,\"to\":[4.94,7.09],\"by\":\"4.9241/6.8527 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_79_race_look_1399s.png",
+      "note": "{\"cam\":[-0.28,-9.49,4.2,0.03,4.28,7.25],\"blocked\":\"\",\"km\":[4.9291,6.9291],\"y\":6.6,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":2,\"his\":[[0,140,\"out\"],[0,140,\"out\"],[0,133,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":162,\"to\":[4.94,7.09],\"by\":\"4.9291/6.9288 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_80_race_look_1420s.png",
+      "note": "{\"cam\":[-0.28,-9.49,4.2,0.03,4.24,7.25],\"blocked\":\"\",\"km\":[4.9341,7.0026],\"y\":6.5,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":2,\"his\":[[0,213,\"out\"],[0,213,\"out\"],[0,206,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":88,\"to\":[4.94,7.09],\"by\":\"4.9341/7.0026 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_81_race_look_1440s.png",
+      "note": "{\"cam\":[-0.28,-9.49,4.2,0,4.24,7.25],\"blocked\":\"\",\"km\":[4.9391,7.0773],\"y\":6.5,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":2,\"his\":[[0,287,\"out\"],[0,287,\"out\"],[0,281,\"out\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":13,\"to\":[4.94,7.09],\"by\":\"4.9391/7.0773 4.94/7.09\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_82_race_look_1462s.png",
+      "note": "{\"cam\":[-0.28,-12.6,4.2,-0.23,4.24,-7.24],\"blocked\":\"\",\"km\":[4.9494,7.0571],\"y\":6.3,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":3,\"his\":[[0,267,\"seen\"],[0,267,\"seen\"],[0,261,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":267,\"to\":[4.94,6.79],\"by\":\"4.9494/7.0571 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_83_race_look_1483s.png",
+      "note": "{\"cam\":[-0.28,-12.6,4.2,-0.24,4.27,-7.24],\"blocked\":\"\",\"km\":[4.9467,6.981],\"y\":6.4,\"v\":0,\"rival\":{\"ran\":0,\"of\":1199,\"next\":3,\"his\":[[0,191,\"seen\"],[0,191,\"seen\"],[0,185,\"seen\"]],\"road\":\"4.940/7.090 4.940/6.790 4.940/7.090 4.940/6.790\"},\"near\":false,\"line\":{\"ok\":true,\"m\":191,\"to\":[4.94,6.79],\"by\":\"4.9467/6.9813 4.942/6.847 4.9419/6.8432 4.94/6.79\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/race_84_race_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "race_01_race_hear_message_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "race_02_race_look_1s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "race_03_race_hear_message_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: look at their moat, and tell Duryodhana what you saw, true and plain."
+      ],
+      "n": 18
+    },
+    {
+      "file": "race_04_race_look_26s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "race_05_race_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "race_06_race_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "race_07_race_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Then they will be slow and heavy, Ashu. Thank you for telling me."
+      ],
+      "n": 3
+    },
+    {
+      "file": "race_08_race_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Ha! I like the one from Anga. Vegavat, a cup for whoever wins,"
+      ],
+      "n": 3
+    },
+    {
+      "file": "race_09_race_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Drive that one on the inside, suta, and he will not fail you."
+      ],
+      "n": 3
+    },
+    {
+      "file": "race_10_race_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "race_11_race_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "race_12_race_game.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "race_13_game_pick.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "race_14_race_win_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 23
+    },
+    {
+      "file": "race_15_race_look_129s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_16_race_win_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_17_race_away.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_18_race_look_239s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_19_drive_win.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_20_race_look_261s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_21_race_look_282s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_22_race_look_303s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_23_race_look_325s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_24_race_look_345s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_25_race_look_366s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_26_race_look_386s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_27_race_look_407s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_28_race_look_428s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_29_race_look_448s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_30_race_look_469s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_31_race_look_492s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_32_race_look_513s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_33_race_look_533s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_34_race_look_555s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_35_race_look_576s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_36_race_look_597s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_37_race_look_617s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_38_race_look_640s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "race_39_race_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "race_40_race_win_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_41_race_look_680s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_42_race_win_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_43_drive_win.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_44_race_look_712s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_45_race_look_733s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_46_race_look_756s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_47_race_look_776s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_48_race_look_797s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_49_race_look_820s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_50_race_look_842s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_51_race_look_862s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_52_race_look_884s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "race_53_race_look_906s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_54_race_look_928s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_55_race_look_948s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_56_race_look_970s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_57_race_look_992s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_58_race_look_1014s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_59_race_look_1035s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_60_race_look_1057s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "race_61_race_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "race_62_race_win_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_63_race_look_1096s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_64_race_win_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_65_race_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: ContinueLast time Chapter 6 · The Race of the New City · just now"
+      ],
+      "n": 14
+    },
+    {
+      "file": "race_66_race_leave.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "race_67_race_look_1133s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_68_drive_win.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "race_69_race_look_1188s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_70_race_look_1211s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_71_race_look_1232s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "race_72_race_look_1253s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "race_73_race_look_1274s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_74_race_look_1295s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_75_race_look_1315s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_76_race_look_1336s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_77_race_look_1357s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_78_race_look_1378s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_79_race_look_1399s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_80_race_look_1420s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_81_race_look_1440s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_82_race_look_1462s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_83_race_look_1483s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "race_84_race_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    }
+  ],
+  "plays": {
+    "race": {
+      "goals": [
+        {
+          "id": "hear_message",
+          "stage": "the_message",
+          "first": {
+            "says": "A runner has a message from Karna.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Found: Indraprastha",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A runner has a message from Karna.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 26
+        },
+        {
+          "id": "win",
+          "stage": "the_race",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Go! 2 laps",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Win the race: two laps · 300 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "erred": true,
+          "drove": true,
+          "gaits": [
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "said": [
+            "4 / 4",
+            "Lap 2 / 2"
+          ],
+          "s": 517
+        },
+        {
+          "id": "win",
+          "stage": "the_race",
+          "first": {
+            "says": "Win the race: two laps · 299 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Go! 2 laps",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Win the race: two laps · 299 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "erred": true,
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "said": [
+            "2 / 4",
+            "3 / 4",
+            "4 / 4"
+          ],
+          "s": 401
+        },
+        {
+          "id": "win",
+          "stage": "the_race",
+          "first": {
+            "says": "Win the race: two laps · 299 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Go! 2 laps",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Win the race: two laps · 299 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "erred": true,
+          "drove": true,
+          "gaits": [
+            0,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "v": 3.6,
+          "stuck": 0,
+          "said": [
+            "1 / 4",
+            "The chariots touched!",
+            "3 / 4"
+          ],
+          "s": 426
+        }
+      ],
+      "fails": [
+        {
+          "stage": "the_race",
+          "goal": "win",
+          "text": "Mission failedAshu crossed the line first.TipStay close.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "the_race",
+            "goal": "win",
+            "says": "Win the race: two laps · 299 m",
+            "timers": [],
+            "clocks": [],
+            "m": 299,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "the_race",
+          "goal": "win",
+          "text": "Mission failedAshu crossed the line first.TipStay close.RetryFrom checkpointRestartFrom startSkipSkip this partQuit",
+          "again": {
+            "stage": "the_race",
+            "goal": "win",
+            "says": "Win the race: two laps · 299 m",
+            "timers": [],
+            "clocks": [],
+            "m": 299,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [
+        {
+          "says": "",
+          "hint": "",
+          "prompt": "",
+          "warn": "",
+          "toast": "",
+          "timers": [],
+          "buttons": "",
+          "game": "Find the loose pinWin 2✗That one sits tight."
+        }
+      ],
+      "seen": {
+        "the_message/hear_message": {
+          "shown": 25.8
+        },
+        "at_the_start/watch_start": {
+          "shown": 0
+        },
+        "inspect/check_wheels": {
+          "shown": 0
+        },
+        "the_race/win": {
+          "shown": 1362.6
+        },
+        "the_race/count_gates": {
+          "shown": 0,
+          "done": 377.9
+        },
+        "the_race/look_moat": {
+          "shown": 0,
+          "optional": true,
+          "done": 321.8
+        }
+      },
+      "small": [
+        "pick"
+      ],
+      "mistakes": [
+        {
+          "kind": "away",
+          "was": "the_race/win",
+          "now": "the_race/win",
+          "mission": true,
+          "says": "Win the race: two laps · 411 m",
+          "m": [
+            300,
+            411
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "leave",
+          "was": "the_race/win",
+          "now": "the_race/win",
+          "mission": true,
+          "says": "Win the race: two laps · 300 m",
+          "m": [
+            299,
+            300
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        }
+      ],
+      "stuck": {
+        "stage": "the_race",
+        "goal": "win",
+        "says": "Win the race: two laps · 126 m",
+        "why": "time"
+      },
+      "s": 1506
+    }
+  },
+  "passed": false,
+  "seconds": 395
+}

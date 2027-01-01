@@ -1,0 +1,2023 @@
+{
+  "started": "2027-01-01T05:09:49.607Z",
+  "checks": [
+    {
+      "name": "singer: after \"away\" at lute/pay_mender the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "away",
+        "was": "lute/pay_mender",
+        "now": "lute/pay_mender",
+        "mission": true,
+        "says": "Fetch Ruru's lute. · 263 m",
+        "m": [
+          148,
+          263
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "singer: after \"leave\" at lute/bring_lute the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "leave",
+        "was": "lute/bring_lute",
+        "now": "lute/pay_mender",
+        "mission": true,
+        "says": "Fetch Ruru's lute. · 171 m",
+        "m": [
+          144,
+          171
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "singer: after \"stand\" at lute/take_lute the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "stand",
+        "was": "lute/take_lute",
+        "now": "lute/take_lute",
+        "mission": true,
+        "says": "Take the lute.",
+        "m": [
+          3,
+          3
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "singer: after \"away\" at learn/learn_verses the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "away",
+        "was": "learn/learn_verses",
+        "now": "learn/learn_verses",
+        "mission": true,
+        "says": "Learn the verses of the Kuru line. · 281 m",
+        "m": [
+          205,
+          281
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "singer: won by the thumb",
+      "ok": false,
+      "detail": {
+        "s": 1525,
+        "lost": 1,
+        "stuck": {
+          "stage": "learn",
+          "goal": "learn_verses",
+          "says": "Learn the verses of the Kuru line. · 281 m",
+          "why": "time"
+        }
+      }
+    },
+    {
+      "name": "singer: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/singer_01_singer_watch_brief_0.png",
+      "note": "Hear your father.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_02_singer_talk.png",
+      "note": "Dyuman: You drive like the wind and you sing like a crow.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_03_singer_talk.png",
+      "note": "Bhanu: Father, the princes do not ask me to sing.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_04_singer_talk.png",
+      "note": "Dyuman: Old Ruru knows the whole line of the Kurus,",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: from Puru to the sons of Pandu. His lute is at the mender's."
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_05_singer_talk.png",
+      "note": "Dyuman: Take it to him,",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_06_singer_pay_mender_0.png",
+      "note": "Fetch Ruru's lute. · 170 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_07_singer_look_42s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.07,2.73,-0.06],\"blocked\":\"\",\"km\":[9.2503,9.2499],\"y\":5.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":258,\"to\":[9.081,9.268],\"by\":\"9.2503/9.2499 9.2391/9.2391 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2234/9.2953 9.2234/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_08_singer_look_66s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,2.93,2.08,0.59],\"blocked\":\"\",\"km\":[9.228,9.2474],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":224,\"to\":[9.081,9.268],\"by\":\"9.228/9.2474 9.2234/9.2484 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_09_singer_pay_mender_4s.png",
+      "note": "Fetch Ruru's lute. · 148 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_10_singer_away.png",
+      "note": "{\"kind\":\"away\",\"was\":\"lute/pay_mender\",\"now\":\"lute/pay_mender\",\"mission\":true,\"says\":\"Fetch Ruru's lute. · 263 m\",\"m\":[148,263],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_11_singer_look_104s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.07,2.73,-0.06],\"blocked\":\"\",\"km\":[9.3415,9.2308],\"y\":6.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":345,\"to\":[9.081,9.268],\"by\":\"9.3415/9.2308 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_12_singer_look_127s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.3,2.73,-0.05],\"blocked\":\"\",\"km\":[9.3116,9.2332],\"y\":6.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":315,\"to\":[9.081,9.268],\"by\":\"9.3116/9.2332 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_13_singer_look_155s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.3,2.73,-0.05],\"blocked\":\"\",\"km\":[9.2836,9.2351],\"y\":6.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":287,\"to\":[9.081,9.268],\"by\":\"9.2836/9.2351 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_14_singer_look_183s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.3,2.73,-0.04],\"blocked\":\"\",\"km\":[9.2555,9.2371],\"y\":5.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":259,\"to\":[9.081,9.268],\"by\":\"9.2555/9.2371 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_15_singer_look_213s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.09,2.73,0.17],\"blocked\":\"\",\"km\":[9.2285,9.2427],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":231,\"to\":[9.081,9.268],\"by\":\"9.2285/9.2427 9.2234/9.2422 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_16_singer_look_243s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.09,2.3,0.17],\"blocked\":\"\",\"km\":[9.2254,9.2732],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":195,\"to\":[9.081,9.268],\"by\":\"9.2254/9.2732 9.2234/9.2922 9.2234/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016 9.0953/9.2891\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_17_singer_look_276s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.3,2.73,-0.04],\"blocked\":\"\",\"km\":[9.2118,9.3],\"y\":5.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":157,\"to\":[9.081,9.268],\"by\":\"9.2118/9.3 9.2078/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016 9.0953/9.2891 9.0814/9.2683\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_18_singer_look_308s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,3.88,1.91,-0.18],\"blocked\":\"\",\"km\":[9.1825,9.2996],\"y\":4.9,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":129,\"to\":[9.081,9.268],\"by\":\"9.1825/9.2996 9.1797/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016 9.0953/9.2891 9.0814/9.2683\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_19_singer_look_341s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.3,2.73,-0.05],\"blocked\":\"\",\"km\":[9.1537,9.3041],\"y\":4.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":97,\"to\":[9.081,9.268],\"by\":\"9.1537/9.3041 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016 9.0953/9.2891 9.0814/9.2683\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_20_singer_look_378s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.3,2.74,-0.06],\"blocked\":\"\",\"km\":[9.1128,9.3047],\"y\":4.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":56,\"to\":[9.081,9.268],\"by\":\"9.1128/9.3047 9.0984/9.3047 9.0953/9.3016 9.0953/9.2891 9.0814/9.2683\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_21_singer_look_409s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.19,2.74,-0.25],\"blocked\":\"\",\"km\":[9.0923,9.2861],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":21,\"to\":[9.081,9.268],\"by\":\"9.0923/9.2861 9.0814/9.2683\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_22_singer_look_430s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.07,2.73,-0.06],\"blocked\":\"\",\"km\":[9.0858,9.2755],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":8,\"to\":[9.081,9.268],\"by\":\"9.0858/9.2755 9.0814/9.2683\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_23_singer_look_451s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.07,2.73,-0.06],\"blocked\":\"\",\"km\":[9.0858,9.2755],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":8,\"to\":[9.081,9.268],\"by\":\"9.0858/9.2755 9.0814/9.2683\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_24_singer_look_479s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.19,2.74,-0.25],\"blocked\":\"\",\"km\":[9.0837,9.272],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_25_singer_take_lute_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_26_singer_look_526s.png",
+      "note": "{\"cam\":[-0.28,4.6,4.2,4.07,2.73,-0.06],\"blocked\":\"\",\"km\":[9.0819,9.2691],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_27_singer_take_lute_4s.png",
+      "note": "Take the lute.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_28_trail_sees_1.png",
+      "note": "{\"d\":2.1009220506293174,\"px\":59,\"x\":409,\"y\":217,\"bearing\":-2.004885983878945,\"camYaw\":4.603665443081981}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_29_singer_bring_lute_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_30_singer_look_552s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.04,2.73,0.5],\"blocked\":\"\",\"km\":[9.2028,9.1766],\"y\":5.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":151,\"to\":[9.31,9.08],\"by\":\"9.2028/9.1766 9.2078/9.1766 9.2203/9.1766 9.2859/9.1172 9.2859/9.1141 9.3078/9.0828 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_31_singer_bring_lute_4s.png",
+      "note": "Bring it to old Ruru in the sutas' quarter. · 144 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_32_singer_title.png",
+      "note": "the title: Continue",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_33_singer_leave.png",
+      "note": "{\"kind\":\"leave\",\"was\":\"lute/bring_lute\",\"now\":\"lute/pay_mender\",\"mission\":true,\"says\":\"Fetch Ruru's lute. · 171 m\",\"m\":[144,171],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_34_singer_pay_mender_0.png",
+      "note": "Fetch Ruru's lute. · 171 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_35_singer_look_613s.png",
+      "note": "{\"cam\":[-0.28,5.14,4.2,3.46,2.73,-2.13],\"blocked\":\"\",\"km\":[9.2503,9.2499],\"y\":5.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":256,\"to\":[9.081,9.272],\"by\":\"9.2503/9.2499 9.2391/9.2391 9.2266/9.2391 9.2234/9.2422 9.2234/9.2922 9.2234/9.2953 9.2234/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_36_singer_pay_mender_4s.png",
+      "note": "Fetch Ruru's lute. · 171 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_37_singer_look_652s.png",
+      "note": "{\"cam\":[-0.28,5.14,4.2,1.62,1.99,-1.05],\"blocked\":\"\",\"km\":[9.2275,9.2486],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":219,\"to\":[9.081,9.272],\"by\":\"9.2275/9.2486 9.2234/9.2516 9.2234/9.2922 9.2203/9.2953 9.2203/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_38_singer_look_681s.png",
+      "note": "{\"cam\":[-0.28,5.14,4.2,1.2,2.02,-0.86],\"blocked\":\"\",\"km\":[9.2249,9.2777],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":188,\"to\":[9.081,9.272],\"by\":\"9.2249/9.2777 9.2234/9.2922 9.2234/9.2953 9.2234/9.2984 9.2203/9.3016 9.2172/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016 9.0953/9.2891\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_39_singer_look_715s.png",
+      "note": "{\"cam\":[-0.28,5.14,4.2,3.49,2.73,-2.13],\"blocked\":\"\",\"km\":[9.2066,9.3007],\"y\":5.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":150,\"to\":[9.081,9.272],\"by\":\"9.2066/9.3007 9.2047/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016 9.0953/9.2891 9.0807/9.2721\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_40_singer_look_748s.png",
+      "note": "{\"cam\":[-0.28,5.14,4.2,3.69,2.74,-2.11],\"blocked\":\"\",\"km\":[9.1778,9.3004],\"y\":4.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":122,\"to\":[9.081,9.272],\"by\":\"9.1778/9.3004 9.1766/9.3047 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016 9.0953/9.2891 9.0807/9.2721\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_41_singer_look_779s.png",
+      "note": "{\"cam\":[-0.28,5.14,4.2,3.69,2.73,-2.13],\"blocked\":\"\",\"km\":[9.1525,9.3043],\"y\":4.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":93,\"to\":[9.081,9.272],\"by\":\"9.1525/9.3043 9.1328/9.3047 9.1297/9.3047 9.1266/9.3047 9.1234/9.3047 9.1203/9.3047 9.0984/9.3047 9.0953/9.3016 9.0953/9.2891 9.0859/9.2766 9.0828/9.2734 9.0807/9.2721\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_42_singer_look_811s.png",
+      "note": "{\"cam\":[-0.28,5.14,4.2,3.69,2.72,-2.14],\"blocked\":\"\",\"km\":[9.119,9.3047],\"y\":4.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":60,\"to\":[9.081,9.272],\"by\":\"9.119/9.3047 9.0984/9.3047 9.0953/9.3016 9.0953/9.2891 9.0859/9.2766 9.0828/9.2734 9.0807/9.2721\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_43_singer_look_843s.png",
+      "note": "{\"cam\":[-0.28,5.14,4.2,3.48,2.73,-2.17],\"blocked\":\"\",\"km\":[9.0941,9.2893],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":22,\"to\":[9.081,9.272],\"by\":\"9.0941/9.2893 9.0859/9.2766 9.0828/9.2734 9.0806/9.2721\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_44_singer_look_865s.png",
+      "note": "{\"cam\":[-0.28,5.14,4.2,3.46,2.73,-2.13],\"blocked\":\"\",\"km\":[9.0867,9.2794],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":10,\"to\":[9.081,9.272],\"by\":\"9.0867/9.2794 9.0859/9.2766 9.0828/9.2734 9.0806/9.2721\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_45_singer_look_885s.png",
+      "note": "{\"cam\":[-0.28,5.14,4.2,3.46,2.73,-2.13],\"blocked\":\"\",\"km\":[9.0867,9.2794],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":10,\"to\":[9.081,9.272],\"by\":\"9.0867/9.2794 9.0859/9.2766 9.0828/9.2734 9.0806/9.2721\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_46_singer_look_913s.png",
+      "note": "{\"cam\":[-0.28,5.14,4.2,3.61,2.73,-2.31],\"blocked\":\"\",\"km\":[9.0833,9.2753],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_47_singer_take_lute_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_48_singer_look_962s.png",
+      "note": "{\"cam\":[-0.28,5.14,4.2,3.46,2.73,-2.13],\"blocked\":\"\",\"km\":[9.0809,9.2726],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_49_singer_take_lute_4s.png",
+      "note": "Take the lute.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_50_singer_stand.png",
+      "note": "{\"kind\":\"stand\",\"was\":\"lute/take_lute\",\"now\":\"lute/take_lute\",\"mission\":true,\"says\":\"Take the lute.\",\"m\":[3,3],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_51_singer_look_1147s.png",
+      "note": "{\"cam\":[-0.28,5.14,4.2,3.46,2.73,-2.13],\"blocked\":\"\",\"km\":[9.0809,9.2726],\"y\":4.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_52_trail_sees_1.png",
+      "note": "{\"d\":2.741124977325572,\"px\":56,\"x\":266,\"y\":218,\"bearing\":-0.34572913585038034,\"camYaw\":5.141414436654977}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_53_singer_bring_lute_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_54_singer_look_1263s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.04,2.73,0.5],\"blocked\":\"\",\"km\":[9.2028,9.1766],\"y\":5.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":151,\"to\":[9.31,9.08],\"by\":\"9.2028/9.1766 9.2078/9.1766 9.2203/9.1766 9.2859/9.1172 9.2859/9.1141 9.3078/9.0828 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_55_singer_bring_lute_4s.png",
+      "note": "Bring it to old Ruru in the sutas' quarter. · 144 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_56_singer_catch_boy_0.png",
+      "note": "Catch the boy with the lute! · 66 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_57_singer_look_1311s.png",
+      "note": "{\"cam\":[-0.28,3.8,4.2,2.87,2.73,2.88],\"blocked\":\"\",\"km\":[9.3129,9.0752],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":67,\"to\":[9.289,9.133],\"by\":\"9.3129/9.0752 9.3078/9.0797 9.2859/9.1141 9.2828/9.1203 9.2828/9.1297 9.2856/9.1299\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_58_singer_catch_boy_4s.png",
+      "note": "Catch the boy with the lute! · 62 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_59_singer_fall.png",
+      "note": "{\"kind\":\"fall\",\"was\":\"the_snatch/catch_boy\",\"now\":\"the_snatch/null\",\"mission\":true,\"says\":\"\",\"m\":[79,null],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":\"Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit\",\"dark\":false,\"hp\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_60_singer_lost_0.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_61_singer_catch_boy_0.png",
+      "note": "Catch the boy with the lute! · 62 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_62_singer_look_1416s.png",
+      "note": "{\"cam\":[-0.28,-3.28,4.2,-0.05,2.73,4.07],\"blocked\":\"\",\"km\":[9.3064,9.0818],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":118,\"to\":[9.338,9.195],\"by\":\"9.3064/9.0818 9.3078/9.0891 9.3384/9.1948\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_63_singer_catch_boy_4s.png",
+      "note": "Catch the boy with the lute! · 117 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_64_singer_look_1441s.png",
+      "note": "{\"cam\":[-0.28,-3.28,4.2,-0.77,2.76,5.14],\"blocked\":\"\",\"km\":[9.369,9.2033],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":26,\"to\":[9.388,9.225],\"by\":\"9.369/9.2033 9.3854/9.2231\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_65_singer_learn_verses_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_66_singer_look_1469s.png",
+      "note": "{\"cam\":[-0.28,-6.42,4.2,0.04,2.73,-4.07],\"blocked\":\"\",\"km\":[9.4133,9.2566],\"y\":6.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":215,\"to\":[9.31,9.08],\"by\":\"9.4133/9.2566 9.4172/9.2547 9.4172/9.2422 9.3078/9.0891 9.3078/9.0828 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_67_singer_learn_verses_4s.png",
+      "note": "Learn the verses of the Kuru line. · 205 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_68_singer_away.png",
+      "note": "{\"kind\":\"away\",\"was\":\"learn/learn_verses\",\"now\":\"learn/learn_verses\",\"mission\":true,\"says\":\"Learn the verses of the Kuru line. · 281 m\",\"m\":[205,281],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/singer_69_singer_stuck.png",
+      "note": "no further",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "singer_01_singer_watch_brief_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "singer_02_singer_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "singer_03_singer_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "singer_04_singer_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: from Puru to the sons of Pandu. His lute is at the mender's."
+      ],
+      "n": 3
+    },
+    {
+      "file": "singer_05_singer_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "singer_06_singer_pay_mender_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "singer_07_singer_look_42s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "singer_08_singer_look_66s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_09_singer_pay_mender_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_10_singer_away.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "singer_11_singer_look_104s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "singer_12_singer_look_127s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_13_singer_look_155s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_14_singer_look_183s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_15_singer_look_213s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_16_singer_look_243s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_17_singer_look_276s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_18_singer_look_308s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_19_singer_look_341s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_20_singer_look_378s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_21_singer_look_409s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_22_singer_look_430s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_23_singer_look_451s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_24_singer_look_479s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "singer_25_singer_take_lute_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_26_singer_look_526s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "singer_27_singer_take_lute_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "singer_28_trail_sees_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "singer_29_singer_bring_lute_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_30_singer_look_552s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_31_singer_bring_lute_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_32_singer_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "singer_33_singer_leave.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "singer_34_singer_pay_mender_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_35_singer_look_613s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_36_singer_pay_mender_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_37_singer_look_652s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_38_singer_look_681s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_39_singer_look_715s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_40_singer_look_748s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_41_singer_look_779s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_42_singer_look_811s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_43_singer_look_843s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_44_singer_look_865s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_45_singer_look_885s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "singer_46_singer_look_913s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "singer_47_singer_take_lute_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "singer_48_singer_look_962s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "singer_49_singer_take_lute_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "singer_50_singer_stand.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "singer_51_singer_look_1147s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "singer_52_trail_sees_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "singer_53_singer_bring_lute_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "singer_54_singer_look_1263s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "singer_55_singer_bring_lute_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "singer_56_singer_catch_boy_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "singer_57_singer_look_1311s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "singer_58_singer_catch_boy_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "singer_59_singer_fall.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "singer_60_singer_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "singer_61_singer_catch_boy_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "singer_62_singer_look_1416s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "singer_63_singer_catch_boy_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "singer_64_singer_look_1441s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "singer_65_singer_learn_verses_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "singer_66_singer_look_1469s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "singer_67_singer_learn_verses_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "singer_68_singer_away.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "singer_69_singer_stuck.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    }
+  ],
+  "plays": {
+    "singer": {
+      "goals": [
+        {
+          "id": "watch_brief",
+          "stage": "brief",
+          "first": {
+            "says": "Hear your father.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "pay_mender",
+          "stage": "lute",
+          "first": {
+            "says": "Fetch Ruru's lute. · 170 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "tries": 16,
+          "four": {
+            "says": "Fetch Ruru's lute. · 148 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 440
+        },
+        {
+          "id": "take_lute",
+          "stage": "lute",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Talk: Lute mender",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Trade Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Take the lute.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Trade Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "pieces": 1,
+          "seen": [
+            {
+              "left": 1,
+              "d": 2,
+              "px": 59
+            }
+          ],
+          "at": 1,
+          "s": 41
+        },
+        {
+          "id": "bring_lute",
+          "stage": "lute",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "1 / 1",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Trade Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Bring it to old Ruru in the sutas' quarter. · 144 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 14
+        },
+        {
+          "id": "pay_mender",
+          "stage": "lute",
+          "first": {
+            "says": "Fetch Ruru's lute. · 171 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Fetch Ruru's lute. · 171 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "tries": 12,
+          "s": 309
+        },
+        {
+          "id": "take_lute",
+          "stage": "lute",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Talk: Lute mender",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Trade Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Take the lute.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Trade Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "pieces": 1,
+          "seen": [
+            {
+              "left": 1,
+              "d": 3,
+              "px": 56
+            }
+          ],
+          "at": 1,
+          "s": 218
+        },
+        {
+          "id": "bring_lute",
+          "stage": "lute",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "1 / 1",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Trade Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Bring it to old Ruru in the sutas' quarter. · 144 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "door": {
+            "x": 9.3078125,
+            "y": 9.0828125
+          },
+          "wall": 0,
+          "lastD": 144.290722972787,
+          "s": 54
+        },
+        {
+          "id": "catch_boy",
+          "stage": "the_snatch",
+          "first": {
+            "says": "Catch the boy with the lute! · 66 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:39"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Catch the boy with the lute! · 62 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:23"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "snatch": 202,
+            "snatch_fast": 92
+          },
+          "erred": true,
+          "s": 16
+        },
+        {
+          "id": "catch_boy",
+          "stage": "the_snatch",
+          "first": {
+            "says": "Catch the boy with the lute! · 62 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time3:39"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Catch the boy with the lute! · 117 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time2:52"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "snatch": 129,
+            "snatch_fast": 19
+          },
+          "erred": true,
+          "s": 90
+        },
+        {
+          "id": "learn_verses",
+          "stage": "learn",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Learn the verses of the Kuru line. · 205 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "snatch": 118
+          },
+          "erred": true,
+          "s": 8
+        }
+      ],
+      "fails": [
+        {
+          "stage": "the_snatch",
+          "goal": "catch_boy",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "the_snatch",
+            "goal": "catch_boy",
+            "says": "Catch the boy with the lute! · 62 m",
+            "timers": [
+              "Time3:39"
+            ],
+            "clocks": [
+              [
+                "snatch",
+                218
+              ],
+              [
+                "snatch_fast",
+                108
+              ]
+            ],
+            "m": 62,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "brief/watch_brief": {
+          "shown": 0.8
+        },
+        "lute/pay_mender": {
+          "shown": 774.8,
+          "done": 494.3
+        },
+        "lute/take_lute": {
+          "shown": 259.7,
+          "done": 538.2
+        },
+        "lute/bring_lute": {
+          "shown": 67.8
+        },
+        "the_snatch/catch_boy": {
+          "shown": 188.2
+        },
+        "learn/learn_verses": {
+          "shown": 8.1
+        },
+        "learn/sing_back": {
+          "shown": 0,
+          "optional": true
+        },
+        "learn/end_verse": {
+          "shown": 0
+        },
+        "learn/watch_end": {
+          "shown": 0
+        }
+      },
+      "mistakes": [
+        {
+          "kind": "away",
+          "was": "lute/pay_mender",
+          "now": "lute/pay_mender",
+          "mission": true,
+          "says": "Fetch Ruru's lute. · 263 m",
+          "m": [
+            148,
+            263
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "leave",
+          "was": "lute/bring_lute",
+          "now": "lute/pay_mender",
+          "mission": true,
+          "says": "Fetch Ruru's lute. · 171 m",
+          "m": [
+            144,
+            171
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "stand",
+          "was": "lute/take_lute",
+          "now": "lute/take_lute",
+          "mission": true,
+          "says": "Take the lute.",
+          "m": [
+            3,
+            3
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "fall",
+          "was": "the_snatch/catch_boy",
+          "now": "the_snatch/null",
+          "mission": true,
+          "says": "",
+          "m": [
+            79,
+            null
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+          "dark": false,
+          "hp": 0
+        },
+        {
+          "kind": "away",
+          "was": "learn/learn_verses",
+          "now": "learn/learn_verses",
+          "mission": true,
+          "says": "Learn the verses of the Kuru line. · 281 m",
+          "m": [
+            205,
+            281
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        }
+      ],
+      "stuck": {
+        "stage": "learn",
+        "goal": "learn_verses",
+        "says": "Learn the verses of the Kuru line. · 281 m",
+        "why": "time"
+      },
+      "s": 1525
+    }
+  },
+  "passed": false,
+  "seconds": 601
+}

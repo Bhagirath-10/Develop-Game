@@ -1,0 +1,516 @@
+{
+  "started": "2027-01-01T04:26:22.568Z",
+  "checks": [
+    {
+      "name": "dugouts: after \"away\" at the_ferry/haul_nets the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "away",
+        "was": "the_ferry/haul_nets",
+        "now": "the_ferry/haul_nets",
+        "mission": true,
+        "says": "Haul in the ferryman's nets (3). · 117 m",
+        "m": [
+          1,
+          117
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "dugouts: after \"stand\" at the_ford/take_dugouts the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "stand",
+        "was": "the_ford/take_dugouts",
+        "now": "the_ford/take_dugouts",
+        "mission": true,
+        "says": "Row up the river. Go round the tree trunks! · 268 m",
+        "m": [
+          260,
+          268
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "dugouts: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 262,
+        "lost": 0
+      }
+    },
+    {
+      "name": "dugouts: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/dugouts_01_dugouts_watch_ferryman_0.png",
+      "note": "The Yamuna ferryman.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_02_dugouts_talk.png",
+      "note": "Sainik: For the forest. Some day soon, it may burn.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_03_dugouts_haul_nets_0.png",
+      "note": "Haul in the ferryman's nets (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_04_dugouts_look_24s.png",
+      "note": "{\"cam\":[-0.28,2.8,4.2,-0.88,2.71,3.97],\"blocked\":\"\",\"km\":[6.2,7.3],\"y\":1.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_05_dugouts_haul_nets_4s.png",
+      "note": "Haul in the ferryman's nets (3).",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_06_dugouts_away.png",
+      "note": "{\"kind\":\"away\",\"was\":\"the_ferry/haul_nets\",\"now\":\"the_ferry/haul_nets\",\"mission\":true,\"says\":\"Haul in the ferryman's nets (3). · 117 m\",\"m\":[1,117],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_07_dugouts_look_59s.png",
+      "note": "{\"cam\":[-0.28,2.8,4.2,-0.88,2.71,3.97],\"blocked\":\"\",\"km\":[6.1534,7.1944],\"y\":0.2,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":117,\"to\":[6.201,7.301],\"by\":\"6.1534/7.1944 6.1841/7.2639 6.2006/7.3013\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_08_dugouts_take_dugouts_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_09_dugouts_look_88s.png",
+      "note": "{\"cam\":[-0.28,3.02,4.2,-0.01,2.71,4.07],\"blocked\":\"\",\"km\":[6.3776,8.692],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":260,\"to\":[6.41,8.95],\"by\":\"6.3776/8.692 6.41/8.95\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_10_dugouts_take_dugouts_4s.png",
+      "note": "Row up the river. Go round the tree trunks! · 260 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_11_dugouts_stand.png",
+      "note": "{\"kind\":\"stand\",\"was\":\"the_ford/take_dugouts\",\"now\":\"the_ford/take_dugouts\",\"mission\":true,\"says\":\"Row up the river. Go round the tree trunks! · 268 m\",\"m\":[260,268],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_12_dugouts_look_176s.png",
+      "note": "{\"cam\":[-0.28,3.02,4.2,-0.01,2.71,4.07],\"blocked\":\"\",\"km\":[6.377,8.6836],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":268,\"to\":[6.41,8.95],\"by\":\"6.377/8.6836 6.41/8.95\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_13_dugouts_look_200s.png",
+      "note": "{\"cam\":[-0.28,3.02,4.2,-0.08,2.72,4.62],\"blocked\":\"\",\"km\":[6.3862,8.767],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":185,\"to\":[6.41,8.95],\"by\":\"6.3862/8.767 6.41/8.95\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_14_dugouts_look_225s.png",
+      "note": "{\"cam\":[-0.28,3.02,4.2,0.08,2.72,4.08],\"blocked\":\"\",\"km\":[6.3956,8.8391],\"y\":0.8,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":112,\"to\":[6.41,8.95],\"by\":\"6.3956/8.8391 6.41/8.95\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/dugouts_15_dugouts_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 11
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "dugouts_01_dugouts_watch_ferryman_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "dugouts_02_dugouts_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "dugouts_03_dugouts_haul_nets_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "dugouts_04_dugouts_look_24s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "dugouts_05_dugouts_haul_nets_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "dugouts_06_dugouts_away.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "dugouts_07_dugouts_look_59s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "dugouts_08_dugouts_take_dugouts_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "dugouts_09_dugouts_look_88s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "dugouts_10_dugouts_take_dugouts_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "dugouts_11_dugouts_stand.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "dugouts_12_dugouts_look_176s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "dugouts_13_dugouts_look_200s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "dugouts_14_dugouts_look_225s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "dugouts_15_dugouts_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 11
+    }
+  ],
+  "plays": {
+    "dugouts": {
+      "goals": [
+        {
+          "id": "watch_ferryman",
+          "stage": "the_ferry",
+          "first": {
+            "says": "The Yamuna ferryman.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Found: Indraprastha",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "haul_nets",
+          "stage": "the_ferry",
+          "first": {
+            "says": "Haul in the ferryman's nets (3).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "2 / 3",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Haul in the ferryman's nets (3).",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "pieces": 1,
+          "seen": [],
+          "s": 45
+        },
+        {
+          "id": "take_dugouts",
+          "stage": "the_ford",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "You row. Keep to the open water.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Row up the river. Go round the tree trunks! · 260 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "wall": 0,
+          "lastD": 43.86317596618428,
+          "said": [
+            "A trunk hit the boat!"
+          ],
+          "s": 164
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "the_ferry/watch_ferryman": {
+          "shown": 0,
+          "done": 13.9
+        },
+        "the_ferry/haul_nets": {
+          "shown": 55.1
+        },
+        "the_ford/take_dugouts": {
+          "shown": 157.9
+        }
+      },
+      "mistakes": [
+        {
+          "kind": "away",
+          "was": "the_ferry/haul_nets",
+          "now": "the_ferry/haul_nets",
+          "mission": true,
+          "says": "Haul in the ferryman's nets (3). · 117 m",
+          "m": [
+            1,
+            117
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "stand",
+          "was": "the_ford/take_dugouts",
+          "now": "the_ford/take_dugouts",
+          "mission": true,
+          "says": "Row up the river. Go round the tree trunks! · 268 m",
+          "m": [
+            260,
+            268
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        }
+      ],
+      "passed": true,
+      "card": "Mission completeWarn the Naga Village: DugoutsCopper+40 XPChapter 67 / 8Story 26%ReplayContinue",
+      "s": 262
+    }
+  },
+  "passed": true,
+  "seconds": 133
+}

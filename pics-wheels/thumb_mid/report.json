@@ -1,0 +1,2140 @@
+{
+  "started": "2027-01-01T05:22:12.218Z",
+  "checks": [
+    {
+      "name": "wheels: after \"away\" at wheel/ask_wright the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "away",
+        "was": "wheel/ask_wright",
+        "now": "wheel/ask_wright",
+        "mission": true,
+        "says": "Ask the chariot-maker for a wheel. · 106 m",
+        "m": [
+          6,
+          106
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "wheels: after \"leave\" at wheel/ask_wright the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "leave",
+        "was": "wheel/ask_wright",
+        "now": "wheel/to_quarter",
+        "mission": true,
+        "says": "Go to the chariot-maker · 235 m",
+        "m": [
+          4,
+          235
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "Near: Sutas' quarter",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "wheels: after \"stand\" at wheel/take_wheel the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "stand",
+        "was": "wheel/take_wheel",
+        "now": "wheel/take_wheel",
+        "mission": true,
+        "says": "Take the new wheel.",
+        "m": [
+          3,
+          3
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "wheels: after \"away\" at answer/answer_karna the mission stands there",
+      "ok": true,
+      "detail": {
+        "kind": "away",
+        "was": "answer/answer_karna",
+        "now": "answer/answer_karna",
+        "mission": true,
+        "says": "Answer Karna.",
+        "m": [
+          null,
+          null
+        ],
+        "hint": "",
+        "warn": "",
+        "toast": "",
+        "fail": false,
+        "dark": false,
+        "hp": 100
+      }
+    },
+    {
+      "name": "wheels: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 1231,
+        "lost": 2
+      }
+    },
+    {
+      "name": "wheels: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/wheels_01_wheels_look_0s.png",
+      "note": "{\"cam\":[-0.28,3.14,4.2,-6.54,16.16,10.5],\"blocked\":\"\",\"km\":[8.7,9.3],\"y\":4.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_02_wheels_watch_brief_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_03_wheels_talk.png",
+      "note": "Karna: Bhanu. The teacher has asked for his fee.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_04_wheels_talk.png",
+      "note": "Karna: Not this teacher's. The princes ride at noon.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: My left wheel rings like a cracked pot. Get me a sound one."
+        ],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_05_wheels_to_quarter_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_06_wheels_look_30s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.04,2.73,0.5],\"blocked\":\"\",\"km\":[9.0766,9.1109],\"y\":5.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":250,\"to\":[9.31,9.08],\"by\":\"9.0766/9.1109 9.1297/9.1109 9.1328/9.1109 9.1359/9.1109 9.1391/9.1109 9.1422/9.1109 9.2859/9.1109 9.3078/9.0797 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_07_wheels_to_quarter_4s.png",
+      "note": "Go to the chariot-maker · 235 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_08_wheels_look_55s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.85,2.74,0.51],\"blocked\":\"\",\"km\":[9.1982,9.1109],\"y\":5.6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":127,\"to\":[9.31,9.08],\"by\":\"9.1982/9.1109 9.2859/9.1109 9.3078/9.0828 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_09_wheels_look_78s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.12,2.61,-0.1],\"blocked\":\"\",\"km\":[9.2886,9.1031],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":33,\"to\":[9.31,9.08],\"by\":\"9.2886/9.1031 9.3078/9.0797 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_10_wheels_ask_wright_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_11_wheels_look_99s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.04,2.73,0.5],\"blocked\":\"\",\"km\":[9.3065,9.0825],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_12_wheels_ask_wright_4s.png",
+      "note": "Ask the chariot-maker for a wheel. · 6 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_13_wheels_away.png",
+      "note": "{\"kind\":\"away\",\"was\":\"wheel/ask_wright\",\"now\":\"wheel/ask_wright\",\"mission\":true,\"says\":\"Ask the chariot-maker for a wheel. · 106 m\",\"m\":[6,106],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_14_wheels_look_147s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,0.04,2.04,-0.88],\"blocked\":\"\",\"km\":[9.2183,9.028],\"y\":5.9,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":188,\"to\":[9.311,9.078],\"by\":\"9.2183/9.028 9.2234/9.0328 9.2234/9.0922 9.2234/9.0953 9.2234/9.0984 9.2234/9.1016 9.2234/9.1047 9.2234/9.1078 9.2266/9.1109 9.2859/9.1109 9.3078/9.0797 9.3114/9.0783\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_15_wheels_look_179s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-2.98,2.42,0.73],\"blocked\":\"\",\"km\":[9.2206,9.056],\"y\":5.9,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":158,\"to\":[9.311,9.078],\"by\":\"9.2206/9.056 9.2234/9.0922 9.2234/9.0953 9.2234/9.0984 9.2234/9.1016 9.2234/9.1047 9.2234/9.1078 9.2266/9.1109 9.2859/9.1109 9.3078/9.0797 9.3114/9.0783\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_16_wheels_look_209s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.04,2.72,0.73],\"blocked\":\"\",\"km\":[9.2229,9.0853],\"y\":5.9,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":128,\"to\":[9.311,9.078],\"by\":\"9.2229/9.0853 9.2234/9.0922 9.2234/9.0953 9.2234/9.0984 9.2234/9.1016 9.2234/9.1047 9.2234/9.1078 9.2266/9.1109 9.2859/9.1109 9.3078/9.0797 9.3114/9.0783\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_17_wheels_look_243s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.27,2.73,0.52],\"blocked\":\"\",\"km\":[9.2396,9.1076],\"y\":6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":90,\"to\":[9.311,9.078],\"by\":\"9.2396/9.1076 9.2422/9.1109 9.2859/9.1109 9.3078/9.0797 9.3114/9.0783\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_18_wheels_look_274s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.26,2.72,0.53],\"blocked\":\"\",\"km\":[9.2659,9.1085],\"y\":6.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":62,\"to\":[9.311,9.078],\"by\":\"9.2659/9.1085 9.2859/9.1109 9.3078/9.0797 9.3114/9.0783\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_19_wheels_look_306s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.05,2.73,0.48],\"blocked\":\"\",\"km\":[9.2931,9.0967],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":26,\"to\":[9.311,9.078],\"by\":\"9.2931/9.0967 9.3078/9.0797 9.3114/9.0783\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_20_wheels_lost_0.png",
+      "note": "Mission failedThe levy rode out.TipGo straight from the maker to the school.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_21_wheels_to_quarter_0.png",
+      "note": "Go to the chariot-maker · 647 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_22_wheels_look_374s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.04,2.73,0.5],\"blocked\":\"\",\"km\":[9.0766,9.1109],\"y\":5.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":249,\"to\":[9.31,9.08],\"by\":\"9.0766/9.1109 9.1297/9.1109 9.1328/9.1109 9.1359/9.1109 9.1391/9.1109 9.1422/9.1109 9.2859/9.1109 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_23_wheels_to_quarter_4s.png",
+      "note": "Go to the chariot-maker · 235 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_24_wheels_look_397s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.85,2.72,0.51],\"blocked\":\"\",\"km\":[9.1385,9.1109],\"y\":5.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":187,\"to\":[9.31,9.08],\"by\":\"9.1385/9.1109 9.2859/9.1109 9.3078/9.0828 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_25_wheels_look_420s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-5.36,2.8,0.51],\"blocked\":\"\",\"km\":[9.2291,9.1109],\"y\":5.9,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":97,\"to\":[9.31,9.08],\"by\":\"9.2291/9.1109 9.2859/9.1109 9.3078/9.0797 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_26_wheels_ask_wright_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_27_wheels_look_452s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.04,2.73,0.5],\"blocked\":\"\",\"km\":[9.3066,9.0824],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_28_wheels_ask_wright_4s.png",
+      "note": "Ask the chariot-maker for a wheel.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_29_wheels_title.png",
+      "note": "the title: Continue",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: ContinueLast time Chapter 3 · Wheels for the Levy · 1 min ago"
+        ],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_30_wheels_leave.png",
+      "note": "{\"kind\":\"leave\",\"was\":\"wheel/ask_wright\",\"now\":\"wheel/to_quarter\",\"mission\":true,\"says\":\"Go to the chariot-maker · 235 m\",\"m\":[4,235],\"hint\":\"\",\"warn\":\"\",\"toast\":\"Near: Sutas' quarter\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_31_wheels_to_quarter_0.png",
+      "note": "Go to the chariot-maker · 235 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_32_wheels_look_482s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.04,2.73,0.5],\"blocked\":\"\",\"km\":[9.0766,9.1109],\"y\":5.1,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":249,\"to\":[9.31,9.08],\"by\":\"9.0766/9.1109 9.1297/9.1109 9.1328/9.1109 9.1359/9.1109 9.1391/9.1109 9.1422/9.1109 9.2859/9.1109 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_33_wheels_to_quarter_4s.png",
+      "note": "Go to the chariot-maker · 207 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_34_wheels_look_507s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.85,2.73,0.49],\"blocked\":\"\",\"km\":[9.1703,9.1109],\"y\":5.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":155,\"to\":[9.31,9.08],\"by\":\"9.1703/9.1109 9.2859/9.1109 9.3078/9.0828 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_35_wheels_look_530s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-5.36,2.8,0.52],\"blocked\":\"\",\"km\":[9.26,9.1109],\"y\":6.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":66,\"to\":[9.31,9.08],\"by\":\"9.26/9.1109 9.2859/9.1109 9.3078/9.0797 9.31/9.08\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_36_wheels_ask_wright_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_37_wheels_look_556s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.04,2.73,0.5],\"blocked\":\"\",\"km\":[9.3045,9.0838],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_38_wheels_ask_wright_4s.png",
+      "note": "Ask the chariot-maker for a wheel. · 5 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_39_wheels_take_wheel_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_40_wheels_look_587s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.04,2.73,0.5],\"blocked\":\"\",\"km\":[9.3074,9.0801],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_41_wheels_take_wheel_4s.png",
+      "note": "Take the new wheel.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_42_wheels_stand.png",
+      "note": "{\"kind\":\"stand\",\"was\":\"wheel/take_wheel\",\"now\":\"wheel/take_wheel\",\"mission\":true,\"says\":\"Take the new wheel.\",\"m\":[3,3],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_43_wheels_look_674s.png",
+      "note": "{\"cam\":[-0.28,1.57,4.2,-4.04,2.73,0.5],\"blocked\":\"\",\"km\":[9.3074,9.0801],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_44_trail_sees_1.png",
+      "note": "{\"d\":2.558740751096753,\"px\":54,\"x\":380,\"y\":206,\"bearing\":1.5354700399278267,\"camYaw\":1.5707963267948966}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_45_wheels_catch_snatcher_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_46_wheels_look_708s.png",
+      "note": "{\"cam\":[-0.28,3.78,4.2,2.81,2.73,2.94],\"blocked\":\"\",\"km\":[9.3089,9.08],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":53,\"to\":[9.273,9.123],\"by\":\"9.3089/9.08 9.2859/9.1109 9.275/9.1204\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_47_wheels_catch_snatcher_4s.png",
+      "note": "A groom took the wheel! Catch him · 56 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_48_wheels_look_734s.png",
+      "note": "{\"cam\":[-0.28,3.85,4.2,3,2.73,2.74],\"blocked\":\"\",\"km\":[9.3089,9.08],\"y\":6.5,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":85,\"to\":[9.252,9.144],\"by\":\"9.3089/9.08 9.2703/9.1328 9.2536/9.1423\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_49_wheels_look_757s.png",
+      "note": "{\"cam\":[-0.28,3.85,4.2,4,2.8,3.62],\"blocked\":\"\",\"km\":[9.2493,9.1486],\"y\":6,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":23,\"to\":[9.229,9.164],\"by\":\"9.2493/9.1486 9.2318/9.1628\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_50_wheels_bring_wheel_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_51_wheels_bring_wheel_4s.png",
+      "note": "Bring the wheel to Karna's chariot · 529 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_52_wheels_fall.png",
+      "note": "{\"kind\":\"fall\",\"was\":\"fit/bring_wheel\",\"now\":\"fit/null\",\"mission\":true,\"says\":\"\",\"m\":[220,null],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":\"Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit\",\"dark\":false,\"hp\":0}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_53_wheels_lost_1.png",
+      "note": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_54_wheels_bring_wheel_0.png",
+      "note": "Bring the wheel to Karna's chariot · 530 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_55_wheels_look_979s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.04,2.73,-0.5],\"blocked\":\"\",\"km\":[8.8827,9.1766],\"y\":4.3,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":250,\"to\":[8.7,9.3],\"by\":\"8.8827/9.1766 8.8641/9.1766 8.8609/9.1766 8.8578/9.1766 8.8547/9.1766 8.8516/9.1766 8.7797/9.1766 8.7766/9.1797 8.7/9.3\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_56_wheels_look_1004s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.85,2.75,-0.51],\"blocked\":\"\",\"km\":[8.8544,9.1766],\"y\":4.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":222,\"to\":[8.7,9.3],\"by\":\"8.8544/9.1766 8.7797/9.1766 8.7766/9.1797 8.7/9.3\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_57_wheels_bring_wheel_4s.png",
+      "note": "Bring the wheel to Karna's chariot · 198 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_58_wheels_look_1044s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.04,2.73,-0.5],\"blocked\":\"\",\"km\":[8.8544,9.1766],\"y\":4.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":222,\"to\":[8.7,9.3],\"by\":\"8.8544/9.1766 8.7797/9.1766 8.7766/9.1797 8.7/9.3\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_59_wheels_look_1067s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.88,2.78,0.42],\"blocked\":\"\",\"km\":[8.7521,9.2214],\"y\":4.7,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":94,\"to\":[8.7,9.3],\"by\":\"8.7521/9.2214 8.7/9.3\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_60_wheels_look_1091s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,5.03,2.77,0.27],\"blocked\":\"\",\"km\":[8.7231,9.2759],\"y\":4.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":{\"ok\":true,\"m\":33,\"to\":[8.7,9.3],\"by\":\"8.7231/9.2759 8.7/9.3\"}}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_61_wheels_fit_wheel_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_62_wheels_look_1112s.png",
+      "note": "{\"cam\":[-0.28,-1.57,4.2,4.04,2.73,-0.5],\"blocked\":\"\",\"km\":[8.7031,9.2977],\"y\":4.4,\"v\":0,\"rival\":null,\"near\":false,\"line\":null}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_63_wheels_fit_wheel_4s.png",
+      "note": "Fit the wheel, drive the pins home",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_64_wheels_away.png",
+      "note": "{\"kind\":\"away\",\"was\":\"answer/answer_karna\",\"now\":\"answer/answer_karna\",\"mission\":true,\"says\":\"Answer Karna.\",\"m\":[null,null],\"hint\":\"\",\"warn\":\"\",\"toast\":\"\",\"fail\":false,\"dark\":false,\"hp\":100}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_65_wheels_choice.png",
+      "note": "A pupil pays what the teacher asks. That is the law. | It is an old man's grudge, and we are his rope. | Right or not, Anga's chariot will be the first through Drupada's gate.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_66_wheels_talk.png",
+      "note": "Karna: Then drive. We go first, with the prince.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/wheels_67_wheels_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "wheels_01_wheels_look_0s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "wheels_02_wheels_watch_brief_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "wheels_03_wheels_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "wheels_04_wheels_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: My left wheel rings like a cracked pot. Get me a sound one."
+      ],
+      "n": 3
+    },
+    {
+      "file": "wheels_05_wheels_to_quarter_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "wheels_06_wheels_look_30s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "wheels_07_wheels_to_quarter_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "wheels_08_wheels_look_55s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_09_wheels_look_78s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_10_wheels_ask_wright_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_11_wheels_look_99s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "wheels_12_wheels_ask_wright_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "wheels_13_wheels_away.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "wheels_14_wheels_look_147s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_15_wheels_look_179s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_16_wheels_look_209s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_17_wheels_look_243s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_18_wheels_look_274s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_19_wheels_look_306s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_20_wheels_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "wheels_21_wheels_to_quarter_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_22_wheels_look_374s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "wheels_23_wheels_to_quarter_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "wheels_24_wheels_look_397s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_25_wheels_look_420s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_26_wheels_ask_wright_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "wheels_27_wheels_look_452s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "wheels_28_wheels_ask_wright_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "wheels_29_wheels_title.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: ContinueLast time Chapter 3 · Wheels for the Levy · 1 min ago"
+      ],
+      "n": 14
+    },
+    {
+      "file": "wheels_30_wheels_leave.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "wheels_31_wheels_to_quarter_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "wheels_32_wheels_look_482s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "wheels_33_wheels_to_quarter_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_34_wheels_look_507s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_35_wheels_look_530s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_36_wheels_ask_wright_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "wheels_37_wheels_look_556s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_38_wheels_ask_wright_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_39_wheels_take_wheel_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_40_wheels_look_587s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "wheels_41_wheels_take_wheel_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "wheels_42_wheels_stand.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "wheels_43_wheels_look_674s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "wheels_44_trail_sees_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "wheels_45_wheels_catch_snatcher_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    },
+    {
+      "file": "wheels_46_wheels_look_708s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_47_wheels_catch_snatcher_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_48_wheels_look_734s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_49_wheels_look_757s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "wheels_50_wheels_bring_wheel_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 22
+    },
+    {
+      "file": "wheels_51_wheels_bring_wheel_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_52_wheels_fall.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "wheels_53_wheels_lost_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "wheels_54_wheels_bring_wheel_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_55_wheels_look_979s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_56_wheels_look_1004s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_57_wheels_bring_wheel_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "wheels_58_wheels_look_1044s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "wheels_59_wheels_look_1067s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_60_wheels_look_1091s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "wheels_61_wheels_fit_wheel_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "wheels_62_wheels_look_1112s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "wheels_63_wheels_fit_wheel_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "wheels_64_wheels_away.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "wheels_65_wheels_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "wheels_66_wheels_talk.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "wheels_67_wheels_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    }
+  ],
+  "plays": {
+    "wheels": {
+      "goals": [
+        {
+          "id": "watch_brief",
+          "stage": "brief",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "to_quarter",
+          "stage": "wheel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time5:00"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Go to the chariot-maker · 235 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Near: Sutas' quarter",
+            "timers": [
+              "Time4:52"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "noon": 844,
+            "levy_leaves": 244
+          },
+          "said": [
+            "Near: Sutas' quarter"
+          ],
+          "erred": true,
+          "door": {
+            "x": 9.3078125,
+            "y": 9.0796875
+          },
+          "wall": 0,
+          "lastD": 31.50121192199304,
+          "s": 56
+        },
+        {
+          "id": "ask_wright",
+          "stage": "wheel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:52"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Ask the chariot-maker for a wheel. · 6 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:43"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "noon": 602,
+            "levy_leaves": 2
+          },
+          "erred": true,
+          "tries": 7,
+          "s": 230
+        },
+        {
+          "id": "to_quarter",
+          "stage": "wheel",
+          "first": {
+            "says": "Go to the chariot-maker · 647 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time4:59"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Go to the chariot-maker · 235 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time4:26"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "noon": 801,
+            "levy_leaves": 201
+          },
+          "erred": true,
+          "door": {
+            "x": 9.3078125,
+            "y": 9.0796875
+          },
+          "wall": 0,
+          "lastD": 33.13296831231682,
+          "s": 98
+        },
+        {
+          "id": "ask_wright",
+          "stage": "wheel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:16"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Ask the chariot-maker for a wheel.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:07"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "noon": 787,
+            "levy_leaves": 187
+          },
+          "erred": true,
+          "s": 9
+        },
+        {
+          "id": "to_quarter",
+          "stage": "wheel",
+          "first": {
+            "says": "Go to the chariot-maker · 235 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Near: Sutas' quarter",
+            "timers": [
+              "Time4:53"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "noon": 828,
+            "levy_leaves": 228
+          },
+          "door": {
+            "x": 9.3078125,
+            "y": 9.0796875
+          },
+          "wall": 0,
+          "lastD": 28.587973092442038,
+          "four": {
+            "says": "Go to the chariot-maker · 207 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time4:43"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 64
+        },
+        {
+          "id": "ask_wright",
+          "stage": "wheel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:45"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Ask the chariot-maker for a wheel. · 5 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:36"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "noon": 797,
+            "levy_leaves": 197
+          },
+          "erred": true,
+          "tries": 2,
+          "s": 28
+        },
+        {
+          "id": "take_wheel",
+          "stage": "wheel",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Talk: Wheelwright",
+            "timers": [
+              "Time3:14"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Take the new wheel.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:05"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "noon": 697,
+            "levy_leaves": 97
+          },
+          "erred": true,
+          "pieces": 1,
+          "seen": [
+            {
+              "left": 1,
+              "d": 3,
+              "px": 54
+            }
+          ],
+          "at": 1,
+          "s": 97
+        },
+        {
+          "id": "catch_snatcher",
+          "stage": "snatched",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time2:30"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "A groom took the wheel! Catch him · 56 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time2:14"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "noon": 606,
+            "levy_leaves": 76
+          },
+          "erred": true,
+          "s": 73
+        },
+        {
+          "id": "bring_wheel",
+          "stage": "fit",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [
+              "Time4:00"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Bring the wheel to Karna's chariot · 529 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:54"
+            ],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "noon": 599,
+            "levy_leaves": 234
+          },
+          "erred": true,
+          "s": 6
+        },
+        {
+          "id": "bring_wheel",
+          "stage": "fit",
+          "first": {
+            "says": "Bring the wheel to Karna's chariot · 530 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:58"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "noon": 487,
+            "levy_leaves": 122
+          },
+          "door": {
+            "x": 8.7765625,
+            "y": 9.1796875
+          },
+          "wall": 0,
+          "lastD": 33.413489046710666,
+          "four": {
+            "says": "Bring the wheel to Karna's chariot · 198 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:29"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "erred": true,
+          "s": 116
+        },
+        {
+          "id": "fit_wheel",
+          "stage": "fit",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:50"
+            ],
+            "buttons": "Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Fit the wheel, drive the pins home",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time1:41"
+            ],
+            "buttons": "Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "noon": 466,
+            "levy_leaves": 100
+          },
+          "erred": true,
+          "s": 9
+        }
+      ],
+      "fails": [
+        {
+          "stage": "wheel",
+          "goal": "ask_wright",
+          "text": "Mission failedThe levy rode out.TipGo straight from the maker to the school.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "wheel",
+            "goal": "to_quarter",
+            "says": "Go to the chariot-maker · 647 m",
+            "timers": [
+              "Time4:59"
+            ],
+            "clocks": [
+              [
+                "noon",
+                898
+              ],
+              [
+                "levy_leaves",
+                298
+              ]
+            ],
+            "m": 647,
+            "hp": 100
+          }
+        },
+        {
+          "stage": "fit",
+          "goal": "bring_wheel",
+          "text": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "fit",
+            "goal": "bring_wheel",
+            "says": "Bring the wheel to Karna's chariot · 530 m",
+            "timers": [
+              "Time3:58"
+            ],
+            "clocks": [
+              [
+                "noon",
+                603
+              ],
+              [
+                "levy_leaves",
+                238
+              ]
+            ],
+            "m": 530,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [
+        "A pupil pays what the teacher asks. That is the law."
+      ],
+      "games": [],
+      "seen": {
+        "brief/watch_brief": {
+          "shown": 0
+        },
+        "wheel/to_quarter": {
+          "shown": 264.4,
+          "done": 90.5
+        },
+        "wheel/ask_wright": {
+          "shown": 254,
+          "done": 577.5
+        },
+        "wheel/take_wheel": {
+          "shown": 96.7
+        },
+        "wheel/buy_pins": {
+          "shown": 0,
+          "optional": true
+        },
+        "snatched/catch_snatcher": {
+          "shown": 73.1
+        },
+        "fit/bring_wheel": {
+          "shown": 324.5,
+          "done": 1103.2
+        },
+        "fit/fit_wheel": {
+          "shown": 9.2
+        },
+        "answer/answer_karna": {
+          "shown": 40.8,
+          "done": 1174
+        },
+        "answer/watch_end": {
+          "shown": 0
+        }
+      },
+      "mistakes": [
+        {
+          "kind": "away",
+          "was": "wheel/ask_wright",
+          "now": "wheel/ask_wright",
+          "mission": true,
+          "says": "Ask the chariot-maker for a wheel. · 106 m",
+          "m": [
+            6,
+            106
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "leave",
+          "was": "wheel/ask_wright",
+          "now": "wheel/to_quarter",
+          "mission": true,
+          "says": "Go to the chariot-maker · 235 m",
+          "m": [
+            4,
+            235
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "Near: Sutas' quarter",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "stand",
+          "was": "wheel/take_wheel",
+          "now": "wheel/take_wheel",
+          "mission": true,
+          "says": "Take the new wheel.",
+          "m": [
+            3,
+            3
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        },
+        {
+          "kind": "fall",
+          "was": "fit/bring_wheel",
+          "now": "fit/null",
+          "mission": true,
+          "says": "",
+          "m": [
+            220,
+            null
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": "Mission failedYou died.TipBlock first, then strike.RetryFrom checkpointRestartFrom startQuit",
+          "dark": false,
+          "hp": 0
+        },
+        {
+          "kind": "away",
+          "was": "answer/answer_karna",
+          "now": "answer/answer_karna",
+          "mission": true,
+          "says": "Answer Karna.",
+          "m": [
+            null,
+            null
+          ],
+          "hint": "",
+          "warn": "",
+          "toast": "",
+          "fail": false,
+          "dark": false,
+          "hp": 100
+        }
+      ],
+      "passed": true,
+      "card": "Mission completeWheels for the LevySilverFit the wheel well before noon.NewBuy fresh linchpins for the new wheel.+4 Nishka+1 Dharma+150 XPChapter 31 / 4Story 7.3%ReplayContinue",
+      "s": 1231
+    }
+  },
+  "passed": true,
+  "seconds": 496
+}
