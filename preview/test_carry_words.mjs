@@ -33,7 +33,8 @@ for (const f of fs.readdirSync(DIR).sort()) if (f.endsWith('.json')) {
       if (o.type !== 'deliver') continue; const x = who.filter((a) => [a.id, a.npc].includes(o.target)), one = x[x.length - 1]; if (P.carry && !String(o.target).startsWith('npc_') && !one) continue;          // (a thing, or somebody the page puts there)
       if (!one || P.item || P.items || P.deliver_to || P.collect_item) continue;          // (to a person: a thing is brought to him)
       if (!P.carry) { if (!/follow|escort/.test(one.task || '') && !(m.stages || []).some((q) => (q.on_enter || []).some((a) => a.do === 'set_npc_task' && [one.id, one.npc].includes(a.id) && /follow/.test(a.task)))) fail(`${at}: ${o.target} is a person, and nobody carries or leads him (${en})`); continue; }
-      borne++; if (!x.some((a) => LYING.test(a.model || '') || /wounded|hurt/.test(a.model || ''))) { const n = `${at}/lies`; if (LEFT[n]) used.add(n); else fail(`${at}: ${o.target} (${one.model}) is to be carried and stands there`); }
+      borne++; const sits = (s.on_enter || []).some((q) => q.do === 'perform' && q.id === one.id && /^(sit|lie)$/.test(q.act));          // (or he sits and waits to be lifted: The Water Comes)
+      if (!sits && !x.some((a) => LYING.test(a.model || '') || /wounded|hurt/.test(a.model || ''))) { const n = `${at}/lies`; if (LEFT[n]) used.add(n); else fail(`${at}: ${o.target} (${one.model}) is to be carried and stands there`); }
     }
   }
 }

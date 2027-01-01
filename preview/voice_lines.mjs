@@ -56,7 +56,8 @@ export async function allLines() {
   for (const L of [...S.COLD_OPEN]) add(L.speaker || 'narrator', L, { where: L.key, whole: true });
   for (const L of S.INTRO) add('narrator', L, { where: L.key, whole: true });
   for (const [id, E] of Object.entries(S.ENDINGS)) for (const c of E.cards) { add('narrator', c, { part: 6, where: `ending ${id}`, whole: true }); if (c.en_lost) add('narrator', { en: c.en_lost, hi: c.hi_lost }, { part: 6, where: `ending ${id}`, whole: true }); }
-  for (const t of both(ENDW, (w) => ['open', 'bond', 'cost', 'bird', 'song', 'rule'].flatMap((k) => (w[k] ? Object.values(w[k]).flatMap((x) => (typeof x === 'object' ? Object.values(x) : [x])) : [])))) add('narrator', t, { part: 6, where: 'ending', whole: true });
+  for (const d of JSON.parse(fs.readFileSync(new URL('../game/world/endings.json', import.meta.url), 'utf8')).doors) add('narrator', d.words, { part: 6, where: `ending ${d.id}`, whole: true });          // (the last words)
+  for (const t of both(ENDW, (w) => ['open', 'bond', 'cost', 'beside', 'bird', 'song', 'rule'].flatMap((k) => (w[k] ? Object.values(w[k]).flatMap((x) => (typeof x === 'object' ? Object.values(x) : [x])) : [])))) add('narrator', t, { part: 6, where: 'ending', whole: true });
   for (const k of ['kripa_come', 'kripa_more', 'kripa_held']) add('npc_kripa', { en: OW.en[k], hi: OW.hi[k] }, { where: 'the fight at the gate', whole: true });
   // ---- free roam: subtitles
   const pair = (p) => (Array.isArray(p) ? { en: p[0], hi: p[1] } : p);

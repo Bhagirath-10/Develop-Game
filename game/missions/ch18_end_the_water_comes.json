@@ -1,0 +1,2160 @@
+{
+ "schema_version": "1.0",
+ "id": "ch18_end_the_water_comes",
+ "kind": "story",
+ "title": {"key": "m.e7w.title", "en": "The Water Comes", "hi": "पानी आया"},
+ "summary": {
+  "key": "m.e7w.summary",
+  "en": "The Ganga rises in the night. No enemy, only water: wake the village, carry whom you can, and go back for the last two.",
+  "hi": "रात में गंगा चढ़ आती है। कोई शत्रु नहीं, बस पानी: गाँव जगाइए, जिन्हें उठा सकें उठाइए, और आख़िरी दो के लिए लौटिए।"
+ },
+ "chapter": 18,
+ "kingdom": "kuru",
+ "tags": ["sainik", "flood", "night", "rescue", "ending", "finale"],
+ "giver": {"npc": "npc_o_gauri", "office": "wanderer", "location": "loc_wc_yard", "blip": {"icon": "story", "letter": "G", "color": "gold"}},
+ "availability": {"requires": [{"type": "flag", "flag": "door.soldier", "equals": true}], "hours": {"from": 6, "to": 19}, "repeatable": false, "max_kings_men": 0},
+ "trigger": {"type": "enter_blip", "location": "loc_wc_yard", "radius_m": 5, "ask_to_start": true},
+ "player": {"start_as": "p_sainik", "outfit": "warrior", "loadout": ["item_water_skin"], "keep_loadout_after": true},
+ "kings_men": {"allowed": false},
+ "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
+ "fail_tips": {
+  "died": {"key": "m.e7w.tip.died", "en": "Look upstream. Step aside when a beam comes.", "hi": "बहाव की ओर देखिए। शहतीर आए तो हट जाइए।"},
+  "fled": {"key": "m.e7w.tip.fled", "en": "Stay with the village. They have only you.", "hi": "गाँव के साथ रहिए। उनके पास बस आप हैं।"}
+ },
+ "replay": {"allowed": false, "reason": "Its choices belong to the end of the story."},
+ "start_stage": "the_wheel",
+ "est_minutes": 14,
+ "big": {
+  "id": "water_comes",
+  "act": 1,
+  "of": 3,
+  "title": {"key": "m.e7w.title", "en": "The Water Comes", "hi": "पानी आया"},
+  "hook": {"key": "m.e7w.hook", "en": "The frogs are silent. The well is climbing.", "hi": "मेंढक चुप हैं। कुआँ चढ़ रहा है।"},
+  "acts": [{"stage": "the_children", "title": {"key": "m.e7w.act2", "en": "The Water", "hi": "पानी"}}, {"stage": "the_dark", "title": {"key": "m.e7w.act3", "en": "One and the Other", "hi": "एक और दूसरा"}}]
+ },
+ "global_fail": [
+  {
+   "id": "fled",
+   "when": {"type": "distance_greater", "location": "loc_wc_yard", "meters": 500},
+   "reason": {"key": "m.e7w.f.fled", "en": "You left the village to the river.", "hi": "आपने गाँव को नदी के भरोसे छोड़ दिया।"},
+   "warn_first": {"key": "m.e7w.w.fled", "en": "Go back to the village.", "hi": "गाँव लौटिए।"},
+   "warn_seconds": 15
+  },
+  {"id": "died", "when": {"type": "player_dead"}, "reason": {"key": "m.e7w.f.died", "en": "The river took you.", "hi": "नदी आपको बहा ले गई।"}}
+ ],
+ "medals": [
+  {"id": "all_seed", "text": {"key": "m.e7w.medal.all_seed", "en": "Save every jar of seed", "hi": "बीज का हर मटका बचाइए"}, "check": {"type": "flag", "flag": "water.seed_all", "equals": true}},
+  {
+   "id": "no_beam",
+   "text": {"key": "m.e7w.medal.no_beam", "en": "Let no beam touch you", "hi": "एक भी शहतीर न लगे"},
+   "check": {"type": "not", "of": [{"type": "flag", "flag": "water.beam_hit", "equals": true}]}
+  },
+  {
+   "id": "steady_clay",
+   "text": {"key": "m.e7w.medal.steady_clay", "en": "Hold the last clay steady three times", "hi": "आख़िरी मिट्टी तीन बार स्थिर थामिए"},
+   "check": {"type": "counter_at_least", "counter": "water_clay", "value": 3}
+  }
+ ],
+ "rewards": {"xp": 1500, "skill_xp": {"bala": 40, "gudha": 20}, "standing": {"kuru": 1}},
+ "outcomes": [
+  {
+   "id": "home",
+   "actions": [
+    {"do": "set_flag", "flag": "ch18_end_the_water_comes.done", "value": true},
+    {"do": "set_flag", "flag": "ch18.done", "value": true},
+    {"do": "set_flag", "flag": "ending.sainik", "value": "soldier"},
+    {"do": "set_flag", "flag": "ending", "value": "soldier"},
+    {"do": "set_flag", "flag": "game.complete", "value": true}
+   ]
+  }
+ ],
+ "cleanup": {"despawn_mission_entities": true, "keep": []},
+ "sources": [
+  {"kind": "design", "note": "The potters' village, the flood, the hill of broken pots and all people of this mission are ours. The epic tells of no flood in these years."},
+  {
+   "kind": "fact",
+   "note": "Later books (the lists of kings in the Puranas) tell that the Ganga carried Hastinapura away under a king some generations after Parikshit; our flood is only a small sign of what that river can do."
+  }
+ ],
+ "stages": [
+  {
+   "id": "the_wheel",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "set_flag", "flag": "water.ajit", "value": false},
+    {"do": "set_flag", "flag": "water.ayasi", "value": false},
+    {"do": "set_flag", "flag": "water.beam_hit", "value": false},
+    {"do": "set_flag", "flag": "water.chose_cow", "value": false},
+    {"do": "set_flag", "flag": "water.cow_lost", "value": false},
+    {"do": "set_flag", "flag": "water.cow_saved", "value": false},
+    {"do": "set_flag", "flag": "water.drum", "value": false},
+    {"do": "set_flag", "flag": "water.kiln_burst", "value": false},
+    {"do": "set_flag", "flag": "water.kiln_saved", "value": false},
+    {"do": "set_flag", "flag": "water.kshema", "value": false},
+    {"do": "set_flag", "flag": "water.kshema_dead", "value": false},
+    {"do": "set_flag", "flag": "water.madhu_safe", "value": false},
+    {"do": "set_flag", "flag": "water.mother_first", "value": false},
+    {"do": "set_flag", "flag": "water.nila", "value": false},
+    {"do": "set_flag", "flag": "water.no_friend", "value": false},
+    {"do": "set_flag", "flag": "water.seed_all", "value": false},
+    {"do": "set_flag", "flag": "water.shabara", "value": false},
+    {"do": "set_flag", "flag": "water.answer", "value": false},
+    {
+     "do": "set_flag",
+     "flag": "water.kshema",
+     "value": true,
+     "if": {"type": "all", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}, {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.uneasy_with_sainik", "equals": true}]}]}
+    },
+    {
+     "do": "set_flag",
+     "flag": "water.nila",
+     "value": true,
+     "if": {
+      "type": "all",
+      "of": [
+       {
+        "type": "any",
+        "of": [{"type": "flag", "flag": "npc.o_nila.trust", "equals": 2}, {"type": "flag", "flag": "npc.o_nila.trust", "equals": 3}, {"type": "flag", "flag": "npc.o_nila.trusts_sainik", "equals": true}]
+       },
+       {"type": "not", "of": [{"type": "flag", "flag": "ch03.scout_killed", "equals": true}]}
+      ]
+     }
+    },
+    {"do": "set_flag", "flag": "water.ayasi", "value": true, "if": {"type": "flag", "flag": "npc.east_lane_smith.trusts_sainik", "equals": true}},
+    {"do": "set_flag", "flag": "water.ajit", "value": true, "if": {"type": "flag", "flag": "re.deserter.choice", "equals": "hide"}},
+    {"do": "set_flag", "flag": "water.shabara", "value": true, "if": {"type": "flag", "flag": "wan.nishada_boy.trust", "equals": "high"}},
+    {"do": "set_flag", "flag": "water.kshema_dead", "value": true, "if": {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}]}},
+    {
+     "do": "set_flag",
+     "flag": "water.no_friend",
+     "value": true,
+     "if": {
+      "type": "not",
+      "of": [
+       {
+        "type": "any",
+        "of": [
+         {"type": "all", "of": [{"type": "flag", "flag": "npc.o_kshema.alive_after_war", "equals": true}, {"type": "not", "of": [{"type": "flag", "flag": "npc.o_kshema.uneasy_with_sainik", "equals": true}]}]},
+         {
+          "type": "all",
+          "of": [
+           {
+            "type": "any",
+            "of": [{"type": "flag", "flag": "npc.o_nila.trust", "equals": 2}, {"type": "flag", "flag": "npc.o_nila.trust", "equals": 3}, {"type": "flag", "flag": "npc.o_nila.trusts_sainik", "equals": true}]
+           },
+           {"type": "not", "of": [{"type": "flag", "flag": "ch03.scout_killed", "equals": true}]}
+          ]
+         },
+         {"type": "flag", "flag": "npc.east_lane_smith.trusts_sainik", "equals": true},
+         {"type": "flag", "flag": "re.deserter.choice", "equals": "hide"},
+         {"type": "flag", "flag": "wan.nishada_boy.trust", "equals": "high"}
+        ]
+       }
+      ]
+     }
+    },
+    {"do": "set_time", "hour": 18.3},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "location": "loc_wc_gauri"},
+    {"do": "perform", "id": "gauri", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_kid_a"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_kid_b"},
+    {"do": "perform", "id": "golu", "act": "sit", "loop": true},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "set_music", "value": "silence", "seconds": 60},
+    {"do": "play_dialogue", "conversation": "c_wheel"}
+   ],
+   "objectives": [
+    {
+     "id": "first_pot",
+     "type": "wait",
+     "hud": {"key": "m.e7w.o.first_pot", "en": "Hold your hands still on the clay", "hi": "मिट्टी पर हाथ स्थिर रखिए"},
+     "location": "loc_wc_sit",
+     "radius_m": 2.6,
+     "time_limit_s": 11,
+     "params": {"hands": "steady", "start_at": "loc_wc_call", "start_near_m": 16, "flood": {"at": "loc_wc_yard", "from": -0.45, "to": -0.12, "s": 50}}
+    }
+   ],
+   "next": "the_frogs"
+  },
+  {
+   "id": "the_frogs",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "set_time", "hour": 18.8},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "location": "loc_wc_gauri"},
+    {"do": "perform", "id": "gauri", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_kid_a"},
+    {"do": "perform", "id": "chitra", "act": "attend", "loop": true},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_kid_b"},
+    {"do": "perform", "id": "golu", "act": "sit", "loop": true},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_frogs"}
+   ],
+   "objectives": [
+    {
+     "id": "to_well",
+     "type": "go_to",
+     "hud": {"key": "m.e7w.o.to_well", "en": "Your feet are wet. Look at the well", "hi": "पैर भीग गए। कुआँ देखने जाइए"},
+     "location": "loc_wc_well",
+     "radius_m": 4,
+     "params": {"start_at": "loc_wc_sit", "start_near_m": 16, "flood": {"at": "loc_wc_yard", "from": -0.1, "to": 0.06, "s": 45}}
+    }
+   ],
+   "next": "the_well"
+  },
+  {
+   "id": "the_well",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "set_time", "hour": 19.3},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_well_a", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_well_a", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_well_b"},
+    {"do": "perform", "id": "chitra", "act": "attend", "loop": true},
+    {"do": "look", "seconds": 2, "m": 9, "location": "loc_wc_well"},
+    {"do": "play_dialogue", "conversation": "c_well_k", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_well_m", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {
+     "do": "play_dialogue",
+     "conversation": "c_well_n",
+     "if": {"type": "not", "of": [{"type": "any", "of": [{"type": "flag", "flag": "water.kshema", "equals": true}, {"type": "flag", "flag": "water.kshema_dead", "equals": true}]}]}
+    },
+    {"do": "play_dialogue", "conversation": "c_wake"}
+   ],
+   "objectives": [
+    {
+     "id": "how_wake",
+     "type": "choose",
+     "hud": {"key": "m.e7w.o.how_wake", "en": "The river is coming. Decide how to wake the village", "hi": "नदी आ रही है। गाँव को कैसे जगाएँ, तय कीजिए"},
+     "params": {"conversation": "c_wake", "start_at": "loc_wc_well", "start_near_m": 14, "flood": {"at": "loc_wc_yard", "from": 0.06, "to": 0.14, "s": 40}}
+    }
+   ],
+   "next": [{"if": {"type": "flag", "flag": "water.drum", "equals": true}, "goto": "the_drum"}, {"goto": "the_doors"}]
+  },
+  {
+   "id": "the_drum",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "location": "loc_wc_gauri"},
+    {"do": "perform", "id": "gauri", "act": "sit", "loop": true},
+    {"do": "set_music", "value": "tension"}
+   ],
+   "objectives": [
+    {
+     "id": "beat_pot",
+     "type": "wait",
+     "hud": {"key": "m.e7w.o.beat_pot", "en": "Beat the great pot in Gauri's yard", "hi": "गौरी के आँगन में बड़ा घड़ा बजाइए"},
+     "location": "loc_wc_drum",
+     "radius_m": 2.6,
+     "time_limit_s": 12,
+     "params": {
+      "hands": "beat",
+      "hands_need": 3,
+      "start_at": "loc_wc_well",
+      "start_near_m": 60,
+      "drum": {"every_s": 0.8},
+      "turn": {"n": 5, "to": "loc_wc_edge", "model": "village_woman"},
+      "flood": {"at": "loc_wc_yard", "from": 0.14, "to": 0.26, "s": 45}
+     }
+    }
+   ],
+   "on_exit": [{"do": "set_flag", "flag": "water.madhu_safe", "value": false}],
+   "next": "the_children"
+  },
+  {
+   "id": "the_doors",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_door_1"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_door_2"},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_door_3"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "set_music", "value": "tension"}
+   ],
+   "objectives": [
+    {
+     "id": "door_bhura",
+     "type": "talk_to",
+     "hud": {"key": "m.e7w.o.door_bhura", "en": "Wake Bhura the potter at the east hut", "hi": "पूरब की झोंपड़ी में भूरा कुम्हार को जगाइए"},
+     "target": "npc_x_potter_bhura",
+     "location": "loc_wc_door_1",
+     "radius_m": 3,
+     "params": {"conversation": "c_door_bhura", "start_at": "loc_wc_well", "start_near_m": 70, "flood": {"at": "loc_wc_yard", "from": 0.12, "to": 0.24, "s": 90}}
+    },
+    {
+     "id": "door_champa",
+     "type": "talk_to",
+     "hud": {"key": "m.e7w.o.door_champa", "en": "Wake Champa at the hut behind the store", "hi": "भंडार के पीछे की झोंपड़ी में चंपा को जगाइए"},
+     "target": "npc_x_cow_woman",
+     "location": "loc_wc_door_2",
+     "radius_m": 3,
+     "params": {"conversation": "c_door_champa"}
+    },
+    {
+     "id": "door_madhu",
+     "type": "talk_to",
+     "hud": {"key": "m.e7w.o.door_madhu", "en": "Wake old Madhu, who cannot see", "hi": "बूढ़े मधु काका को जगाइए, वे देख नहीं सकते"},
+     "target": "npc_x_blind_madhu",
+     "location": "loc_wc_door_3",
+     "radius_m": 3,
+     "params": {"conversation": "c_door_madhu"}
+    }
+   ],
+   "on_exit": [{"do": "set_flag", "flag": "water.madhu_safe", "value": true}],
+   "next": "the_children"
+  },
+  {
+   "id": "the_children",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "set_time", "hour": 21},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4", "if": {"type": "flag", "flag": "water.madhu_safe", "equals": true}},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true, "if": {"type": "flag", "flag": "water.madhu_safe", "equals": true}},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_kid_1"},
+    {"do": "perform", "id": "golu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_kid_2", "if": {"type": "not", "of": [{"type": "flag", "flag": "water.kshema", "equals": true}]}},
+    {"do": "perform", "id": "chitra", "act": "attend", "loop": true, "if": {"type": "not", "of": [{"type": "flag", "flag": "water.kshema", "equals": true}]}},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true, "if": {"type": "not", "of": [{"type": "flag", "flag": "water.kshema", "equals": true}]}},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "perform", "id": "chitra", "act": "attend", "loop": true, "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "set_music", "value": "tension", "sting": "swell"},
+    {"do": "look", "seconds": 2.5, "m": 14, "location": "loc_wc_kid_1"},
+    {"do": "play_dialogue", "conversation": "c_kids_k", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_kids_n", "if": {"type": "not", "of": [{"type": "flag", "flag": "water.kshema", "equals": true}]}}
+   ],
+   "objectives": [
+    {
+     "id": "carry_golu",
+     "type": "deliver",
+     "hud": {"key": "m.e7w.o.carry_golu", "en": "Carry Golu from his hut to the hill", "hi": "गोलू को झोंपड़ी से टीले तक उठा लाइए"},
+     "target": "golu",
+     "location": "loc_wc_h_2",
+     "radius_m": 3.5,
+     "params": {"carry": true, "start_at": "loc_wc_edge", "start_near_m": 45, "flood": {"at": "loc_wc_yard", "from": 0.34, "to": 0.52, "s": 110, "rain": true}}
+    },
+    {
+     "id": "carry_chitra",
+     "type": "deliver",
+     "hud": {"key": "m.e7w.o.carry_chitra", "en": "Carry Chitra from the second hut too", "hi": "चित्रा को भी दूसरी झोंपड़ी से उठा लाइए"},
+     "target": "chitra",
+     "location": "loc_wc_h_3",
+     "radius_m": 3.5,
+     "params": {"carry": true, "after": "carry_golu"},
+     "if": {"type": "not", "of": [{"type": "flag", "flag": "water.kshema", "equals": true}]}
+    }
+   ],
+   "next": [{"if": {"type": "flag", "flag": "water.madhu_safe", "equals": true}, "goto": "the_seed"}, {"goto": "the_blind_man"}]
+  },
+  {
+   "id": "the_blind_man",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_blind"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_blind"}
+   ],
+   "objectives": [
+    {
+     "id": "carry_madhu",
+     "type": "deliver",
+     "hud": {"key": "m.e7w.o.carry_madhu", "en": "Carry old Madhu from his door to the hill", "hi": "बूढ़े मधु काका को उनके द्वार से टीले तक ले जाइए"},
+     "target": "madhu",
+     "location": "loc_wc_h_4",
+     "radius_m": 3.5,
+     "params": {"carry": true, "start_at": "loc_wc_edge", "start_near_m": 45, "flood": {"at": "loc_wc_yard", "from": 0.5, "to": 0.62, "s": 70, "rain": true}}
+    }
+   ],
+   "next": "the_seed"
+  },
+  {
+   "id": "the_seed",
+   "checkpoint": true,
+   "complete_when": "any",
+   "on_enter": [
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "despawn", "id": "obj_seed"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_prop", "id": "obj_seed", "model": "seed_jars_x3", "location": "loc_wc_seed"},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_seed"},
+    {"do": "play_dialogue", "conversation": "c_seed_ajit", "if": {"type": "flag", "flag": "water.ajit", "equals": true}}
+   ],
+   "objectives": [
+    {
+     "id": "seed_two",
+     "type": "collect",
+     "hud": {"key": "m.e7w.o.seed_two", "en": "Carry seed jars from store to hill (2)", "hi": "बीज के मटके भंडार से टीले तक लाइए (2)"},
+     "target": "obj_seed",
+     "count": 2,
+     "params": {"carry_to": "loc_wc_seed_down", "start_at": "loc_wc_edge", "start_near_m": 45, "flood": {"at": "loc_wc_yard", "from": 0.55, "to": 0.76, "s": 130, "rain": true}},
+     "if": {"type": "any", "of": [{"type": "flag", "flag": "water.ajit", "equals": true}, {"type": "flag", "flag": "water.madhu_safe", "equals": true}]}
+    },
+    {
+     "id": "seed_three",
+     "type": "collect",
+     "hud": {"key": "m.e7w.o.seed_three", "en": "Carry seed jars from store to hill (3)", "hi": "बीज के मटके भंडार से टीले तक लाइए (3)"},
+     "target": "obj_seed",
+     "count": 3,
+     "params": {"carry_to": "loc_wc_seed_down", "start_at": "loc_wc_edge", "start_near_m": 45, "flood": {"at": "loc_wc_yard", "from": 0.55, "to": 0.76, "s": 130, "rain": true}},
+     "if": {"type": "not", "of": [{"type": "any", "of": [{"type": "flag", "flag": "water.ajit", "equals": true}, {"type": "flag", "flag": "water.madhu_safe", "equals": true}]}]}
+    },
+    {"id": "seed_time", "type": "survive", "hud": {"key": "m.e7w.o.seed_time", "en": "Run! The water takes the store", "hi": "दौड़िए! पानी भंडार ले जाएगा"}, "time_limit_s": 135}
+   ],
+   "on_exit": [{"do": "set_flag", "flag": "water.seed_all", "value": true, "if": {"type": "any", "of": [{"type": "objective_done", "objective": "seed_two"}, {"type": "objective_done", "objective": "seed_three"}]}}],
+   "next": [{"if": {"type": "flag", "flag": "water.ayasi", "equals": true}, "goto": "ox_rope"}, {"goto": "the_ox"}]
+  },
+  {
+   "id": "the_ox",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_ox"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "despawn", "id": "obj_seed"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "obj_ox", "npc": "npc_x_runaway_ox", "model": "ox_draught", "location": "loc_wc_ox"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_ox_help"},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_ox_by", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_seed_lost", "if": {"type": "not", "of": [{"type": "flag", "flag": "water.seed_all", "equals": true}]}},
+    {"do": "play_dialogue", "conversation": "c_ox"}
+   ],
+   "objectives": [
+    {
+     "id": "free_ox",
+     "type": "wait",
+     "hud": {"key": "m.e7w.o.free_ox", "en": "Pull the ox slowly out of the mud", "hi": "बैल को धीरे-धीरे कीचड़ से खींचिए"},
+     "location": "loc_wc_ox",
+     "radius_m": 4,
+     "time_limit_s": 12,
+     "params": {"hands": "steady", "start_at": "loc_wc_edge", "start_near_m": 45, "flood": {"at": "loc_wc_yard", "from": 0.7, "to": 0.84, "s": 90, "rain": true}}
+    },
+    {
+     "id": "lead_ox",
+     "type": "escort",
+     "hud": {"key": "m.e7w.o.lead_ox", "en": "Lead the ox up the hill", "hi": "बैल को टीले पर ले चलिए"},
+     "target": "obj_ox",
+     "location": "loc_wc_ox_home",
+     "radius_m": 6,
+     "params": {"leading_rope": true, "after": "free_ox"}
+    }
+   ],
+   "next": "the_count"
+  },
+  {
+   "id": "ox_rope",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_ox"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "despawn", "id": "obj_seed"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "obj_ox", "npc": "npc_x_runaway_ox", "model": "ox_draught", "location": "loc_wc_ox"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_ox_help"},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_ox_by", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_seed_lost", "if": {"type": "not", "of": [{"type": "flag", "flag": "water.seed_all", "equals": true}]}},
+    {"do": "play_dialogue", "conversation": "c_ox"},
+    {"do": "play_dialogue", "conversation": "c_ox_ayasi"}
+   ],
+   "objectives": [
+    {
+     "id": "lead_ox_free",
+     "type": "escort",
+     "hud": {"key": "m.e7w.o.lead_ox_free", "en": "Lead the freed ox up the hill", "hi": "निकले हुए बैल को टीले पर ले चलिए"},
+     "target": "obj_ox",
+     "location": "loc_wc_ox_home",
+     "radius_m": 6,
+     "params": {"leading_rope": true, "start_at": "loc_wc_edge", "start_near_m": 45, "flood": {"at": "loc_wc_yard", "from": 0.7, "to": 0.84, "s": 90, "rain": true}}
+    }
+   ],
+   "next": "the_count"
+  },
+  {
+   "id": "the_count",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_ox"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "despawn", "id": "obj_goat"},
+    {"do": "set_time", "hour": 22},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_tillu"},
+    {"do": "perform", "id": "tillu", "act": "wave", "loop": true},
+    {"do": "spawn_prop", "id": "obj_goat", "model": "goat", "location": "loc_wc_goat"},
+    {"do": "spawn_npc", "id": "obj_ox", "npc": "npc_x_runaway_ox", "model": "ox_draught", "location": "loc_wc_ox_home"},
+    {"do": "set_music", "value": "silence", "seconds": 25},
+    {"do": "play_dialogue", "conversation": "c_count"}
+   ],
+   "objectives": [
+    {
+     "id": "listen",
+     "type": "wait",
+     "hud": {"key": "m.e7w.o.listen", "en": "Stand still at the hill's edge. Listen", "hi": "टीले के किनारे बिना हिले उसकी आवाज़ सुनिए"},
+     "location": "loc_wc_h_6",
+     "radius_m": 3.5,
+     "time_limit_s": 9,
+     "params": {"hands": "hush", "start_at": "loc_wc_top", "start_near_m": 12, "flood": {"at": "loc_wc_yard", "from": 0.84, "to": 0.92, "s": 40, "rain": true}}
+    }
+   ],
+   "next": [{"if": {"type": "flag", "flag": "water.nila", "equals": true}, "goto": "row_nila"}, {"goto": "cut_boat"}]
+  },
+  {
+   "id": "cut_boat",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_ox"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "despawn", "id": "obj_goat"},
+    {"do": "despawn", "id": "obj_boat"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_tillu"},
+    {"do": "perform", "id": "tillu", "act": "wave", "loop": true},
+    {"do": "spawn_prop", "id": "obj_goat", "model": "goat", "location": "loc_wc_goat"},
+    {"do": "spawn_prop", "id": "obj_boat", "model": "boat_dugout", "location": "loc_wc_boat"},
+    {"do": "look", "seconds": 3, "m": 20, "location": "loc_wc_far"},
+    {"do": "play_dialogue", "conversation": "c_boat"}
+   ],
+   "objectives": [
+    {
+     "id": "cut_rope",
+     "type": "wait",
+     "hud": {"key": "m.e7w.o.cut_rope", "en": "Cut the boat loose, south of the well", "hi": "कुएँ के दक्षिण में नाव की रस्सी काटिए"},
+     "location": "loc_wc_rope",
+     "radius_m": 3,
+     "time_limit_s": 9,
+     "params": {"hands": "beat", "start_at": "loc_wc_h_6", "start_near_m": 60, "flood": {"at": "loc_wc_yard", "from": 0.9, "to": 0.96, "s": 40, "rain": true}}
+    }
+   ],
+   "next": "row_out"
+  },
+  {
+   "id": "row_out",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "despawn", "id": "obj_goat"},
+    {"do": "despawn", "id": "obj_boat"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_tillu"},
+    {"do": "perform", "id": "tillu", "act": "wave", "loop": true},
+    {"do": "spawn_prop", "id": "obj_goat", "model": "goat", "location": "loc_wc_goat"},
+    {"do": "spawn_prop", "id": "obj_boat", "model": "boat_dugout", "location": "loc_wc_boat"},
+    {"do": "set_music", "value": "tension"},
+    {"do": "look", "seconds": 2.5, "m": 20, "location": "loc_wc_far"},
+    {"do": "play_dialogue", "conversation": "c_row"}
+   ],
+   "objectives": [
+    {
+     "id": "row_to_boy",
+     "type": "go_to",
+     "hud": {"key": "m.e7w.o.row_to_boy", "en": "Row west to the lamp. Avoid the trunks", "hi": "पश्चिम के दीये तक नाव खेइए। तनों से बचिए"},
+     "location": "loc_wc_far_by",
+     "radius_m": 5,
+     "params": {"start_at": "loc_wc_rope", "start_near_m": 20, "by_boat": true, "boat_ride": {"boat": "obj_boat", "logs": 3}, "flood": {"at": "loc_wc_yard", "from": 0.96, "to": 1.0, "s": 40, "rain": true}}
+    }
+   ],
+   "next": "row_back"
+  },
+  {
+   "id": "row_nila",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_ox"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "despawn", "id": "obj_goat"},
+    {"do": "despawn", "id": "obj_boat"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_tillu"},
+    {"do": "perform", "id": "tillu", "act": "wave", "loop": true},
+    {"do": "spawn_prop", "id": "obj_goat", "model": "goat", "location": "loc_wc_goat"},
+    {"do": "spawn_prop", "id": "obj_boat", "model": "boat_dugout", "location": "loc_wc_boat_hill"},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_boat_nila"},
+    {"do": "set_music", "value": "tension"},
+    {"do": "look", "seconds": 2.5, "m": 20, "location": "loc_wc_far"},
+    {"do": "play_dialogue", "conversation": "c_row_nila"}
+   ],
+   "objectives": [
+    {
+     "id": "row_with_nila",
+     "type": "go_to",
+     "hud": {"key": "m.e7w.o.row_with_nila", "en": "Row west to the lamp, with Nila", "hi": "नीला के साथ पश्चिम के दीये तक नाव खेइए"},
+     "location": "loc_wc_far_by",
+     "radius_m": 5,
+     "params": {
+      "start_at": "loc_wc_boat_nila",
+      "start_near_m": 14,
+      "by_boat": true,
+      "boat_ride": {"boat": "obj_boat", "with": ["nila"], "logs": 1},
+      "flood": {"at": "loc_wc_yard", "from": 0.96, "to": 1.0, "s": 40, "rain": true}
+     }
+    }
+   ],
+   "next": "row_back"
+  },
+  {
+   "id": "row_back",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "despawn", "id": "obj_goat"},
+    {"do": "despawn", "id": "obj_boat"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_tillu"},
+    {"do": "perform", "id": "tillu", "act": "attend", "loop": true},
+    {"do": "spawn_prop", "id": "obj_goat", "model": "goat", "location": "loc_wc_goat"},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_far_by", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "spawn_prop", "id": "obj_boat", "model": "boat_dugout", "location": "loc_wc_far_boat"},
+    {"do": "play_dialogue", "conversation": "c_tillu"}
+   ],
+   "objectives": [
+    {
+     "id": "row_home",
+     "type": "go_to",
+     "hud": {"key": "m.e7w.o.row_home", "en": "Row Tillu and his goat home", "hi": "टिल्लू और उसकी बकरी को वापस लाइए"},
+     "location": "loc_wc_land",
+     "radius_m": 10,
+     "params": {
+      "start_at": "loc_wc_far_by",
+      "start_near_m": 14,
+      "by_boat": true,
+      "boat_ride": {"boat": "obj_boat", "with": ["tillu", "nila"], "logs": 2, "load": {"kind": "goats", "count": 1, "from": "obj_goat"}},
+      "flood": {"at": "loc_wc_yard", "from": 1.0, "to": 1.0, "s": 10, "rain": true}
+     }
+    }
+   ],
+   "next": "the_two"
+  },
+  {
+   "id": "the_two",
+   "checkpoint": true,
+   "complete_when": "any",
+   "on_enter": [
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_cow"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "despawn", "id": "obj_goat"},
+    {"do": "despawn", "id": "obj_boat"},
+    {"do": "set_time", "hour": 23},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_h_12"},
+    {"do": "perform", "id": "tillu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_h_11", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "obj_cow", "npc": "npc_cow", "model": "cow", "location": "loc_wc_cow"},
+    {"do": "set_music", "value": "tension", "sting": "swell"},
+    {"do": "look", "seconds": 2.5, "m": 13, "location": "loc_wc_mouth"},
+    {"do": "play_dialogue", "conversation": "c_two"}
+   ],
+   "objectives": [
+    {
+     "id": "to_kiln",
+     "type": "go_to",
+     "hud": {"key": "m.e7w.o.to_kiln", "en": "Run to the kiln. Save the pots", "hi": "आवे तक दौड़िए। घड़े बचाइए"},
+     "location": "loc_wc_mouth",
+     "radius_m": 2.8,
+     "params": {"way": "a", "start_at": "loc_wc_edge", "start_near_m": 45, "flood": {"at": "loc_wc_yard", "from": 0.97, "to": 0.98, "s": 20, "rain": true}}
+    },
+    {
+     "id": "to_cow",
+     "type": "go_to",
+     "hud": {"key": "m.e7w.o.to_cow", "en": "Or run east. Save the cow", "hi": "या पूरब दौड़िए। गाय को बचाइए"},
+     "location": "loc_wc_cow_rope",
+     "radius_m": 2.8,
+     "params": {"way": "b"}
+    }
+   ],
+   "on_exit": [{"do": "set_flag", "flag": "water.chose_cow", "value": true, "if": {"type": "objective_done", "objective": "to_cow"}}],
+   "next": [{"if": {"type": "flag", "flag": "water.chose_cow", "equals": true}, "goto": "lead_cow"}, {"goto": "shut_kiln"}]
+  },
+  {
+   "id": "shut_kiln",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_cow"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_h_12"},
+    {"do": "perform", "id": "tillu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_h_11", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_shut"}
+   ],
+   "objectives": [
+    {
+     "id": "close_mouth",
+     "type": "wait",
+     "hud": {"key": "m.e7w.o.close_mouth", "en": "Close the kiln's mouth with wet clay. Hands steady", "hi": "आवे का मुँह गीली मिट्टी से बंद कीजिए। हाथ स्थिर"},
+     "location": "loc_wc_mouth",
+     "radius_m": 3,
+     "time_limit_s": 12,
+     "params": {"hands": "steady", "start_at": "loc_wc_mouth", "start_near_m": 20, "flood": {"at": "loc_wc_yard", "from": 0.98, "to": 1.0, "s": 20, "rain": true}}
+    }
+   ],
+   "on_exit": [{"do": "set_flag", "flag": "water.kiln_saved", "value": true}, {"do": "set_flag", "flag": "water.cow_lost", "value": true}],
+   "next": "the_dark"
+  },
+  {
+   "id": "lead_cow",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_cow"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_h_12"},
+    {"do": "perform", "id": "tillu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_h_11", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "obj_cow", "npc": "npc_cow", "model": "cow", "location": "loc_wc_cow"},
+    {"do": "play_dialogue", "conversation": "c_cow"}
+   ],
+   "objectives": [
+    {
+     "id": "cut_cow",
+     "type": "wait",
+     "hud": {"key": "m.e7w.o.cut_cow", "en": "Cut the cow's rope at the post", "hi": "खूँटे पर गाय की रस्सी काटिए"},
+     "location": "loc_wc_cow_rope",
+     "radius_m": 3,
+     "time_limit_s": 7,
+     "params": {"hands": "beat", "start_at": "loc_wc_cow_rope", "start_near_m": 20, "flood": {"at": "loc_wc_yard", "from": 0.98, "to": 1.0, "s": 20, "rain": true}}
+    },
+    {
+     "id": "cow_home",
+     "type": "escort",
+     "hud": {"key": "m.e7w.o.cow_home", "en": "Lead her to the south side of the hill", "hi": "उसे टीले के दक्षिण तक ले चलिए"},
+     "target": "obj_cow",
+     "location": "loc_wc_cow_home",
+     "radius_m": 6,
+     "params": {"leading_rope": true, "after": "cut_cow"}
+    }
+   ],
+   "on_exit": [{"do": "set_flag", "flag": "water.cow_saved", "value": true}, {"do": "set_flag", "flag": "water.kiln_burst", "value": true}],
+   "next": "the_dark"
+  },
+  {
+   "id": "the_dark",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_cow"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "set_time", "hour": 23.8},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_h_12"},
+    {"do": "perform", "id": "tillu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_h_11", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "location": "loc_wc_gauri"},
+    {"do": "perform", "id": "gauri", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "obj_cow", "npc": "npc_cow", "model": "cow", "location": "loc_wc_cow_home", "if": {"type": "flag", "flag": "water.cow_saved", "equals": true}},
+    {"do": "look", "seconds": 2.5, "m": 16, "location": "loc_wc_yard"},
+    {"do": "play_dialogue", "conversation": "c_burst", "if": {"type": "flag", "flag": "water.kiln_burst", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_cow_gone", "if": {"type": "flag", "flag": "water.cow_lost", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_where"},
+    {"do": "set_music", "value": "silence", "seconds": 20}
+   ],
+   "objectives": [
+    {
+     "id": "to_mother",
+     "type": "go_to",
+     "hud": {"key": "m.e7w.o.to_mother", "en": "Go to your mother at her wheel", "hi": "चाक पर बैठी माँ के पास जाइए"},
+     "location": "loc_wc_sit",
+     "radius_m": 3,
+     "params": {"start_at": "loc_wc_edge", "start_near_m": 45, "flood": {"at": "loc_wc_yard", "from": 1.0, "to": 1.0, "s": 10, "rain": true}}
+    }
+   ],
+   "next": "her_wheel"
+  },
+  {
+   "id": "her_wheel",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_cow"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_h_12"},
+    {"do": "perform", "id": "tillu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_h_11", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "location": "loc_wc_gauri"},
+    {"do": "perform", "id": "gauri", "act": "sit", "loop": true},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_her"}
+   ],
+   "objectives": [
+    {
+     "id": "her_choice",
+     "type": "choose",
+     "hud": {"key": "m.e7w.o.her_choice", "en": "Two arms, two loads. Decide what goes first", "hi": "दो हाथ, दो बोझ। पहले क्या, तय कीजिए"},
+     "params": {"conversation": "c_her", "great_choice": true, "start_at": "loc_wc_sit", "start_near_m": 12, "flood": {"at": "loc_wc_yard", "from": 1.0, "to": 1.0, "s": 10, "rain": true}}
+    }
+   ],
+   "next": [{"if": {"type": "flag", "flag": "water.mother_first", "equals": true}, "goto": "first_mother"}, {"goto": "first_wheel"}]
+  },
+  {
+   "id": "first_mother",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_h_12"},
+    {"do": "perform", "id": "tillu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_h_11", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "location": "loc_wc_gauri"},
+    {"do": "perform", "id": "gauri", "act": "sit", "loop": true},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_lift_her"}
+   ],
+   "objectives": [
+    {
+     "id": "mother_up",
+     "type": "deliver",
+     "hud": {"key": "m.e7w.o.mother_up", "en": "Carry your mother to the hill", "hi": "माँ को टीले तक ले जाइए"},
+     "target": "gauri",
+     "location": "loc_wc_gauri_up",
+     "radius_m": 3,
+     "params": {"carry": true, "start_at": "loc_wc_sit", "start_near_m": 60, "flood": {"at": "loc_wc_yard", "from": 1.0, "to": 1.02, "s": 40, "beams": 1, "rain": true}, "flood_flag": "water.beam_hit"}
+    }
+   ],
+   "next": "the_bank"
+  },
+  {
+   "id": "first_wheel",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_h_12"},
+    {"do": "perform", "id": "tillu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_h_11", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "location": "loc_wc_gauri"},
+    {"do": "perform", "id": "gauri", "act": "sit", "loop": true},
+    {"do": "set_music", "value": "tension"},
+    {"do": "play_dialogue", "conversation": "c_lift_wheel"}
+   ],
+   "objectives": [
+    {
+     "id": "wheel_first",
+     "type": "deliver",
+     "hud": {"key": "m.e7w.o.wheel_first", "en": "Carry the wheel to the hill", "hi": "चाक टीले तक ले जाइए"},
+     "target": "obj_wheel",
+     "location": "loc_wc_wheel_up",
+     "radius_m": 3,
+     "params": {"carry": true, "start_at": "loc_wc_sit", "start_near_m": 60, "flood": {"at": "loc_wc_yard", "from": 1.0, "to": 1.02, "s": 40, "beams": 1, "rain": true}, "flood_flag": "water.beam_hit"}
+    }
+   ],
+   "next": "the_bank"
+  },
+  {
+   "id": "the_bank",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "shabara"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "location": "loc_wc_gauri_up", "if": {"type": "flag", "flag": "water.mother_first", "equals": true}},
+    {
+     "do": "spawn_npc",
+     "id": "gauri",
+     "npc": "npc_o_gauri",
+     "model": "potter_very_old",
+     "location": "loc_wc_gauri",
+     "if": {"type": "not", "of": [{"type": "flag", "flag": "water.mother_first", "equals": true}]}
+    },
+    {"do": "perform", "id": "gauri", "act": "sit", "loop": true},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel", "if": {"type": "flag", "flag": "water.mother_first", "equals": true}},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel_up", "if": {"type": "not", "of": [{"type": "flag", "flag": "water.mother_first", "equals": true}]}},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_h_12"},
+    {"do": "perform", "id": "tillu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_h_11", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "shabara", "npc": "npc_o_w_nishada_boy", "model": "forest_youth", "location": "loc_wc_h_9", "if": {"type": "flag", "flag": "water.shabara", "equals": true}},
+    {"do": "set_music", "value": "combat", "sting": "swell"},
+    {"do": "look", "seconds": 2.5, "m": 34, "location": "loc_wc_far"},
+    {"do": "play_dialogue", "conversation": "c_bank"},
+    {"do": "play_dialogue", "conversation": "c_bank_shabara", "if": {"type": "flag", "flag": "water.shabara", "equals": true}}
+   ],
+   "objectives": [
+    {
+     "id": "back_again",
+     "type": "go_to",
+     "hud": {"key": "m.e7w.o.back_again", "en": "Go back to the yard. Dodge the beams", "hi": "आँगन लौटिए। शहतीरों से बचिए"},
+     "location": "loc_wc_sit",
+     "radius_m": 3,
+     "params": {"start_at": "loc_wc_edge", "start_near_m": 45, "flood": {"at": "loc_wc_yard", "from": 1.02, "to": 1.04, "s": 30, "beams": 3, "one_if": "water.shabara", "rain": true}, "flood_flag": "water.beam_hit"}
+    }
+   ],
+   "next": [{"if": {"type": "flag", "flag": "water.mother_first", "equals": true}, "goto": "last_wheel"}, {"goto": "last_mother"}]
+  },
+  {
+   "id": "last_wheel",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "shabara"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "location": "loc_wc_gauri_up", "if": {"type": "flag", "flag": "water.mother_first", "equals": true}},
+    {
+     "do": "spawn_npc",
+     "id": "gauri",
+     "npc": "npc_o_gauri",
+     "model": "potter_very_old",
+     "location": "loc_wc_gauri",
+     "if": {"type": "not", "of": [{"type": "flag", "flag": "water.mother_first", "equals": true}]}
+    },
+    {"do": "perform", "id": "gauri", "act": "sit", "loop": true},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel", "if": {"type": "flag", "flag": "water.mother_first", "equals": true}},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel_up", "if": {"type": "not", "of": [{"type": "flag", "flag": "water.mother_first", "equals": true}]}},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_h_12"},
+    {"do": "perform", "id": "tillu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_h_11", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "shabara", "npc": "npc_o_w_nishada_boy", "model": "forest_youth", "location": "loc_wc_h_9", "if": {"type": "flag", "flag": "water.shabara", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_second_wheel"}
+   ],
+   "objectives": [
+    {
+     "id": "wheel_last",
+     "type": "deliver",
+     "hud": {"key": "m.e7w.o.wheel_last", "en": "Carry the wheel out. Walk toward the fire", "hi": "चाक निकाल लाइए। आग की ओर चलिए"},
+     "target": "obj_wheel",
+     "location": "loc_wc_wheel_up",
+     "radius_m": 3,
+     "params": {
+      "carry": true,
+      "start_at": "loc_wc_sit",
+      "start_near_m": 60,
+      "flood": {"at": "loc_wc_yard", "from": 1.02, "to": 1.04, "s": 30, "beams": 3, "one_if": "water.shabara", "rain": true},
+      "flood_flag": "water.beam_hit"
+     }
+    }
+   ],
+   "next": "the_night_ends"
+  },
+  {
+   "id": "last_mother",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "shabara"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "location": "loc_wc_gauri_up", "if": {"type": "flag", "flag": "water.mother_first", "equals": true}},
+    {
+     "do": "spawn_npc",
+     "id": "gauri",
+     "npc": "npc_o_gauri",
+     "model": "potter_very_old",
+     "location": "loc_wc_gauri",
+     "if": {"type": "not", "of": [{"type": "flag", "flag": "water.mother_first", "equals": true}]}
+    },
+    {"do": "perform", "id": "gauri", "act": "sit", "loop": true},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel", "if": {"type": "flag", "flag": "water.mother_first", "equals": true}},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel_up", "if": {"type": "not", "of": [{"type": "flag", "flag": "water.mother_first", "equals": true}]}},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_h_12"},
+    {"do": "perform", "id": "tillu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_h_11", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "shabara", "npc": "npc_o_w_nishada_boy", "model": "forest_youth", "location": "loc_wc_h_9", "if": {"type": "flag", "flag": "water.shabara", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_second_her"}
+   ],
+   "objectives": [
+    {
+     "id": "mother_last",
+     "type": "deliver",
+     "hud": {"key": "m.e7w.o.mother_last", "en": "Carry your mother out. Walk toward the fire", "hi": "माँ को निकाल लाइए। आग की ओर चलिए"},
+     "target": "gauri",
+     "location": "loc_wc_gauri_up",
+     "radius_m": 3,
+     "params": {
+      "carry": true,
+      "start_at": "loc_wc_sit",
+      "start_near_m": 60,
+      "flood": {"at": "loc_wc_yard", "from": 1.02, "to": 1.04, "s": 30, "beams": 3, "one_if": "water.shabara", "rain": true},
+      "flood_flag": "water.beam_hit"
+     }
+    }
+   ],
+   "next": "the_night_ends"
+  },
+  {
+   "id": "the_night_ends",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "shabara"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "set_time", "hour": 4.2},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel_up"},
+    {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "location": "loc_wc_gauri_up"},
+    {"do": "perform", "id": "gauri", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_h_1"},
+    {"do": "spawn_npc", "id": "bhura", "npc": "npc_x_potter_bhura", "model": "potter", "location": "loc_wc_h_5"},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_h_2"},
+    {"do": "perform", "id": "golu", "act": "cower", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_h_3"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "madhu", "npc": "npc_x_blind_madhu", "model": "old_man_poor", "location": "loc_wc_h_4"},
+    {"do": "perform", "id": "madhu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "tillu", "npc": "npc_x_goat_tillu", "model": "boy_child", "location": "loc_wc_h_12"},
+    {"do": "perform", "id": "tillu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_h_11", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_h_7", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "perform", "id": "kmother", "act": "pray", "loop": true, "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_h_8", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_h_10", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "shabara", "npc": "npc_o_w_nishada_boy", "model": "forest_youth", "location": "loc_wc_h_9", "if": {"type": "flag", "flag": "water.shabara", "equals": true}},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_night_mother", "if": {"type": "flag", "flag": "water.mother_first", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_night_wheel", "if": {"type": "not", "of": [{"type": "flag", "flag": "water.mother_first", "equals": true}]}}
+   ],
+   "objectives": [
+    {
+     "id": "sit_by_her",
+     "type": "wait",
+     "hud": {"key": "m.e7w.o.sit_by_her", "en": "Sit down by your mother until the rain stops", "hi": "माँ के पास बैठिए, जब तक बारिश न रुके"},
+     "location": "loc_wc_wheel_up",
+     "radius_m": 4.5,
+     "time_limit_s": 8,
+     "params": {"hands": "hush", "start_at": "loc_wc_top", "start_near_m": 3, "flood": {"at": "loc_wc_yard", "from": 1.02, "to": 0.7, "s": 30, "rain": true}}
+    }
+   ],
+   "next": "the_names"
+  },
+  {
+   "id": "the_names",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "tillu"},
+    {"do": "despawn", "id": "bhura"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "madhu"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_cow"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "shabara"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "set_time", "hour": 6.8},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_m_7"},
+    {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "location": "loc_wc_gauri"},
+    {"do": "perform", "id": "gauri", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_kid_a"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_kid_b"},
+    {"do": "perform", "id": "golu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_m_6"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_m_1", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_m_1", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_m_2", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_m_3", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_m_4", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "shabara", "npc": "npc_o_w_nishada_boy", "model": "forest_youth", "location": "loc_wc_m_5", "if": {"type": "flag", "flag": "water.shabara", "equals": true}},
+    {"do": "spawn_npc", "id": "obj_cow", "npc": "npc_cow", "model": "cow", "location": "loc_wc_cow", "if": {"type": "flag", "flag": "water.cow_saved", "equals": true}},
+    {"do": "set_music", "value": "calm"},
+    {"do": "play_dialogue", "conversation": "c_names"},
+    {"do": "play_dialogue", "conversation": "c_m_kshema", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_m_kmother", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_m_nila", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_m_ayasi", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_m_ajit", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_m_shabara", "if": {"type": "flag", "flag": "water.shabara", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_m_alone", "if": {"type": "flag", "flag": "water.no_friend", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_m_seed", "if": {"type": "flag", "flag": "water.seed_all", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_m_no_seed", "if": {"type": "not", "of": [{"type": "flag", "flag": "water.seed_all", "equals": true}]}},
+    {"do": "play_dialogue", "conversation": "c_m_kiln", "if": {"type": "flag", "flag": "water.kiln_saved", "equals": true}},
+    {"do": "play_dialogue", "conversation": "c_m_cow", "if": {"type": "flag", "flag": "water.cow_saved", "equals": true}}
+   ],
+   "objectives": [
+    {
+     "id": "wheel_back",
+     "type": "deliver",
+     "hud": {"key": "m.e7w.o.wheel_back", "en": "Carry the wheel back to its place", "hi": "चाक को उसकी जगह पर वापस रखिए"},
+     "target": "obj_wheel",
+     "location": "loc_wc_wheel",
+     "radius_m": 2.6,
+     "params": {"carry": true, "start_at": "loc_wc_m_7", "start_near_m": 12, "flood": {"at": "loc_wc_yard", "from": -0.2, "to": -0.45, "s": 40}}
+    }
+   ],
+   "next": "the_clay"
+  },
+  {
+   "id": "the_clay",
+   "checkpoint": true,
+   "on_enter": [
+    {"do": "despawn", "id": "gauri"},
+    {"do": "despawn", "id": "chitra"},
+    {"do": "despawn", "id": "golu"},
+    {"do": "despawn", "id": "champa"},
+    {"do": "despawn", "id": "kmother"},
+    {"do": "despawn", "id": "obj_cow"},
+    {"do": "despawn", "id": "school_boy"},
+    {"do": "despawn", "id": "kshema"},
+    {"do": "despawn", "id": "nila"},
+    {"do": "despawn", "id": "ayasi"},
+    {"do": "despawn", "id": "ajit"},
+    {"do": "despawn", "id": "shabara"},
+    {"do": "despawn", "id": "obj_wheel"},
+    {"do": "despawn", "id": "obj_pot"},
+    {"do": "set_time", "hour": 7.6},
+    {"do": "spawn_prop", "id": "obj_pot", "model": "great_pot", "location": "loc_wc_pot"},
+    {"do": "spawn_prop", "id": "obj_wheel", "model": "potters_wheel", "location": "loc_wc_wheel"},
+    {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "potter_very_old", "location": "loc_wc_gauri"},
+    {"do": "perform", "id": "gauri", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "chitra", "npc": "npc_x_potter_child", "model": "girl_small", "location": "loc_wc_kid_a"},
+    {"do": "perform", "id": "chitra", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "golu", "npc": "npc_x_potter_golu", "model": "boy_small", "location": "loc_wc_kid_b"},
+    {"do": "perform", "id": "golu", "act": "sit", "loop": true},
+    {"do": "spawn_npc", "id": "champa", "npc": "npc_x_cow_woman", "model": "village_woman", "location": "loc_wc_m_6"},
+    {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "warrior_old", "location": "loc_wc_m_1", "if": {"type": "flag", "flag": "water.kshema", "equals": true}},
+    {"do": "spawn_npc", "id": "kmother", "npc": "npc_x_kshemas_mother", "model": "village_woman_old", "location": "loc_wc_m_1", "if": {"type": "flag", "flag": "water.kshema_dead", "equals": true}},
+    {"do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "boatwoman", "location": "loc_wc_m_2", "if": {"type": "flag", "flag": "water.nila", "equals": true}},
+    {"do": "spawn_npc", "id": "ayasi", "npc": "npc_o_w_smith_daughter", "model": "village_woman", "location": "loc_wc_m_3", "if": {"type": "flag", "flag": "water.ayasi", "equals": true}},
+    {"do": "spawn_npc", "id": "ajit", "npc": "npc_x_grown_deserter", "model": "spearman_village", "location": "loc_wc_m_4", "if": {"type": "flag", "flag": "water.ajit", "equals": true}},
+    {"do": "spawn_npc", "id": "shabara", "npc": "npc_o_w_nishada_boy", "model": "forest_youth", "location": "loc_wc_m_5", "if": {"type": "flag", "flag": "water.shabara", "equals": true}},
+    {"do": "spawn_npc", "id": "obj_cow", "npc": "npc_cow", "model": "cow", "location": "loc_wc_cow", "if": {"type": "flag", "flag": "water.cow_saved", "equals": true}},
+    {"do": "spawn_npc", "id": "school_boy", "npc": "npc_x_school_boy", "model": "boy_child", "location": "loc_wc_call"},
+    {"do": "perform", "id": "school_boy", "act": "attend", "loop": true},
+    {"do": "set_music", "value": "silence", "seconds": 30},
+    {"do": "play_dialogue", "conversation": "c_city"}
+   ],
+   "objectives": [
+    {
+     "id": "answer_city",
+     "type": "choose",
+     "hud": {"key": "m.e7w.o.answer_city", "en": "Answer the boy from the king's school", "hi": "राजा के विद्यालय से आए लड़के को उत्तर दीजिए"},
+     "params": {"conversation": "c_city", "start_at": "loc_wc_sit", "start_near_m": 12, "flood": {"at": "loc_wc_yard", "from": -0.45, "to": -0.7, "s": 60}}
+    },
+    {
+     "id": "last_pot",
+     "type": "wait",
+     "hud": {"key": "m.e7w.o.last_pot", "en": "Sit at the wheel. Hold the clay with her", "hi": "चाक पर बैठिए। माँ के साथ मिट्टी थामिए"},
+     "location": "loc_wc_sit",
+     "radius_m": 2.6,
+     "time_limit_s": 14,
+     "params": {"after": "answer_city", "hands": "steady", "hands_good_counter": "water_clay"}
+    }
+   ],
+   "next": "pass"
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "c_wheel",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_gauri", "mood": "amused", "text": {"key": "d.e7w.wheel.1", "en": "Softly. It is clay, not an enemy.", "hi": "धीरे। यह मिट्टी है, शत्रु नहीं।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7w.wheel.2", "en": "I held a gate for a whole night once, Mother.", "hi": "माँ, मैंने एक बार सारी रात एक द्वार थामा था।"}},
+    {"speaker": "npc_o_gauri", "mood": "amused", "text": {"key": "d.e7w.wheel.3", "en": "And was the gate round?", "hi": "और वह द्वार गोल था?"}}
+   ]
+  },
+  {
+   "id": "c_frogs",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_gauri", "mood": "amused", "text": {"key": "d.e7w.frogs.1", "en": "Crooked. Good. Nobody will steal it.", "hi": "टेढ़ा। अच्छा है। कोई चुराएगा नहीं।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7w.frogs.2", "en": "Mother. The frogs have stopped.", "hi": "माँ। मेंढक चुप हो गए।"}},
+    {"speaker": "npc_o_gauri", "mood": "afraid", "text": {"key": "d.e7w.frogs.3", "en": "In this month? They never stop.", "hi": "इस महीने में? वे कभी चुप नहीं होते।"}},
+    {"speaker": "npc_x_potter_child", "mood": "neutral", "text": {"key": "d.e7w.frogs.4", "en": "Uncle, why are your feet in the river?", "hi": "चाचा, तुम्हारे पैर नदी में क्यों हैं?"}}
+   ]
+  },
+  {
+   "id": "c_well_k",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_kshema", "mood": "stern", "text": {"key": "d.e7w.well_k.1", "en": "I came for supper. The river came too.", "hi": "मैं खाने पर आया था। नदी भी आ गई।"}},
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7w.well_k.2", "en": "The well is full to the brim.", "hi": "कुआँ मुँह तक भरा है।"}},
+    {"speaker": "npc_o_kshema", "mood": "stern", "text": {"key": "d.e7w.well_k.3", "en": "Wells do not climb, old friend. Rivers push them.", "hi": "कुएँ नहीं चढ़ते, मित्र। नदियाँ उन्हें धकेलती हैं।"}}
+   ]
+  },
+  {
+   "id": "c_well_m",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_kshemas_mother",
+     "mood": "sad",
+     "text": {"key": "d.e7w.well_m.1", "en": "My Kshema would be shouting by now. He always shouted first.", "hi": "मेरा क्षेम अब तक चिल्ला रहा होता। सबसे पहले वही चिल्लाता था।"}
+    },
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e7w.well_m.2", "en": "Then I will shout for him, Mother.", "hi": "तो आज उसके बदले मैं चिल्लाऊँगा, माँ।"}}
+   ]
+  },
+  {
+   "id": "c_well_n",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_potter_child", "mood": "afraid", "text": {"key": "d.e7w.well_n.1", "en": "Uncle! The well is spilling! Who filled it?", "hi": "चाचा! कुआँ छलक रहा है! किसने भरा?"}},
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7w.well_n.2", "en": "The river. Run to the hill of broken pots.", "hi": "नदी ने। टूटे घड़ों के टीले पर भागो।"}}
+   ]
+  },
+  {
+   "id": "c_wake",
+   "kind": "choice",
+   "lines": [{"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7w.wake.1", "en": "Forty people asleep, and one dry hill.", "hi": "चालीस लोग सोए हैं, और सूखा टीला एक है।"}}],
+   "choices": [
+    {
+     "id": "drum",
+     "text": {"key": "d.e7w.wake.choice.drum", "en": "Beat the great pot. Wake everyone at once.", "hi": "बड़ा घड़ा बजाओ। सब एक साथ जागें।"},
+     "effects": [{"do": "set_flag", "flag": "water.drum", "value": true}]
+    },
+    {
+     "id": "doors",
+     "text": {"key": "d.e7w.wake.choice.doors", "en": "Go from door to door. Nobody runs blind.", "hi": "द्वार-द्वार जाओ। कोई घबराकर न भागे।"},
+     "effects": [{"do": "set_flag", "flag": "water.drum", "value": false}]
+    }
+   ]
+  },
+  {
+   "id": "c_door_bhura",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_potter_bhura", "mood": "stern", "text": {"key": "d.e7w.door_bhura.1", "en": "Is it the king again? Tell him the pots are not dry.", "hi": "फिर राजा के आदमी? कह दो, घड़े सूखे नहीं हैं।"}},
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7w.door_bhura.2", "en": "It is the river, Bhura. Nothing is dry.", "hi": "नदी है, भूरा। कुछ भी सूखा नहीं।"}},
+    {"speaker": "npc_x_potter_bhura", "mood": "urgent", "text": {"key": "d.e7w.door_bhura.3", "en": "One jar of seed goes up with me!", "hi": "बीज का एक मटका मैं साथ ले चलता हूँ!"}}
+   ]
+  },
+  {
+   "id": "c_door_champa",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "p_sainik", "mood": "urgent", "text": {"key": "d.e7w.door_champa.1", "en": "Champa! The Ganga is coming!", "hi": "चंपा! गंगा आ रही है!"}},
+    {"speaker": "npc_x_cow_woman", "mood": "amused", "text": {"key": "d.e7w.door_champa.2", "en": "Good. She is late for milking.", "hi": "अच्छा। दुहने को देर हो गई उसे।"}},
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7w.door_champa.3", "en": "Not your cow. The river!", "hi": "तुम्हारी गाय नहीं। नदी!"}},
+    {"speaker": "npc_x_cow_woman", "mood": "afraid", "text": {"key": "d.e7w.door_champa.4", "en": "Children! Up! Up!", "hi": "बच्चो! उठो! उठो!"}}
+   ]
+  },
+  {
+   "id": "c_door_madhu",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_blind_madhu", "mood": "calm", "text": {"key": "d.e7w.door_madhu.1", "en": "You are standing in water. I hear it.", "hi": "तुम पानी में खड़े हो। मैं सुन रहा हूँ।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7w.door_madhu.2", "en": "Take my shoulder, Uncle. Champa will lead you up.", "hi": "मेरा कंधा पकड़ो, काका। चंपा ऊपर ले जाएगी।"}},
+    {
+     "speaker": "npc_x_blind_madhu",
+     "mood": "amused",
+     "text": {"key": "d.e7w.door_madhu.3", "en": "Good. In the dark I am the best guide you have.", "hi": "अच्छा है। अँधेरे में मुझसे अच्छा रास्ता कोई नहीं जानता।"}
+    }
+   ]
+  },
+  {
+   "id": "c_kids_k",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_kshema", "mood": "amused", "text": {"key": "d.e7w.kids_k.1", "en": "I took the small one. She bites. You take the heavy one.", "hi": "छोटी को मैं ले आया। काटती है। भारी वाला तुम्हारा।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7w.kids_k.2", "en": "You always knew how to choose.", "hi": "चुनना तुम्हें हमेशा आता था।"}}
+   ]
+  },
+  {
+   "id": "c_kids_n",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_cow_woman", "mood": "afraid", "text": {"key": "d.e7w.kids_n.1", "en": "Golu and Chitra! They hid in the huts!", "hi": "गोलू और चित्रा! वे झोंपड़ियों में छिप गए!"}},
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7w.kids_n.2", "en": "One shoulder, two children. Golu first.", "hi": "कंधा एक, बच्चे दो। पहले गोलू।"}}
+   ]
+  },
+  {
+   "id": "c_blind",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_blind_madhu", "mood": "calm", "text": {"key": "d.e7w.blind.1", "en": "Wet clay and old iron. You are Gauri's son.", "hi": "गीली मिट्टी और पुराना लोहा। तुम गौरी के बेटे हो।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7w.blind.2", "en": "The drum woke you, and nobody came for you.", "hi": "नगाड़े ने जगाया, और कोई लेने नहीं आया।"}},
+    {"speaker": "npc_x_blind_madhu", "mood": "amused", "text": {"key": "d.e7w.blind.3", "en": "They all ran where they saw the others run.", "hi": "सब उधर भागे, जिधर औरों को भागते देखा।"}}
+   ]
+  },
+  {
+   "id": "c_seed",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_potter_bhura", "mood": "urgent", "text": {"key": "d.e7w.seed.1", "en": "The seed! Next year is standing there, up to its neck.", "hi": "बीज! अगला बरस वहाँ गले तक पानी में खड़ा है।"}},
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7w.seed.2", "en": "Then I bring next year up here.", "hi": "तो अगले बरस को यहाँ ले आता हूँ।"}}
+   ]
+  },
+  {
+   "id": "c_seed_ajit",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_grown_deserter", "mood": "proud", "text": {"key": "d.e7w.seed_ajit.1", "en": "You hid me once. Tonight I carry one jar for you.", "hi": "आपने एक बार मुझे छिपाया था। आज एक मटका मेरा।"}}]
+  },
+  {
+   "id": "c_seed_lost",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_potter_bhura", "mood": "sad", "text": {"key": "d.e7w.seed_lost.1", "en": "The store is gone. We saved what we saved.", "hi": "भंडार गया। जो बचा, सो बचा।"}}]
+  },
+  {
+   "id": "c_ox",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_potter_bhura", "mood": "afraid", "text": {"key": "d.e7w.ox.1", "en": "The General is in the mud! That is my ox.", "hi": "सेनापति कीचड़ में है! वह मेरा बैल है।"}},
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e7w.ox.2", "en": "I have pulled generals out of worse.", "hi": "मैंने सेनापतियों को इससे बुरी जगह से निकाला है।"}}
+   ]
+  },
+  {
+   "id": "c_ox_ayasi",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_w_smith_daughter",
+     "mood": "calm",
+     "text": {"key": "d.e7w.ox_ayasi.1", "en": "My father's iron bar. He says: bring it back. Bring yourself back too.", "hi": "पिताजी का लोहे का डंडा। कहा है: इसे लौटा लाना। खुद भी लौटना।"}
+    }
+   ]
+  },
+  {
+   "id": "c_count",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_cow_woman", "mood": "afraid", "text": {"key": "d.e7w.count.1", "en": "Ten, eleven. Eleven children. We are twelve!", "hi": "दस, ग्यारह। ग्यारह बच्चे। बारह होने चाहिए!"}},
+    {"speaker": "npc_x_potter_child", "mood": "sad", "text": {"key": "d.e7w.count.2", "en": "Tillu went back for his goat.", "hi": "टिल्लू अपनी बकरी लेने लौट गया।"}},
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7w.count.3", "en": "Everybody quiet. Let me hear.", "hi": "सब चुप। मुझे सुनने दो।"}}
+   ]
+  },
+  {
+   "id": "c_boat",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_goat_tillu", "mood": "afraid", "text": {"key": "d.e7w.boat.1", "en": "(far away) Here! On the old kiln!", "hi": "(दूर से) यहाँ! पुराने आवे पर!"}},
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7w.boat.2", "en": "Stay on top. I am coming with the boat!", "hi": "ऊपर ही रहो। मैं नाव लेकर आता हूँ!"}}
+   ]
+  },
+  {
+   "id": "c_row",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7w.row.1", "en": "I fought in the greatest war. Now a goat.", "hi": "मैं सबसे बड़ा युद्ध लड़ चुका। अब एक बकरी।"}}]
+  },
+  {
+   "id": "c_row_nila",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_nila",
+     "mood": "amused",
+     "text": {
+      "key": "d.e7w.row_nila.1",
+      "en": "I smelled the flood at noon. I brought a boat. He shouts from the old kiln. Row.",
+      "hi": "बाढ़ की गंध मुझे दोपहर को ही आ गई थी। नाव लाई हूँ। वह पुराने आवे से चिल्ला रहा है। खेओ।"
+     }
+    },
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e7w.row_nila.2", "en": "You row better.", "hi": "तुम मुझसे अच्छा खेती हो।"}},
+    {"speaker": "npc_o_nila", "mood": "calm", "text": {"key": "d.e7w.row_nila.3", "en": "I also see better. Trunks are my work.", "hi": "देखती भी अच्छा हूँ। तने मैं सँभालूँगी।"}}
+   ]
+  },
+  {
+   "id": "c_tillu",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_goat_tillu", "mood": "stern", "text": {"key": "d.e7w.tillu.1", "en": "I do not go without the Minister.", "hi": "मंत्री जी के बिना मैं नहीं जाऊँगा।"}},
+    {"speaker": "p_sainik", "mood": "neutral", "text": {"key": "d.e7w.tillu.2", "en": "The goat is a minister?", "hi": "बकरी मंत्री है?"}},
+    {"speaker": "npc_x_goat_tillu", "mood": "neutral", "text": {"key": "d.e7w.tillu.3", "en": "She eats everything and gives nothing.", "hi": "सब खाती है और देती कुछ नहीं।"}},
+    {"speaker": "p_sainik", "mood": "amused", "text": {"key": "d.e7w.tillu.4", "en": "Bring the Minister.", "hi": "मंत्री जी को लाओ।"}}
+   ]
+  },
+  {
+   "id": "c_two",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_x_potter_bhura",
+     "mood": "urgent",
+     "text": {"key": "d.e7w.two.1", "en": "The kiln is hot! If the river gets in, it bursts. Forty jars, our whole winter!", "hi": "आवा गरम है! नदी घुसी तो फट जाएगा। चालीस घड़े, सारे जाड़े की रोटी!"}
+    },
+    {"speaker": "npc_x_cow_woman", "mood": "afraid", "text": {"key": "d.e7w.two.2", "en": "And Ganga is tied to her post! She cannot swim!", "hi": "और गंगा खूँटे से बँधी है! रस्सी में कैसे तैरेगी!"}},
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7w.two.3", "en": "Only time for one.", "hi": "समय एक के लिए ही है।"}}
+   ]
+  },
+  {
+   "id": "c_shut",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7w.shut.1", "en": "Wet clay on hot brick. Mother taught me this at six.", "hi": "गरम ईंट पर गीली मिट्टी। माँ ने छह बरस में सिखाया था।"}}]
+  },
+  {
+   "id": "c_cow",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7w.cow.1", "en": "Easy, Ganga. Your namesake is here.", "hi": "शांत, गंगा। तुम्हारे नाम वाली आई है।"}}]
+  },
+  {
+   "id": "c_burst",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_potter_bhura", "mood": "sad", "text": {"key": "d.e7w.burst.1", "en": "There goes the kiln. There goes the winter.", "hi": "गया आवा। गया जाड़ा।"}}]
+  },
+  {
+   "id": "c_cow_gone",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_cow_woman", "mood": "sad", "text": {"key": "d.e7w.cow_gone.1", "en": "I hear her. No. Now I do not hear her.", "hi": "उसकी आवाज़ आ रही है। नहीं। अब नहीं आ रही।"}}]
+  },
+  {
+   "id": "c_where",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_potter_child", "mood": "afraid", "text": {"key": "d.e7w.where.1", "en": "Where is Grandmother Gauri?", "hi": "गौरी दादी कहाँ हैं?"}},
+    {"speaker": "p_sainik", "mood": "afraid", "text": {"key": "d.e7w.where.2", "en": "She said she would follow.", "hi": "उन्होंने कहा था, पीछे आती हूँ।"}},
+    {"speaker": "npc_x_potter_child", "mood": "neutral", "text": {"key": "d.e7w.where.3", "en": "Her lamp is still turning.", "hi": "उनका दीया अब भी घूम रहा है।"}}
+   ]
+  },
+  {
+   "id": "c_her",
+   "kind": "choice",
+   "lines": [
+    {"speaker": "p_sainik", "mood": "urgent", "text": {"key": "d.e7w.her.1", "en": "Mother! The water is at your belt!", "hi": "माँ! पानी कमर तक आ गया!"}},
+    {
+     "speaker": "npc_o_gauri",
+     "mood": "stern",
+     "text": {"key": "d.e7w.her.2", "en": "I do not go without the wheel. It fed you when the king forgot.", "hi": "चाक के बिना नहीं जाऊँगी। जब राजा भूल गया था, इसी ने तुम्हें खिलाया।"}
+    },
+    {"speaker": "p_sainik", "mood": "urgent", "text": {"key": "d.e7w.her.3", "en": "I cannot carry both.", "hi": "दोनों एक साथ नहीं उठा सकता।"}},
+    {"speaker": "npc_o_gauri", "mood": "calm", "text": {"key": "d.e7w.her.4", "en": "Then walk twice.", "hi": "तो दो बार चलो।"}}
+   ],
+   "choices": [
+    {
+     "id": "mother",
+     "text": {"key": "d.e7w.her.choice.mother", "en": "You first. Then the wheel, I swear it.", "hi": "पहले तुम। फिर चाक, वचन देता हूँ।"},
+     "effects": [{"do": "set_flag", "flag": "water.mother_first", "value": true}]
+    },
+    {
+     "id": "wheel",
+     "text": {"key": "d.e7w.her.choice.wheel", "en": "The wheel first. Hold on to the post.", "hi": "पहले चाक। खंभा पकड़े रहना।"},
+     "effects": [{"do": "set_flag", "flag": "water.mother_first", "value": false}]
+    }
+   ]
+  },
+  {
+   "id": "c_lift_her",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_o_gauri", "mood": "amused", "text": {"key": "d.e7w.lift_her.1", "en": "I carried you once. You were lighter.", "hi": "एक बार मैंने तुम्हें उठाया था। तुम हलके थे।"}}]
+  },
+  {
+   "id": "c_lift_wheel",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_o_gauri", "mood": "stern", "text": {"key": "d.e7w.lift_wheel.1", "en": "By the rim! Not by the middle!", "hi": "किनारे से! बीच से नहीं!"}}]
+  },
+  {
+   "id": "c_bank",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_potter_bhura", "mood": "urgent", "text": {"key": "d.e7w.bank.1", "en": "The bank! The whole bank is going!", "hi": "बाँध! पूरा बाँध जा रहा है!"}},
+    {"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7w.bank.2", "en": "One more. Keep the fire high.", "hi": "एक बार और। आग ऊँची रखना।"}}
+   ]
+  },
+  {
+   "id": "c_bank_shabara",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_w_nishada_boy",
+     "mood": "proud",
+     "text": {"key": "d.e7w.bank_shabara.1", "en": "I learned this river before I learned to walk. The beams are mine.", "hi": "मैंने चलने से पहले यह नदी सीखी। शहतीर मेरे।"}
+    }
+   ]
+  },
+  {
+   "id": "c_second_wheel",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "p_sainik", "mood": "stern", "text": {"key": "d.e7w.second_wheel.1", "en": "You are heavier than an elephant rider.", "hi": "तुम तो महावत से भी भारी हो।"}}]
+  },
+  {
+   "id": "c_second_her",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_o_gauri", "mood": "sad", "text": {"key": "d.e7w.second_her.1", "en": "I counted to forty. You took forty-one.", "hi": "मैंने चालीस तक गिना। तुम इकतालीस में आए।"}}]
+  },
+  {
+   "id": "c_night_mother",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_gauri", "mood": "sad", "text": {"key": "d.e7w.night_mother.1", "en": "Look. A crack, from rim to heart.", "hi": "देखो। दरार, किनारे से बीच तक।"}},
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e7w.night_mother.2", "en": "A beam struck it. I was slow.", "hi": "शहतीर लगा। मैं धीमा था।"}},
+    {"speaker": "npc_o_gauri", "mood": "calm", "text": {"key": "d.e7w.night_mother.3", "en": "It is a wheel. You are my son.", "hi": "वह चाक है। तुम मेरे बेटे हो।"}}
+   ]
+  },
+  {
+   "id": "c_night_wheel",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_o_gauri", "mood": "sad", "text": {"key": "d.e7w.night_wheel.1", "en": "My hands do not stop shaking.", "hi": "मेरे हाथ काँपना बंद नहीं कर रहे।"}},
+    {"speaker": "p_sainik", "mood": "sad", "text": {"key": "d.e7w.night_wheel.2", "en": "You stood in the water too long. I chose wrong.", "hi": "तुम देर तक पानी में रहीं। मैंने गलत चुना।"}},
+    {"speaker": "npc_o_gauri", "mood": "calm", "text": {"key": "d.e7w.night_wheel.3", "en": "I told you to. Now your hands must be mine.", "hi": "मैंने ही कहा था। अब तुम्हारे हाथ मेरे हाथ हैं।"}}
+   ]
+  },
+  {
+   "id": "c_names",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_cow_woman", "mood": "amused", "text": {"key": "d.e7w.names.1", "en": "Forty people, one goat. All here.", "hi": "चालीस लोग, एक बकरी। सब यहीं हैं।"}}]
+  },
+  {
+   "id": "c_m_kshema",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_o_kshema", "mood": "stern", "text": {"key": "d.e7w.m_kshema.1", "en": "Mud in my beard. I survived kings for this.", "hi": "दाढ़ी में कीचड़। राजाओं से इसी के लिए बचा था।"}}]
+  },
+  {
+   "id": "c_m_kmother",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_kshemas_mother", "mood": "calm", "text": {"key": "d.e7w.m_kmother.1", "en": "He would have been proud. And he would have been hungry.", "hi": "उसे गर्व होता। और भूख भी लगी होती।"}}]
+  },
+  {
+   "id": "c_m_nila",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_o_nila", "mood": "calm", "text": {"key": "d.e7w.m_nila.1", "en": "I spared nothing for you. You once spared me.", "hi": "तुम्हारे लिए कुछ नहीं बचाया। तुमने कभी मुझे बचाया था।"}}]
+  },
+  {
+   "id": "c_m_ayasi",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {
+     "speaker": "npc_o_w_smith_daughter",
+     "mood": "amused",
+     "text": {"key": "d.e7w.m_ayasi.1", "en": "The bar goes home. My father will count its scratches.", "hi": "डंडा घर जा रहा है। पिताजी उसकी खरोंचें गिनेंगे।"}
+    }
+   ]
+  },
+  {
+   "id": "c_m_ajit",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_grown_deserter", "mood": "proud", "text": {"key": "d.e7w.m_ajit.1", "en": "I did not run. Please tell somebody.", "hi": "मैं भागा नहीं। किसी को बता देना।"}}]
+  },
+  {
+   "id": "c_m_shabara",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_o_w_nishada_boy", "mood": "amused", "text": {"key": "d.e7w.m_shabara.1", "en": "Eleven beams. I want eleven pots.", "hi": "ग्यारह शहतीर। ग्यारह घड़े लूँगा।"}}]
+  },
+  {
+   "id": "c_m_alone",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [
+    {"speaker": "npc_x_cow_woman", "mood": "neutral", "text": {"key": "d.e7w.m_alone.1", "en": "Nobody came to help you, soldier. Only we were here.", "hi": "तुम्हारी मदद को कोई नहीं आया, सैनिक। बस हम थे।"}},
+    {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.e7w.m_alone.2", "en": "That was enough.", "hi": "इतना बहुत था।"}}
+   ]
+  },
+  {
+   "id": "c_m_seed",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_cow_woman", "mood": "amused", "text": {"key": "d.e7w.m_seed.1", "en": "And all the seed is dry. There will be a next year.", "hi": "और सारा बीज सूखा है। अगला बरस होगा।"}}]
+  },
+  {
+   "id": "c_m_no_seed",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_cow_woman", "mood": "sad", "text": {"key": "d.e7w.m_no_seed.1", "en": "Half the seed is fish food. We will plant thin.", "hi": "आधा बीज मछलियाँ खा गईं। इस बार कम बोएँगे।"}}]
+  },
+  {
+   "id": "c_m_kiln",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_cow_woman", "mood": "sad", "text": {"key": "d.e7w.m_kiln.1", "en": "The kiln stands. Ganga does not come when I call.", "hi": "आवा खड़ा है। गंगा बुलाने पर नहीं आती।"}}]
+  },
+  {
+   "id": "c_m_cow",
+   "kind": "scripted",
+   "max_distance_m": 80,
+   "lines": [{"speaker": "npc_x_cow_woman", "mood": "amused", "text": {"key": "d.e7w.m_cow.1", "en": "The kiln is gone. But the children have milk.", "hi": "आवा गया। पर बच्चों को दूध मिलेगा।"}}]
+  },
+  {
+   "id": "c_city",
+   "kind": "choice",
+   "lines": [
+    {
+     "speaker": "npc_x_school_boy",
+     "mood": "neutral",
+     "text": {"key": "d.e7w.city.1", "en": "The king's school has no master of arms. They ask for you.", "hi": "राजा के विद्यालय में शस्त्र-आचार्य नहीं है। वे आपको बुलाते हैं।"}
+    },
+    {"speaker": "npc_o_gauri", "mood": "neutral", "text": {"key": "d.e7w.city.2", "en": "Go, if you want. The clay waits.", "hi": "जाना हो तो जाओ। मिट्टी इंतज़ार कर लेगी।"}}
+   ],
+   "choices": [
+    {
+     "id": "harder",
+     "text": {"key": "d.e7w.city.choice.harder", "en": "Tell them I am learning a harder trade.", "hi": "कह देना, मैं इससे कठिन काम सीख रहा हूँ।"},
+     "effects": [{"do": "set_flag", "flag": "water.answer", "value": "harder"}]
+    },
+    {
+     "id": "swim",
+     "text": {"key": "d.e7w.city.choice.swim", "en": "Tell them: first teach the boys to swim.", "hi": "कह देना: पहले लड़कों को तैरना सिखाओ।"},
+     "effects": [{"do": "set_flag", "flag": "water.answer", "value": "swim"}]
+    }
+   ]
+  }
+ ]
+}
