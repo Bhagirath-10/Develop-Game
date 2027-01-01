@@ -38,7 +38,7 @@ const overlap = (a, b) => a && b && a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0
 
 // the new (or changed) stages of each mission of this wave
 const STAGES = {
-  ch07_gifts_for_the_hall: ['road_thieves', 'the_gate'], ch07_the_freed_kings: ['loyalists'], ch07_the_old_singer: ['the_snatch', 'the_contest'],
+  ch07_gifts_for_the_hall: ['road_thieves', 'the_gate'], ch07_the_freed_kings: ['the_bar', 'loyalists', 'let_pass'], ch07_the_old_singer: ['the_snatch', 'the_contest'],
   ch07_the_road_to_girivraja: ['past_the_scouts', 'scout_fight'], ch07_timber_for_the_hall: ['rockfall', 'beam_thieves'],
   ch08_the_abhira_wells: ['calf_thief', 'calf_thief_run', 'thief_friends'], ch08_the_elephant_king: ['the_hotheads'],
   ch08_the_kamboja_horses: ['stallion', 'stallion_run', 'paktha_men'], ch08_the_lame_relay_horse: ['horse_thieves'],
@@ -202,19 +202,19 @@ async function partDesktop() {
   check(`${nStages} new or changed stages entered over ${Object.keys(STAGES).length} missions`, nStages >= (ONLY ? 1 : 70), nStages);
 
   step('2. the autopilot plays the new stages');
-  // an ambush: the loyalists fight back (the hero is hurt), then the road on
+  // the duel at the felled tree: the captain fights back (the hero is hurt), then the road on
   await start('ch07_the_freed_kings', 'loyalists');
   let minHp = 100;
   let engaged = 0; let closest = 1e9;
   const lt = await E(() => [...window.__preview.game._game.npcs.values()].filter((n) => !n.gone && /^loyalists_/.test(n.localId || '')).map((n) => n.task));
-  let m = await play('loyalists', ['to_indraprastha'], 240000, async (x) => {
+  let m = await play('loyalists', ['let_pass', 'the_ferry'], 240000, async (x) => {
     minHp = Math.min(minHp, x.heroHp ?? 100);
     const f = await E(() => { const g = window.__preview.game._game, h = g.heroF0(); const ls = [...g.npcs.values()].filter((n) => !n.gone && !n.down && /^loyalists_/.test(n.localId || '')); return { e: window.__preview.hero.tactics().foes.filter((q) => q.engaged).length, d: Math.min(1e9, ...ls.map((n) => Math.hypot(n.pos.x - h.x, n.pos.z - h.z))) }; });
     engaged = Math.max(engaged, f.e); closest = Math.min(closest, f.d);
   });
   // the autopilot hits hard and quickly (on a slow machine both may be down before the first look): the proof the men came
   // at him is their task, and the stage's defeat objective that they were stopped (engaged/closest are shown for the record)
-  check('ambush at the road station: the loyalists come at him (they fight) and are stopped', m.stage === 'to_indraprastha' && lt.length === 2 && lt.every((t) => t === 'fight_player'), { stage: m.stage, lt, engaged, minHp, closest: Math.round(closest * 10) / 10, why: m.why, fails: m.fails });
+  check('the captain at the felled tree comes at him (he fights) and is stopped', /^(let_pass|the_ferry)$/.test(m.stage) && lt.length === 1 && lt.every((t) => t === 'fight_player'), { stage: m.stage, lt, engaged, minHp, closest: Math.round(closest * 10) / 10, why: m.why, fails: m.fails });
   await quit();
   // a chase on foot: the bull runs (it moves away from where it stood), the hero catches its rope
   await start('ch12_the_festival_of_brahma', 'the_bull');
@@ -305,8 +305,8 @@ async function partPhone() {
   const ob = await objBox(); const bs = await buttons();
   check('phone 640x360: the objective line in view, clear of the touch buttons', ob && inView(ob, 640, 360) && bs.every((b) => !overlap(ob, b)), { ob, bs: bs.map((b) => b.n) });
   await shot('640_fight');
-  let m = await play('loyalists', ['to_indraprastha']);
-  check('phone: the loyalists stopped, the road goes on', m.stage === 'to_indraprastha', { stage: m.stage, seen: m.seen, why: m.why, ap: m.ap });
+  let m = await play('loyalists', ['let_pass', 'the_ferry']);
+  check('phone: the captain stopped, the road goes on', /^(let_pass|the_ferry)$/.test(m.stage), { stage: m.stage, seen: m.seen, why: m.why, ap: m.ap });
   await quit();
 
   step('phone 800x360: a chase');

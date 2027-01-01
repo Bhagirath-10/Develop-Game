@@ -1,0 +1,105 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "da",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_one_last_deed:0:door.lamps=true,npc.o_kshema.alive_after_war=true,npc.o_nila.trust=3",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1",
+    "TRACE": "1"
+   }
+  },
+  {
+   "name": "db",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_one_last_deed:1:door.lamps=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DIFF": "maharathi"
+   }
+  },
+  {
+   "name": "dc",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_one_last_deed:2:door.lamps=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "LANG2": "hi"
+   }
+  },
+  {
+   "name": "solid",
+   "file": "test_solid.mjs",
+   "env": {
+    "SOLID_PARTS": "missions",
+    "SOLID_MISSIONS": "ch18_end_seven_tracks,ch18_end_one_last_deed"
+   }
+  },
+  {
+   "name": "base",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_the_toll:0:door.ferry=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "city",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch02_sons_of_the_reins:0",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "tha",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_one_last_deed",
+    "THUMB_NAME": "da",
+    "THUMB_FROM": "burnt_leaves:loc_ld_start",
+    "THUMB_TO": "the_noise",
+    "THUMB_MAX": "420"
+   }
+  },
+  {
+   "name": "thb",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_one_last_deed",
+    "THUMB_NAME": "db",
+    "THUMB_FROM": "the_drive:loc_ld_cart",
+    "THUMB_TO": "the_drive_on",
+    "THUMB_MAX": "420"
+   }
+  },
+  {
+   "name": "thc",
+   "file": "test_thumb_mid.mjs",
+   "env": {
+    "THUMB_ONLY": "any",
+    "THUMB_MISSION": "ch18_end_one_last_deed",
+    "THUMB_NAME": "dc",
+    "THUMB_FROM": "the_noise:loc_ld_drum_start",
+    "THUMB_TO": "the_drive",
+    "THUMB_MAX": "420"
+   }
+  }
+ ]
+}

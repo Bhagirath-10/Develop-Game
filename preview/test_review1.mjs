@@ -319,12 +319,12 @@ async function partOpen() {
   await auto((x) => x.stage !== 'carry_bows', 600000, ['reach_unseen']); await frames(6); await shot('ch01_bird', 'the second goal: the bird');
   report.naiveSneak = await walkTo(P, 'loc_school_tree_target', 90, 1.5); console.log('NAIVE SNEAK', JSON.stringify(report.naiveSneak)); await shot('ch01_bird2', 'after walking straight to the tree');
   if (await E(() => !!window.__preview.game._game.failInfo)) { await sleep(800); await shot('ch01_fail', 'the first fail screen'); await E(() => window.__preview.game._game.retry()); await frames(4); }
+  await auto((x) => x.stage === 'the_shove', 600000, ['defeat']); await shot('shove1', 'the first moment of the scuffle'); await sleep(2500); await shot('shove2', 'the scuffle, a little later'); await handFight(P, 'open', 'ch01_school_of_arms'); 
   await auto((x) => x.stage === 'practice', 900000, ['hit_targets']); await frames(2); await shot('ch01_archery0', 'the bow lesson: the first words'); await frames(8); await shot('ch01_archery', 'the bow lesson: the buttons');
   // one arrow by touch: hold Aim / Draw as the button says
   const draw = await P.centre('#hero-ui .hc-btn.on[data-hc="draw"]') || await P.centre('#hero-ui .hc-btn.on[data-hc="attack"]'); report.archButtons = report.shots[report.shots.length - 1].screen.buttons;
   if (draw) { await tapAt(draw, 2500); await frames(3); await shot('ch01_arrow', 'after one held Draw'); report.arrow = await E(() => { const a = window.__preview.game._game.arch; return a ? { left: a.left, hits: a.hits } : null; }); console.log('ARROW', JSON.stringify(report.arrow)); }
-  await auto((x) => x.choice || x.stage === 'the_shove', 1500000, ['choose', 'defeat']); await frames(3); await shot('ch01_servant', 'the servant asks');
-  await auto((x) => x.stage === 'the_shove', 600000, ['defeat']); await shot('shove1', 'the first moment of the scuffle'); await sleep(2500); await shot('shove2', 'the scuffle, a little later'); await handFight(P, 'open', 'ch01_school_of_arms'); 
+  await auto((x) => x.choice || x.pass, 1500000, ['choose', 'defeat']); await frames(3); await shot('ch01_servant', 'the servant asks');
   await auto((x) => x.pass, 1500000); await page.waitForSelector('[data-ui="mission_card"], .g-screen.pass', { timeout: 60000 * SLOW }).catch(() => {}); await sleep(1500); await shot('ch01_done', 'mission complete');
   (await tapSel('[data-ui="card_continue"]', 9000)) || (await tapSel('.g-screen.pass [data-action="continue"]', 4000));
   const T1 = await E(() => window.__rev.T); const free = Date.now(); let i = 0;
@@ -354,7 +354,7 @@ async function partTitle() {
 async function partProof() {
   const P = await openPhone('proof', '?title=0&events=0'); report.proof = [];
   await P.page.waitForFunction(() => window.__preview && window.__preview.ready, null, { timeout: 400000 * SLOW }); await P.E(recorder);
-  for (const [id, stage, obj, goal, secs] of [['ch01_raising_the_arena', 'measure', 'npc_drona', 'loc_arena_boundary', 40], ['ch01_ekalavya', 'lead_dog', 'npc_arjuna', 'loc_deer_meadow', 60], ['ch03_the_second_assault', 'the_gate', 'npc_bhima', 'loc_kampilya_gate', 200]]) {
+  for (const [id, stage, obj, goal, secs] of [['ch01_raising_the_arena', 'measure', 'npc_drona', 'loc_arena_boundary', 40], ['ch01_ekalavya', 'lead_dog', 'npc_arjuna', 'loc_deer_meadow_watch', 60], ['ch03_the_second_assault', 'the_gate', 'npc_bhima', 'loc_kampilya_gate', 200]]) {
     await P.E(async (a) => { const W = window.__preview, g = W.game._game; W.game.campaign().jumpToMission(a, {}); await g.campaign.load(a); g.def = g.campaign.defs.get(a); W.game.teleport(g.def.giver.location, 2); W.game.autopilot({ honest: true, simPerFrame: 2, realMsPerFrame: 350, stuckSimS: 400, retries: 3 }); const ap = g.autopilot;
       Object.assign(ap, { status: 'starting', started: false, startT: 0, why: null, simT: 0, fails: [], choices: [], progressT: 0, sig: '', stageAt: {}, paused: false, oldResult: g.runner.lastResult, cool: new Map() }); ap.configure({ on: true, leave: ['follow'] }); }, id);
     const e = Date.now() + 600000; let x; for (;;) { await sleep(300); x = await runInfo(P); if (x.stage === stage || Date.now() > e || ['failed', 'softlock'].includes(x.status)) break; }

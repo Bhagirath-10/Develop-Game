@@ -297,6 +297,9 @@
           "do": "set_time",
           "hour": 18
         },
+        {"do": "play_dialogue", "conversation": "c_slow_driver", "if": {"type": "flag", "flag": "ch10.drove_slow", "equals": true}},
+        {"do": "play_dialogue", "conversation": "c_told_queen", "if": {"type": "flag", "flag": "ch10.gandhari_told", "equals": true}},
+        {"do": "play_dialogue", "conversation": "c_you_called", "if": {"type": "flag", "flag": "ch10.sainik_called_vidura", "equals": true}},
         {
           "do": "spawn_prop",
           "id": "obj_dry_wood",
@@ -748,6 +751,9 @@
     {"id": "po_draupadi_bar_p", "stage": "with_the_exiles", "speaker": "npc_draupadi", "text": {"key": "d.ch11_kirmiras_road_p.payoff.po_draupadi_bar_p", "en": "You put your staff across the king's door for me. I have not forgotten.", "hi": "तुमने मेरे लिए राजा के द्वार पर अपना दंड अड़ाया था। मैं भूली नहीं।"}, "effects": [{"do": "add_standing", "org": "pandava", "amount": 2}]}
   ],
   "dialogue": [
+    {"id": "c_slow_driver", "kind": "scripted", "interrupt": "drop", "lines": [{"speaker": "npc_bhima", "mood": "amused", "text": {"key": "d.ch11_kirmiras_road_p.c_slow_driver.1", "en": "That driver of Karna's. He took half the day to catch five tired chariots. I like that man.", "hi": "कर्ण का वह सारथी। पाँच थके रथ पकड़ने में उसे आधा दिन लगा। मुझे वह आदमी पसंद है।"}}]},
+    {"id": "c_told_queen", "kind": "scripted", "interrupt": "drop", "lines": [{"speaker": "npc_draupadi", "mood": "calm", "text": {"key": "d.ch11_kirmiras_road_p.c_told_queen.1", "en": "Queen Gandhari said it aloud: they look at the floor. Somebody gave her eyes that night.", "hi": "रानी गांधारी ने सबके सामने कहा: वे फ़र्श की ओर देखते हैं। उस रात किसी ने उन्हें आँखें दीं।"}}]},
+    {"id": "c_you_called", "kind": "scripted", "interrupt": "drop", "lines": [{"speaker": "npc_draupadi", "mood": "calm", "text": {"key": "d.ch11_kirmiras_road_p.c_you_called.1", "en": "You called for Vidura at that door. It was the one voice I heard.", "hi": "तुमने उस द्वार पर विदुर को पुकारा था। मैंने वही एक आवाज़ सुनी।"}}]},
     {
       "id": "c_gate",
       "kind": "cutscene",
