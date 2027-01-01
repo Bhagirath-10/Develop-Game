@@ -1,0 +1,518 @@
+{
+  "started": "2027-01-01T02:59:21.411Z",
+  "checks": [
+    {
+      "name": "tsc: by the thumb as far as the_seal",
+      "ok": true,
+      "detail": {
+        "s": 134,
+        "lost": 0
+      }
+    },
+    {
+      "name": "tsc: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/tsc_01_tsc_read_them_0.png",
+      "note": "Look through each window. Judge what they say.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: Kanaka never looked at their faces. He looked at what their hands did."
+        ],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_02_tsc_read_them_4s.png",
+      "note": "Look through each window. Judge what they say.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_03_tsc_play_them_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: A lie? Say so. The truth? Others pay more. Go to the lowest lamp."
+        ],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_04_tsc_play_them_4s.png",
+      "note": "Drive the price up. Keep two lamps burning.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "14 words: A lie? Say so. The truth? Others pay more. Go to the lowest lamp."
+        ],
+        "n": 32
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_05_tsc_sell_to_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_06_tsc_choice.png",
+      "note": "The steward. He wants her silent, and he pays in gold. | The lady from Gandhara. She wants ears, far away from here. | The merchant. He names the highest price.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_07_tsc_say_name_0.png",
+      "note": "Which name do you say?",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_08_tsc_say_name_4s.png",
+      "note": "Which name do you say?",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_09_tsc_choice.png",
+      "note": "Say the true name. Your own. | \"The old one is dead. But she taught a girl. Lata.\" | \"The old one is dead. But she taught a girl. Manda.\" | \"The old one is dead. But she taught a girl. Hema.\"",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_10_tsc_no_voice_0.png",
+      "note": "Say it.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_11_tsc_say_other_0.png",
+      "note": "Which name do you say?",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_12_tsc_choice.png",
+      "note": "\"She taught a girl. Lata.\" | \"She taught a girl. Manda.\" | \"She taught a girl. Hema.\"",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_13_tsc_hear_proof_0.png",
+      "note": "They want a proof.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tsc_14_tsc_hear_proof_4s.png",
+      "note": "They want a proof.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "tsc_01_tsc_read_them_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: Kanaka never looked at their faces. He looked at what their hands did."
+      ],
+      "n": 10
+    },
+    {
+      "file": "tsc_02_tsc_read_them_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "tsc_03_tsc_play_them_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: A lie? Say so. The truth? Others pay more. Go to the lowest lamp."
+      ],
+      "n": 19
+    },
+    {
+      "file": "tsc_04_tsc_play_them_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "14 words: A lie? Say so. The truth? Others pay more. Go to the lowest lamp."
+      ],
+      "n": 32
+    },
+    {
+      "file": "tsc_05_tsc_sell_to_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tsc_06_tsc_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "tsc_07_tsc_say_name_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tsc_08_tsc_say_name_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tsc_09_tsc_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "tsc_10_tsc_no_voice_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tsc_11_tsc_say_other_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "tsc_12_tsc_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "tsc_13_tsc_hear_proof_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tsc_14_tsc_hear_proof_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    }
+  ],
+  "plays": {
+    "tsc": {
+      "goals": [
+        {
+          "id": "read_them",
+          "stage": "the_holes",
+          "first": {
+            "says": "Look through each window. Judge what they say.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Look through each window. Judge what they say.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Smooth play is on. You can change it in Settings."
+          ],
+          "s": 36
+        },
+        {
+          "id": "play_them",
+          "stage": "the_bids",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Drive the price up. Keep two lamps burning.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 41
+        },
+        {
+          "id": "sell_to",
+          "stage": "the_close",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "say_name",
+          "stage": "whose_name",
+          "first": {
+            "says": "Which name do you say?",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Which name do you say?",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 6
+        },
+        {
+          "id": "no_voice",
+          "stage": "no_sound",
+          "first": {
+            "says": "Say it.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Remembered",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "say_other",
+          "stage": "whose_name_2",
+          "first": {
+            "says": "Which name do you say?",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "hear_proof",
+          "stage": "the_seal",
+          "first": {
+            "says": "They want a proof.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "They want a proof.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 7
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "The steward. He wants her silent, and he pays in gold.",
+        "Say the true name. Your own.",
+        "Say the true name. Your own.",
+        "\"She taught a girl. Lata.\"",
+        "\"She taught a girl. Lata.\""
+      ],
+      "games": [],
+      "seen": {
+        "the_holes/read_them": {
+          "shown": 37.2
+        },
+        "the_bids/play_them": {
+          "shown": 41.4
+        },
+        "the_close/sell_to": {
+          "shown": 5.2
+        },
+        "whose_name/say_name": {
+          "shown": 13.4
+        },
+        "no_sound/no_voice": {
+          "shown": 3.8
+        },
+        "whose_name_2/say_other": {
+          "shown": 6.6
+        },
+        "the_seal/hear_proof": {
+          "shown": 10.4
+        }
+      },
+      "s": 134
+    }
+  },
+  "passed": true,
+  "seconds": 2694
+}

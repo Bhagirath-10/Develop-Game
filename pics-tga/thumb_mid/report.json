@@ -1,0 +1,520 @@
+{
+  "started": "2027-01-01T02:54:33.125Z",
+  "checks": [
+    {
+      "name": "tga: by the thumb as far as by_ear",
+      "ok": true,
+      "detail": {
+        "s": 109,
+        "lost": 0
+      }
+    },
+    {
+      "name": "tga: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/tga_01_tga_hear_master_0.png",
+      "note": "Hear the feast master.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 0
+      }
+    },
+    {
+      "file": "out/thumb_mid/tga_02_tga_sit_down_0.png",
+      "note": "Go to the golden seat.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tga_03_tga_hold_gold_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tga_04_tga_hold_gold_4s.png",
+      "note": "Hold each piece to the light.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tga_05_hands_hold_gold.png",
+      "note": "Hold each piece to the light.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tga_06_tga_wear_gold_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tga_07_tga_choice.png",
+      "note": "Wear them all. | Leave them in the box. Only the lute.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/tga_08_tga_try_song_0.png",
+      "note": "Sing the song they like.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tga_09_tga_try_song_4s.png",
+      "note": "Sing the song they like.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: A fool came floating down the stream and asked it for a crown.tap",
+          "13 words: A fool came floating down the stream and asked it for a crown."
+        ],
+        "n": 22
+      }
+    },
+    {
+      "file": "out/thumb_mid/tga_10_tga_take_errand_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tga_11_tga_take_errand_4s.png",
+      "note": "The young lord wants something.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tga_12_tga_choice.png",
+      "note": "What is it worth to you? | What are the words he sings? | It will be done.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 7
+      }
+    },
+    {
+      "file": "out/thumb_mid/tga_13_tga_find_lute_0.png",
+      "note": "Find the old lute by its sound.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: The whole market talks. But somewhere a lute is playing. An old one."
+        ],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tga_14_tga_find_lute_4s.png",
+      "note": "Find the old lute by its sound.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "tga_01_tga_hear_master_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 0
+    },
+    {
+      "file": "tga_02_tga_sit_down_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tga_03_tga_hold_gold_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tga_04_tga_hold_gold_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tga_05_hands_hold_gold.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tga_06_tga_wear_gold_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tga_07_tga_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "tga_08_tga_try_song_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tga_09_tga_try_song_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: A fool came floating down the stream and asked it for a crown.tap",
+        "13 words: A fool came floating down the stream and asked it for a crown."
+      ],
+      "n": 22
+    },
+    {
+      "file": "tga_10_tga_take_errand_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tga_11_tga_take_errand_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tga_12_tga_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 7
+    },
+    {
+      "file": "tga_13_tga_find_lute_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: The whole market talks. But somewhere a lute is playing. An old one."
+      ],
+      "n": 19
+    },
+    {
+      "file": "tga_14_tga_find_lute_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    }
+  ],
+  "plays": {
+    "tga": {
+      "goals": [
+        {
+          "id": "hear_master",
+          "stage": "the_seat",
+          "first": {
+            "says": "Hear the feast master.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "sit_down",
+          "stage": "the_seat",
+          "first": {
+            "says": "Go to the golden seat.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Smooth play is on. You can change it in Settings.",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "words": [
+            "Gesture"
+          ],
+          "wall": 0,
+          "lastD": 1.8062391868184289,
+          "s": 3
+        },
+        {
+          "id": "hold_gold",
+          "stage": "the_gifts",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Hold each piece to the light.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "handPic": 1,
+          "s": 6
+        },
+        {
+          "id": "wear_gold",
+          "stage": "the_box",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "try_song",
+          "stage": "the_rehearsal",
+          "first": {
+            "says": "Sing the song they like.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Sing the song they like.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 13
+        },
+        {
+          "id": "take_errand",
+          "stage": "the_errand",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The young lord wants something.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 25
+        },
+        {
+          "id": "find_lute",
+          "stage": "by_ear",
+          "first": {
+            "says": "Find the old lute by its sound.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Find the old lute by its sound.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Stand still and listen. Where does the lute play?",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "Stand still and listen. Where does the lute play?"
+          ],
+          "s": 7
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "Wear them all.",
+        "What is it worth to you?"
+      ],
+      "games": [],
+      "seen": {
+        "the_seat/hear_master": {
+          "shown": 0,
+          "done": 24.3
+        },
+        "the_seat/sit_down": {
+          "shown": 6.9
+        },
+        "the_gifts/hold_gold": {
+          "shown": 5.6
+        },
+        "the_box/wear_gold": {
+          "shown": 5.4
+        },
+        "the_rehearsal/try_song": {
+          "shown": 20.6
+        },
+        "the_errand/take_errand": {
+          "shown": 25.6
+        },
+        "by_ear/find_lute": {
+          "shown": 13.8
+        }
+      },
+      "s": 109
+    }
+  },
+  "passed": true,
+  "seconds": 1175
+}

@@ -1,0 +1,934 @@
+{
+  "started": "2027-01-01T03:02:06.916Z",
+  "checks": [
+    {
+      "name": "tgb: by the thumb as far as before_feast",
+      "ok": true,
+      "detail": {
+        "s": 270,
+        "lost": 1
+      }
+    },
+    {
+      "name": "tgb: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/tgb_01_tgb_find_lute_0.png",
+      "note": "Find the old lute by its sound.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_02_tgb_find_lute_4s.png",
+      "note": "Find the old lute by its sound.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_03_tgb_hear_true_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 3
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_04_tgb_face_choice_0.png",
+      "note": "The boy has seen you.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_05_tgb_face_choice_4s.png",
+      "note": "The boy has seen you.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_06_tgb_choice.png",
+      "note": "Pull the cloth over your face. | \"Uncle Vandaka.\"",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_07_tgb_follow_1_0.png",
+      "note": "Follow Vandaka unseen. Do not go too near. · 21 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_08_tgb_follow_1_4s.png",
+      "note": "Follow Vandaka unseen. Do not go too near. · 30 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_09_tgb_follow_2_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_10_tgb_follow_2_4s.png",
+      "note": "On, to the drivers' quarter. Keep behind him. · 28 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_11_tgb_lost_0.png",
+      "note": "Mission failedHe turned and saw you.TipWalk where he cannot see you. Stop when he stops.RetryFrom checkpointRestartFrom startQuit",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 12
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_12_tgb_follow_2_0.png",
+      "note": "On, to the drivers' quarter. Keep behind him. · 22 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_13_tgb_follow_2_4s.png",
+      "note": "On, to the drivers' quarter. Keep behind him. · 31 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_14_tgb_way_choice_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_15_tgb_way_choice_4s.png",
+      "note": "How will you make him quiet?",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_16_tgb_choice.png",
+      "note": "Take his lute tonight. | Pay him to be silent. | Let drummers play over him.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_17_tgb_to_lute_0.png",
+      "note": "Creep to the lute while the boy fetches water. · 12 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_18_tgb_to_lute_4s.png",
+      "note": "Creep to the lute while the boy fetches water. · 12 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_19_creep_red_to_lute_1.png",
+      "note": "{\"d\":8.094386587785444,\"bearing\":-2.0486860587792592,\"meter\":0.35,\"camYaw\":1.219081991018854,\"turned\":0.0329562350993007}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_20_tgb_unhook_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 11
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_21_hands_unhook.png",
+      "note": "Lift it down without a sound.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_22_hands_unhook_2.png",
+      "note": "Lift it down without a sound.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 14
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_23_tgb_boy_asks_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 15
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_24_tgb_boy_asks_4s.png",
+      "note": "The boy is back.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_25_tgb_choice.png",
+      "note": "\"Yes. Sleep.\" | Say nothing. Go.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 6
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_26_tgb_meet_friends_0.png",
+      "note": "Two friends stand by the door.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/tgb_27_tgb_meet_friends_4s.png",
+      "note": "Two friends stand by the door.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "tgb_01_tgb_find_lute_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "tgb_02_tgb_find_lute_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tgb_03_tgb_hear_true_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 3
+    },
+    {
+      "file": "tgb_04_tgb_face_choice_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "tgb_05_tgb_face_choice_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "tgb_06_tgb_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "tgb_07_tgb_follow_1_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tgb_08_tgb_follow_1_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tgb_09_tgb_follow_2_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tgb_10_tgb_follow_2_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tgb_11_tgb_lost_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 12
+    },
+    {
+      "file": "tgb_12_tgb_follow_2_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "tgb_13_tgb_follow_2_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tgb_14_tgb_way_choice_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "tgb_15_tgb_way_choice_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "tgb_16_tgb_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "tgb_17_tgb_to_lute_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tgb_18_tgb_to_lute_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "tgb_19_creep_red_to_lute_1.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "tgb_20_tgb_unhook_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 11
+    },
+    {
+      "file": "tgb_21_hands_unhook.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "tgb_22_hands_unhook_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 14
+    },
+    {
+      "file": "tgb_23_tgb_boy_asks_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 15
+    },
+    {
+      "file": "tgb_24_tgb_boy_asks_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "tgb_25_tgb_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 6
+    },
+    {
+      "file": "tgb_26_tgb_meet_friends_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "tgb_27_tgb_meet_friends_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    }
+  ],
+  "plays": {
+    "tgb": {
+      "goals": [
+        {
+          "id": "find_lute",
+          "stage": "by_ear",
+          "first": {
+            "says": "Find the old lute by its sound.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Find the old lute by its sound.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "wall": 0,
+          "lastD": 36.908671067921794,
+          "s": 8
+        },
+        {
+          "id": "hear_true",
+          "stage": "true_words",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 0
+        },
+        {
+          "id": "face_choice",
+          "stage": "the_face",
+          "first": {
+            "says": "The boy has seen you.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Trade Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The boy has seen you.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Trade Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 4
+        },
+        {
+          "id": "follow_1",
+          "stage": "tail_1",
+          "first": {
+            "says": "Follow Vandaka unseen. Do not go too near. · 21 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Trade Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Follow Vandaka unseen. Do not go too near. · 30 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Trade Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "He looks back. Stand still!"
+          ],
+          "s": 43
+        },
+        {
+          "id": "follow_2",
+          "stage": "tail_2",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "On, to the drivers' quarter. Keep behind him. · 28 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "He looks back. Stand still!"
+          ],
+          "s": 20
+        },
+        {
+          "id": "follow_2",
+          "stage": "tail_2",
+          "first": {
+            "says": "On, to the drivers' quarter. Keep behind him. · 22 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "On, to the drivers' quarter. Keep behind him. · 31 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "said": [
+            "He looks back. Stand still!"
+          ],
+          "s": 50
+        },
+        {
+          "id": "way_choice",
+          "stage": "the_way",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "How will you make him quiet?",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 6
+        },
+        {
+          "id": "to_lute",
+          "stage": "take_the_lute",
+          "first": {
+            "says": "Creep to the lute while the boy fetches water. · 12 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Creep to the lute while the boy fetches water. · 12 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "meter": 0.35,
+          "bent": true,
+          "sneak": "Sneak",
+          "wall": 0,
+          "lastD": 1.5476313130141495,
+          "said": [
+            "He is coming. Out of his sight!"
+          ],
+          "waited": 0,
+          "red": 1,
+          "s": 30
+        },
+        {
+          "id": "unhook",
+          "stage": "take_the_lute",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Stand Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "handPic": 2,
+          "s": 3
+        },
+        {
+          "id": "boy_asks",
+          "stage": "the_boy_wakes",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Stand Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The boy is back.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 4
+        },
+        {
+          "id": "meet_friends",
+          "stage": "before_feast",
+          "first": {
+            "says": "Two friends stand by the door.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Checkpoint",
+            "timers": [],
+            "buttons": "Strike Stand Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Two friends stand by the door.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Stand Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 5
+        }
+      ],
+      "fails": [
+        {
+          "stage": "tail_2",
+          "goal": "follow_2",
+          "text": "Mission failedHe turned and saw you.TipWalk where he cannot see you. Stop when he stops.RetryFrom checkpointRestartFrom startQuit",
+          "again": {
+            "stage": "tail_2",
+            "goal": "follow_2",
+            "says": "On, to the drivers' quarter. Keep behind him. · 22 m",
+            "timers": [],
+            "clocks": [],
+            "m": 22,
+            "hp": 100
+          }
+        }
+      ],
+      "choices": [
+        "Pull the cloth over your face.",
+        "Take his lute tonight.",
+        "\"Yes. Sleep.\""
+      ],
+      "games": [],
+      "seen": {
+        "by_ear/find_lute": {
+          "shown": 10.2
+        },
+        "true_words/hear_true": {
+          "shown": 0
+        },
+        "the_face/face_choice": {
+          "shown": 10.4
+        },
+        "tail_1/follow_1": {
+          "shown": 50.4
+        },
+        "tail_2/follow_2": {
+          "shown": 76.4
+        },
+        "the_way/way_choice": {
+          "shown": 6
+        },
+        "take_the_lute/to_lute": {
+          "shown": 34.7,
+          "done": 235
+        },
+        "take_the_lute/unhook": {
+          "shown": 2.8
+        },
+        "the_boy_wakes/boy_asks": {
+          "shown": 8.4
+        },
+        "before_feast/meet_friends": {
+          "shown": 12.6
+        },
+        "before_feast/to_seat": {
+          "shown": 0
+        }
+      },
+      "s": 270
+    }
+  },
+  "passed": true,
+  "seconds": 4051
+}
