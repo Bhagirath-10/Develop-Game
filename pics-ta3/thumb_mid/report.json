@@ -1,0 +1,318 @@
+{
+  "started": "2026-12-31T23:47:13.862Z",
+  "checks": [
+    {
+      "name": "karna_a3: by the thumb as far as drive_out",
+      "ok": true,
+      "detail": {
+        "s": 78,
+        "lost": 0
+      }
+    },
+    {
+      "name": "karna_a3: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/karna_a3_01_karna_a3_yoke_0.png",
+      "note": "Put the reins on Karna's four white horses (4). · 10 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 20
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a3_02_karna_a3_yoke_4s.png",
+      "note": "Put the reins on Karna's four white horses (4). · 10 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 10
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a3_03_trail_sees_2.png",
+      "note": "{\"d\":2.4103182120320787,\"px\":84,\"x\":576,\"y\":303,\"bearing\":1.3087103531934532,\"camYaw\":3.141592653589793}",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 17
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a3_04_karna_a3_meet_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "13 words: So this is the chariot. And you are the boy who sweeps it."
+        ],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a3_05_karna_a3_meet_4s.png",
+      "note": "The king of Madra arrives.",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 18
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a3_06_karna_a3_choice.png",
+      "note": "The near horse pulls left when tired, lord king. The reins are oiled, the axle greased. She is ready for you. | He knows enough to win a kingdom with a bow, lord king. Which end of the horse did that take? | (Bow your head and hand him the reins.)",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [
+          "21 words: The near horse pulls left when tired, lord king. The reins are oiled, the axle greased. Sh",
+          "20 words: He knows enough to win a kingdom with a bow, lord king. Which end of the horse did that ta"
+        ],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a3_07_karna_a3_follow_0.png",
+      "note": "Drive the reserve chariot behind Shalya and Karna. · 23 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/karna_a3_08_karna_a3_follow_4s.png",
+      "note": "Drive the reserve chariot behind Shalya and Karna. · 56 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "karna_a3_01_karna_a3_yoke_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 20
+    },
+    {
+      "file": "karna_a3_02_karna_a3_yoke_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 10
+    },
+    {
+      "file": "karna_a3_03_trail_sees_2.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 17
+    },
+    {
+      "file": "karna_a3_04_karna_a3_meet_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "13 words: So this is the chariot. And you are the boy who sweeps it."
+      ],
+      "n": 18
+    },
+    {
+      "file": "karna_a3_05_karna_a3_meet_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 18
+    },
+    {
+      "file": "karna_a3_06_karna_a3_choice.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [
+        "21 words: The near horse pulls left when tired, lord king. The reins are oiled, the axle greased. Sh",
+        "20 words: He knows enough to win a kingdom with a bow, lord king. Which end of the horse did that ta"
+      ],
+      "n": 8
+    },
+    {
+      "file": "karna_a3_07_karna_a3_follow_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "karna_a3_08_karna_a3_follow_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    }
+  ],
+  "plays": {
+    "karna_a3": {
+      "goals": [
+        {
+          "id": "yoke",
+          "stage": "harness",
+          "first": {
+            "says": "Put the reins on Karna's four white horses (4). · 10 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Put the reins on Karna's four white horses (4). · 10 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "pieces": 1,
+          "seen": [
+            {
+              "left": 2,
+              "d": 2,
+              "px": 84
+            }
+          ],
+          "lost": 0,
+          "at": 2,
+          "said": [
+            "3 / 4"
+          ],
+          "s": 30
+        },
+        {
+          "id": "meet",
+          "stage": "harness",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "4 / 4",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Talk Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "The king of Madra arrives.",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 16
+        },
+        {
+          "id": "follow",
+          "stage": "drive_out",
+          "first": {
+            "says": "Drive the reserve chariot behind Shalya and Karna. · 23 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "four": {
+            "says": "Drive the reserve chariot behind Shalya and Karna. · 56 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [],
+            "buttons": "Focus Get off Faster Slower Weapon Bag 2",
+            "game": null
+          },
+          "s": 7
+        }
+      ],
+      "fails": [],
+      "choices": [
+        "The near horse pulls left when tired, lord king. The reins are oiled, the axle greased. She is ready for you."
+      ],
+      "games": [],
+      "seen": {
+        "harness/yoke": {
+          "shown": 30.5,
+          "done": 33.7
+        },
+        "harness/meet": {
+          "shown": 16.8
+        },
+        "drive_out/follow": {
+          "shown": 8.2
+        },
+        "drive_out/listen": {
+          "shown": 0
+        }
+      },
+      "s": 78
+    }
+  },
+  "passed": true,
+  "seconds": 402
+}

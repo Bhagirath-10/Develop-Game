@@ -1,0 +1,97 @@
+{
+ "started": "2026-12-31T23:47:32.357Z",
+ "fix": true,
+ "parts": {
+  "missions": {
+   "ch16_shalya_takes_the_reins": {
+    "status": "passed",
+    "stage": "charge",
+    "sim_s": 236,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 38,
+     "passenger": 1274,
+     "riding": 2287,
+     "dark": 22
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   },
+   "ch16_the_sunken_wheel": {
+    "status": "passed",
+    "stage": "camp",
+    "sim_s": 155,
+    "total": 0,
+    "bodies": 0,
+    "measured": 0,
+    "by": {},
+    "exempt": {
+     "robot": 626,
+     "riding": 899,
+     "rider": 462,
+     "dark": 6,
+     "passenger": 390
+    },
+    "events": [],
+    "headway": {
+     "held": 0,
+     "unseen": 0,
+     "last": 0,
+     "who": ""
+    }
+   }
+  },
+  "missions_total": 0
+ },
+ "checks": [
+  {
+   "name": "m_ch16_shalya_takes_the_reins: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "m_ch16_the_sunken_wheel: page loaded",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "missions: each of the 2 was played to its end",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  },
+  {
+   "name": "the limit still finds what is seen",
+   "ok": true,
+   "detail": "counter-proof",
+   "counted": true
+  },
+  {
+   "name": "missions: 2 missions through the autopilot, no body in a body, a wall, a tree or a prop",
+   "ok": true,
+   "detail": {},
+   "counted": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [],
+   "counted": true
+  }
+ ],
+ "shots": [],
+ "errors": [],
+ "seconds": 120,
+ "passes": 6,
+ "failed": false
+}
