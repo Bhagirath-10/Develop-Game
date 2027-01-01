@@ -1,0 +1,230 @@
+{
+  "started": "2026-12-31T23:50:01.890Z",
+  "checks": [
+    {
+      "name": "jend: won by the thumb",
+      "ok": true,
+      "detail": {
+        "s": 125,
+        "lost": 0
+      }
+    },
+    {
+      "name": "jend: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/thumb_mid/jend_01_jend_fetch_wrap_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/jend_02_jend_fetch_wrap_4s.png",
+      "note": "Fetch a warm shawl for the queen. · 107 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 8
+      }
+    },
+    {
+      "file": "out/thumb_mid/jend_03_jend_give_wrap_0.png",
+      "note": "",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 16
+      }
+    },
+    {
+      "file": "out/thumb_mid/jend_04_jend_give_wrap_4s.png",
+      "note": "Bring it to her at the palace gate. · 187 m",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 19
+      }
+    },
+    {
+      "file": "out/thumb_mid/jend_05_jend_passed.png",
+      "note": "the card at the end",
+      "audit": {
+        "cut": [],
+        "off": [],
+        "overlap": [],
+        "keys": [],
+        "long": [],
+        "n": 21
+      }
+    }
+  ],
+  "errors": [],
+  "audit": [
+    {
+      "file": "jend_01_jend_fetch_wrap_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "jend_02_jend_fetch_wrap_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 8
+    },
+    {
+      "file": "jend_03_jend_give_wrap_0.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 16
+    },
+    {
+      "file": "jend_04_jend_give_wrap_4s.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 19
+    },
+    {
+      "file": "jend_05_jend_passed.png",
+      "cut": [],
+      "off": [],
+      "overlap": [],
+      "keys": [],
+      "long": [],
+      "n": 21
+    }
+  ],
+  "plays": {
+    "jend": {
+      "goals": [
+        {
+          "id": "fetch_wrap",
+          "stage": "fresh_wrap",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time4:00"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "four": {
+            "says": "Fetch a warm shawl for the queen. · 107 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "Near: Guest rooms of the women's quarters",
+            "timers": [
+              "Time3:56"
+            ],
+            "buttons": "Strike Sneak Jump Gesture Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "pandavas_leave": 219
+          },
+          "said": [
+            "Near: Guest rooms of the women's quarters"
+          ],
+          "door": {
+            "x": 8.915,
+            "y": 9.612
+          },
+          "wall": 0,
+          "lastD": 21.376026778443208,
+          "s": 21
+        },
+        {
+          "id": "give_wrap",
+          "stage": "fresh_wrap",
+          "first": {
+            "says": "",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "1 / 1",
+            "timers": [
+              "Time3:35"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "left": {
+            "pandavas_leave": 152
+          },
+          "door": {
+            "x": 9.0015625,
+            "y": 9.4484375
+          },
+          "wall": 0,
+          "lastD": 17.98968826538266,
+          "four": {
+            "says": "Bring it to her at the palace gate. · 187 m",
+            "hint": "",
+            "prompt": "",
+            "warn": "",
+            "toast": "",
+            "timers": [
+              "Time3:26"
+            ],
+            "buttons": "Strike Sneak Jump Weapon Bag 2 Whistle",
+            "game": null
+          },
+          "s": 63
+        }
+      ],
+      "fails": [],
+      "choices": [],
+      "games": [],
+      "seen": {
+        "fresh_wrap/fetch_wrap": {
+          "shown": 17.9,
+          "done": 25.6
+        },
+        "fresh_wrap/give_wrap": {
+          "shown": 62.6
+        }
+      },
+      "passed": true,
+      "card": "Mission completeThe Jackal in the Fire-HouseGoldReach Queen Gandhari within 90 seconds.NewLead the queen to the hall without a single stumble.NewNever let the king's fire sink.New+6 Nishka+4 Dharma+340 XPChapter 104 / 6Story 47%ReplayContinue",
+      "s": 125
+    }
+  },
+  "passed": true,
+  "seconds": 1123
+}
