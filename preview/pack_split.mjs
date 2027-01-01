@@ -3,7 +3,7 @@
 // keeps in its own files.
 //
 //   node pack_split.mjs <phone site> <out> [--url-base https://github.com/OWNER/REPO/releases/download/android-preview/]
-//                       [--report split_report.json] [--budget-mb 19]
+//                       [--report split_report.json] [--budget-mb 21]
 //   -> <out>/base/       the page for the APK (assets/content.json and assets/content.txt say what is still to come)
 //      <out>/packs/      rathayuga-<pack>-<hash>.zip, one per pack of the rest (release assets)
 //
@@ -35,7 +35,7 @@ const argv = process.argv.slice(2);
 const opt = (k, d = null) => { const i = argv.indexOf(k); if (i < 0) return d; const v = argv[i + 1]; argv.splice(i, 2); return v; };
 const URL_BASE = opt('--url-base', '');
 const REPORT = opt('--report');
-const BUDGET_MB = Number(opt('--budget-mb', '19'));
+const BUDGET_MB = Number(opt('--budget-mb', '21'));
 const [SRC, OUT] = argv.map((p) => p && path.resolve(p));
 if (!SRC || !OUT) { console.error('usage: node pack_split.mjs <phone site> <out> [--url-base URL/] [--report file.json] [--budget-mb 15]'); process.exit(2); }
 if (!fs.existsSync(path.join(SRC, 'assets/manifest.json'))) { console.error(`${SRC}: no assets/manifest.json (not a built page)`); process.exit(2); }

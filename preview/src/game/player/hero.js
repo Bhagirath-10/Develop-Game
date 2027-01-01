@@ -11,6 +11,7 @@
 // origin.  The mission (game.js, systems.js) is used through its own methods; three of them are wrapped here, in
 // bridge(), so the mission's code stays as it is: interact (the talk menu comes after the mission's own talks),
 // hurtHero (block, parry and dodge take the blow first), watcherSees (sneaking is seen from closer).
+import { indoor } from '../indoor.js';
 import * as THREE from 'three';
 import { pose, setClip } from '../../people.js';
 import { audio } from '../../audio/audio.js';
@@ -89,7 +90,7 @@ export class HeroControl {
   dharma() { return this.game ? this.game.progress.dharma : 0; }
   addDharma(n, why) {
     const g = this.game; if (!g || !n) return;
-    const ctx = g.runner.ctx; if (ctx) ctx.addNumber('dharma', null, n); else g.progress.dharma += n;
+    const ctx = g.runner.ctx; if (ctx) ctx.addNumber('dharma', null, n); else g.progress.dharma = Math.max(-100, Math.min(100, g.progress.dharma + n));
     g.hub.log(`dharma ${n > 0 ? '+' : ''}${n}: ${why}`);
     // in the story campaign the Dharma feed shows the change with its reason (campaign.js watchNumbers); else a toast
     if (g.campaign) { const k = 'why_' + String(why).replace(/\W+/g, '_'); const t = this.w(k); g.campaign.lastReason = { kind: 'deed', text: t === k ? why : t }; }
@@ -104,7 +105,7 @@ export class HeroControl {
   hp() { return this.game ? this.game.sys.heroHp : this.localHp; }
   heal(n) { if (this.game) this.game.sys.heroHp = Math.min(100, this.game.sys.heroHp + n); else this.localHp = Math.min(100, this.localHp + n); }
   hurt(n) {
-    if (this.game && this.game.sys.view && this.game.sys.view.on) return;          // (he looks at a far place: nothing touches him, game/lookout.js)
+    if (this.game && ((this.game.sys.view && this.game.sys.view.on) || (this.game.cues && this.game.cues.showing))) return;          // (he looks at a far place, or the mission shows him something: nothing touches him, game/lookout.js, mission_cues.js)
     if (this.game) this.origHurt(n); else this.localHp = Math.max(0, this.localHp - n);
     this.ui.flash();
     if (this.hp() <= 0 && !this.game) { this.say('hero_down', 2.5); this.melee.flinch = 1.2; setTimeout(() => this.heal(30), 1500); }      // (with the game: tactics.js getUp)
@@ -133,7 +134,7 @@ export class HeroControl {
     // E is the context button (as on a phone): by his horse or chariot it mounts before a talk with a mission person
     // who stands within 3 m (the armoury master walking with him in ch01, a market keeper, an owner);
     // what the mission wants (a start, a dropped thing, a talk it waits for) still comes first
-    g.interact = () => (this.seatAction() ? this.doContext() : this.social.interact(origInteract) || (/^(sit|pray|drink)$/.test(this.contextAction() || '') && this.doContext()));
+    g.interact = () => (indoor.on || this.contextAction() === 'd_in' ? this.doContext() : this.seatAction() ? this.doContext() : this.social.interact(origInteract) || (/^(sit|pray|drink)$/.test(this.contextAction() || '') && this.doContext()));
     g.bus.on('MissionFailed', () => this.acts.letGo('mission failed')); g.bus.on('PlayerDied', () => this.acts.letGo('fell'));
     this.origHurt = g.sys.hurtHero.bind(g.sys);
     g.sys.hurtHero = (amount) => {
@@ -222,6 +223,7 @@ export class HeroControl {
   contextNow() {
     const m = this.mount, g = this.game; if (this.bear && this.bear.on) return null;          // (both hands are at him)
     if (m.riding || m.driving) return (this.ui.isTouch || this.input.device === 'pad' ? this.saddleTalk() : null) || (m.riding ? 'dismount' : 'leave_chariot');
+    if (indoor.on) return g.doors.context();          // (in one of the rooms of the town: town_doors.js)
     const first = this.acts.contextFirst(); if (first) return first;       // stand up, close the gestures, a takedown
     if (g && g.heat && g.heat.canYield()) return 'yield';            // a watchman at hand while wanted (heat.js)
     const hN = m.horseNear(3), cN = m.chariotNear();
@@ -250,6 +252,7 @@ export class HeroControl {
     // a thing to pick up or a person to meet: the nearer one, the one he faces first (a stone at his side does not
     // take the button from the person he turned to)
     const thing = !this.carry.held ? this.carry.nearest() : null, person = this.social.nearest();
+    { const dr = g && g.doors && g.doors.near(); if (dr) { const at = this.faceScore(dr); if ((!person || this.faceScore(person.pos(_a)) >= at) && (!thing || this.faceScore(thing.pos) >= at)) return 'd_in'; } }          // a door that opens (town_doors.js)
     if (thing && person) return this.faceScore(person.pos(_a)) < this.faceScore(thing.pos) + 0.8 ? 'talk' : 'pick_up';
     if (thing) return 'pick_up';
     if (person) return 'talk';
@@ -313,7 +316,7 @@ export class HeroControl {
       case 'yield': return g.heat.offerYield();
       case 'trade': return g.economy.contextPress();
       case 'take_stone': case 'climb_up': case 'climb_down': case 'open_cache': case 'read_stone': return g.curio.contextPress();
-      default: return this.acts.doContext(act);
+      default: if (/^d_/.test(act || '')) return g.doors.press(act); return this.acts.doContext(act);
     }
   }
   moveDir(f, r) {
@@ -411,6 +414,7 @@ export class HeroControl {
     // what hangs on the body (the shield, a spear on the back, the scabbard) is not drawn while he swims
     for (const k of ['back', 'shield', 'waist']) { const a = this.weapons.attached[k]; if (a) a.mesh.visible = !(this.moves.swim && !seat); }
     if (this.melee.dodge) { const k = this.melee.dodge.t / 0.38; rig.root.rotation.x = Math.sin(Math.min(1, k) * Math.PI) * 0.55; obj.position.y -= Math.sin(Math.min(1, k) * Math.PI) * 0.25; }
+    const kneels = !seat && this.game && this.game.cues && this.game.cues.hands.pose(); this.kneels = kneels || null; if (kneels) obj.position.y -= 0.62 * (rig.height || 1.75) / 1.75;          // (on his heels at the dog's mouth: wait_view.js)
     this.wantClip('mount', seat ? 'idle' : null);
     this.wantClip('swim', this.moves.swim && !seat ? 'idle' : null);
     this.wantClip('crouch', this.moves.crouch && !seat ? 'crouch_walk' : null);
@@ -529,6 +533,7 @@ export class HeroControl {
     const e = this.satchel.pose(); if (e) ps.push(track(MOVES.eat, e.t));
     const bp = this.bear.pose(); if (bp) ps.push(bp);
     const ia = !bp && !seat && this.game && this.game.sys && this.game.sys.inArms, ip = ia && ia.pose(); if (ip) ps.push(ip);          // (what he is to bring somewhere: in_arms.js)
+    if (this.kneels) ps.push(this.kneels);
     if (this.carry.held && !this.throwAnim) ps.push(MOVES.carryR);
     if (this.throwAnim) { this.throwAnim.t += dt; ps.push(track(MOVES.throwR, Math.min(1, this.throwAnim.t / 0.45))); if (this.throwAnim.t > 0.45) this.throwAnim = null; }
     if (this.gesture) { this.gesture.t += dt; const k = this.gesture.t / this.gesture.dur; ps.push(scalePose(MOVES[this.gesture.kind], Math.min(1, Math.sin(Math.min(1, k) * Math.PI) * 5))); if (k >= 1) this.gesture = null; }

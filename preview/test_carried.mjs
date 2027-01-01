@@ -49,7 +49,8 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
     if (o.type !== 'deliver' || !(o.params || {}).carry || t.startsWith('item_')) continue; nCarry++;
     for (const [what, at] of [...[...ps, ...ns].map((a) => ['lies at', a.location]), ['is laid down at', o.location]]) { const k = spot.get(at); if (!k) continue; nPlaces++; const d = 0.65 - groundAt(k); if (d > 1.1) deep.push(`${name}/${o.id} ${what} ${at}, ${d.toFixed(1)} m of water`); else if (d > 0.3) console.log(`      ${name}/${o.id} ${what} ${at}, in ${d.toFixed(1)} m of water`); }
     if (!ps.length && !ns.length) empty.push(`${name}/${o.id}: nobody and nothing is there`);
-    for (const a of ns) if (!/(^|_)lying(_|$)/.test(a.model || '')) empty.push(`${name}/${o.id}: ${a.model} does not lie there`);
+    const sits = (a) => (s.on_enter || []).some((q) => q.do === 'perform' && q.id === a.id && /^(sit|lie)$/.test(q.act));          // (or he sits and waits to be lifted)
+    for (const a of ns) if (!/(^|_)lying(_|$)/.test(a.model || '') && !sits(a) && (s.on_enter || []).includes(a)) empty.push(`${name}/${o.id}: ${a.model} does not lie there`);
     for (const p of ps) { const k = plainKind(p.model); if (k.n > 1 || k.big || k.cart) empty.push(`${name}/${o.id}: ${p.model} is too much for two arms`); }
   }
 }
