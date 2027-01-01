@@ -78,7 +78,7 @@ namespace Rathayuga.Missions
             string lost = Def.P("lost_if_flag");
             if (lost != null && FlagValues.IsTruthy(Ctx.GetFlag(lost))) { Fail(); return; }
             string with = Def.P("until_objective");
-            if (with != null && !Ctx.DoneObjectives.Contains(with)) return;
+            if (with != null && !Ctx.IsOver(with)) return;
             double need = DurationS;
             if (need > 0 && _counted < need) return;
             string timer = Def.P("until_timer");
@@ -199,7 +199,8 @@ namespace Rathayuga.Missions
             double need = DurationS;
             bool timeOver = need > 0 && _held >= need;
             bool untilMet = UntilMet();
-            bool hasUntil = Def.P("until_objective") != null || Def.P("until") != null;
+            string obj = Def.P("until_objective");          // (left out by its "if": the time alone counts)
+            bool hasUntil = (obj != null && !Ctx.LeftOut.Contains(obj)) || Def.P("until") != null;
             if (timeOver || untilMet || _foes.AllDown(this, Ctx) || (need <= 0 && !hasUntil)) RuleMet();
         }
 

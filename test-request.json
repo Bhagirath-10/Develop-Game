@@ -1,0 +1,28 @@
+{
+ "preview_run": "52765915300",
+ "tests": [
+  {
+   "name": "ra",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_two_old_fools:0:door.race=true,ch02_race.sabotaged_ashu=true",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1"
+   }
+  },
+  {
+   "name": "rb",
+   "file": "test_side_late.mjs",
+   "env": {
+    "PLAYS": "ch18_end_two_old_fools:1:door.race=true,ch02_race_for_anga.place=1",
+    "HONEST": "1",
+    "PLAY_TIME_S": "2400",
+    "SIZE": "844x390",
+    "DRAWS": "1",
+    "WAY": "b"
+   }
+  }
+ ]
+}
