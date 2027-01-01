@@ -1,0 +1,56 @@
+{
+ "started": "2027-01-01T03:32:29.202Z",
+ "runs": {
+  "balance": {
+   "checks": [
+    {
+     "name": "balance ch18_end_the_barley_wall/the_leader, normal: 6 of 6 won (2 of 3 wanted)",
+     "ok": true,
+     "detail": {
+      "mission": "ch18_end_the_barley_wall",
+      "stage": "the_leader",
+      "diff": "normal",
+      "wins": 6,
+      "tries": 6,
+      "lows": [
+       28,
+       31,
+       44,
+       53,
+       55,
+       56
+      ],
+      "median": 48.5
+     }
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [],
+   "balance": {
+    "ch18_end_the_barley_wall/the_leader": {
+     "mission": "ch18_end_the_barley_wall",
+     "stage": "the_leader",
+     "diff": "normal",
+     "wins": 6,
+     "tries": 6,
+     "lows": [
+      28,
+      31,
+      44,
+      53,
+      55,
+      56
+     ],
+     "median": 48.5
+    }
+   }
+  }
+ },
+ "passed": true
+}
